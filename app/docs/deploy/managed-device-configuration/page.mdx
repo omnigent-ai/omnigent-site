@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Managed Device Configuration",
-  "Managed device configuration lets admins preset the servers the macOS desktop app and the Android app offer, so users pick their organization's server instead of typing it.",
+  "Managed device configuration lets admins preset the servers the macOS, Android, and iOS apps offer, so users pick their organization's server instead of typing it.",
   {
     eyebrow: "Deploy",
     path: "/docs/deploy/managed-device-configuration",
@@ -11,7 +11,7 @@ export const metadata = pageMeta(
 
 # Managed Device Configuration
 
-Managed device configuration lets admins preset the servers the macOS desktop app and the Android app offer, so users pick their organization's server instead of typing it.
+Managed device configuration lets admins preset the servers the macOS, Android, and iOS apps offer, so users pick their organization's server instead of typing it.
 
 ## Preset server URLs via MDM (macOS)
 
@@ -163,5 +163,7 @@ The Android app handles presets this way:
 - **Sanitized.** Unparseable entries are dropped, an entry without a scheme gets
   `https://`, same-origin duplicates collapse, and the list is capped at 8.
 
-The iOS app has no equivalent yet; when it lands it will reuse the same
-`serverUrls` key via Managed App Configuration.
+## Preset server URLs on iOS
+
+In Managed App Configuration, set `serverUrls` to an array of up to 10 URL
+strings. The iOS app validates the entries before offering them to users.

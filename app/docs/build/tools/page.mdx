@@ -7,11 +7,9 @@ export const metadata = pageMeta("MCP & Tools", "Give your agent capabilities be
 
 # MCP & Tools
 
-Tools give your agent capabilities beyond conversation. They are declared under the
-`tools` key in your agent YAML, each identified by a name you choose.
-
-Omnigent supports MCP servers, built-in tools, Python functions,
-[sub-agents](/docs/multi-ai/sub-agents), and inherited tools.
+Declare MCP servers, built-in tools, and [sub-agents](/docs/multi-ai/sub-agents)
+under `tools` in your agent YAML. Omnigent discovers local Python and TypeScript
+tools in the agent directory.
 
 ## MCP servers
 
@@ -398,26 +396,20 @@ images stay in the text result.
 
 ## Python function tools
 
-Expose any Python callable as a tool. The function is referenced by its fully qualified
-import path:
+For a `spec_version: 1` bundle, put Python tools in `tools/python/` and mark
+each tool with `@tool`. For example, save this as `tools/python/count_chars.py`:
 
-```yaml
-tools:
-  summarize_file:
-    type: function
-    description: Summarize a local text file.
-    callable: my_package.tools.summarize_file
-    parameters:
-      type: object
-      properties:
-        path:
-          type: string
-      required: [path]
+```python
+from omnigent_client.tools import tool
+
+
+@tool
+def count_chars(text: str) -> int:
+    """Return the number of characters in the text."""
+    return len(text)
 ```
 
-The JSON Schema under `parameters` is optional. If you omit it, Omnigent
-auto-generates the schema from the function's type annotations and signature.
-
+Put TypeScript tools in `tools/typescript/`.
 
 Python function tools run in the server process, so they only work for agents
 the server admin registers. Agent bundles uploaded over HTTP cannot use them —
@@ -487,21 +479,9 @@ not a migration: client tools need a client-provided implementation.
 
 ## Tool inheritance
 
-Use `inherit` to pass one of the parent's tools down to a sub-agent:
-
-```
-tools:
-  researcher:
-    type: agent
-    prompt: Research and summarize.
-    tools:
-      word_count: inherit    # gets word_count from parent
-```
-
-The sub-agent receives the same tool definition the parent has, with no duplication.
-
-Use `spec: self` for a sub-agent that clones the entire parent spec. It gets the
-same tools, prompt, and configuration as the parent agent.
+In `spec_version: 1`, give each sub-agent its own `config.yaml` under `agents/`.
+Declare its tools there. The parent cannot pass down a tool with `inherit` or
+clone its configuration with `spec: self`.
 
 ## Hindsight integration
 
@@ -540,8 +520,9 @@ tools:
 
 ## Combine tool types
 
-A single agent can mix all tool types. The `tools` block is a flat map of names
-to definitions:
+To combine an MCP server with a [sub-agent](/docs/multi-ai/sub-agents), put the
+reviewer's configuration in `agents/reviewer/config.yaml` and list its name
+under `tools.agents` in the parent:
 
 ```yaml
 tools:
@@ -549,14 +530,7 @@ tools:
     type: mcp
     command: uv
     args: [run, python, -m, my_package.github_mcp]
-
-  summarize_file:
-    type: function
-    callable: my_package.tools.summarize_file
-
-  reviewer:
-    type: agent
-    config: agents/reviewer.yaml
+  agents: [reviewer]
 ```
 
 ## Choose MCP services before launch

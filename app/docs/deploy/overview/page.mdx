@@ -57,14 +57,16 @@ docker compose up -d    # Omnigent server + Postgres
 
 Key variables in `.env` (See [Auth & SSO](/docs/collaborate/auth) for details on multi-user auth):
 
-| Variable                      | Purpose                                                                                                                            |
-| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                | Postgres connection string                                                                                                         |
-| `OMNIGENT_AUTH_ENABLED`       | Enable multi-user auth (default: `1` in Docker)                                                                                    |
-| `OMNIGENT_OIDC_COOKIE_SECRET` | Session cookie secret                                                                                                              |
-| `OMNIGENT_OIDC_ISSUER`        | OIDC issuer URL (enables SSO)                                                                                                      |
-| `OMNIGENT_OIDC_CLIENT_ID`     | OIDC client ID                                                                                                                     |
-| `OMNIGENT_OIDC_CLIENT_SECRET` | OIDC client secret (omit for [public PKCE clients](/docs/collaborate/auth#public-pkce-clients-and-explicit-endpoints) that opt in) |
+| Variable                          | Purpose                                                                                                                            |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                    | Postgres connection string                                                                                                         |
+| `OMNIGENT_AUTH_ENABLED`           | Enable multi-user auth (default: `1` in Docker)                                                                                    |
+| `OMNIGENT_ACCOUNTS_COOKIE_SECRET` | Built-in accounts cookie secret                                                                                                    |
+| `OMNIGENT_ACCOUNTS_BASE_URL`      | Public server URL for built-in accounts                                                                                            |
+| `OMNIGENT_OIDC_COOKIE_SECRET`     | OIDC session cookie secret                                                                                                         |
+| `OMNIGENT_OIDC_ISSUER`            | OIDC issuer URL (enables SSO)                                                                                                      |
+| `OMNIGENT_OIDC_CLIENT_ID`         | OIDC client ID                                                                                                                     |
+| `OMNIGENT_OIDC_CLIENT_SECRET`     | OIDC client secret (omit for [public PKCE clients](/docs/collaborate/auth#public-pkce-clients-and-explicit-endpoints) that opt in) |
 
 <div className="note">
 
@@ -279,7 +281,8 @@ Deploy the Omnigent server to a Kubernetes cluster with the kustomize manifests
 in `deploy/kubernetes/` in the repo. The `overlays/sandbox-runners/` overlay
 additionally turns on the **`kubernetes`** managed sandbox provider
 (`sandbox.provider: kubernetes`): a `host_type: managed` session spawns a
-dedicated runner Pod that runs `omnigent host` and connects back to the server.
+Kubernetes Job. Its Pod runs `omnigent host` and connects back to the server.
+The Job limits how many times Kubernetes retries a failed runner.
 
 That provider imports a Kubernetes client the base server image omits, so the
 overlay pulls the official `ghcr.io/omnigent-ai/omnigent-server-kubernetes`
@@ -590,11 +593,8 @@ However, moving the runner to a
 - **Isolation.** Each Omnigent runs in its own container, separate from your local environment.
 - **Scalability.** Run many Omnigents in parallel without taxing your machine.
 
-We currently support the
-[Databricks](https://docs.databricks.com/aws/en/compute/serverless/sandbox),
-[Modal](https://modal.com), [Daytona](https://www.daytona.io), and
-[Blaxel](https://blaxel.ai) platforms, with more integrations on the way. Check out the
-[Cloud Sandboxes](/docs/deploy/cloud-sandbox-host) page for more detailed setup instructions.
+See [Cloud Sandboxes](/docs/deploy/cloud-sandbox-host) for supported providers
+and setup instructions.
 
 ## UI
 

@@ -424,3 +424,50 @@ find the deleted session at the same time, the first one to save its new
 session wins, and the other continues in that session. For a `managed_sandbox`
 task, the task's sandbox is provisioned again under the same host id if no
 earlier session on it is known.
+
+## Timers
+
+For a shorter or repeating wake-up inside one session, agents have two timer
+tools. They are on for every agent by default, including Claude Code, Codex,
+and Pi sessions. To remove them, set `timers: false` at the top level of the
+agent YAML:
+
+```yaml
+timers: false
+```
+
+| Tool | What it does |
+| --- | --- |
+| `sys_timer_set` | Wake the calling session once after `seconds`, or every `seconds` with `repeat: true`. Returns a `timer_id`. |
+| `sys_timer_cancel` | Cancel a timer by its `timer_id`. |
+
+Each firing sends the session the hidden message `[System: timer <timer_id> fired]`,
+plus the `note` if the timer was given one. The message starts or steers a turn
+the way a user message does, but it doesn't appear in the transcript view. A
+timer wakes the session in whatever permission mode the session is in at that
+moment.
+
+- **Saved timers.** A timer of 2 minutes or more in a top-level session is
+  saved on the server as a hidden scheduled task, so it survives runner exits,
+  idle shutdowns, and server restarts. This needs the database scheduler and
+  the `session_timers` release feature (`OMNIGENT_FEATURES=session_timers`),
+  which is off by default. A server with saved timers advertises
+  `session_timers` in `/v1/info`.
+- **Runner-only timers.** Every other timer lives only in the session's runner:
+  one under 2 minutes, one in a sub-agent's session or a side chat, and any
+  timer on a server that doesn't save timers. The tool's result then reports
+  `durable: false`. The timer is lost if the runner stops before it fires.
+- **Claude Code.** Claude Code runs `sys_timer_set` and `sys_timer_cancel`
+  without its own permission prompt or auto-mode check, because a timer's
+  wake-up has no one there to answer one. Omnigent's own
+  [policies](/docs/policies/overview) still apply to these tools.
+
+The bundled `workflow` skill uses a timer to keep a run going. While steps are
+still pending, the agent keeps one timer that repeats every 3 minutes. Each
+time it fires, the agent comes back to the run, checks work it is waiting on
+(such as CI, jobs, and nested agents), and continues any step that can
+proceed. The agent cancels the timer when the run finishes, is waiting only on
+you, or is stopped. Claude Code also runs the session journal tools
+(`sys_journal_read`, `sys_journal_write_plan`, `sys_journal_write_status`,
+`sys_journal_write_note`) without its own prompt, so an unattended wake-up
+isn't left waiting.

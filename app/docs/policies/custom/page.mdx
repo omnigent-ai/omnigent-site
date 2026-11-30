@@ -85,6 +85,45 @@ policies:
 State persists across the whole session. A companion policy can read
 `event.session_state.tool_count` to gate on the accumulated total.
 
+<span id="guard-type-specific-fields" />
+
+### Guard type-specific fields
+
+A `cel_policy` expression runs on **every** event type, and each type carries a
+different `data` shape (see [PolicyEvent](#reference-policyevent)). Check
+`event.type` before you read a field that only some events have:
+
+```yaml
+# Rejected: request, response, and other events have no event.data.name
+expression: "event.data.name == 'sys_os_shell' ? {'result': 'DENY'} : null"
+
+# Accepted: && stops before event.data.name on non-tool_call events
+expression: "event.type == 'tool_call' && event.data.name == 'sys_os_shell' ? {'result': 'DENY'} : null"
+```
+
+Use `has()` for session-state keys that may not exist yet, for example
+`has(event.session_state.count) && event.session_state.count > 5`.
+
+When you create a CEL policy through the server's policy endpoints
+(`POST /v1/policies` for server-wide policies, or
+`POST /v1/sessions/{session_id}/policies` for session policies), Omnigent
+compiles the expression and does a dry run against one neutral event of each type:
+`request`, `tool_call`, `tool_result`, `response`, `llm_request`, and
+`llm_response`. If any of the following is true, the server rejects the request
+with HTTP 400 and doesn't store the policy:
+
+- The expression has a syntax error (`compile error in expression`).
+- The expression fails to evaluate on an event type, including an error nested
+  inside the returned map or `state_updates` list. The message names the event
+  type, for example `expression fails to evaluate a request event`.
+- The expression is longer than 16,384 characters.
+- The expression is nested too deeply, or it needs too much work to evaluate,
+  for example because of heavily nested `map`, `filter`, `all`, `exists`, or
+  `reduce` calls. Simplify the expression and try again.
+
+Without this check, an expression that fails on some event type wouldn't make a
+decision for those events. Depending on the phase, it would abstain or fail closed.
+
 Use `cel_policy` whenever your rule can be expressed as a boolean over the event fields. You
 get the same policy lifecycle (ALLOW / ASK / DENY) without writing or deploying any code.
 

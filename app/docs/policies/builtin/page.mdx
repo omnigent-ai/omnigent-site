@@ -147,7 +147,10 @@ against every policy event. The expression must return a map with a `result`
 key (`"DENY"`, `"ASK"`, or `"ALLOW"`) and may add an optional `reason`. A
 non-map return (or a map without a valid `result`) abstains, passing to the
 next policy. Because CEL is non-Turing-complete and side-effect-free, the
-expression itself can't mutate anything.
+expression itself can't mutate anything. The expression must evaluate on every
+event type, so guard type-specific fields with `event.type`. If it doesn't, the
+server rejects the policy when you create it. See
+[Guard type-specific fields](/docs/policies/custom#guard-type-specific-fields).
 
 To let a CEL policy accumulate its own [session state](/docs/policies/overview#why-contextual)
 across turns, the returned map may also include a `state_updates` key. It must

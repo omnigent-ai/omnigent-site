@@ -104,6 +104,10 @@ app integration configured on the server; see
 export DAYTONA_API_KEY=dtn_…
 ```
 
+Optionally, set `DAYTONA_OUTBOUND_PROXY_URL` to route new sandboxes' HTTP(S)
+traffic through a proxy; see
+[Daytona settings](/docs/reference/configuration/cloud-sandbox#daytona).
+
 **Islo:** create an API key with the [Islo CLI](https://docs.islo.dev)
 (`islo login`, then `islo api-key create omnigent --show`) and set it on the
 server. The SDK exchanges the key for short-lived session tokens and refreshes

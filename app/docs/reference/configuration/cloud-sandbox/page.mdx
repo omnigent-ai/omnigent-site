@@ -298,6 +298,22 @@ higher lift that restriction. On the free tier, use a Cloudflare Worker relay
 on the allowlisted `*.workers.dev` domain; the repository includes an example
 under `deploy/daytona/`. Modal has full egress on its entry tier.
 
+To route a sandbox's outbound HTTP(S) traffic through a proxy, set
+`DAYTONA_OUTBOUND_PROXY_URL` in the environment of the process that launches
+the sandbox (the server for managed sandboxes, or the machine running
+`omni sandbox create`). It is an environment variable rather than a config key
+because the URL usually embeds credentials:
+
+```
+export DAYTONA_OUTBOUND_PROXY_URL=https://user:pass@proxy.example.com:28431
+```
+
+Daytona sets `HTTP_PROXY` and `HTTPS_PROXY` inside the sandbox from this value,
+so only processes that honor those variables use the proxy. An empty value is
+treated as unset. The proxy is fixed when the sandbox is created: a resumed
+sandbox keeps the proxy it was created with, so changing the proxy takes effect
+only for newly created (or replacement) sandboxes.
+
 ## Islo
 
 ```yaml

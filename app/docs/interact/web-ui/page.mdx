@@ -1257,19 +1257,26 @@ Paste images, screenshots, diagrams, and mockups directly into the conversation.
 Omnigent sees them alongside your text. Useful for frontend work where describing a layout
 issue in words is slower than screenshotting it.
 
-### Attach archives, Office documents, and databases
+### Attach archives, Office documents, databases, and videos
 
 Besides images, PDFs, and text/code files, the composer accepts ZIP archives
-(`.zip`), Office documents (`.docx`, `.xlsx`, `.pptx`), and SQLite databases
-(`.db`, `.sqlite`, `.sqlite3`). Drop them on the composer or pick them with the
+(`.zip`), Office documents (`.docx`, `.xlsx`, `.pptx`), SQLite databases
+(`.db`, `.sqlite`, `.sqlite3`), and MP4, MOV, and WebM videos (`.mp4`, `.mov`,
+`.webm`). Drop them on the composer or pick them with the
 attach button — the file picker filter includes these extensions. They appear as
 ordinary file cards showing an icon, filename, type, and size; images keep their
 thumbnail and preview.
 
 These formats are classified by filename extension, not by the MIME type the
 browser reports, so a `.docx` that the browser labels as a ZIP still attaches
-correctly. Anything outside the supported set (audio, video, unrecognised
-binaries) is rejected with an inline error.
+correctly, and a screen recording such as `Screen Recording.mov` attaches even
+when the browser reports no type. Anything outside the supported set (audio,
+other video formats such as `.avi`, unrecognised binaries) is rejected with an
+inline error.
+
+Videos are delivered to the agent as files, without decoding, conversion, or
+frame extraction. The agent can inspect them with local tools such as `ffmpeg`;
+Claude Code's `Read` tool cannot read the video directly.
 
 **Harness requirement.** These files need a harness that can open local files:
 Claude Code (`claude-native`) or Codex (`codex-native`), running on an

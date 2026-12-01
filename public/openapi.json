@@ -2568,11 +2568,6 @@
             "title": "Name",
             "type": "string"
           },
-          "notifications": {
-            "default": true,
-            "title": "Notifications",
-            "type": "boolean"
-          },
           "permission_mode": {
             "anyOf": [
               {
@@ -8420,11 +8415,6 @@
             "title": "Scheduled Task Mcp Services",
             "type": "boolean"
           },
-          "scheduled_task_notifications": {
-            "default": true,
-            "title": "Scheduled Task Notifications",
-            "type": "boolean"
-          },
           "scheduled_task_one_time": {
             "default": false,
             "title": "Scheduled Task One Time",
@@ -8517,11 +8507,6 @@
           "session_claude_sdk_clear": {
             "default": false,
             "title": "Session Claude Sdk Clear",
-            "type": "boolean"
-          },
-          "session_create_mute": {
-            "default": true,
-            "title": "Session Create Mute",
             "type": "boolean"
           },
           "session_create_permission_modes": {
@@ -16204,17 +16189,6 @@
               }
             ],
             "title": "Name"
-          },
-          "notifications": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notifications"
           },
           "permission_mode": {
             "anyOf": [
@@ -24138,7 +24112,7 @@
             }
           },
           {
-            "description": "The grantee ID returned by the grant or list response, e.g. `\"alice@example.com\"`. Stores can resolve other spellings via `PermissionStore.validate_grants`.",
+            "description": "The grantee to remove, e.g. `\"alice@example.com\"`, in any spelling `PermissionStore.validate_grants` resolves.",
             "in": "path",
             "name": "target_user_id",
             "required": true,
@@ -27186,7 +27160,7 @@
             }
           },
           {
-            "description": "The grantee ID returned by the grant or list response, or the caller's own ID to leave, e.g. `\"alice@example.com\"`.",
+            "description": "User whose grant to revoke, or the caller's own id to leave, e.g. `\"alice@example.com\"`.",
             "in": "path",
             "name": "target_user_id",
             "required": true,

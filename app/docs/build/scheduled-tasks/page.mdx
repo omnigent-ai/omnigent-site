@@ -66,7 +66,7 @@ rules.
 `sys_scheduled_task_create` takes these fields:
 
 - **`name`** (required) — a human-readable task name, e.g. `nightly triage`.
-- **`prompt`** (required) — the instruction dispatched to the agent on each firing.
+- **`prompt`** (required unless `workflow_id` is set) — the instruction dispatched to the agent on each firing.
 - **`rrule`** (required) — the recurrence rule (see [Recurrence rules](#recurrence-rules)).
 - **`agent_id`** (required) — the agent to run, e.g. `ag_abc123` (from
   `sys_agent_list` or `sys_agent_get`).
@@ -104,6 +104,11 @@ rules.
   project by id. It must be one of your own projects; another user's project is
   rejected as not found. Set `project_name` or `project_id`, not both. Omit
   both to leave fired sessions unfiled.
+
+- **`workflow_id`** (optional) — the saved workflow to run, from
+  `sys_workflow_list`. Omit `prompt` when using it.
+- **`workflow_details`** (optional, only with `workflow_id`) — the specifics
+  for each run. See [Running a saved workflow](#running-a-saved-workflow).
 
 Project filing needs a server that advertises `scheduled_task_projects` in
 `/v1/info`. On an older server, a create or update call that sets
@@ -240,7 +245,7 @@ the hourly minimum.
 untouched. You can update `name`, `prompt`, `rrule`, `timezone`,
 `model_override`, `reasoning_effort`, `permission_mode`, `workspace`,
 `host_id`, `execution_target`, `state`, and the project (`project_name` or
-`project_id`).
+`project_id`), and `workflow_id` / `workflow_details`.
 
 Setting a project moves **future** runs into it; `project_id=null` stops filing
 them into a project. Sessions from earlier runs stay where they are.
@@ -293,6 +298,21 @@ rejected with HTTP 400.
 Cloning needs automations v2. Servers that serve the route report
 `scheduled_task_clone: true` in `GET /v1/info`; on other servers the route
 returns HTTP 400.
+
+## Running a saved workflow
+
+On servers advertising `scheduled_task_workflow_id` in `/v1/info`, pass
+`workflow_id` and optional `workflow_details` to `sys_scheduled_task_create`
+or `POST /v1/scheduled-tasks`. Each run starts a new session with the saved
+workflow's plan, and appears on the workflow's page.
+
+- The workflow must be runnable by you. If it becomes unavailable, the next
+  run fails with `workflow_missing` and the task pauses.
+- Omit `prompt`; it cannot be combined with `workflow_id`. `workflow_details`
+  requires a workflow, and `session_mode` must be `new`.
+- Update run-specific instructions with `workflow_details` (`null` clears
+  them). To switch back to a plain task, send `workflow_id: null` together
+  with a new `prompt`.
 
 ## Where a task runs
 
@@ -487,3 +507,30 @@ find the deleted session at the same time, the first one to save its new
 session wins, and the other continues in that session. For a `managed_sandbox`
 task, the task's sandbox is provisioned again under the same host id if no
 earlier session on it is known.
+
+## Timers
+
+For a shorter or repeating wake-up inside one session, agents have two timer
+tools. They are on for every agent by default, including Claude Code, Codex,
+and Pi sessions. To remove them, set `timers: false` at the top level of the
+agent YAML:
+
+```yaml
+timers: false
+```
+
+| Tool | What it does |
+| --- | --- |
+| `sys_timer_set` | Wake the calling session once after `seconds`, or every `seconds` with `repeat: true`. Returns a `timer_id`. |
+| `sys_timer_cancel` | Cancel a timer by its `timer_id`. |
+
+- **Saved timers.** A timer of 2 minutes or more in a top-level session is
+  saved on the server as a hidden scheduled task, so it survives runner exits,
+  idle shutdowns, and server restarts. This needs the database scheduler and
+  the `session_timers` release feature (`OMNIGENT_FEATURES=session_timers`),
+  which is off by default. A server with saved timers advertises
+  `session_timers` in `/v1/info`.
+- **Runner-only timers.** Every other timer lives only in the session's runner:
+  one under 2 minutes, one in a sub-agent's session or a side chat, and any
+  timer on a server that doesn't save timers. The tool's result then reports
+  `durable: false`. The timer is lost if the runner stops before it fires.

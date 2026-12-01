@@ -273,11 +273,33 @@ sandbox:
   daytona:
     image: docker.io/you/omnigent-host:latest
     env: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
+    cpu: 4
+    memory: 8
+    disk: 20
+    auto_delete_interval: 60
 ```
 
-- `image` defaults to the official Omnigent host image.
-- `env` lists server environment variables copied into each sandbox. A listed
-  variable that is not set fails the launch.
+| Setting                | Default             | Purpose                                                                                                         |
+| ---------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `image`                | official host image | Registry image with Omnigent pre-installed.                                                                     |
+| `env`                  | none                | Server environment variable names copied into each sandbox. A listed variable that is not set fails the launch. |
+| `cpu`                  | `2`                 | vCPUs per sandbox. Positive integer.                                                                            |
+| `memory`               | `4`                 | Memory per sandbox, in GiB. Positive integer.                                                                   |
+| `disk`                 | Daytona's default   | Disk per sandbox, in GiB. Positive integer. Your Daytona account's per-sandbox limit still applies.             |
+| `auto_delete_interval` | never               | Minutes a **stopped** sandbox is kept before Daytona deletes it. `0` deletes on stop. Non-negative integer.     |
+
+Any other key under `sandbox.daytona`, or a value of the wrong type or range,
+stops server startup. A misspelled key fails instead of quietly keeping the
+default size.
+
+`auto_delete_interval` counts only from when a sandbox stops. It does not stop
+a running sandbox, and it does not clean up after a failed delete request. With
+`sandbox.stop_on_archive: true`, archived sandboxes can also expire. Resuming a
+session whose sandbox was auto-deleted creates a fresh workspace, so
+uncommitted changes are lost.
+
+Sizing and `auto_delete_interval` apply only to newly created sandboxes. A
+resumed sandbox keeps the settings it was created with.
 
 Daytona has no platform lifetime cap. Omnigent disables Daytona's 15-minute
 idle auto-stop when it provisions a sandbox, so a host survives gaps between
@@ -297,6 +319,22 @@ Daytona Tier 1 and 2 organizations restrict outbound traffic to a
 higher lift that restriction. On the free tier, use a Cloudflare Worker relay
 on the allowlisted `*.workers.dev` domain; the repository includes an example
 under `deploy/daytona/`. Modal has full egress on its entry tier.
+
+To route a sandbox's outbound HTTP(S) traffic through a proxy, set
+`DAYTONA_OUTBOUND_PROXY_URL` in the environment of the process that launches
+the sandbox (the server for managed sandboxes, or the machine running
+`omni sandbox create`). It is an environment variable rather than a config key
+because the URL usually embeds credentials:
+
+```
+export DAYTONA_OUTBOUND_PROXY_URL=https://user:pass@proxy.example.com:28431
+```
+
+Daytona sets `HTTP_PROXY` and `HTTPS_PROXY` inside the sandbox from this value,
+so only processes that honor those variables use the proxy. An empty value is
+treated as unset. The proxy is fixed when the sandbox is created: a resumed
+sandbox keeps the proxy it was created with, so changing the proxy takes effect
+only for newly created (or replacement) sandboxes.
 
 ## Islo
 

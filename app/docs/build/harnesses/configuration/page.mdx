@@ -857,6 +857,19 @@ and a malformed selector — a missing value, a repeated `--profile`, or an
 invalid profile name — is reported by launch-arg validation when the session
 starts rather than during routing.
 
+## Claude Code and Codex memory
+
+When Omnigent memory is available and the memory tool group is enabled,
+Omnigent turns off native Claude Code / Codex memory to keep one set of notes.
+Claude Code uses `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` (an existing environment
+value is preserved); Codex uses `features.memories=false`. Existing notes
+stay on disk. If the server cannot confirm memory is available, the harness
+keeps its own memory.
+
+Set `tool_groups.memory: false` in agent YAML to keep native memory instead.
+You can ask the agent to import existing notes with the bundled `import-memory`
+skill; it asks before saving them and leaves the original files intact.
+
 ## Pi
 
 The native Pi harness (`pi`, alias `pi-native`) runs the Pi CLI against the
@@ -1204,6 +1217,40 @@ The `omni claude --command` flag is likewise deprecated (set
 removed in a future release. No other native command has a `--command` flag.
 
 </div>
+
+## Limit inherited MCP servers
+
+By default, launched Claude Code and Codex sessions inherit their CLI's
+file-configured MCP servers. Restrict them in user-level
+`~/.omnigent/config.yaml`:
+
+```yaml
+mcp:
+  inherit: false
+  allow: [github]
+harness:
+  codex-native:
+    mcp:
+      inherit: true # optional per-harness override
+```
+
+`inherit` defaults to `true`. With `false`, only `omnigent` and the server names
+in `allow` are kept; omitting `allow` keeps only Omnigent's tools. Per-harness
+`mcp` fields override the top-level fields for `claude-native`, `claude-sdk`
+(or `claude`), `codex-native`, and `codex`. Project config cannot change these
+settings. They apply to new sessions and cold resumes without editing the
+CLI's own files.
+
+Strict launches stop if config layers cannot be inspected or managed settings
+would bypass the allowlist; the error names what to fix. Malformed `inherit`
+or `allow` values are ignored with a warning. An unreadable Omnigent config
+falls back to inheriting all servers.
+
+**Limits:** Claude plugin MCP servers are blocked; Codex plugin MCP servers
+are not discovered or disabled. Remote, MDM, and Windows-registry managed
+policies are not inspected. Arbitrary launcher scripts can discard injected
+settings; use the CLI directly or a supported `env` wrapper when relying on
+this restriction.
 
 To add a runtime that Omnigent does not include, see
 [Community Harnesses](/docs/build/harnesses/community).

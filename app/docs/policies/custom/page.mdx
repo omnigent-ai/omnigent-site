@@ -85,6 +85,23 @@ policies:
 State persists across the whole session. A companion policy can read
 `event.session_state.tool_count` to gate on the accumulated total.
 
+<span id="guard-type-specific-fields" />
+
+### Guard type-specific fields
+
+A CEL expression must evaluate on every event type. Guard fields that exist
+only on a particular type:
+
+```yaml
+expression: "event.type == 'tool_call' && event.data.name == 'sys_os_shell' ? {'result': 'DENY'} : null"
+```
+
+Use `has()` for optional session-state keys. When a policy is created through
+the server API, syntax errors or failures on neutral sample events are rejected
+with HTTP 400. Expressions are limited to 16,384 characters and bounded nesting
+and evaluation work. Validation is not a proof for every possible input; keep
+optional-field checks in the expression.
+
 Use `cel_policy` whenever your rule can be expressed as a boolean over the event fields. You
 get the same policy lifecycle (ALLOW / ASK / DENY) without writing or deploying any code.
 

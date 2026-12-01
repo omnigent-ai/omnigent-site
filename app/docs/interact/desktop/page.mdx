@@ -132,9 +132,9 @@ window stay in the same pane.
 
 `localhost` and its subdomains always name the desktop machine, but the page
 still receives the subdomain in its `Host` header, so dev servers and reverse
-proxies that route on the hostname work as expected. Sessions on remote or
-unknown hosts can only open public pages; use a public preview URL or your
-regular browser for those.
+proxies that route on the hostname work as expected. Remote sessions need
+[explicit host trust](#previews-from-trusted-remote-hosts) to open localhost
+pages; otherwise use a public preview URL or your regular browser.
 
 A few limits apply to `*.localhost`:
 
@@ -148,6 +148,39 @@ A few limits apply to `*.localhost`:
 Other loopback addresses, private networks, link-local and metadata addresses,
 and `0.0.0.0` remain blocked. Normal TLS, CORS, authentication, and
 [local network permission](#local-network-permission) rules still apply.
+
+### Previews from trusted remote hosts
+
+A trusted host's sessions and agents can open and interact with this computer's
+permitted localhost pages across ports. Only trust hosts you recognize.
+Forward the remote application's port first; Omnigent does not set up or verify
+forwarding. For an SSH host, for example:
+
+```bash
+ssh -N -L 127.0.0.1:5173:127.0.0.1:5173 user@host.example.com
+```
+
+SSH-host consent on macOS/Linux lasts for the current app run. Persistent
+grants are scoped to one server URL and host ID and can be reviewed or revoked
+in **Settings → General → Trusted remote hosts**. Revocation blocks future
+requests and ends access to an open page on the next agent operation.
+
+Persistent grants live in the desktop app's `settings.json`:
+
+```json
+{
+  "trusted_remote_hosts": [
+    { "server_url": "https://server.example.com", "host_id": "abc123" }
+  ]
+}
+```
+
+Locations: `~/Library/Application Support/Omnigent/settings.json` on macOS,
+`~/.config/Omnigent/settings.json` on Linux, and
+`%APPDATA%/Omnigent/settings.json` on Windows (`Omnigent Dev` for dev builds).
+Manual edits take effect when you retry, without restarting. Use the resolved
+server URL after sign-in; the desktop and server web app must both support
+these grants. The localhost and blocked-address limits above still apply.
 
 ### Annotate and Draw
 

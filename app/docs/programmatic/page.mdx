@@ -143,8 +143,21 @@ Common options:
 </div>
 
 These examples use an agent YAML or directory through `omni run`; native
-terminal harnesses have their own CLI behavior. To run tools on another
-machine or in a cloud sandbox, use the Python SDK's or REST API's host options.
+terminal harnesses have their own CLI behavior.
+
+**Start a session and exit.** Use `omni session create` to queue work without
+waiting for the agent's reply:
+
+```bash
+omni session create --agent claude --title "Fix flaky test" -m "Fix tests/test_example.py"
+```
+
+It runs as your signed-in user, using this machine's host and current directory
+by default. The command prints the session ID to stdout and exits. With
+`--json`, it returns `session_id`, `url`, and `message_queued`. If creation
+succeeds but the first message is refused, it still prints the ID and exits
+non-zero, with `message_queued: false`, so scripts can clean up.
+Use `omni session create --help` for host, workspace, model, and input options.
 
   </div>
   <div>

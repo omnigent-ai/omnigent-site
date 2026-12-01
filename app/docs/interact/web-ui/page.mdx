@@ -1129,6 +1129,10 @@ the host's active `gh` account, or the account saved for that repository (in
 a sandbox, the sandbox's GitHub identity).
 GitLab merge requests and Azure DevOps pull requests stay read-only.
 
+Server admins can make specific code hosts read-only with
+[`read_only_code_hosts`](/docs/reference/configuration#read-only-code-hosts).
+Pull requests still load, but server-side changes are refused.
+
 ### Tracked pull requests
 
 Omnigent discovers a session's pull requests automatically by observing the
@@ -1431,11 +1435,11 @@ MP4 videos are delivered as files, without decoding or frame extraction. The
 agent can inspect them with local tools such as `ffmpeg`; Claude Code's `Read`
 tool cannot read the video directly.
 
-**Harness requirement.** These files need a harness that can open local files:
-Claude Code (`claude-native`) or Codex (`codex-native`), running on an
-up-to-date host/runner. On other harnesses the upload is rejected; the server
-suggests attaching images, PDF, or text/code files instead, or switching to
-Claude Code or Codex. MP4 videos additionally need a host and runner new enough
+**Harness requirement.** These files require an updated host/runner and a native
+Claude Code, Codex, Pi, Cursor, Kiro, Goose, Antigravity, Qwen Code, Kimi,
+Hermes, or Devin agent. OpenCode and API/SDK harnesses do not support them;
+use images, PDFs, or text/code instead. Forking sessions containing these
+files requires Claude Code or Codex. MP4 videos additionally need a host and runner new enough
 to deliver formats beyond the original archive, Office, and database
 extensions; older builds refuse them with an update message.
 

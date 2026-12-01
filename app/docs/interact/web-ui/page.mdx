@@ -1681,6 +1681,29 @@ session under **Starts from**, and the prompt becomes optional **Additional
 instructions**. Each run starts from a copy of the session's history as of when
 you save. See [Starting each run from a session](/docs/build/scheduled-tasks#starting-each-run-from-a-session).
 
+On a server with the `gadgets` release feature on (it's off by default; see
+[Release features](/docs/deploy/overview#release-features)), a gadget's **⋯**
+menu also offers **Create automation** to viewers who can edit the gadget. It
+opens the **New automation** dialog over the gadget, filled in from the
+automation the gadget's published revision suggests. If the revision suggests
+none, the dialog starts as a generic refresh named `Refresh <gadget name>`.
+Omnigent adds the gadget's name and ID to the prompt. Nothing is saved until you
+review the automation and click **Create**. The built-in **Data story** template
+suggests a weekly refresh on Monday, and **Where was I** suggests a daily rescan.
+When a gadget's own button asks to make an automation, the same dialog opens
+over the gadget.
+
+A gadget declares its suggested automation in the optional `automation` field of
+a revision (`sys_gadget_revision_create`):
+
+- **`name`** (required) — at most 200 characters.
+- **`prompt`** (required) — at most 4,000 characters. Write it for the agent
+  that runs it; Omnigent adds the gadget's name and ID.
+- **`schedule`** (optional) — an RRULE such as
+  `FREQ=WEEKLY;BYDAY=MO;BYHOUR=8;BYMINUTE=0`. It's checked against the
+  [recurrence rules](/docs/build/scheduled-tasks#recurrence-rules) when the
+  revision is uploaded, and an invalid schedule rejects the upload.
+
 ### Starting from a template
 
 The gallery offers **Jira tickets**, **Slack messages**, and **GitHub issues**

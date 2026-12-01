@@ -110,12 +110,12 @@ issues in. It is opt-in and uses the normal ALLOW, DENY, and ASK approval flow.
 Project paths can include nested groups (`team/subgroup/project`) and match
 case-insensitively.
 
-| Automatically classified command | Scope                                                         |
-| -------------------------------- | ------------------------------------------------------------- |
-| `glab issue list`, `view`        | Read issue lists and individual issues                        |
-| `glab mr list`, `view`, `diff`   | Read merge requests and their changes                         |
-| `glab issue create`              | Create an issue with explicit `--title` and `--description`   |
-| `glab issue note`                | Comment on a numeric issue ID with an explicit `--message`    |
+| Automatically classified command | Scope                                                       |
+| -------------------------------- | ----------------------------------------------------------- |
+| `glab issue list`, `view`        | Read issue lists and individual issues                      |
+| `glab mr list`, `view`, `diff`   | Read merge requests and their changes                       |
+| `glab issue create`              | Create an issue with explicit `--title` and `--description` |
+| `glab issue note`                | Comment on a numeric issue ID with an explicit `--message`  |
 
 The aliases `ls`, `show`, `new`, and `comment` get the same checks. A command
 is only decided automatically when `--repo` / `-R` names a full HTTPS project
@@ -140,14 +140,14 @@ comments, issue labels, and confidentiality are supported; other options ASK.
 - Attaching this policy alongside another forge's policy also makes Git
   remote operations ASK.
 
-| Parameter     | Type     | Default                               | Description                                                 |
-| ------------- | -------- | ------------------------------------- | ----------------------------------------------------------- |
-| `hosts`       | string[] | `["gitlab.com"]`                      | Trusted GitLab HTTPS authorities, including explicit ports  |
-| `read_all`    | boolean  | `true`                                | Allow supported reads across projects on configured hosts   |
-| `read_repos`  | string[] | `[]`                                  | Readable projects when `read_all` is `false`                |
-| `write_repos` | string[] | `[]`                                  | Projects that allow issue creation and issue comments       |
-| `shell_tools` | string[] | every harness shell tool              | Tools whose `command` argument is inspected                 |
-| `deny_reason` | string   | `GitLab operation blocked by policy.` | Prefix for DENY explanations                                |
+| Parameter     | Type     | Default                               | Description                                                |
+| ------------- | -------- | ------------------------------------- | ---------------------------------------------------------- |
+| `hosts`       | string[] | `["gitlab.com"]`                      | Trusted GitLab HTTPS authorities, including explicit ports |
+| `read_all`    | boolean  | `true`                                | Allow supported reads across projects on configured hosts  |
+| `read_repos`  | string[] | `[]`                                  | Readable projects when `read_all` is `false`               |
+| `write_repos` | string[] | `[]`                                  | Projects that allow issue creation and issue comments      |
+| `shell_tools` | string[] | every harness shell tool              | Tools whose `command` argument is inspected                |
+| `deny_reason` | string   | `GitLab operation blocked by policy.` | Prefix for DENY explanations                               |
 
 ```yaml
 # Omnigent config (policies block)

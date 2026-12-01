@@ -61,6 +61,30 @@ Long conversations are exported in full — the UI pages through the whole
 history before saving. If the export can't be built, an **Export failed** toast
 appears and nothing is downloaded.
 
+### Wait for background work before notifying
+
+By default, a session notifies you and shows an unread dot as soon as a turn
+ends, even if background work it started is still running. To hold those cues
+until that work is done, open **Settings → General → Notifications** and switch
+on **Wait for background work before notifying**. It's off by default and saved
+per browser.
+
+While it's on, a turn that ends with background work still running (shown by the
+grey terminal icon on the session's row: a background shell, agent, or MCP task,
+or a Codex goal) raises no notification and adds nothing to the app badge. The
+row shows that icon in place of the unread dot. When the work ends, the unread
+dot appears and, after the usual 10-second settle, you get one notification.
+
+- **Dropped, not delayed:** the held notification is discarded if the session
+  resumes, its runner goes offline, you mute or archive it, or you read it.
+- **Mark all as read** skips a held session, as it skips a running one.
+- **Sub-agents and async waits** already show the parent session as running, so
+  the parent never notifies early.
+- **Not held:** approvals, questions, failed turns, and **Mark as unread**
+  notify or show as before.
+
+Turning the setting off releases any held notifications.
+
 ### Hide unconfigured harnesses
 
 By default the new-chat picker lists every harness and badges the ones that

@@ -287,6 +287,32 @@ operators should choose provider lifetime, idle, and cleanup settings that fit
 their automation frequency and resource budget; enabling managed sandboxes
 alone does not guarantee a short shutdown time.
 
+## Muting an automation's sessions
+
+An automation's runs notify you by default. To keep a noisy automation quiet,
+turn off **Notifications** under **Advanced** in the
+[web UI](/docs/interact/web-ui#scheduled-tasks), or set `notifications` to
+`false` on the task through the `/v1/scheduled-tasks` REST API (`true`, the
+default, leaves its sessions unmuted). Servers that accept the field report
+`scheduled_task_notifications: true` in `GET /v1/info`; older servers reject it.
+
+With notifications off:
+
+- **Sessions start muted for the task's owner.** That covers the session each
+  run starts and each session a run launches on its own, such as a Slack
+  trigger's per-match worker session. Child sessions shown inside their parent
+  don't notify separately.
+- **Shared viewers are unaffected.** People the session is shared with keep
+  their own mute choice.
+- **Continued sessions keep their mute.** A run that continues an existing
+  session doesn't change that session's mute.
+
+Changing `notifications` with `PATCH /v1/scheduled-tasks/{scheduled_task_id}` applies to
+sessions started afterward; existing sessions keep their own mute. When you
+change the switch and save in the web UI dialog, the dialog also mutes or
+unmutes the session the automation continues (for example, a trigger's polling
+session), the same as **Mute** and **Unmute** in that session's menu.
+
 ## Starting each run from a session
 
 Instead of a prompt alone, an automation can start every run from a copy of an

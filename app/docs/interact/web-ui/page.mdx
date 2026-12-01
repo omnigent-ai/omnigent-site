@@ -1671,6 +1671,15 @@ dialog opens with **Instructions** focused. The fields appear in this order:
     agent's configuration. For a new automation, Permission mode starts at `auto`
     for Claude Code and at `approve-for-me` for Codex. Other harnesses start at
     Default. See [Per-harness settings](#per-harness-settings).
+  - **Notifications** — a switch, on by default. Turn it off to mute the
+    sessions this automation starts: you get no notifications or unread badges
+    for them, though approval requests still show. The muted sessions appear
+    dimmed in the sidebar and offer **Unmute** in their menu. A change applies
+    to sessions started afterward and to the session the automation continues
+    (such as a trigger's polling session); other existing sessions keep their
+    own setting. The switch appears only when the server advertises
+    `scheduled_task_notifications` in `/v1/info`. See
+    [Muting an automation's sessions](/docs/build/scheduled-tasks#muting-an-automations-sessions).
 
 Click **Create** (or **Save changes** when you edit) to save the automation.
 Escape closes the open agent, project, or folder menu.

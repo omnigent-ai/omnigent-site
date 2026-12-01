@@ -1,0 +1,65 @@
+{/* Auto-generated from the GitHub Release for v0.24.0. Edit the GitHub Release, not this file. */}
+
+# v0.24.0
+
+_Released 2026-12-01_ · 3 min read · Omnigent maintainers
+
+Omnigent 0.24.0 is a major release focused on letting agents work on their own while you stay in control, from saved workflows that run on a schedule to fine-grained limits on what an agent can do in your GitLab projects. Saved workflows can now be scheduled and shared, and every agent can set durable timers. You can also start sessions straight from a script, find any setting or shortcut from the ⌘K menu, and point the agent at a spot on a web page by annotating it in the desktop Browser pane.
+
+## 1. Scheduled and Shared Workflows
+
+![TODO: add a demo screenshot or GIF for "Scheduled and Shared Workflows"](TODO)
+
+Once a workflow works, you shouldn't have to keep starting it by hand. Saved workflows now run on schedules, and you can share them with people who can view and run them, so a useful routine stops being one person's private setup. You can write schedules as RRULE text, and runs that start new sandbox sessions can fire as often as every 10 minutes.
+
+Checking what a scheduled run did is easier too. Run history sums up the PRs each run opened or worked on, so you don't need to open every session to see what changed. When someone replies in a Slack thread, the reply goes back to the session that handled that thread, so the conversation stays in one place.
+
+_Learn more in the [Recurrence rules](/docs/build/scheduled-tasks#recurrence-rules)._
+
+## 2. Settings and Shortcut Search in the ⌘K Menu
+
+![TODO: add a demo screenshot or GIF for "Settings and Shortcut Search in the ⌘K Menu"](TODO)
+
+You no longer need to remember where a setting lives or which keys trigger an action. Open the ⌘K menu and you can now search settings and keyboard shortcuts as well. Type a setting's name, the action you want or a key combination, and the menu shows you the match.
+
+_Learn more in the [Keyboard shortcuts](/docs/interact/web-ui#keyboard-shortcuts)._
+
+## 3. Durable `sys_timer_set` Timers and `omnigent session create`
+
+![TODO: add a demo screenshot or GIF for "Durable sys_timer_set Timers and omnigent session create"](TODO)
+
+Agents often need to check back on something later, like a build or a review. Every agent can now set durable timers with `sys_timer_set`, so it can schedule its own follow-ups without you having to remind it.
+
+Starting agent work from your own tooling is simpler as well. `omnigent session create` starts a session from a script, and scripted sessions are now on by default. When an agent starts sub-agents, they begin in the parent's permission mode, so the whole tree follows the rules you set for the top-level session.
+
+_Learn more in the [Start a session](/docs/programmatic#start-a-session)._
+
+## 4. GitLab Project Access Policies
+
+![TODO: add a demo screenshot or GIF for "GitLab Project Access Policies"](TODO)
+
+Giving an agent access to GitLab shouldn't mean giving it access to everything. GitLab Project Access policies let you choose which projects an agent may read, comment on, push to, open merge requests in or call through scoped API requests. Any operation the policies don't model needs approval first, so the agent has to ask before doing anything outside the rules you set.
+
+## 5. Session Windows and Browser Pane Annotations
+
+![TODO: add a demo screenshot or GIF for "Session Windows and Browser Pane Annotations"](TODO)
+
+You can now open a session in its own window, which lets you keep several pieces of work side by side.
+
+In the desktop Browser pane, you can show the agent exactly what you mean instead of describing it. Use Annotate to point at an element, or Draw to mark up the page. Then send it to the agent with a screenshot attached, so it knows exactly what you're looking at.
+
+_Learn more in the [Embedded browser](/docs/interact/desktop#embedded-browser)._
+
+Full Changelog: https://github.com/omnigent-ai/omnigent/blob/main/CHANGELOG.md
+
+## What's Next
+
+Install or upgrade Omnigent:
+
+```bash
+curl -fsSL https://omnigent.ai/install.sh | sh
+```
+
+- Star the project and file issues on [GitHub](https://github.com/omnigent-ai/omnigent).
+- Join the conversation on our [Discord](https://discord.gg/omnigent).
+- Browse the [docs](https://omnigent.ai/docs) to go deeper.

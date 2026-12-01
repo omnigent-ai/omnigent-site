@@ -1,0 +1,55 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Save a multi-agent workflow once, share it with your team, and run it on a schedule",
+  "Share a saved workflow so teammates can view, run, and copy it, then attach it to an automation so every scheduled run starts as a real run of its steps.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/share-and-schedule-saved-workflows",
+  },
+);
+
+export const meta = {
+  title:
+    "Save a multi-agent workflow once, share it with your team, and run it on a schedule",
+  date: "2026-12-01",
+  category: "Orchestration",
+  author: "omnigent",
+  heroArt: "",
+};
+
+<BlogPostHeader slug="share-and-schedule-saved-workflows" />
+
+If you have worked out a multi-step workflow that gets a job done, such as
+triaging flaky tests or getting a stack of PRs ready to merge, you can now hand
+it to your teammates and let it run on its own schedule. You build it once, and
+your team gets to run the same steps every time.
+
+Until now a saved workflow belonged only to the person who saved it, and running
+it on a schedule meant a prompt that only loaded the workflow once the session
+started. Now you can share a workflow with people or groups, and they can view
+it, run it, and copy it to make their own version. You stay the owner, so only
+you can change, reshare, or delete it, and each person's runs stay private to
+the session that ran them. When you attach a workflow to an automation, every
+firing starts as a real run of the workflow's steps. It shows up on the
+workflow's page right away, titled with the workflow's name and marked with the
+automation that started it.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: open a saved workflow's page, click Share workflow and add a teammate, then pick that workflow in New automation's Workflow (optional) field on a weekday 9am schedule and show a fired run appearing in the workflow's runs list. */}
+
+To save one, open the **⋯** menu next to the plan's name in a session's Tasks
+tab and choose **Save as workflow…**. Open the workflow's page and click
+**Share workflow** to add people. Anything shared with you appears under
+**Shared with you** on the Workflows page. To put it on a schedule, create a new
+automation and pick the workflow in its **Workflow (optional)** field. Each run
+gets its own fresh session and follows the steps as saved, with no plan review
+waiting on you. Schedules can fire as often as every 10 minutes, including
+automations that start a new sandbox session for each run. A running workflow
+also keeps a progress timer, so it picks back up if its turn ends early or its
+runner restarts. If the workflow is later deleted or unshared, the automation
+pauses itself instead of running without it. See
+[Scheduled tasks](/docs/build/scheduled-tasks) for how automations work.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

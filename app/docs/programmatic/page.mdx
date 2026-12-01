@@ -168,21 +168,21 @@ SESSION_ID=$(omni session create --agent claude --permission-mode auto --message
 
 <div style={{ overflowX: "auto" }}>
 
-| Option                                     | When to use it                                                                                                                                                           |
-| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `--agent "<name>"`                         | Run a native agent, named as `omni <agent>` names it, such as `claude` or `codex`.                                                                                       |
-| `--agent-id "<agent_id>"`                  | Run a registered agent by ID instead. Pass either `--agent` or `--agent-id`, not both.                                                                                   |
-| `-m "<text>"` / `--message "<text>"`       | Queue the first message. Optional; without it, the session is created with no message.                                                                                  |
-| `--message-file <file>`                    | Read the first message from a file, or from stdin with `-`. Can't be combined with `--message`.                                                                          |
-| `--title "<title>"`                        | Set the session title.                                                                                                                                                   |
-| `--project-id "<project_id>"`              | File the session in a project. The project's saved agent and workspace apply unless you pass `--agent`/`--agent-id` or `--workspace`, so `--agent` is optional here.     |
-| `--workspace "<dir>"`                      | Set the directory the session works in. Defaults to the project's saved workspace, otherwise the current directory.                                                      |
-| `--host-id "<host_id>"`                    | Run on another connected host you own instead of this machine. Requires `--workspace` with an absolute path on that host, and a server from `--server` or your config.  |
-| `--model "<model>"`                        | Set the session's model, such as `claude-sonnet-4-6`.                                                                                                                    |
-| `--reasoning-effort "<effort>"`            | Set the reasoning effort, such as `high`.                                                                                                                                |
-| `--permission-mode "<mode>"`               | Set the permission mode in the agent's own terms, such as `auto` for Claude. Modes that skip approval are refused.                                                       |
-| `--server "<server-url>"`                  | Create the session on this server. Defaults to the configured server, or a local one.                                                                                    |
-| `--json`                                   | Print `session_id`, the session `url`, and `message_queued` as JSON instead of the bare ID.                                                                              |
+| Option                               | When to use it                                                                                                                                                         |
+| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--agent "<name>"`                   | Run a native agent, named as `omni <agent>` names it, such as `claude` or `codex`.                                                                                     |
+| `--agent-id "<agent_id>"`            | Run a registered agent by ID instead. Pass either `--agent` or `--agent-id`, not both.                                                                                 |
+| `-m "<text>"` / `--message "<text>"` | Queue the first message. Optional; without it, the session is created with no message.                                                                                 |
+| `--message-file <file>`              | Read the first message from a file, or from stdin with `-`. Can't be combined with `--message`.                                                                        |
+| `--title "<title>"`                  | Set the session title.                                                                                                                                                 |
+| `--project-id "<project_id>"`        | File the session in a project. The project's saved agent and workspace apply unless you pass `--agent`/`--agent-id` or `--workspace`, so `--agent` is optional here.   |
+| `--workspace "<dir>"`                | Set the directory the session works in. Defaults to the project's saved workspace, otherwise the current directory.                                                    |
+| `--host-id "<host_id>"`              | Run on another connected host you own instead of this machine. Requires `--workspace` with an absolute path on that host, and a server from `--server` or your config. |
+| `--model "<model>"`                  | Set the session's model, such as `claude-sonnet-4-6`.                                                                                                                  |
+| `--reasoning-effort "<effort>"`      | Set the reasoning effort, such as `high`.                                                                                                                              |
+| `--permission-mode "<mode>"`         | Set the permission mode in the agent's own terms, such as `auto` for Claude. Modes that skip approval are refused.                                                     |
+| `--server "<server-url>"`            | Create the session on this server. Defaults to the configured server, or a local one.                                                                                  |
+| `--json`                             | Print `session_id`, the session `url`, and `message_queued` as JSON instead of the bare ID.                                                                            |
 
 </div>
 

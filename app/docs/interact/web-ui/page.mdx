@@ -1789,11 +1789,10 @@ dialog opens with **Instructions** focused. The fields appear in this order:
   hour**, **Every day**, **Every weekday**, **Every week**, or **Custom
   schedule**.
   - **Interval** — the number of minutes between runs.
-    The shortest interval depends on the server, the **Run on** target, and the
-    session mode. On servers that support sub-hour schedules, a connected host
-    (in either session mode) or a sandbox that continues one session can run
-    every 10 minutes. A sandbox that starts a new session on each run needs at
-    least 60 minutes. A shorter value blocks saving.
+    On Omnigent 0.24 and later, the shortest interval is 10 minutes for every
+    **Run on** target and session mode. On older servers, the picker keeps a
+    60-minute minimum wherever the server doesn't advertise the shorter one. A
+    shorter value blocks saving.
   - **Every hour** — the minute of the hour that each run starts at.
   - **Every day**, **Every weekday**, and **Every week** — a time of day and the
     timezone the schedule is evaluated in.

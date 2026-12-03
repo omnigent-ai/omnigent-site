@@ -208,36 +208,33 @@ There, set the end under **Ends** instead of with `COUNT` or `UNTIL`. See
 
 Rules are validated when you create or update a task. A rule is rejected (HTTP
 400) if it has bad syntax, never fires, fires only once, or fires more often
-than the minimum interval. **A task must fire at least twice**, and the minimum
-gap between consecutive fires depends on where the task runs and its session
-mode:
+than the minimum interval. **A recurring rule must fire at least twice**, and
+consecutive fires must be at least **10 minutes** apart on every execution target
+and session mode, including a `managed_sandbox` task that starts a fresh sandbox
+session each run. Servers started with the `one_time_automations` feature (off
+by default) also accept a one-time rule with an explicit `COUNT=1`; a rule that
+fires once only because of `UNTIL` is still rejected.
 
-| Execution target | Session mode | Minimum interval |
-| --- | --- | --- |
-| `connected_host` | either (`new` or `continue`) | 10 minutes |
-| `managed_sandbox` | `continue` (keep using the existing session) | 10 minutes |
-| `managed_sandbox` | `new` (fresh sandbox session each run) | 1 hour |
-
-Use `FREQ=MINUTELY;INTERVAL=10` for a ten-minute schedule. The shorter minimum
-is allowed because connected hosts and continued sessions don't provision a new
-sandbox on every fire.
+Use `FREQ=MINUTELY;INTERVAL=10` for a ten-minute schedule.
 
 The validator checks consecutive occurrences from a fixed UTC anchor, sampling
 until it reaches an occurrence at least 25 hours after the first or has sampled
 2,000 occurrences. Irregular recurrence sets can contain shorter gaps later, so
 passing validation does not guarantee the minimum for every future firing.
 
-An update that changes `rrule`, `execution_target`, or the session mode
-revalidates the schedule against the resulting combination. For example,
-switching a ten-minute sandbox task from `continue` to `new` is rejected until
-the interval is at least an hour. If another change to the task's schedule,
-session mode, or execution target lands while your update is being validated,
-the update fails with HTTP 409 and nothing is applied. Reload the task and try
-again.
+An update that sets `rrule` validates the new rule the same way. Changing only
+`execution_target` or the session mode does not revalidate the schedule,
+because the minimum no longer depends on them. If the task's schedule, session
+mode, execution target, agent, or MCP services change after the server reads
+the task for your update, the update fails with HTTP 409 and nothing is
+applied. Reload the task and try again.
 
-Servers that accept sub-hour schedules report `scheduled_task_subhour: true` in
-`GET /v1/info`. Clients connected to an older server that omits the field keep
-the hourly minimum.
+The web UI's **Interval** picker takes its minimum from `GET /v1/info`. If
+`scheduled_task_subhour` is absent or false, the picker requires 60 minutes for
+every task. If it is true but `scheduled_task_subhour_new_sandbox` is absent or
+false, the 60-minute minimum applies only to sandbox tasks that start a new
+session each run. Rules typed as RRULE text or sent by agent tools or the API
+are checked only by the server. Saved schedules are not rewritten.
 
 ## Pausing, updating, and deleting
 

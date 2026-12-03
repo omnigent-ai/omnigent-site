@@ -772,6 +772,68 @@ see [Release features](/docs/deploy/overview#release-features)).
 Once enabled, a **Canvas** entry appears in the sidebar navigation and the page
 is served at `/canvas`.
 
+## Spaces
+
+Spaces are agent-built web apps that sit beside your sessions. Spaces are
+**off by default**. An operator turns them on by including `spaces` in the
+server's release features (`OMNIGENT_FEATURES=spaces`; see
+[Release features](/docs/deploy/overview#release-features)). Once they're on,
+a session's side panel shows its linked spaces as tabs, and **New → Space**
+adds one.
+
+Start a new space from the **Spaces** page's **New** button (also at
+`/space/new`). You can describe the space and press **Build**, or open a
+template's **Preview** and press **Use template**. The templates are
+**Where was I?**, **Data story**, **Hill climber**, **Bug burndown**,
+**KPI keeper**, and **Blank**. Blank is created in one click.
+
+### KPI keeper
+
+KPI keeper watches one SLO or KPI on a schedule. It ties each change in the
+metric to deploys, feature-flag changes, or traffic shifts, and investigates
+the changes you pick. Each space watches one KPI.
+
+1. **Pick a KPI.** Choose one of the KPIs suggested from your recent sessions
+   (**Watch this**), or name your own. For example, "Watch checkout
+   availability against its 99.9% objective". **See an example watch** opens
+   made-up data, and **Back to picking a KPI** returns from it.
+2. **Workability check.** Before doing any work, the space session checks
+   that it can read the metric, and that it can read deploy, feature-flag, and
+   traffic history. If the KPI isn't workable, it explains why and what would
+   unblock it. You can add context and press **Check again**.
+3. **Review the plan.** The plan sets the cadence (daily by default), the
+   objective and its normal band, the detection rule, and the correlation
+   window that's searched for candidate causes. Send feedback to revise the
+   plan, or press **Go** to start the watch. Before you start,
+   **Pick a different KPI** → **Discard** removes the KPI and its plan. If you
+   picked a suggestion, it goes back to the picker marked **Saved**.
+4. **Follow the watch.** Each pass appends a reading to the chart. The
+   **Table**/**Chart** switch shows the passes as a list instead. Press
+   **Measure now** to run a pass before the next one is due. A pass that
+   can't read the metric records the failure and doesn't estimate a value.
+
+Each detected change gets a card with its size and its candidate causes. A
+cause can be a deploy, a flag change, traffic, or something else, and each comes
+with short evidence. To triage a change:
+
+- **Investigate** opens a read-only investigation session. Its
+  **Open investigation** link takes you there.
+- **Ignore** or **Dismiss** closes the change. **Dismiss** asks you to
+  confirm, because it withdraws the change's open questions and approvals.
+  The tasks of a triaged change leave **Waiting on you** and can't be answered.
+
+Triage questions, approvals, and blocked tasks wait for you in
+**Waiting on you**. An investigation can open a fix pull request without
+asking first. Merging, deploying, rolling back, changing a feature flag, and
+any change to shared, staging, or production systems always need your
+explicit approval.
+
+**Pause** stops after the current pass, and **Resume** continues. **Stop**
+asks you to confirm, then wraps up the watch, and **Watch again** continues a
+stopped watch. A copy of a running KPI keeper space doesn't take over the
+original's watch. Instead, the copy's watch is paused, and **Resume** runs it
+from the copy.
+
 ## Install as an app
 
 The web UI is an installable [Progressive Web App (PWA)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps).

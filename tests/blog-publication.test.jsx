@@ -210,6 +210,7 @@ test("author title and profile links show in the byline and JSON-LD", () => {
     ["GitHub", profile.links.github],
     ["LinkedIn", profile.links.linkedin],
     ["X", profile.links.x],
+    ["Bluesky", profile.links.bluesky],
   ]) {
     expect(html).toContain(`href="${href}" aria-label="Yuan Tang on ${label}"`);
   }

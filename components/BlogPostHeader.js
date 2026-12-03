@@ -2,12 +2,13 @@ import { getBlogPost, getReadingMinutes } from "@/lib/blog";
 import { getAuthorProfile } from "@/lib/authors";
 import { blogPosting } from "@/lib/structured-data";
 import JsonLd from "./JsonLd";
-import { GitHubIcon, LinkedInIcon, XIcon } from "./icons";
+import { BlueskyIcon, GitHubIcon, LinkedInIcon, XIcon } from "./icons";
 
 const PROFILE_LINKS = [
   { key: "github", label: "GitHub", Icon: GitHubIcon },
   { key: "linkedin", label: "LinkedIn", Icon: LinkedInIcon },
   { key: "x", label: "X", Icon: XIcon },
+  { key: "bluesky", label: "Bluesky", Icon: BlueskyIcon },
 ];
 
 function AuthorLinks({ author, links }) {

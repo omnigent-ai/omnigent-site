@@ -198,6 +198,37 @@ test("post headers preserve category, bylines and JSON-LD without format badges"
   }
 });
 
+test("author title and profile links show in the byline and JSON-LD", () => {
+  const html = renderToStaticMarkup(
+    <BlogPostHeader slug="generate-images-and-video-with-mcp" />,
+  );
+  const profile = getAuthorProfile("Yuan Tang");
+  expect(html).toContain(
+    `class="blog-post-author-title">${profile.title}</span>`,
+  );
+  for (const [label, href] of [
+    ["GitHub", profile.links.github],
+    ["LinkedIn", profile.links.linkedin],
+    ["X", profile.links.x],
+  ]) {
+    expect(html).toContain(`href="${href}" aria-label="Yuan Tang on ${label}"`);
+  }
+  const json = JSON.parse(
+    html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1],
+  );
+  expect(json.author.jobTitle).toBe(profile.title);
+  expect(json.author.sameAs).toEqual(Object.values(profile.links));
+});
+
+test("authors without a title or links keep the plain byline", () => {
+  const post = getBlogPosts().find(
+    (candidate) => !getAuthorProfile(candidate.author)?.title,
+  );
+  const html = renderToStaticMarkup(<BlogPostHeader slug={post.slug} />);
+  expect(html).not.toContain("blog-post-byline-profile");
+  expect(html).not.toContain("blog-post-author-links");
+});
+
 test("on-disk literal meta.format wins over legacy slugs in the feed and headers; extraction never evaluates MDX", () => {
   const root = fs.mkdtempSync(path.join(tmpdir(), "publication-format-meta-"));
   const samples = [

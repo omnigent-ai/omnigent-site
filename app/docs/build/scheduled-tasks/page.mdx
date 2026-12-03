@@ -211,9 +211,9 @@ Rules are validated when you create or update a task. A rule is rejected (HTTP
 than the minimum interval. **A recurring rule must fire at least twice**, and
 consecutive fires must be at least **10 minutes** apart on every execution target
 and session mode, including a `managed_sandbox` task that starts a fresh sandbox
-session each run. Servers with one-time automations enabled also accept a
-one-time rule with an explicit `COUNT=1`; a rule that fires once only because of
-`UNTIL` is still rejected.
+session each run. Servers started with the `one_time_automations` feature (off
+by default) also accept a one-time rule with an explicit `COUNT=1`; a rule that
+fires once only because of `UNTIL` is still rejected.
 
 Use `FREQ=MINUTELY;INTERVAL=10` for a ten-minute schedule.
 
@@ -222,17 +222,19 @@ until it reaches an occurrence at least 25 hours after the first or has sampled
 2,000 occurrences. Irregular recurrence sets can contain shorter gaps later, so
 passing validation does not guarantee the minimum for every future firing.
 
-An update that changes `rrule`, `execution_target`, or the session mode
-revalidates the schedule against the resulting combination. If another change
-to the task's schedule, session mode, or execution target lands while your
-update is being validated, the update fails with HTTP 409 and nothing is
+An update that sets `rrule` validates the new rule the same way. Changing only
+`execution_target` or the session mode does not revalidate the schedule,
+because the minimum no longer depends on them. If the task's schedule, session
+mode, execution target, agent, or MCP services change after the server reads
+the task for your update, the update fails with HTTP 409 and nothing is
 applied. Reload the task and try again.
 
-Clients read the minimum from `GET /v1/info`. If `scheduled_task_subhour` is
-absent or false, the minimum is 60 minutes for every task. If it is true but
-`scheduled_task_subhour_new_sandbox` is absent or false, the 60-minute minimum
-applies only to sandbox tasks that start a new session each run. Saved schedules
-are not rewritten.
+The web UI's **Interval** picker takes its minimum from `GET /v1/info`. If
+`scheduled_task_subhour` is absent or false, the picker requires 60 minutes for
+every task. If it is true but `scheduled_task_subhour_new_sandbox` is absent or
+false, the 60-minute minimum applies only to sandbox tasks that start a new
+session each run. Rules typed as RRULE text or sent by agent tools or the API
+are checked only by the server. Saved schedules are not rewritten.
 
 ## Pausing, updating, and deleting
 

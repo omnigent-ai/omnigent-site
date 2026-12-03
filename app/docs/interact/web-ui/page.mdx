@@ -198,6 +198,42 @@ started in <project name>.` Saving the dialog makes those values the project's s
 defaults and clears the remembered last start, even if you didn't change
 anything.
 
+#### Share a Factory board
+
+When the server offers Factory, the project owner turns on a project's ticket
+board with the **Factory** switch in `Project settings`. The board header has a
+**Team** button for the project's mandate, roles and role sessions. Managers,
+the owner included, also see **Share** next to it. Use it to see who has access
+to the project and to grant, change or remove that access. Anyone below Manager
+doesn't see the button.
+
+The `Share <project name>` dialog offers three levels:
+
+| Level       | Can do                                                          |
+| ----------- | --------------------------------------------------------------- |
+| **Viewer**  | Read the board.                                                 |
+| **Editor**  | Everything a Viewer can, plus file, edit, comment on and move tickets. |
+| **Manager** | Everything an Editor can, plus manage the team and who has access. |
+
+Some settings stay with the owner whatever level you share.
+
+- **Add someone** — enter their **User ID**, pick a level (it starts at
+  **Viewer**) and choose **Share**. Sharing with someone who already has access
+  replaces their previous level.
+- **Change or remove access** — **People with access** shows the owner first,
+  then everyone the project is shared with. Change someone's level from their
+  row's level menu, or use the trash button to stop sharing with them. If a
+  person's own Factory setting is off, their row says they can use this project
+  but can't create their own.
+- **Your own access** — if you're a Manager but not the owner, lowering or
+  removing your own access asks you to confirm first (**Give up Manager?** or
+  **Remove your own access?**). After you remove your access, you can't open the
+  project again until someone shares it with you.
+
+The server decides which levels its sharing mode allows. If it refuses a level,
+the dialog shows the error. A server too old to share Factory projects shows
+**This server can’t share Factory projects yet** instead.
+
 #### New session with `/new`
 
 When you're already in a conversation and want a fresh one alongside it, type

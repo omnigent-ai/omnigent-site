@@ -772,6 +772,70 @@ see [Release features](/docs/deploy/overview#release-features)).
 Once enabled, a **Canvas** entry appears in the sidebar navigation and the page
 is served at `/canvas`.
 
+## Spaces
+
+Spaces are agent-built web apps that sit beside your sessions. Spaces are
+**off by default**. An operator turns them on by adding `spaces` to the
+server's release features (`OMNIGENT_FEATURES=spaces`; see
+[Release features](/docs/deploy/overview#release-features)).
+
+To start a space, press **New** on the **Spaces** page (or go to `/space/new`).
+Either describe the space and press **Build**, or open a template's
+**Preview** and press **Use template**. **Blank** is created in one click.
+
+| Template         | What it does                                                                                                |
+| ---------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Where was I?** | Tracks every change you have in flight, from commit to impact report.                                       |
+| **Data story**   | Finds the stories in your recent data work, then builds the one you pick from real data.                    |
+| **Hill climber** | Picks a metric worth improving, checks that it can be measured, then climbs it with experiments you approve. |
+| **Bug burndown** | Reproduces issues from a chosen query, fixes them with regression tests, and brings each PR to merge-ready.  |
+| **Blank**        | An empty space. Describe what it should do in its session.                                                  |
+
+### Bug burndown
+
+A Bug burndown space works through one issue-tracker query: a repository plus a
+label or filter. Its page tracks progress through four steps: **Queue**,
+**Check**, **Plan**, and **Burning down**.
+
+1. **Pick a queue.** **Find queues** suggests up to five repository and
+   label/filter pairs drawn from your recent sessions, or you can name a queue
+   yourself. **Dismiss** removes a suggestion from the open list, and **Use this
+   queue** selects one. Before the burndown starts, **Pick a different queue**
+   discards the selected queue after you confirm.
+2. **Check it.** **Evaluate** runs a read-only check of tracker access, the
+   repository, the test command, and a sample issue. It then reports whether
+   the queue is workable and proposes a plan. Until you approve the plan, the
+   space doesn't change code, issues, or shared systems.
+3. **Approve the plan.** The plan sets priorities, how many bugs are worked in
+   parallel (1–20), how often to check for new issues (at least every 120
+   seconds), and which fixes count as behavior changes. **Revise plan** sends
+   feedback, and **Go: start the burndown** approves the plan and starts the
+   loop.
+4. **Burn down.** For each issue, the space session reproduces the bug locally,
+   writes a failing regression test, implements and verifies a fix, opens a PR,
+   and takes it through review and CI to merge-ready. Each issue shows its
+   stage: Queued, Reproducing, Cannot reproduce, Test written, Fixing, PR open,
+   In review, Merge ready, Done, or Skipped.
+
+Pushing a fix and opening its PR don't need further approval. Approving the
+plan doesn't cover anything after that, and these actions wait on you:
+
+- **Blocked bugs.** If a bug can't be reproduced, the space asks you whether to
+  provide more detail, skip it, or close it as not reproducible.
+- **Behavior changes.** A fix that changes behavior, as defined by the plan,
+  needs your approval before it's implemented.
+- **Issue comments and closes.** The space drafts the exact text and posts it
+  only after you approve.
+- **Merges.** Each merge needs its own approval. So do deploys, reverts, and
+  any change to shared, staging, or production systems.
+
+**Pause**, **Resume**, and **Stop** control the queue and its scheduled checks.
+**Check for issues now** checks right away instead of waiting for the next
+scheduled pass. A finished queue offers **Resume queue** to keep working. In a
+copy of a space whose queue is still running, **Resume** takes over the queue
+in the copy without controlling the original. **See an example** opens
+read-only sample data, and **Leave example** returns to the queue picker.
+
 ## Install as an app
 
 The web UI is an installable [Progressive Web App (PWA)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps).

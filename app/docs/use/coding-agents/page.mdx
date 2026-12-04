@@ -86,6 +86,16 @@ ID:
 omnigent import --harness claude --session <session-id> --force
 ```
 
+If the machine you import from is already registered as a host (for example,
+you've run `omnigent host` on it), each imported session is bound to that host,
+so resuming it runs on the machine the transcript came from. Importing never
+registers a machine as a host. If the transcript came from a different machine,
+pass `--no-host` so the imported session isn't bound to this one:
+
+```
+omnigent import --harness claude --session <session-id> --no-host
+```
+
 When importing a batch, sessions that were already imported are skipped and a
 session that fails to import doesn't stop the rest. Omnigent prints a summary of
 how many sessions were imported, already imported, and failed, and exits with a

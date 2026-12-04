@@ -227,6 +227,54 @@ This is the same destination as the [new-session shortcut](#other-global-shortcu
 (`⌘⇧O`) and the command palette's new-session action, with the current project
 carried over.
 
+#### Factory ticket board
+
+If the server supports Factory tickets, the project owner can turn on the
+**Factory** switch in **Project settings**. The project's home page then shows a
+ticket board, with stage lanes and ticket search, in place of the sessions board.
+The board's **Team** button opens the project's mandate, roles, and role-session
+controls. Viewers can read tickets. Editors and Managers can create, edit, label,
+assign, and move them.
+
+Select a card to open the ticket's details in a side panel. The details include:
+
+- **Description**, rendered as Markdown. File paths in it open in the Lead's
+  session when you can read that session.
+- **Labels**, shown as chips. A `needs-human` label shows who the ticket is
+  waiting on, for example **Needs you** or **Needs Ann Lee**. A sign-off label
+  that holds a commit SHA shows the short form, and you can hover it to see the
+  full SHA. Editors choose **Edit labels** to add, replace, or remove labels.
+  Adding a label whose name already exists replaces it, and a ticket can have
+  up to 20 labels. The server still decides who may add or remove protected
+  labels, such as sign-offs, `kind`, and `risk`, and refuses changes you aren't
+  allowed to make.
+- **Assignee**, the role the ticket is assigned to. Editors pick a role from
+  the **Assignee** picker. The entry marked **(default)** leaves the ticket
+  unassigned, for the role that takes unassigned tickets: the router role the
+  owner chose, or the Lead otherwise. Retired roles aren't offered.
+- **Open question**. If the ticket's question is waiting on you, the panel shows
+  **Question for you** (or **Decision needed** for a sign-off). It shows the
+  question, who asked it and when, and the recommended choice if there is one.
+  Each choice in the question becomes a button, and clicking one posts your
+  answer as a comment. Answering needs Editor access. Everyone else sees a
+  single **Waiting on** line instead.
+- **Role cards**, one for each role or session on the ticket. The Lead comes
+  first, then linked sessions, the assigned role, and the session that asked
+  the open question. Each card shows the session's status, such as **Running**,
+  **Idle**, or **Waiting for approval**, or **Unavailable** if you can't read
+  the session. Status refreshes every 30 seconds. **Open chat** (or
+  **Respond**, when that session asked the open question or is waiting for
+  approval) opens that session's chat
+  over the ticket, using the URL parameter `?chat=<session-id>`. On a phone it
+  opens the full session instead. Press `Escape` or choose **Close** to return
+  to the ticket.
+- **Related tickets**, each with its stage. Selecting one opens it in the panel.
+
+The link button in the panel header copies the ticket's URL, so you can share a
+link that opens the ticket on its project's board. Choose **Expand** for more
+room and **Restore** to go back to the side panel. Unsaved title, description,
+and comment drafts are kept when you do either.
+
 ### Nested agents
 
 Open a session's header `⋯` menu and choose **Add nested agent** to start

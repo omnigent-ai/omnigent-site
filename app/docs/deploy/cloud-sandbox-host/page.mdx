@@ -265,6 +265,11 @@ flow but not these CLI bootstrap commands.
 For Microsandbox, use `--provider microsandbox` and pass a `--server` URL
 reachable from the VM; see [Microsandbox settings](/docs/reference/configuration/cloud-sandbox#microsandbox).
 
+On Daytona Tier 1 and 2 organizations, the `--server` URL must be on Daytona's
+egress allowlist, or the host inside the sandbox can't connect back. See
+[Daytona settings](/docs/reference/configuration/cloud-sandbox#daytona) for
+your options.
+
 For a Blaxel CLI launch, list any credentials the host or agent needs in
 `OMNIGENT_BLAXEL_SANDBOX_ENV` before `create`. Never include `BL_API_KEY` or
 `BL_CLIENT_CREDENTIALS`. Blaxel does not expose local callback port forwarding,

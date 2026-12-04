@@ -293,10 +293,17 @@ turn with a retryable error and leaves the existing sandbox binding intact.
 
 Daytona Tier 1 and 2 organizations restrict outbound traffic to a
 [fixed allowlist](https://www.daytona.io/docs/en/network-limits). The
-`server_url` and model endpoints must be reachable from Daytona. Tier 3 and
-higher lift that restriction. On the free tier, use a Cloudflare Worker relay
-on the allowlisted `*.workers.dev` domain; the repository includes an example
-under `deploy/daytona/`. Modal has full egress on its entry tier.
+`server_url` and model endpoints must be reachable from Daytona. A private or
+gateway endpoint set as `OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL` is blocked,
+and the allowlist doesn't include Tailscale `ts.net` addresses. You have two
+options:
+
+- **Tier 3 and higher** lift the restriction entirely, so `server_url` can
+  point at your real server and the agent can use any model endpoint.
+- **On Tier 1 or 2**, contact [Daytona support](mailto:support@daytona.io)
+  with the hosts your sandboxes must reach: your `server_url`, plus any model
+  endpoint that isn't on the allowlist. Daytona can lift the restriction for
+  legitimate use.
 
 ## Islo
 

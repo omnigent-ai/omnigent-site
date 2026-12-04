@@ -198,6 +198,63 @@ started in <project name>.` Saving the dialog makes those values the project's s
 defaults and clears the remembered last start, even if you didn't change
 anything.
 
+#### Factory ticket boards
+
+When a project's owner turns on its **Factory** switch in `Project settings`,
+on a server with the ticket service, the project's home at
+`/projects/<project-name>` becomes a ticket board. Each of the project's stages
+is a lane of ticket cards.
+
+**Stage colors and icons.** Each lane header shows its stage's name with a color
+and an icon. Hover over the header, or focus it, to read the stage's
+instructions. To change stages, Editors open the project menu and choose
+**Edit stages**. Each stage row there has a color-and-icon button:
+
+- **Color** — Gray, Blue, Purple, Pink, Red, Orange, Amber, or Green.
+- **Icon** — one of 12 icons, such as a circle, eye, clock, flag, wrench, or
+  rocket.
+- **Reset** — returns the stage to its default look. Stages you don't style
+  get one from their role:
+
+  | Stage                     | Default look        |
+  | ------------------------- | ------------------- |
+  | `open`                    | gray dashed circle  |
+  | `review`                  | amber eye           |
+  | Other active stages       | blue circle with dot |
+  | Other end stages          | green check         |
+  | Cancelled end stages      | red slashed circle  |
+
+The ticket panel's stage picker uses the same colors and icons.
+
+**Review stage.** For the project owner only, **Edit stages** also has a
+**Review stage** picker. Tickets moved into the chosen stage go to the project's
+Reviewer. You can pick any named stage, end stages included, and it saves with
+your other stage edits. If you remove the chosen stage, the server falls back to
+a stage with the id `review` or `code_review`, if there is one. Sometimes the
+stages save but the review stage doesn't. Then the editor reopens from the saved
+stages with your review choice still selected, and shows **Stages saved;
+couldn't set the review stage**.
+
+**Drag cards between lanes.** On desktop, Editors drag a ticket card to another
+lane to move it to that stage. On touch screens, press and hold the card to
+start the drag. While you drag, a folded **Finished** strip opens into its end
+stages, so you can drop the card on the outcome it should finish with. Dragging
+is off while you search tickets. If the server refuses a move, the board header
+shows **Couldn't move `<ticket title>`** with the reason. The ticket panel's
+**Stage** picker still moves tickets from the keyboard.
+
+**Collapse lanes.** Each lane header has a **Collapse** control that shrinks the
+lane to a narrow strip. Select the strip (**Expand**) to open it again. Your
+choices are remembered per project in this browser. When the open lanes don't
+fit the window, lanes you haven't toggled collapse automatically, starting from
+the right. The first lane always stays open, and so do lanes you expanded
+yourself and end stages you just unfolded from **Finished**. If the window is
+too narrow for even two open lanes, the board scrolls sideways instead.
+
+**On phones**, the board shows one stage at a time. Pick a stage from the tabs
+across the top, which show each stage's icon and ticket count. The board
+remembers the last tab you picked for each project.
+
 #### New session with `/new`
 
 When you're already in a conversation and want a fresh one alongside it, type

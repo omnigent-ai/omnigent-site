@@ -273,11 +273,15 @@ sandbox:
   daytona:
     image: docker.io/you/omnigent-host:latest
     env: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
+    secrets: { MY_API_KEY: my-secret-name } # optional; pre-created Daytona secrets
 ```
 
 - `image` defaults to the official Omnigent host image.
 - `env` lists server environment variables copied into each sandbox. A listed
   variable that is not set fails the launch.
+- `secrets` maps a sandbox environment variable name to the name of a secret
+  that already exists in your Daytona organization. Optional; no secrets are
+  attached by default.
 
 Daytona has no platform lifetime cap. Omnigent disables Daytona's 15-minute
 idle auto-stop when it provisions a sandbox, so a host survives gaps between
@@ -297,6 +301,40 @@ Daytona Tier 1 and 2 organizations restrict outbound traffic to a
 higher lift that restriction. On the free tier, use a Cloudflare Worker relay
 on the allowlisted `*.workers.dev` domain; the repository includes an example
 under `deploy/daytona/`. Modal has full egress on its entry tier.
+
+### Daytona secrets
+
+Use `env` for values the sandbox must read directly, and `secrets` for
+credentials that must never be readable as plaintext inside the sandbox.
+
+Create each secret in your Daytona organization first, using the
+[Daytona dashboard](https://app.daytona.io), the SDK, or the API. Omnigent only
+references it by name. In the sandbox, Daytona sets the mapped variable (here
+`MY_API_KEY`) to an opaque placeholder. Daytona's egress proxy substitutes the
+real value only in HTTPS request headers, such as `Authorization` or
+`X-Api-Key`, sent to hosts on the secret's allowlist, or to any host if the
+secret has no allowlist. It does not substitute values in request bodies,
+query strings, or plain HTTP requests.
+
+Substitution happens only for requests that go through Daytona's proxy. When
+`secrets` is set, Omnigent therefore adds the proxy variables (`HTTP_PROXY`,
+`HTTPS_PROXY`, `NO_PROXY` and their lowercase forms) and the CA bundle
+variables (`SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`,
+`CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`) to `OMNIGENT_RUNNER_ENV_PASSTHROUGH` in the
+sandbox. Names you already set there keep their order. This lets harnesses
+such as OpenCode verify the proxy's TLS certificate when they call an allowed
+host.
+
+As with `env`, the in-sandbox host forwards the standard credential variables
+(`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GIT_TOKEN`, and so on) to its
+runners. Any other mapped variable, such as `MY_API_KEY`, must also be named in
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH`.
+
+**Security.** Give every secret a host allowlist in Daytona. A secret without
+one is substituted for any host, so code in the sandbox could send its value to
+a host it controls. Values from `env`, by contrast, are sent to Daytona's API as
+plaintext sandbox environment variables and stored in sandbox metadata. When
+you need plaintext values, prefer scoped, short-lived credentials.
 
 ## Islo
 

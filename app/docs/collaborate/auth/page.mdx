@@ -475,8 +475,9 @@ here.
 
 The **Agent messaging** group in **Settings > Sharing** has a **Message other
 sessions** switch. It controls whether agents can use `sys_session_message` to
-send messages to other sessions owned by the same user. It is on by default and
-separate from the sharing mode, so turning sharing `off` does not change it.
+send messages to sessions their user owns or has been directly invited to edit.
+It is on by default and separate from the sharing mode, so turning sharing
+`off` does not change it.
 
 Changes apply immediately, with no restart, and persist across restarts in
 `<data_dir>/peer_session_messaging` (`on` / `off`). Admins can also set it with
@@ -503,6 +504,17 @@ where a host runs, sessions on that host don't get the `sys_session_message`
 tool, and calls to it are refused there. The server and the host each
 enforce their own setting, so neither can re-enable messaging that the other
 has turned off. Restart the server or host after changing its environment.
+
+An agent can message a destination session when its user:
+
+- owns it, or
+- holds a direct edit or manage grant on it. A grant on a session also covers
+  its child sessions. A side chat needs its own grant; a grant on the session
+  it was started from does not count.
+
+Read access, public grants, and admin rights alone are not enough. Closed or
+archived destinations are refused. The sending session must still be one you
+own and that isn't shared with edit access.
 
 ### Domain allowlist
 

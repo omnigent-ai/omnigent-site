@@ -49,6 +49,30 @@ appear as `# ignored user-level-only setting(s): ... (set with --global)`, and
 per-harness launch entries appear as
 `# ignored project harness launch overrides: ...`.
 
+### Print the target server
+
+`omni config server` prints the server that remote CLI commands such as
+`import` contact. Scripts and wrappers can read the result instead of
+repeating the CLI's server-selection rules:
+
+```
+omni config server
+omni config server --json
+```
+
+- If the `server` setting names a remote server, the command prints that
+  server's resolved API base URL. When the server includes a workspace, the URL
+  ends with `?o=<org_id>`.
+- If `server` is unset or set to `local`, the command prints the URL of a local
+  Omnigent server that is already running and healthy, such as
+  `http://127.0.0.1:8123`.
+- If neither applies, the command fails with exit code 1 and
+  `No Omnigent server is configured or running locally.`
+
+With `--json`, the command prints `{"api_base": ..., "org_id": ...}` instead of
+a URL; `org_id` is `null` when the server has no workspace. Notices printed while resolving the server, such as falling back from a
+workspace URL to its canonical host, go to stderr, so stdout stays parseable.
+
 ## Automatic session titles
 
 | Setting | Value                                                |

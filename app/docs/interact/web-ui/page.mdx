@@ -772,6 +772,53 @@ see [Release features](/docs/deploy/overview#release-features)).
 Once enabled, a **Canvas** entry appears in the sidebar navigation and the page
 is served at `/canvas`.
 
+## Spaces
+
+Spaces are **off by default**. An operator turns them on with the `spaces`
+release feature (`OMNIGENT_FEATURES=spaces`; see
+[Release features](/docs/deploy/overview#release-features)). Once on, the
+**Spaces** page at `/space` lists your spaces.
+
+### Space templates
+
+A space is shared in one of two ways. **As a space**, people get **Can view**,
+**Can edit**, or **Can manage**. **As a template**, they get **Can use as
+template**, which lets them make a space of their own from it. They never see
+the template's own data or drafts. A space's mode is set when
+it's created (for example `POST /v1/spaces` with `"as_template": true`) and
+can't be changed later. Templates show a **Template** badge in the Spaces list.
+
+Under the `read_only` and `restricted_read_only`
+[sharing modes](/docs/collaborate/auth#session-sharing), a template can still
+be shared with **Can use as template**. **Can edit** and **Can manage** stay unavailable.
+
+**Publish a template.** If a template's newest revision hasn't been published
+yet, its owner sees a **Template draft** banner above the space with two
+buttons:
+
+- **Preview** opens the template's page with its sample records. Nothing you
+  change in the preview is saved.
+- **Publish template** asks you to confirm that the sample data is made up
+  before it publishes. People you share the template with get its page and
+  sample data. None of the space's own records are included.
+
+**Use a template.** A template's share dialog has a **Copy template link**
+button (`/space/template/<id>`). The link opens a page with these controls:
+
+- **Name**: the new space's name. It defaults to the template's name.
+- **Start with sample data**: when unchecked, the new space starts with no
+  records. This option appears only when the template has sample records and
+  the server supports the option. Older servers always copy the sample
+  records.
+- **Start the space's session now**: checked by default. When it's checked,
+  the new space opens. When it's unchecked, you land on the Spaces list.
+- **Preview**: runs the template with its sample data. Nothing is saved.
+
+Choose **Use this template** to create the space. None of the original space's
+data comes with it. You can also start from a template under **New space**:
+your own templates appear under **Your templates**, and templates other people
+share with you appear under **Shared with you**.
+
 ## Install as an app
 
 The web UI is an installable [Progressive Web App (PWA)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps).

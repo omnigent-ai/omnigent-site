@@ -772,6 +772,45 @@ see [Release features](/docs/deploy/overview#release-features)).
 Once enabled, a **Canvas** entry appears in the sidebar navigation and the page
 is served at `/canvas`.
 
+## Spaces
+
+A space is a small web app an agent builds for you or your team, such as a
+board, a tracker, or a report. People use it in the browser, and agents read
+and change its records and publish new versions with the `sys_space_*` tools.
+
+Spaces are **off by default**. An operator enables them by including `spaces`
+in the server's release features (`OMNIGENT_FEATURES=spaces`; see
+[Release features](/docs/deploy/overview#release-features)).
+
+### Space templates
+
+A template is a space made to be the starting point for other people's spaces.
+Whether a space is an ordinary space or a template is decided **when it is
+created** and never changes afterwards. You can't turn an existing space into a
+template, or a template back into a space. The API refuses a mode change with
+`409 mode_fixed`.
+
+- **Make one from a space.** Ask an agent to make a template from one of your
+  spaces. It creates a new space as a template (`sys_space_create` with
+  `as_template: true`, or `POST /v1/spaces` with `"as_template": true`) and
+  leaves the original space as it is. Then it writes a generalized revision:
+  it removes names, IDs, URLs, and other specifics, and replaces your records
+  with made-up sample data.
+- **Only you publish it.** An agent can't publish a template. Its publish call
+  is refused with `403`, so you review each revision and publish it yourself.
+  While a draft waits for you, the template's `pending_revision_id` names it.
+- **Your own templates need no sharing.** Your published templates are listed
+  first under **New space**, and you can use them wherever spaces are on.
+  Sharing a template with other people ("Can use as template") still requires
+  space sharing on the server.
+- **Using a template** (**Use this template** on its link,
+  `/space/template/<template id>`) creates a space that you own. It starts
+  from the template's published page and, by default, the template's sample
+  records. The template's own records are never copied. To start without the
+  sample records, send `"sample_data": false` to
+  `POST /v1/spaces/templates/<template id>/use`. Servers that support this
+  option report `space_template_sample_data: true` in `GET /v1/info`.
+
 ## Install as an app
 
 The web UI is an installable [Progressive Web App (PWA)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps).

@@ -765,6 +765,60 @@ and no setting changes it. Claude Code's own MCP tool timeout
 shorter ends the call. Without a managed file, `claude-sdk` runs Omnigent's
 tools in-process, where this relay budget doesn't apply.
 
+### Pass your own `--settings`
+
+Omnigent launches native Claude Code (`claude-native`) with its own invocation
+settings, which hold the bridge hooks and the status-line capture. Claude Code
+honors only the last `--settings` flag, so Omnigent merges your settings into its
+own before launch instead of letting one replace the other. This works for
+`omni claude --settings ...` and for a session's pass-through launch args
+(`terminal_launch_args`):
+
+```
+omni claude --settings ./claude-settings.json
+omni claude --settings '{"env": {"MY_FLAG": "1"}}'
+```
+
+Each value is either an inline JSON object or a path to a regular UTF-8 file of
+at most 1 MiB. Relative paths resolve against the terminal's workspace. Using
+`--settings` from `omni claude` requires an upgraded runner.
+
+How the settings combine:
+
+- Multiple `--settings` flags merge in order, so later values win. Omnigent's
+  bridge settings are applied last and win any conflict.
+- `hooks` must be an object whose event values are lists. Your hook entries run
+  before Omnigent's for the same event.
+- `permissions` rule lists are merged. `env` and other object values merge
+  their top-level members, and nested values are replaced.
+- For `deniedMcpServers`, the last list you pass wins. The MCP servers you
+  disabled in Omnigent are added to it afterwards.
+- A `statusLine` command you pass runs after Omnigent captures the session
+  context, and it replaces your global status line for that session.
+
+Omnigent refuses to start the session with a configuration error when:
+
+- your settings set `disableAllHooks: true` or `allowManagedHooksOnly: true`,
+  which would turn off the bridge hooks Omnigent needs.
+- `hooks` isn't an object of event lists.
+- `cleanupPeriodDays` isn't a positive integer.
+- the selected Claude CLI rejects the merged settings.
+
+Before launch, Omnigent checks the complete merged document with the selected
+CLI's read-only `claude --bare doctor` command. This check runs isolated from
+your config, without network access in a sandbox, and never runs your hooks.
+The CLI and any wrapper must support `--bare doctor` (Omnigent was tested with
+Claude Code 2.1.322 and 2.1.323). When that check can't run, the session doesn't
+start, and you need to update the CLI or fix its startup and sandbox setup. Without
+an active [OS sandbox](/docs/reference/configuration/os-sandbox), the check only
+supports the plain `claude` CLI or an `env` wrapper around it. Other launcher
+wrappers need a sandbox.
+
+If a settings value can't be read or isn't a JSON object, Omnigent leaves that
+argument as you passed it and logs a warning. The warning names the reason and
+doesn't include the settings contents. Claude Code may ignore an argument left
+this way, because Omnigent's settings are still passed last.
+
 ## Codex
 
 The native Codex harness (`codex-native`, launched by `omni codex`) decides how

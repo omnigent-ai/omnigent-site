@@ -1665,7 +1665,10 @@ dialog opens with **Instructions** focused. The fields appear in this order:
     repository. Switching between a connected host and a sandbox replaces the workspace or
     repository value with the new target's value.
   - **Project (optional)** — pick a project, or leave it on **No project**. New
-    automations default to **Omnigent Automation**.
+    automations default to **Omnigent Automation**, including ones created from a
+    session's **Create automation** menu item. An agent that creates an
+    automation without naming a project uses the same
+    [default project](/docs/build/scheduled-tasks#default-project).
   - **Model**, **Effort**, and **Permission mode** — shown when the selected
     harness supports them. Each one starts at **Default**, which keeps the
     agent's configuration. For a new automation, Permission mode starts at `auto`

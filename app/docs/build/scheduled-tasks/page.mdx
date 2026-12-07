@@ -49,7 +49,10 @@ Declining denies the call and nothing is saved.
 If the request selects a [permission mode that skips approval](#modes-that-skip-approval),
 the prompt marks it as one, since unattended runs in that mode act without
 asking. For a task that continues an existing session, the prompt also notes that
-the continued session keeps its own permission mode.
+the continued session keeps its own permission mode. When a create names no
+project, the prompt shows the [default project](#default-project) its runs go
+into: `Project: Omnigent Automation (default if the server supports automation
+projects; ask the agent for another project or none)`.
 
 This check is an always-on guard, not something you configure: it is appended
 to every session's policy set — including sub-agent sessions — even when no
@@ -100,13 +103,32 @@ rules.
   existing project with exactly that name, or creates one if you have none.
 - **`project_id`** (optional) — file every fired session into an existing
   project by id. It must be one of your own projects; another user's project is
-  rejected as not found. Set `project_name` or `project_id`, not both. Omit
-  both to leave fired sessions unfiled.
+  rejected as not found. Set `project_name` or `project_id`, not both. On a
+  create, pass `project_id: null` to leave fired sessions in no project.
 
 Project filing needs a server that advertises `scheduled_task_projects` in
 `/v1/info`. On an older server, a create or update call that sets
-`project_name` or `project_id` is refused before anything (including a new
-project) is created; retry without those fields.
+`project_name` or a non-null `project_id` is refused before anything
+(including a new project) is created; retry without those fields. A create
+with `project_id: null` is accepted on any server.
+
+### Default project
+
+A create that sets neither `project_name` nor `project_id`, and doesn't
+continue an existing `session_id`, files its runs into your **Omnigent
+Automation** project. The tool reuses that project or creates it if you have
+none. This is the same default the [web UI](/docs/interact/web-ui#scheduled-tasks)
+uses for new automations. The default applies only when the server advertises
+`scheduled_task_projects`; elsewhere the task is saved without a project.
+
+If the default project can't be looked up or created, nothing is scheduled.
+The tool returns an error asking you to retry with `project_name`, or with
+`project_id: null` for no project.
+
+On a server with per-user sign-in, an agent in a session shared with edit
+access can't create projects. There the default works only once an **Omnigent
+Automation** project already exists. Otherwise, name an existing project or
+pass `project_id: null`.
 
 Once created, the task fires automatically on its schedule until you delete it.
 

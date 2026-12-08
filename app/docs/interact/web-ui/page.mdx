@@ -695,6 +695,29 @@ you've unpinned are skipped so the numbers stay contiguous. Hover a tab to see i
 The digits only act while the tab strip is focused, so typing numbers in the
 composer, the editor, or a terminal is unaffected.
 
+### Find in a terminal
+
+To search a terminal's output, open its find bar:
+
+- On **macOS**, press `⌘F` while focus is in the terminal.
+- On **any platform**, run **Find…** from the command palette (`⌘K` /
+  `Ctrl+K`). On Windows/Linux, `Ctrl+F` still goes to the shell.
+
+The bar opens over the top-right corner of the terminal and searches its
+scrollback, starting from the newest match. Toggles turn on case-sensitive,
+whole-word, and regular-expression matching. Every match is highlighted and the
+selected one is shown more strongly. The status reads like `3 of 12`. Past
+1,000 matches the count shows as `1000+`. A regular expression that doesn't
+compile shows **Invalid expression**.
+
+- `Enter` / `Shift+Enter` — go to the next or previous match.
+- `Esc` — close the bar, clear the highlights, and return focus to the terminal.
+
+If the terminal's connection drops or is replaced, the bar closes and its query
+is cleared. Older [desktop app](/docs/interact/desktop) builds open the
+window's own find bar on `⌘F` instead, and that bar can't search terminal
+text. Update the app to get terminal find.
+
 ### Other global shortcuts
 
 | Action                                       | Shortcut                                       |
@@ -708,6 +731,7 @@ composer, the editor, or a terminal is unaffected.
 | Toggle the left (Conversations) sidebar      | `⌘⌥[` (`Ctrl+Alt+[`)                           |
 | Focus or close the right (Workspace) sidebar | `⌘⌥]` (`Ctrl+Alt+]`)                           |
 | Select a Workspace tab                       | `⌘⌥]` then `1`–`4` (`Ctrl+Alt+]` then `1`–`4`) |
+| Find in the focused terminal                 | `⌘F` (macOS), or **Find…** in `⌘K` (`Ctrl+K`)  |
 | Open a new browser tab (desktop app only)    | `⌘T` (`Ctrl+T`)                                |
 | Open a new shell                             | ``⌃` `` (``Ctrl+` `` on every platform)        |
 | Toggle voice dictation                       | `⌘⌥V` (`Ctrl+Alt+V`)                           |

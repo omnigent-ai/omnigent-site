@@ -1869,6 +1869,38 @@ already the scope. Other conditions, such as text filters, still apply.
 DM triggers need a Slack MCP server that can read direct messages or group DMs.
 If the agent's Slack tools can't read them, the agent says so in its reply.
 
+**Thread replies.** A **Message posted in a channel** trigger starts sessions
+only for top-level messages. It also follows the threads of the messages it
+handled. Each run reads their new replies and sends them, in one message per
+thread, to the session that handled the message: its worker, or the task
+session. No reply starts a session.
+
+- **Bot mentions get a reply.** The manager looks up the Omnigent bot's Slack
+  user ID in the Slack directory and saves it for later runs. It marks each
+  reply that contains the exact `<@BOT_ID>` mention, checking the full text
+  before shortening it. The session must reply in the same thread to every
+  marked reply, even thanks or acknowledgements.
+- **Other replies are up to the session.** It replies only when a reply asks it
+  something or needs it to act, not for thanks, acknowledgements, or people
+  talking among themselves.
+- Plain `@omni` text and mentions of the automation owner's account are not bot
+  mentions. If the bot ID or reply text can't be verified, the manager still
+  forwards the reply, and the session treats it like any reply without a
+  mention.
+
+The trigger's conditions apply only to the message that starts a thread, so
+anyone who can post in the channel can follow up in a handled thread. Posts by
+bots and posts that end with `Sent with Omnigent` are skipped, so workers don't
+answer themselves. The manager follows at most 10 threads at a time. It stops
+following a thread after 24 hours with no new replies, or when the thread's
+session is archived or deleted. There is no setting for thread following. It
+needs [peer session messaging](#one-task-session-for-every-trigger-match). DM
+and group DM triggers don't follow threads.
+
+A trigger saved from the form before this behavior existed keeps its old prompt.
+Save it again from the form to pick up thread following and the mention rule. A
+prompt edited as plain text keeps its text until you recreate the trigger.
+
 #### PagerDuty
 
 **PagerDuty incidents** use these fields:

@@ -532,7 +532,7 @@ it is a sandbox host that the host picker otherwise hides.
 ### Sidebar filter menu
 
 The funnel button on the `Projects` header opens the sidebar's filter menu. The
-menu has four submenus:
+menu has four submenus and an **Archived** switch:
 
 - **Grouping**: **Default**, **Status**, **Harness**, **Created**, or **Updated**.
   **Default** keeps the `Pinned`, `Projects`, `Shared with me`, and `Sessions`
@@ -542,22 +542,35 @@ menu has four submenus:
     **Draft**, and **Done**.
   - **Harness** groups sessions under each harness name. Sessions with no harness
     go under **Unknown harness**.
-- **Display**: **All sessions**, **My sessions**, **Shared with me**, or
-  **Archived sessions**. On a multi-user server, sessions other people have
-  [shared with you](/docs/collaborate) appear in the `Shared with me` section.
-  The **Shared with me** filter hides `Projects`.
+- **Owner**: **Me** and **Others** checkboxes. **Owner** defaults to **Me**.
+  - **Me** lists your own sessions and project folders.
+  - **Others** lists sessions other people have
+    [shared with you](/docs/collaborate) in the `Shared with me` section, and
+    lists projects shared with you under `Projects`. A shared project is a
+    read-only link marked with a people icon. If there are more shared
+    projects than fit on one page, select **Show more projects**. If they fail
+    to load, select **Retry shared projects**.
+  - Check both to list all the work you can access. If you clear both, the list
+    is empty.
+  - **Others** is offered only when the server has sharing available.
+- **Archived**: an on/off switch. When it's on, the sidebar shows archived
+  sessions, still filtered by the **Owner** selection. This is separate from the
+  searchable archive list in Settings.
 - **Ordering**: **Updated**, **Created**, or **Custom**. To switch to **Custom**,
   drag a session onto another row, or use **Move up** and **Move down** in the
   row's menu. On touch screens, long-press a row to open its menu.
-- **Show**: the metadata on each row: **Harness**, **Updated**, **Environment**,
-  **Repo**, and **Branch**.
+- **Property visibility**: the metadata on each row: **Harness**, **Project**,
+  **Updated**, **Environment**, **Repo**, and **Branch**.
+
+The **Owner** and **Archived** choices are saved per device.
 
 **Select sessions** lets you select several rows at once.
 
 These options are a [release feature](/docs/deploy/overview#release-features),
 `sidebar_grouping_ui`, which is on by default. To restore the previous sidebar,
-set `-sidebar_grouping_ui` in `OMNIGENT_FEATURES`. The flag is scheduled for
-removal in 0.23.0.
+set `-sidebar_grouping_ui` in `OMNIGENT_FEATURES`. The funnel then sits on the
+`Sessions` header and offers only **Owner** and **Archived**. The flag is
+scheduled for removal in 0.23.0.
 
 ### Profile menu and Settings
 

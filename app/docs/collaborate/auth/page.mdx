@@ -29,7 +29,7 @@ enabled by default with built-in accounts.
 
 For non-Docker deploys, enable built-in accounts manually:
 
-```
+```bash
 OMNIGENT_AUTH_ENABLED=1 omni server start
 ```
 
@@ -59,14 +59,14 @@ the mode to SSO. No extra flag needed.
 
 Set the following in `deploy/docker/.env`:
 
-```
+```bash
 OMNIGENT_OIDC_ISSUER=https://accounts.google.com
 OMNIGENT_DOMAIN=agents.yourcompany.com
 OMNIGENT_OIDC_CLIENT_ID=...
 OMNIGENT_OIDC_CLIENT_SECRET=...
 ```
 
-```
+```bash
 docker compose up -d    # restart to apply
 ```
 
@@ -82,7 +82,7 @@ commonly issues only `preferred_username` (the UPN) — which fails login with
 `Could not determine user email`. Point Omnigent at the claim that carries the
 identity instead:
 
-```
+```bash
 OMNIGENT_OIDC_EMAIL_CLAIM=preferred_username
 OMNIGENT_OIDC_SKIP_EMAIL_VERIFICATION=1
 ```
@@ -112,7 +112,7 @@ must honor `prompt=login` and `max_age` and return `auth_time`.
 Set `OMNIGENT_OIDC_REAUTH_MAX_AGE` to use a different window for a provider
 that needs one:
 
-```
+```bash
 OMNIGENT_OIDC_REAUTH_MAX_AGE=300
 ```
 
@@ -142,7 +142,7 @@ If you registered Omnigent with your IdP as a **public client**, opt in with
 `OMNIGENT_OIDC_TOKEN_ENDPOINT_AUTH_METHOD=none` and leave
 `OMNIGENT_OIDC_CLIENT_SECRET` unset:
 
-```
+```bash
 OMNIGENT_OIDC_ISSUER=https://identity.example.com
 OMNIGENT_OIDC_CLIENT_ID=omnigent
 OMNIGENT_OIDC_TOKEN_ENDPOINT_AUTH_METHOD=none
@@ -167,7 +167,7 @@ When discovery is unavailable, or advertises endpoints that don't suit your
 deployment, set **all three** overrides and the server skips the discovery
 fetch at startup:
 
-```
+```bash
 OMNIGENT_OIDC_ISSUER=https://identity.example.com
 OMNIGENT_OIDC_CLIENT_ID=omnigent
 OMNIGENT_OIDC_TOKEN_ENDPOINT_AUTH_METHOD=none
@@ -393,7 +393,7 @@ The **sharing mode** has four tiers:
 | `restricted_read_only` | Read-only, and sessions whose working directory is a user home directory or the filesystem root cannot be shared at all — not even read. |
 | `off`                  | Sharing is disabled. No new grants can be created and the **Share** control is hidden.                                                   |
 
-```
+```bash
 OMNIGENT_SHARING_MODE=read_only omni server start
 ```
 
@@ -410,7 +410,7 @@ session can be shared with _anyone who has the link_ (public read access). It
 is independent of the sharing mode — you can keep normal user-to-user sharing
 on while disabling public links.
 
-```
+```bash
 OMNIGENT_PUBLIC_SHARING=off omni server start
 ```
 
@@ -434,7 +434,7 @@ sessions start with public read access instead. It has three options:
 | `sandbox` | Cloud sandbox sessions public | Sessions running in a server-managed [cloud sandbox](/docs/deploy/cloud-sandbox-host) start public; sessions on a user's own machine stay private. |
 | `all`     | All sessions public           | Every new session starts with public read access.                                                                                                  |
 
-```
+```bash
 OMNIGENT_DEFAULT_PUBLIC_SESSIONS=sandbox omni server start
 ```
 
@@ -508,7 +508,7 @@ has turned off. Restart the server or host after changing its environment.
 
 Restrict sign-ups to specific email domains. In your server config (`/data/config.yaml`):
 
-```
+```yaml
 allowed_domains: [yourcompany.com]
 admins: [you@yourcompany.com]
 ```
@@ -528,7 +528,7 @@ across without losing sessions or admin rights.
 If you started with built-in accounts and want to switch to OIDC, one command brings
 everyone across so they keep their sessions and admin rights:
 
-```
+```bash
 omni debug migrate-accounts-to-oidc <database-url> --domain yourcompany.com --commit
 ```
 

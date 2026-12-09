@@ -58,7 +58,7 @@ Open `http://localhost:3000`, create your account, and set up an AI model when
 PipesHub asks: PipesHub needs one before it opens, and a local model through
 Ollama works without an API key. Then load the
 [demo data](https://docs.pipeshub.com/demo-data) or connect one of your own
-tools, and create a token under **Workspace settings
+tools, and create a token under **Personal settings
 → Developer settings → Personal access tokens → New token**. The default scopes
 cover searching and reading records, and the code tools. Export the two values
 it shows:
@@ -138,10 +138,11 @@ PipesHub, **Change access** on a token limits it to the sources you pick.
 ## Limit what the agent can use
 
 Add a `tools` list to the connection file to expose only some of the server's
-tools. For PipesHub, for example, search and read only:
+tools. For PipesHub, for example, search and read only, plus the step PipesHub
+asks for before the answer to cite the passages used:
 
 ```
-tools: [pipeshub_search, pipeshub_get_record_content]
+tools: [pipeshub_search, pipeshub_get_record_content, pipeshub_show_citations]
 ```
 
 For a coding agent that only needs PipesHub's code tools, connect to the

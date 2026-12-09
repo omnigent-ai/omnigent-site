@@ -1,0 +1,58 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Watch and drive a real, signed-in Chrome on any session's host from wherever you are",
+  "Open the Chrome running on a session's host as a live tab in the workspace, click and type in it from any browser or the desktop app, and sign it in once for every session on that host.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/remote-chrome-on-session-host",
+  },
+);
+
+export const meta = {
+  title:
+    "Watch and drive a real, signed-in Chrome on any session's host from wherever you are",
+  date: "2026-12-09",
+  category: "Browser",
+  author: "omnigent",
+  heroArt: "",
+};
+
+<BlogPostHeader slug="remote-chrome-on-session-host" />
+
+If your agents run on another machine, you can now open the Chrome on that
+host as a tab in the session's workspace. You see the page live and can click,
+type, scroll and navigate in it, from a plain browser tab or the desktop app.
+
+Until now, an agent browsing on a remote host did that work where you couldn't
+see it, and pages behind a work sign-in were out of its reach. Now the host
+runs one Chrome and gives each session its own tabs. Any agent that drives
+Chrome over the DevTools protocol works in the same browser, so you watch it
+work and can take over at any point. When a page needs a signed-in work
+profile, the tab offers **Set up browser**. That opens a visible Chrome window
+on the host where you sign in once, and every session on that host can then use
+the account. Only the session's owner ever sees the tab.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: open + > Chrome browser in a session on a remote host, load a page from the address bar, watch an agent click through it, then type into a field yourself. */}
+
+Turn on the `chrome_browser` feature on the server, and let the host run its
+own Chrome by adding `chrome_browser: host` under `host:` in
+`~/.omnigent/config.yaml` (or passing `--chrome-browser` to `omnigent host`):
+
+```bash
+OMNIGENT_FEATURES=chrome_browser omnigent server
+omnigent host --chrome-browser --server https://omnigent.example.com
+```
+
+Then open a session on that host and choose **+** > **Chrome browser** in the
+workspace. To send chat links there too, pick **Chrome browser** under
+**Settings** > **General** > **Links** > **Default browser**. A signed-in
+profile is shared by every agent on the host, so sign it in only on a host
+whose sessions you trust with that account. **⋯** > **Reset browser…** in the
+tab's toolbar signs it out again. The
+[Chrome browser guide](https://github.com/omnigent-ai/omnigent/blob/main/docs/chrome-browser.md)
+covers bringing your own Chrome, profile setup and the limits.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

@@ -94,6 +94,39 @@ for an IdP you trust to vouch for the claim. When set, the claim value is
 trimmed and normalized like an email address. This applies to the generic-OIDC
 path only; GitHub always requires a verified primary email.
 
+Login fails with a different error when the problem is the token, not the
+claim: `IdP returned no id_token` when the token response has no `id_token`
+(check that the `openid` scope is requested), and `IdP id_token failed
+validation` when the token's signature or claims don't check out. The server
+log explains why validation failed.
+
+### Forced re-authentication window
+
+A CLI, host, or device login makes the IdP re-authenticate the user instead
+of reusing its existing session. Omnigent sends `prompt=login` with a
+`max_age` of 300 seconds. The server enforces freshness itself: the
+`id_token`'s `auth_time` must be at or after the moment it asked for
+re-authentication, and a missing or stale `auth_time` fails closed. Your IdP
+must honor `prompt=login` and `max_age` and return `auth_time`.
+
+Set `OMNIGENT_OIDC_REAUTH_MAX_AGE` to use a different window for a provider
+that needs one:
+
+```
+OMNIGENT_OIDC_REAUTH_MAX_AGE=300
+```
+
+The value must be a positive number of seconds. Zero, negative, or
+non-numeric values are ignored with a logged warning, and the default of 300
+applies. Zero is rejected on purpose: Microsoft Entra ID caps the `id_token`'s
+`exp` at `auth_time + max_age`, so a zero window produces a token that expires
+the moment it's issued. Some providers, such as Authelia, also can't complete
+consent when asked for `max_age=0`.
+
+If your IdP can't return a fresh `auth_time` (for example, Cloudflare Access),
+you can opt out of the check with `OMNIGENT_OIDC_REQUIRE_REAUTH=0`. GitHub
+login never forces re-authentication, so neither setting affects it.
+
 ### Public PKCE clients and explicit endpoints
 
 The generic-OIDC path (Okta, Auth0, Keycloak, Entra ID, and any other IdP that
@@ -211,14 +244,19 @@ built-in accounts and OIDC modes:
 - **Settings > Members** — the user roster (username, role, last login).
 - **Settings > Policies** — server-wide [contextual policies](/docs/policies/overview).
 - **Settings > Sharing** — the server-wide session-sharing policy (see
-  [Session sharing](#session-sharing) below).
+  [Session sharing](#session-sharing) below) and the
+  [agent messaging](#agent-messaging) switch.
 
 In built-in accounts mode, **Members** also carries the management actions
 (`Invite member`, per-user `Reset` password, and `Remove`); under OIDC it is a
 read-only roster, since identities are owned by your IdP and provisioned on
 first sign-in. Separately, every signed-in account (built-in or OIDC) gets a
 **Settings > Account** section showing who they're signed in as, with a sign-out
-control and, in built-in accounts mode only, `Change password`.
+control and, in built-in accounts mode only, `Change password`. The
+[profile menu](/docs/interact/web-ui#profile-menu-and-settings) at the bottom of
+the sidebar also has a **Sign out** item. Both `Reset`
+and `Change password` sign the account out everywhere else — see
+[Changing or resetting a password](#changing-or-resetting-a-password).
 
 ### Removing a member
 
@@ -262,7 +300,8 @@ Sharing a session with a username that has never registered creates a
 passwordless entry for that person. To let them sign in, use `Reset` on that
 row in **Settings > Members**: the first reset provisions their credentials
 while preserving the sessions already shared with them, and they can log in
-with the returned password.
+with the returned password. A later reset rotates the password and
+[signs them out everywhere](#changing-or-resetting-a-password).
 
 #### Upgrading an existing accounts deployment
 
@@ -282,6 +321,57 @@ unsafe.
 Existing refresh grants (CLI, mobile, desktop sign-ins) keep working and renew
 into upgraded tokens; ordinary cookies and JWTs require a fresh login. Do not
 roll back to the old version against the upgraded schema.
+
+### Changing or resetting a password
+
+In built-in accounts mode, a signed-in session lasts
+`OMNIGENT_ACCOUNTS_SESSION_TTL_HOURS` (default 8). To end one user's sessions
+sooner, change the password (**Settings > Account > Change password**,
+`POST /auth/users/me/password`) or have an admin reset it
+(**Settings > Members > Reset**, `POST /auth/users/{id}/reset`). Either one
+invalidates everything issued to that user so far: browser sessions, CLI
+logins (`omni login`), refresh tokens, and unused magic sign-in links. A
+device sign-in approved before the change (a mobile, desktop, or Slack
+connection, for example) can no longer be completed afterwards. As with
+[removal](#removing-a-member), every authenticated request re-checks the
+stored account state on every server replica, so there is no cache to wait
+out. Two exceptions keep the caller from locking themselves out:
+
+- A self-serve password change keeps the browser that made it signed in. A
+  caller that changed the password with a bearer token must log in again.
+- An admin resetting their _own_ password keeps the session that performed the
+  reset, so they can save the returned password before signing in again.
+
+Unlike removal, the user's [scheduled tasks](/docs/build/scheduled-tasks) and
+host registrations are kept — but that does not mean they keep running. A host
+that is already connected keeps its connection and still looks online, yet
+launches on it fail, including scheduled runs, until it reconnects:
+
+- A host signed in with the user's credentials (`omni host` after `omni login`)
+  cannot reconnect with them. Run `omni login` again, then restart the host.
+- A managed [cloud sandbox host](/docs/deploy/cloud-sandbox-host), which the
+  server starts in a sandbox, connects with its own launch token rather than
+  the user's credentials. It needs no login: once it reconnects with that
+  token, before the token expires, launches work again.
+
+CLIs need `omni login` again too.
+
+<div className="note">
+
+Servers running a release without this behaviour keep the user's sessions when
+they change or reset a password. During a rolling upgrade, repeat a change made
+while such instances were still serving.
+
+</div>
+
+#### Signing everyone out
+
+Rotating `OMNIGENT_ACCOUNTS_COOKIE_SECRET` signs out every user at once: it
+invalidates all session tokens, CLI logins, and refresh tokens. Unused sign-in
+and invite links are looked up by value, not signed with the secret, so they
+keep working until they expire — sign-in links after
+`OMNIGENT_ACCOUNTS_MAGIC_TTL_MINUTES` (default 10), invites after
+`OMNIGENT_ACCOUNTS_INVITE_TTL_HOURS` (default 72).
 
 ### Session sharing
 
@@ -327,8 +417,10 @@ OMNIGENT_PUBLIC_SHARING=off omni server start
 Public access is enabled unless the value is explicitly falsy
 (`0` / `false` / `no` / `off`); unset or unrecognized fails open to enabled. It
 is also editable at runtime from **Settings > Sharing**. When disabled, the
-Share dialog hides its **Public access** toggle and the server rejects new
-public grants; sessions already shared publicly stay public until revoked.
+server rejects new public grants and the Share dialog hides its **General
+access** selector. Sessions already shared publicly stay public until revoked:
+on those sessions the selector stays visible, but only **No access** can be
+chosen.
 
 #### Default visibility for new sessions
 
@@ -358,7 +450,9 @@ public grant from the Share dialog at any time, and existing sessions are never
 changed. A few sessions are always left private:
 
 - Sub-agent sessions, which follow their parent's grants instead.
-- Side chats, which are private scratch forks of the caller's own view.
+- Side chats, which are private forks of the caller's own view. Only
+  the owner of a session can start side chats in it; editors and viewers of a
+  shared session can't.
 - Single-user (no-auth) servers, where there is no sharing at all.
 
 The default never grants more than an owner could grant by hand. It is
@@ -376,6 +470,39 @@ itself (for example a managed service that injects its own policy),
 here.
 
 </div>
+
+#### Agent messaging
+
+The **Agent messaging** group in **Settings > Sharing** has a **Message other
+sessions** switch. It controls whether agents can use `sys_session_message` to
+send messages to other sessions owned by the same user. It is on by default and
+separate from the sharing mode, so turning sharing `off` does not change it.
+
+Changes apply immediately, with no restart, and persist across restarts in
+`<data_dir>/peer_session_messaging` (`on` / `off`). Admins can also set it with
+`peer_session_messaging` (a boolean) on `PUT /v1/sharing`. `GET /v1/sharing`
+reports the setting as `peer_session_messaging_enabled` and whether you can
+change it as `peer_session_messaging_editable`. When the switch is off:
+
+- New messages to other sessions are refused.
+- Messages to child sessions keep working, and work already accepted can
+  finish.
+- Creating sessions is unaffected. It has its own `session_orchestration`
+  gate.
+
+If the stored setting can't be read or has an unrecognized value, messages are
+refused rather than allowed.
+
+A deployment can also turn this off with the `peer_session_messaging`
+[release feature](/docs/deploy/overview#release-features), which takes
+precedence over the switch. If `-peer_session_messaging` or
+`-session_orchestration` is set in the server's `OMNIGENT_FEATURES`, the
+switch stays off and you can't change it. The page shows "Disabled by this
+deployment", and a `PUT` returns 403. If `-peer_session_messaging` is set
+where a host runs, sessions on that host don't get the `sys_session_message`
+tool, and calls to it are refused there. The server and the host each
+enforce their own setting, so neither can re-enable messaging that the other
+has turned off. Restart the server or host after changing its environment.
 
 ### Domain allowlist
 

@@ -33,6 +33,7 @@ All builtin policies live under `omnigent.policies.builtins`.
 | `gcalendar_policy`                | Controls Google Calendar. Defaults to read-only.                                                                                                                                                                                                                                                                                                                                                                                                                                       | None                                                                                                                                                                                                                                    |
 | `gdrive_policy`                   | Controls Google Drive, Docs, Sheets, and Slides access. Writes restricted to agent-created files by default. Optionally enforces Bell-LaPadula "no write-down": once the session reads a confidential file, its writes are confined to that set.                                                                                                                                                                                                                                       | `read_all`, `allow_create`, `write_files`, `read_files`, `comment_files`, `confidential_files` (string[]), `write_down_action` (`"DENY"` or `"ASK"`, default `"DENY"`)                                                                  |
 | `github_policy`                   | Controls GitHub read/write access across MCP tools and shell commands. Irreversible destructive operations (deletes) are denied by default even on allowed repos, unless `allow_destructive` is set. `git push` force flags (`--force`, `-f`, `--force-with-lease`, `--force-if-includes`), bundled short flags containing `f` (e.g. `-uf`), and `+refspec` force prefixes are denied by default regardless of the repo/branch allowlists, unless `deny_force_push` is set to `false`. | `read_all`, `write_repos`, `write_branches`, `allow_destructive` (bool, default `false`), `deny_force_push` (bool, default `true`)                                                                                                      |
+| `gitlab_policy`                   | Controls GitLab shell access. See [Configure GitLab access](#configure-gitlab-access).                                                                                                                                                                                                                                                                                                                                                                                                 | `hosts`, `read_all`, `read_repos`, `write_repos`, `write_branches`, `allow_destructive` (default `false`), `deny_tag_push` and `deny_force_push` (default `true`), `shell_tools`                                                        |
 | `gmail_policy`                    | Controls Gmail. Defaults to read + draft, no send.                                                                                                                                                                                                                                                                                                                                                                                                                                     | `allow_read`, `allow_send`, `allow_drafts`                                                                                                                                                                                              |
 | `intent_based_authorization`      | Records the first user message as the session's intent, then ASKs before any tool call that has no plausible connection to that intent. Requires an `llm:` config block; fails open when none is available.                                                                                                                                                                                                                                                                            | None                                                                                                                                                                                                                                    |
 | `max_tool_calls_per_session`      | DENYs after a total tool-call limit is reached.                                                                                                                                                                                                                                                                                                                                                                                                                                        | `limit` (int, default `100`)                                                                                                                                                                                                            |
@@ -43,6 +44,21 @@ All builtin policies live under `omnigent.policies.builtins`.
 | `headless_subagent_purpose_guard` | Requires every sub-agent dispatch to declare a `purpose` (`implement`, `review`, `explore`, `search`).                                                                                                                                                                                                                                                                                                                                                                                 | `allowed_purposes` (string[]), `deny_reason`                                                                                                                                                                                            |
 | `worktree_guard`                  | Blocks file writes outside the worker's git worktree to prevent cross-branch contamination.                                                                                                                                                                                                                                                                                                                                                                                            | `allowed_root` (string, default `.worktrees`), `deny_reason`                                                                                                                                                                            |
 | `read_only_os`                    | Denies every file-mutating tool so a report-only agent can read and run shell but never change code.                                                                                                                                                                                                                                                                                                                                                                                   | `deny_reason`                                                                                                                                                                                                                           |
+
+### Always-on approval guards
+
+Two safety guards are appended to **every** session's policy set
+automatically. You don't declare them, they take no parameters, and they can't
+be removed — they are present even when no policies are configured at any
+level, and sub-agent sessions get them too. They run after any session, agent,
+and server-wide policies you have declared.
+
+| Guard                          | What it does                                                                                                                                                                                                                                                                                                                                                            |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ask_on_add_policy`            | ASKs before `sys_add_policy`, so an agent cannot silently install a session policy. This is the approval step described in [Adding a policy](/docs/policies/overview#adding-a-policy).                                                                                                                                                                                  |
+| `ask_on_scheduled_task_change` | ASKs before `sys_scheduled_task_create` and `sys_scheduled_task_update`, so an agent cannot persist or change unattended work without consent — including when the call omits fields and inherits defaults. `sys_scheduled_task_list` and `sys_scheduled_task_delete` are not gated. See [Scheduled Tasks](/docs/build/scheduled-tasks#approval-for-create-and-update). |
+
+Declining either prompt denies that tool call; accepting allows it to proceed.
 
 ## Cost Control
 
@@ -85,6 +101,45 @@ policies:
 
 Because the confidential set is declared explicitly rather than inferred from a
 per-document classification label, the rule works on any Google Drive tenant.
+
+#### Configure GitLab access
+
+`gitlab_policy` controls supported `glab` commands, bounded `glab api` requests,
+and explicit HTTPS Git transfers. Reads use `read_all` (default `true`) or
+`read_repos`; writes require `write_repos`. Use project paths or host-pinned
+HTTPS project URLs. `hosts` defaults to `["gitlab.com"]`.
+
+```yaml
+policies:
+  gitlab_access:
+    type: function
+    handler: omnigent.policies.builtins.gitlab.gitlab_policy
+    factory_params:
+      hosts: [gitlab.example.com]
+      read_all: false
+      read_repos: [https://gitlab.example.com/team/app]
+      write_repos: [https://gitlab.example.com/team/app]
+      write_branches: [feature/topic]
+```
+
+`write_branches` contains exact, case-sensitive names for pushes and API branch
+deletions; an omitted or empty list permits any branch. It does not restrict
+MR creation or target-branch selection. A classified push needs an explicit
+HTTPS project URL and fully qualified destination, for example
+`git push https://gitlab.example.com/team/app HEAD:refs/heads/feature/topic`.
+Named remotes, inferred destinations, SSH URLs, and bulk pushes ASK.
+
+Force pushes (`deny_force_push: true`), tag pushes (`deny_tag_push: true`), and
+remote/API branch deletions (`allow_destructive: false`) are blocked by default.
+Deleting projects, issues, or MRs is always denied. Enabling destructive
+operations does not automatically allow MR source-branch removal.
+
+`glab api` needs an explicit allowed `--hostname`, a `projects/:project` endpoint,
+and `--placeholder project=team/app`. Supported project, issue, MR, note, and
+branch operations use the same allowlists; unmodelled routes or fields ASK.
+MR creation requires explicit same-project source/target branches, title and
+description, with source removal and collaboration disabled. Merge/rebase,
+ambiguous inputs, and descriptions containing slash-command lines ASK.
 
 #### Catch a stuck agent
 
@@ -132,7 +187,8 @@ against every policy event. The expression must return a map with a `result`
 key (`"DENY"`, `"ASK"`, or `"ALLOW"`) and may add an optional `reason`. A
 non-map return (or a map without a valid `result`) abstains, passing to the
 next policy. Because CEL is non-Turing-complete and side-effect-free, the
-expression itself can't mutate anything.
+expression itself can't mutate anything. Guard type-specific fields with `event.type`;
+see [Guard type-specific fields](/docs/policies/custom#guard-type-specific-fields).
 
 To let a CEL policy accumulate its own [session state](/docs/policies/overview#why-contextual)
 across turns, the returned map may also include a `state_updates` key. It must
@@ -177,6 +233,12 @@ policies:
 State written this way is shared session state, so a later policy (or a later
 evaluation of the same CEL expression) can read it back and branch on it, just
 like the stateful builtin policies do.
+
+Keys that begin with `_policy_` are reserved for the runtime, and a CEL
+expression can't change them. If a `state_updates` entry targets a reserved key,
+the event is denied and none of that result's state updates are applied. See
+[StateUpdateEntry](/docs/policies/custom#reference-stateupdateentry) for the
+full list of reserved keys.
 
 #### Make spend visible before you restrict it
 

@@ -106,6 +106,77 @@ Each agent is available to all users and named after its YAML file stem or bundl
 directory. Use a distinct name unless you intend to replace an existing built-in.
 Invalid or missing entries are logged and skipped.
 
+### Trimming the packaged built-in agents
+
+`OMNIGENT_SEEDED_AGENTS` is a comma-separated allowlist of the packaged built-in
+agents the server offers in the new-session picker: the native CLI harnesses
+(`claude-native-ui`, `codex-native-ui`, …), the built-in ACP agents, `polly`, and
+`debby`.
+
+- **Unset** (the default) keeps every packaged built-in.
+- **Set** keeps only the agents you name.
+- **Empty** keeps none, so the picker offers only your own agents.
+
+```bash
+# Keep Claude Code, drop everything else packaged:
+OMNIGENT_SEEDED_AGENTS=claude-native-ui
+
+# Keep nothing packaged:
+OMNIGENT_SEEDED_AGENTS=
+```
+
+Use the agent's name (`claude-native-ui`), not its display label ("Claude Code").
+Blank entries are ignored. Names that match no packaged built-in are logged as a
+warning at startup. To see which agents a given value trimmed, check the startup log
+for the `Suppressing` line (`docker compose logs omnigent | grep Suppressing`). In
+Docker Compose, the variable is passed through from `.env` with no default, so
+leaving it out of `.env` keeps it unset (keep all) rather than empty (keep none).
+
+The allowlist never filters agents loaded from `OMNIGENT_BUILTIN_AGENT_DIRS` or
+user-configured ACP agents. To run a picker that offers only your agents, set an
+empty allowlist and add your own specs as
+[extra built-in agents](#extra-built-in-agents).
+
+Trimming hides agents but never deletes them. A packaged agent seeded by an earlier
+boot keeps its database row, so existing sessions bound to it keep working and keep
+their history. Only the new-session picker leaves it out. The native CLI harness
+agents are always seeded, even when trimmed, because transcript imports bind to
+them. If you add a name back to the allowlist, the agent returns on the next restart.
+
+<div className="note">
+
+Trimming is not access control. A hidden agent can still be read and launched by
+its id through the API. `GET /v1/agents` leaves trimmed agents out of `data` and
+lists their names in `suppressed_agent_names`. Because filtering happens after
+each page is read, a page can return fewer than `limit` rows, or none. Keep
+following `last_id` while `has_more` is true.
+
+</div>
+
+### Hiding cost in the session view
+
+Set `OMNIGENT_HIDE_COST=1` to hide USD cost from the session view when neither
+the model catalog nor the harness reports authoritative prices for your
+deployment. Sessions then appear as unpriced in the agent-info popover and the
+per-model breakdown. Token counts are still shown.
+
+```bash
+# .env
+OMNIGENT_HIDE_COST=1
+```
+
+It is unset by default, which shows cost. Docker Compose passes the value from
+`.env` through to the server.
+
+The setting only changes what the session view displays:
+
+- Cost-budget [policies](/docs/policies/builtin) still enforce against the
+  recorded cost.
+- The `omnigent usage` / `/v1/usage` spend report is unchanged.
+- The session snapshot and `session.usage` events leave out
+  `total_cost_usd` and carry `cost_hidden: true`. Clients then clear any cost
+  they had cached.
+
 ### Cloud platforms
 
 Deploy the server to a cloud platform with managed infrastructure.
@@ -193,7 +264,7 @@ Deploy the Omnigent server to a Kubernetes cluster with the kustomize manifests
 in `deploy/kubernetes/` in the repo. The `overlays/sandbox-runners/` overlay
 additionally turns on the **`kubernetes`** managed sandbox provider
 (`sandbox.provider: kubernetes`): a `host_type: managed` session spawns a
-dedicated runner Pod that runs `omnigent host` and dials back to the server.
+dedicated runner Pod that runs `omnigent host` and connects back to the server.
 
 That provider imports a Kubernetes client the base server image omits, so the
 overlay pulls the official `ghcr.io/omnigent-ai/omnigent-server-kubernetes`
@@ -211,6 +282,76 @@ for Pod-start timeouts, persistent storage, rotation-friendly Secret mounts,
 and — for the `agent_sandbox` provider — opt-in
 [native warm pools](/docs/reference/configuration/kubernetes#native-warm-pools-for-agentsandbox-warmpool)
 that keep spare Pods ready before a session arrives.
+
+### Release features
+
+Release features are gated behind the comma-separated `OMNIGENT_FEATURES`
+variable (on a self-managed Databricks deploy, the `--features` deploy
+argument). Each feature has a default, and the value overrides those defaults:
+
+- `name` enables a feature.
+- `-name` disables it. An explicit disable wins regardless of order, so
+  appending `-name` works as a kill switch even if `name` is also listed.
+- Unset or empty uses the defaults.
+
+Unknown names, including unknown `-name` overrides, fail startup, so a typo
+can't silently change what's rolled out.
+
+```
+OMNIGENT_FEATURES=usage_page,harness_install,-claude_osc_status
+```
+
+The server resolves the set once at startup and publishes its frontend-visible
+features in `GET /v1/info` under `features`. Redeploy or restart every replica
+after you change the value, then reload the web app. To roll a feature back,
+add `-feature_name` and redeploy the same image.
+
+Most release features (such as `usage_page`, `harness_install`, and
+[`canvas`](/docs/interact/web-ui#canvas), and
+[`sandbox_profiles`](/docs/deploy/sandbox-profiles)) are off by default.
+[`sibling_sessions`](/docs/interact/web-ui#nested-agents) is a server feature
+that is **on** by default. It allows nested agent creation, moving existing
+sessions into a nest, and same-sandbox fork selection. Set
+`OMNIGENT_FEATURES=-sibling_sessions` to turn off new nested creation and
+moves into a nest. Existing session families stay readable, and sessions can
+still be removed from a nest, while it's off.
+
+[`scripted_sessions`](/docs/programmatic#start-a-session-on-a-connected-host)
+is also a server feature that is **on** by default. It lets
+`sys_session_create` place a session on a connected host the caller owns, with
+an absolute `workspace`, an optional git worktree, and a `project_id`. It also
+enables `sys_session_link_pr`. Set `OMNIGENT_FEATURES=-scripted_sessions` to
+refuse these requests. The feature isn't listed under `features` in
+`GET /v1/info`; instead, the `scripted_sessions` capability there reports
+whether it's on.
+
+These features are on by default:
+[`custom_agents_settings_ui`](/docs/use/custom-agents#edit-an-agent-in-the-web-ui),
+`sidebar_grouping_ui`, `claude_osc_status`, and `peer_session_messaging`. Turn one
+off with `-feature_name`. Runner features are resolved by each runner, either
+instead of the server or in addition to it:
+
+| Feature                  | Default | Applies to               | Effect                                                                                                                                                                                                             |
+| ------------------------ | ------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `claude_osc_status`      | On      | Host / runner            | `claude-native` sessions take their working, blocked, and idle status from Claude Code's OSC 7501 terminal reports, falling back to Claude's session status file and then pane activity. Not listed in `/v1/info`. |
+| `peer_session_messaging` | On      | Server and host / runner | Lets agents use `sys_session_message` to message sessions that aren't their children. Both the server and the runner must leave it on. Not listed in `/v1/info`.                                                   |
+
+The OSC path needs Claude Code 2.1.295 or later. Older CLIs use the fallback.
+Setting `CLAUDE_CODE_DISABLE_TERMINAL_TITLE` also suppresses these status
+reports.
+
+<div className="note">
+
+Runner features are read from the **host's** environment, not the server's.
+`omni host` forwards `OMNIGENT_FEATURES` to the runners it starts, including
+when it runs as the CLI's background daemon, so changing a remote server's
+environment does not change a separately running host. To turn a runner
+feature off (for example `OMNIGENT_FEATURES=-claude_osc_status`), set it where
+the host runs and restart the host and its runners. Then launch fresh
+terminals, because existing terminals keep the configuration they launched
+with.
+
+</div>
 
 ### Serving under a subpath
 
@@ -298,8 +439,10 @@ However, moving the runner to a
 - **Isolation.** Each Omnigent runs in its own container, separate from your local environment.
 - **Scalability.** Run many Omnigents in parallel without taxing your machine.
 
-We currently support the [Modal](https://modal.com), [Daytona](https://www.daytona.io),
-and [Blaxel](https://blaxel.ai) platforms, with more integrations on the way. Check out the
+We currently support the
+[Databricks](https://docs.databricks.com/aws/en/compute/serverless/sandbox),
+[Modal](https://modal.com), [Daytona](https://www.daytona.io), and
+[Blaxel](https://blaxel.ai) platforms, with more integrations on the way. Check out the
 [Cloud Sandbox Host](/docs/deploy/cloud-sandbox-host) page for more detailed setup instructions.
 
 ## UI

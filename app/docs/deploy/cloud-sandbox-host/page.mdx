@@ -28,26 +28,35 @@ That's [Omnibox](/docs/omnibox).
 | **Environment**  | Local files              | Isolated, reproducible |
 | **Best for**     | Interactive work         | Long-running tasks     |
 
-Omnigent currently supports [Modal](https://modal.com), [Daytona](https://www.daytona.io),
+Omnigent currently supports
+[Databricks Sandbox](https://docs.databricks.com/aws/en/compute/serverless/sandbox),
+[Modal](https://modal.com), [Daytona](https://www.daytona.io),
 [Blaxel](https://blaxel.ai), [Islo](https://islo.dev), [Gensee](https://gensee.ai),
-[NVIDIA OpenShell](https://github.com/NVIDIA/openshell), and
-[Boxlite](https://github.com/boxlite-ai/boxlite) for cloud sandbox hosts.
+[NVIDIA OpenShell](https://github.com/NVIDIA/openshell),
+[Boxlite](https://github.com/boxlite-ai/boxlite), and
+[AWS Lambda MicroVMs](https://aws.amazon.com/about-aws/whats-new/2026/06/aws-lambda-microvms/)
+for cloud sandbox hosts.
 
-The hosted-platform comparison below covers Modal, Daytona, Blaxel, and Islo.
+The hosted-platform comparison below covers Databricks, Modal, Daytona, Blaxel, and Islo.
 OpenShell connects to your selected gateway; Boxlite can use a local micro-VM runtime
-or a remote `boxlite serve` pool. Gensee is a managed-host provider only: its
-control plane starts the host over HTTPS, so it supports the server-managed flow
-but not the CLI bootstrap commands.
+or a remote `boxlite serve` pool. Gensee and Databricks are managed-host providers
+only: their control planes start the host over HTTPS, so they support the
+server-managed flow but not the CLI bootstrap commands. Databricks
+sandboxes are driven through the [Databricks Sandbox SDK](https://databricks-sdk-py.readthedocs.io/en/latest/workspace/sandbox/sandbox.html).
+
+AWS Lambda MicroVMs is also managed-host only: the server runs a microVM from a
+MicroVM image you build ahead of time, and the host inside it connects back to the
+server. See [AWS Lambda MicroVMs settings](/docs/reference/configuration/cloud-sandbox#aws-lambda-microvms).
 
 For local microVMs, use [Microsandbox](/docs/reference/configuration/cloud-sandbox#microsandbox).
 Its VMs run on the machine running the server or CLI, so they depend on that
 machine staying awake.
 
-|                          | [Modal](https://modal.com)         | [Daytona](https://www.daytona.io) | [Blaxel](https://blaxel.ai)              | [Islo](https://islo.dev)                       |
-| ------------------------ | ---------------------------------- | --------------------------------- | ---------------------------------------- | ---------------------------------------------- |
-| **Runner lifetime**      | 24 hours (platform cap)            | No cap (runs until deleted)       | 24h max age by default (raise via `ttl`) | No cap (idle-paused after 15 min when managed) |
-| **Credential injection** | Named secrets (Modal secret store) | Env vars copied from server       | Env vars copied from server              | Env vars copied from server / gateway profile  |
-| **Free-tier egress**     | Full egress                        | Allowlisted domains only          | Full egress                              | Gateway profile controls egress                |
+|                          | [Databricks Sandbox](https://docs.databricks.com/aws/en/compute/serverless/sandbox) | [Modal](https://modal.com)         | [Daytona](https://www.daytona.io) | [Blaxel](https://blaxel.ai)              | [Islo](https://islo.dev)                       |
+| ------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------- | --------------------------------- | ---------------------------------------- | ---------------------------------------------- |
+| **Runner lifetime**      | Idle-stops after configurable `inactivity_timeout_s`, resumed on next turn          | 24 hours (platform cap)            | No cap (runs until deleted)       | 24h max age by default (raise via `ttl`) | No cap (idle-paused after 15 min when managed) |
+| **Credential injection** | Owner's own Databricks OAuth token                                                  | Named secrets (Modal secret store) | Env vars copied from server       | Env vars copied from server              | Env vars copied from server / gateway profile  |
+| **Free-tier egress**     | Full egress (not configurable)                                                      | Full egress                        | Allowlisted domains only          | Full egress                              | Gateway profile controls egress                |
 
 ## Server-managed (recommended)
 
@@ -57,6 +66,7 @@ web UI.
 ### 1. Install
 
 ```
+pip install 'omnigent[databricks]'  # for Databricks Sandbox
 pip install 'omnigent[modal]'       # for Modal
 pip install 'omnigent[daytona]'     # for Daytona
 pip install 'omnigent[blaxel]'      # for Blaxel
@@ -64,6 +74,7 @@ pip install 'omnigent[islo]'        # for Islo
 pip install 'omnigent[openshell]'   # for OpenShell
 pip install 'omnigent[boxlite]'     # for Boxlite
 pip install 'omnigent[microsandbox]' # for local microVMs
+pip install 'omnigent[lambda-microvm]' # for AWS Lambda MicroVMs
 ```
 
 Gensee needs no extra: it talks to the Gensee control plane over HTTPS and
@@ -77,6 +88,12 @@ posture. To launch Blaxel sandboxes from the CLI you also need the
 
 ### 2. Set provider credentials
 
+**Databricks:** Sandboxes run as each user's own Databricks account, so there is
+no shared provider key on the server. Each user connects under
+**Settings → Connections → Databricks**, which needs an account-level custom OAuth
+app integration configured on the server; see
+[Databricks settings](/docs/reference/configuration/cloud-sandbox#databricks).
+
 **Modal:** run `modal setup` to authenticate, or set
 `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` on the server.
 
@@ -86,6 +103,9 @@ posture. To launch Blaxel sandboxes from the CLI you also need the
 ```
 export DAYTONA_API_KEY=dtn_…
 ```
+
+Optionally set `DAYTONA_OUTBOUND_PROXY_URL` for new sandboxes' HTTP(S)
+traffic; see [Daytona settings](/docs/reference/configuration/cloud-sandbox#daytona).
 
 **Islo:** create an API key with the [Islo CLI](https://docs.islo.dev)
 (`islo login`, then `islo api-key create omnigent --show`) and set it on the
@@ -120,6 +140,12 @@ export GENSEE_CONTROLLER_API_TOKEN=…
 **Boxlite:** local mode requires KVM on Linux and no provider credential. For a
 remote `boxlite serve` pool, set `BOXLITE_API_KEY` on the server and configure
 the pool endpoint in the [Boxlite settings](/docs/reference/configuration/cloud-sandbox#boxlite).
+
+**AWS Lambda MicroVMs:** give the server process AWS credentials through the
+standard boto3 chain (profile, environment, or instance role). They must allow
+calls to the `lambda-microvms` API and allow passing the microVM execution role.
+You also need a prebuilt MicroVM image; see
+[AWS Lambda MicroVMs settings](/docs/reference/configuration/cloud-sandbox#aws-lambda-microvms).
 
 **Microsandbox:** no provider credentials or daemon are needed; the install extra
 includes the runtime. Use Apple Silicon macOS or glibc Linux with access to
@@ -179,16 +205,44 @@ Calling the [REST API](/reference) directly, pass a single repository in
 `workspace` or several in `workspaces` (a list of clone URLs, each optionally
 `#<branch>`) on `POST /v1/sessions`. The two are mutually exclusive, `workspaces`
 requires a managed session (`host_type: "managed"`), and it takes at most 10
-repositories.
+repositories. The Python SDK's `client.sessions.create_from_agent_id` accepts
+`host_type="managed"`, a single repository URL in `workspace`, and an optional
+`sandbox_provider`; see [Programmatic Usage](/docs/programmatic#start-a-session).
+
+#### How long a sandbox stays warm
+
+While a managed sandbox's runner is connected, the server renews the sandbox
+(through the provider's keepalive) only while the runner reports **agent work**,
+and for the runner idle timeout afterwards (`host_config.runner.idle_timeout_s`,
+one hour by default). So a sandbox stays warm about as long as an idle runner
+stays alive. Agent work means a turn in progress, a turn waiting on a permission
+prompt, or a background shell that a native session reports as still running.
+These do **not** count:
+
+- viewing a session or attaching to its terminal
+- a command left running in a plain shell terminal with no agent turn
+
+Sending a message or an approval renews the sandbox right away, so resumed work
+doesn't wait for the next keepalive tick. After renewal stops, the provider's own
+idle or expiry behavior applies (see each provider's lifetime settings in the
+[configuration reference](/docs/reference/configuration/cloud-sandbox)). For the
+Kubernetes `agent_sandbox` provider, `sandbox.keep_warm_s` sets the runner idle
+timeout. The Pod suspends a few minutes after renewal stops, and its storage is
+kept. Runners from older builds don't report work, so their sandboxes are renewed
+for as long as the runner stays connected.
 
 ### 5. Run automations in sandboxes (optional)
 
 [Scheduled tasks](/docs/build/scheduled-tasks#where-a-task-runs) can use the same
 launch path: create a task with `execution_target: managed_sandbox` (or pick
 **New Sandbox** in the automation dialog's host picker) and each firing
-provisions a fresh sandbox with a clean workspace. Existing managed sandbox
-hosts cannot be pinned as an automation's host, and the option is only offered
-when this server has a managed sandbox provider configured.
+provisions a fresh sandbox. To clone a repository into each run's sandbox, set
+the task's `workspace` to a repository URL, or pick one under **Repository** in
+the dialog. Leave it unset to use the provider's default workspace. Existing
+managed sandbox hosts cannot be pinned as an automation's host, and the option is
+only offered when this server has a managed sandbox provider configured. On such
+a server, the web UI's **New automation** dialog starts new automations on **New
+Sandbox** by default; pick a connected host instead to run on your own machine.
 
 An automation's sandbox follows the server's sandbox configuration exactly like
 one launched for a chat — the automation does not override timeouts or
@@ -208,8 +262,8 @@ omni sandbox connect --provider modal \
   --sandbox-id <id> --server <url>
 ```
 
-Boxlite and Gensee support the server-managed flow but not these CLI bootstrap
-commands.
+Databricks, Boxlite, Gensee, and AWS Lambda MicroVMs support the server-managed
+flow but not these CLI bootstrap commands.
 
 For Microsandbox, use `--provider microsandbox` and pass a `--server` URL
 reachable from the VM; see [Microsandbox settings](/docs/reference/configuration/cloud-sandbox#microsandbox).

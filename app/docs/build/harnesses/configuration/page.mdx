@@ -16,6 +16,26 @@ then configure any authentication or launch settings it needs.
 
 ## GitHub Copilot
 
+The `copilot` harness runs GitHub Copilot through the Copilot SDK (install the
+`copilot` extra). Launch it with the `omni copilot` shorthand, or spell out the
+harness on `omni run`:
+
+```
+omni copilot                         # shorthand for the line below
+omni run --harness copilot
+```
+
+`omni copilot` forwards every `omni run` option unchanged, so flags like
+`-p "review the last commit"` or `--model <id>` work as they do on `omni run`.
+Because the shorthand always uses the Copilot harness, passing `--harness` to
+it is a usage error — use `omni run --harness <name>` to pick a different
+harness. Resume hints for a session started this way print the canonical
+`omni run --harness copilot` form. `omni --help` lists `copilot` under
+**Harnesses** only when the Copilot SDK is installed, the same way the `cursor`
+row follows its SDK extra.
+
+### Authentication
+
 The `copilot` harness authenticates with a GitHub token that carries Copilot
 access. Omnigent resolves one from the first source that's set, in this order:
 
@@ -108,6 +128,16 @@ Approvals surface two ways: Omnigent policies gate each request, tool call, and
 tool result, and Devin's own consent prompt is republished as a Chat approval
 card (answerable in the web UI or the embedded terminal).
 
+When Devin asks you a question with its `ask_user_question` tool, Omnigent
+shows the question form in Chat and Inbox under **Devin needs your input**,
+even in `bypass` permission mode. Pick an option (or several, when the question
+allows multiple selections), or type a custom answer, and Omnigent passes the
+answer back to the running tool. A pending question is still there after a page
+reload. Your contextual policies run first, so a policy denial blocks the
+question. If Omnigent can't deliver the form or the request times out, Devin
+opens its own picker in the terminal instead. Dismissing the form cancels the
+question.
+
 ### Model and effort
 
 Devin encodes reasoning effort as a suffix on the model id. Omnigent keeps model
@@ -197,9 +227,13 @@ hermes model    # choose the model Hermes runs
 
 Unlike the generic ACP agents, a `/model` pick **is** honored for Hermes: the
 model you declare in YAML or switch to mid-session threads through to the
-harness (via `HARNESS_HERMES_MODEL`). The sandbox and workspace a session
-selects are threaded through as well, so a sandbox chosen in the web session
-dialog actually confines the Hermes run.
+harness (via `HARNESS_HERMES_MODEL`). The workspace a session selects is
+threaded through as well. The Hermes adapter can't install OS process
+confinement, so it refuses to start when the agent's `os_env` requests a
+sandbox, including an `os_env` that relies on the platform default. Set
+`sandbox.type: none` only when you intend unrestricted execution, or pick a
+sandbox-capable harness (see
+[Harness worker containment](/docs/reference/configuration/os-sandbox#harness-worker-containment)).
 
 ## Kimi Code
 
@@ -224,37 +258,617 @@ row. To sign out, delete the credential file:
 rm ~/.kimi-code/credentials/kimi-code.json
 ```
 
+## OpenCode
+
+The native OpenCode harness (`opencode-native`, aliases `opencode` and
+`native-opencode`) runs the real OpenCode TUI in a runner-owned tmux pane and
+mirrors it into the Omnigent conversation. Launch it with `omni opencode`.
+
+### Supported version
+
+The harness requires **OpenCode 2.0.18 or a later 2.0.x patch**
+(`>=2.0.18,<2.1.0`), published on npm as `@opencode/cli`. Newer minors are
+refused until they are validated, and OpenCode 1.x (the `opencode-ai` package)
+is no longer supported. A host with an unsupported version reports the harness
+as **outdated** until you upgrade it.
+
+To run an OpenCode you can't change, such as a newer release your organization
+manages, set `OMNIGENT_OPENCODE_SKIP_VERSION_CHECK=1` (any non-empty value) in
+the environment of the host and runner. The host then reports any installed
+OpenCode as ready, setup doesn't offer to reinstall the pinned release, and
+`opencode serve` launches without the version check. A warning names the
+installed version and the supported range. This is at your own risk: releases
+outside the range, including 3.x, haven't been validated. A missing CLI is
+still reported as missing.
+
+```
+npm rm -g opencode-ai            # only if OpenCode 1.x is installed
+npm i -g @opencode/cli@2.0.32
+opencode auth login              # optional; free models need no sign-in
+omni opencode
+```
+
+`omni setup` → **OpenCode** runs the same install and offers the optional
+login. The web UI's setup dialog shows the same checklist for a remote host.
+Both OpenCode packages install the same global `opencode` binary, and Omnigent
+never removes packages. If `opencode-ai` is still installed, setup stops and
+asks you to run `npm rm -g opencode-ai` yourself.
+
+### Authentication
+
+No sign-in is required. Once OpenCode is installed the harness is ready, with
+OpenCode's built-in free models such as `opencode/big-pickle`. Sign in to a
+provider only to use your own models. Omnigent stores no OpenCode credential.
+`omni setup` reads these sources, without touching the secrets, to report
+which providers OpenCode can reach. With none of them it reports **free models
+only (no provider signed in)**.
+
+1. **Stored login** — run `opencode auth login`. OpenCode 2.x keeps the
+   credential in its database (`~/.local/share/opencode/opencode.db`). A legacy
+   `~/.local/share/opencode/auth.json` is still read.
+2. **Provider API-key variables** — a common provider key such as
+   `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `XAI_API_KEY`, `MISTRAL_API_KEY`, or
+   `DEEPSEEK_API_KEY` set in the environment where `omnigent host` runs.
+3. **Amazon Bedrock** — see below.
+
+At launch, the runner writes a per-conversation `auth.json` that merges your
+legacy `auth.json` with your OpenCode 2.x credential store (the store wins on
+conflicts). OpenCode imports it once into the conversation's private database.
+Provider keys that exist only in the runner's environment are then connected
+through OpenCode's integration API.
+
+### Amazon Bedrock
+
+Bedrock is the exception to the API-key pattern: OpenCode loads it from the AWS
+credential chain and the AWS SDK authenticates at run time, so there is no
+stored credential or provider key to detect. `omni setup` reports Bedrock as
+reachable when **either** of the following holds:
+
+- Any of these AWS credential-chain variables is set (any non-empty value):
+  `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_PROFILE`, `AWS_REGION`,
+  `AWS_BEARER_TOKEN_BEDROCK`, `AWS_WEB_IDENTITY_TOKEN_FILE`,
+  `AWS_CONTAINER_CREDENTIALS_FULL_URI`, or
+  `AWS_CONTAINER_CREDENTIALS_RELATIVE_URI`. `omni setup` lists this as
+  `env: Amazon Bedrock`.
+- Your OpenCode config (`~/.config/opencode/opencode.json` or `.jsonc`)
+  declares an `amazon-bedrock` provider block, under either the 1.x `provider`
+  key or the 2.x `providers` key. An empty `{}` is enough. `omni setup` lists
+  this as `config: amazon-bedrock`.
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "provider": {
+    "amazon-bedrock": { "options": { "profile": "work" } }
+  },
+  "model": "amazon-bedrock/anthropic.claude-sonnet-4-5-20250929-v1:0"
+}
+```
+
+Two things do **not** count on their own: an `enabled_providers` list naming
+`amazon-bedrock` (it only filters which providers OpenCode shows), and AWS
+variables OpenCode's Bedrock loader ignores — `AWS_SESSION_TOKEN`,
+`AWS_DEFAULT_REGION`, and `AWS_SHARED_CREDENTIALS_FILE`. A malformed config
+file credits nothing.
+
+<div className="note">
+
+**Note:** The Bedrock check only looks for a declaration and never contacts
+AWS. Setup can list Bedrock with a profile or key that AWS later rejects. The
+failure appears when OpenCode makes its first model call.
+
+</div>
+
+### Model and instructions
+
+A model id uses OpenCode's `provider/model` form, for example
+`anthropic/<model-id>`:
+
+```yaml
+executor:
+  type: omnigent
+  config:
+    harness: opencode-native
+    model: anthropic/<model-id>   # optional
+```
+
+When the agent is bound to the Omnigent or Databricks gateway, give a bare
+endpoint name and Omnigent qualifies it as `<gateway-provider>/<endpoint>`.
+`omni opencode --model` and `omni setup` → **OpenCode** → **Set default model**
+(`opencode_model`) set the same value. `/model <id>` in the web composer
+switches the running session.
+
+The agent's `prompt` / `instructions` and Omnigent's framework instructions are
+written to the conversation's private `AGENTS.md` once per launch, after your
+own global `~/.config/opencode/AGENTS.md` if you have one. OpenCode 2.x reads
+that file, not the config's `instructions` key.
+
+### Approvals and policies
+
+Every OpenCode tool call asks for approval first. The runner writes an ask-all
+`permissions` rule (`{action: "*", resource: "*", effect: "ask"}`) into the
+per-conversation config and never passes `--auto`, so every call goes through
+the Omnigent policy engine. An ASK verdict becomes a web approval card. The
+first answer wins, whether it comes from the web card or the TUI. OpenCode
+question forms appear as web question cards.
+
+Omnigent's relay tools, and any MCP servers merged from your own OpenCode
+config, run with OpenCode's Code Mode off. Each MCP call is asked under its own
+`<server>_<tool>` name, so a policy can gate it by name. OpenCode's
+`permission.asked` actions `shell`, `edit`, `read`, `grep`, and `glob` count as
+OS tools for `ask_on_os_tools`. So do OpenCode's MCP resource builtins
+(`opencode_list_mcp_resources`, `opencode_read_mcp_resource`): they can reach
+any configured server and have no config switch to turn them off.
+`block_skills` also applies to OpenCode's `skill` action.
+
+Images attached in the web UI are sent to OpenCode, and other attachments are
+flattened to text. A message sent during a running turn is delivered as a
+steer, and queued messages use OpenCode's own queue.
+
+### One server per conversation
+
+Each conversation gets its own `opencode serve` process, password, and data
+directory (with its own `opencode.db`) under
+`$OMNIGENT_DATA_DIR/opencode-native/` (default `~/.omnigent/opencode-native/`).
+Resume reattaches to the same data directory on the same host. Resuming on a
+different host, or resuming a lost session, starts a new OpenCode session
+seeded with the Omnigent transcript. A same-agent fork into the same workspace
+clones the OpenCode session natively. Any other fork replays the history as a
+text preamble.
+
+Known limits:
+
+- **Policy token snapshot.** The policy plugin gets its Omnigent credentials
+  when the server launches. If a session outlives that token, the request and
+  tool-result policy phases fail open until the session is relaunched.
+  Tool-call approvals are unaffected.
+- **No Direct mode.** OpenCode runs only as a native TUI harness.
+- **Session import** of your existing OpenCode sessions reads a snapshot copy
+  of your OpenCode 2.x database, never the live store. A database last written
+  by OpenCode 1.x must be opened once with OpenCode 2.0 to upgrade it before
+  import works.
+
+### Troubleshooting
+
+- **Harness is outdated** — install `@opencode/cli@2.0.32` as shown above. If
+  you must keep a different version, set `OMNIGENT_OPENCODE_SKIP_VERSION_CHECK=1`
+  (see [Supported version](#supported-version)).
+- **Auth-shaped turn error** — the model's provider needs a sign-in. Run
+  `opencode auth login` on the host, or pick a free `opencode/…` model.
+- **Diagnostics** — set `OMNIGENT_HARNESS_STDERR_ENABLED=1` before starting the
+  host to copy OpenCode's server logs, redacted, into the runner log. Startup
+  errors then quote the last lines. The per-conversation bridge directory holds
+  `opencode.json`, the policy plugin, and OpenCode's own log under
+  `xdg-data/opencode/log/`.
+
 ## Antigravity
 
-The native Antigravity harness (`antigravity-native`) wraps Google's `agy` CLI.
-It requires **agy 1.1.13 or newer** and accepts either of two credentials:
-
-- **Gemini API key** — set a non-empty `GEMINI_API_KEY` in the environment.
-  Omnigent selects agy's direct Gemini provider (`modelProvider: "gemini"` in
-  the session's isolated agy settings) for you. When `GEMINI_API_KEY` is set it
-  takes precedence over any saved OAuth login; clear it to fall back to OAuth.
-- **Google OAuth login** — run `agy` once and complete the browser sign-in. The
-  `agy` CLI has no `agy login` / `agy auth status` subcommand: the token is
-  written on its first interactive run. Omnigent recognizes it at
-  `~/.gemini/oauth_creds.json` (macOS), `~/.gemini/antigravity-cli/antigravity-oauth-token`
-  (Linux), or the macOS Keychain (agy 1.1.7+).
-
-Install the CLI first, then supply one of those credentials:
+The native Antigravity harness (`antigravity-native`, launched by `omni agy`)
+wraps Google's `agy` CLI. It requires **agy 1.1.13 or newer**. Install the CLI
+first:
 
 ```
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
-`omni setup` shows the harness as configured once the `agy` binary is present
-and either the API key or an OAuth login is detected.
+agy speaks the **native Gemini API** (`generateContent` /
+`streamGenerateContent`, authenticated with an `x-goog-api-key` header). For
+each session Omnigent resolves the API key and endpoint together, from the
+first source that applies:
+
+1. The **Gemini default provider** you configured through `omni setup` — a
+   Google API key, a native Gemini gateway, or a Databricks profile (see
+   [Configure native agy credentials](#configure-native-agy-credentials)).
+2. The Antigravity API key saved by earlier versions of `omni setup`.
+3. A `GEMINI_API_KEY` in the environment where the harness runs, paired with
+   `GOOGLE_GEMINI_BASE_URL` when that is also set (otherwise Google's API
+   root). Both variables are forwarded from the host to the runner.
+4. Otherwise agy keeps its own **Google OAuth login** — run `agy` once and
+   complete the browser sign-in. The `agy` CLI has no `agy login` /
+   `agy auth status` subcommand: the token is written on its first interactive
+   run. Omnigent recognizes it at `~/.gemini/oauth_creds.json` (macOS),
+   `~/.gemini/antigravity-cli/antigravity-oauth-token` (Linux), or the macOS
+   Keychain (agy 1.1.7+).
+
+Whenever an API key is resolved, Omnigent selects agy's direct Gemini provider
+(`modelProvider: "gemini"` in the session's isolated agy settings) and the key
+takes precedence over any saved OAuth login. A configured provider that cannot
+be resolved — an empty key or an incompatible URL — **fails the session start**
+with a setup error pointing at `omni setup`, rather than silently falling back
+to OAuth or ambient credentials.
+
+`omni setup` shows the harness as ready once the `agy` binary is present and a
+credential resolves (or an OAuth login is detected). The Antigravity row names
+the active credential, or reads **Credential needs setup** when the selected
+provider can't be resolved.
+
+### Configure native agy credentials
+
+Run `omni setup` → **Antigravity** → **Configure native agy API key / gateway**
+→ **Add a credential**, then pick the option matching what you have:
+
+| What you have | Setup option | Requirements |
+| --- | --- | --- |
+| Google Gemini API key | **Gemini — API key** | A key issued by Google AI Studio; setup supplies Google's API root. |
+| External native Gemini gateway | **Gemini API gateway — URL + key** | Native Gemini `generateContent` / `streamGenerateContent`, `x-goog-api-key` authentication, and the models agy requests. |
+| Databricks workspace | **Databricks — profile** | An authenticated Databricks CLI profile, the `databricks` extra, and access to the workspace's native Gemini API and model services. |
+| OpenAI Responses or Chat Completions endpoint — even one serving Gemini models | Not supported | Would need a protocol adapter, which Omnigent does not provide. Applies to Databricks and external gateways alike. |
+| Gateway requiring Bearer auth or a token-refresh command | Not supported | agy sends a static `x-goog-api-key`; a `gemini:` provider family may not set `auth_command`. |
+
+The first credential you add becomes the Gemini default; adding another keeps
+the existing default. To switch, select the credential, choose **Make default
+for Gemini**, and start a **new** `omni agy` session — existing sessions keep
+their original connection, and `/model` changes the model, not the provider,
+endpoint, or authentication method. Claude, Codex, and Pi defaults are separate.
 
 <div className="note">
 
-**Note:** The in-process `antigravity` SDK harness is a separate integration
-that resolves its own Gemini API key at runtime. The `GEMINI_API_KEY` behavior
-above applies to the native `agy`-wrapping `antigravity-native` harness.
+**Note:** These settings configure native agy only. The in-process
+`antigravity` SDK harness is a separate integration that keeps its own API-key /
+Vertex AI setup.
 
 </div>
+
+#### External Gemini API gateway
+
+Setup first asks for a **gateway label** (a name you choose, e.g.
+`team-gemini`), then the gateway's **native Gemini API root**, the **key** its
+Gemini route accepts (a gateway virtual key, or a Google key for provider-key
+pass-through), and optionally an **agy model** (a `--model` value; leave it
+blank for agy's default).
+
+Enter the API root only, for example `https://gateway.example/gemini`. agy
+appends the operation itself, sending requests to
+`https://gateway.example/gemini/v1beta/models/<model>:streamGenerateContent`.
+Setup rejects recognizable mistakes before asking for a key:
+
+- a path ending in `/v1beta`, `/openai`, `/responses`, `/chat/completions`, or
+  `/completions`, or containing a `/models/` segment;
+- an `openai.com` host;
+- a Databricks workspace host — use **Databricks — profile** instead;
+- a URL with embedded credentials, a query string, or a fragment.
+
+`http://` roots are accepted (useful for a local proxy), and the URL must be
+reachable from the machine running agy — `localhost` refers to that machine,
+including when it is a remote host. The key is stored in Omnigent's secret
+store and referenced from the provider entry.
+
+The gateway must preserve Gemini request and response fields, streaming events,
+tool calls, tool results, and reasoning metadata such as thought signatures,
+and it must serve the auxiliary Gemini models agy requests — setting the main
+model does not redirect every auxiliary request to it. Setup validates the URL
+shape only; it does **not** send an inference request, so a saved credential or
+a green setup row is not proof the full agent flow works. This option does not
+refresh expiring upstream tokens. Use the
+[smoke steps](#verify-the-connection) below.
+
+The following gateways document native Gemini frontends. They are documented
+candidates, not gateways live-verified with agy:
+
+| Gateway | API root to enter | Notes |
+| --- | --- | --- |
+| [LiteLLM Google AI Studio pass-through](https://docs.litellm.ai/docs/pass_through/google_ai_studio) | `http://127.0.0.1:4000/gemini` for a local proxy | Gemini-native requests and streaming without protocol translation. Configure the Google key on the proxy and use a LiteLLM key in Omnigent; allow every main and auxiliary model agy requests. |
+| [Bifrost GenAI integration](https://docs.getbifrost.ai/integrations/genai-sdk/overview) | `http://127.0.0.1:8080/genai` for a local instance | Uses a Bifrost virtual key. This frontend adapts requests and responses, so verify tool and reasoning metadata through the full agent flow. |
+| [Cloudflare AI Gateway Google AI Studio route](https://developers.cloudflare.com/ai-gateway/usage/providers/google-ai-studio/) | `https://gateway.ai.cloudflare.com/v1/<account>/<gateway>/google-ai-studio` | Provider-key pass-through uses a Google key. Configurations that require the extra `cf-aig-authorization` header need more header support than the URL-and-key form provides. |
+
+OpenAI-compatible routes from the same products are not interchangeable with
+these native Gemini routes.
+
+#### Databricks
+
+Choose **Databricks — profile** and enter an existing profile name from
+`~/.databrickscfg` (or the file selected by `DATABRICKS_CONFIG_FILE`), for
+example `work`. Do not paste a workspace URL or token into the gateway option —
+setup rejects Databricks hosts there. This path requires:
+
+- the `databricks` extra in the environment running Omnigent
+  (`pip install 'omnigent[databricks]'`) — setup tells you if it's missing;
+- a **local** profile on the host — managed `connection: databricks` providers
+  are not supported for native Gemini;
+- an **HTTPS** workspace root in the profile — HTTP hosts, including loopback,
+  are rejected before authentication;
+- access to the workspace's **native Gemini API** and the corresponding model
+  services. A workspace model page showing `/ai-gateway/mlflow/v1/responses`
+  is an OpenAI Responses endpoint, even when its model is a Gemini service;
+  availability there alone is insufficient.
+
+For a CLI OAuth login, sign in and then run setup:
+
+```
+databricks auth login --profile work
+omni setup
+```
+
+PAT and service-principal credentials belong in the profile configuration and
+need no interactive login. Setup authenticates the profile before saving it and
+stores the provider as `databricks-gemini-<profile>` with `native_gemini: true`
+in `~/.omnigent/config.yaml`; that flag scopes the entry to the Gemini surface
+only (a regular Databricks profile keeps serving Claude, Codex, and Pi).
+
+At launch Omnigent starts a local adapter alongside each agy process. It
+supplies the profile's Bearer token, refreshes access tokens through the
+profile's authentication provider, maps agy's model names onto the workspace's
+Gemini model services, and forwards native Gemini bodies and streaming
+responses unchanged to:
+
+```
+https://<workspace>/ai-gateway/gemini/v1beta/models/<model-service>:streamGenerateContent
+```
+
+The adapter requires the same main and auxiliary model versions agy requests;
+an unavailable or ambiguous match fails rather than substituting a different
+version. It stops with agy and is recreated on resume — you never manage its
+local URL or session key. The selected profile owns both the workspace and the
+identity: ambient `DATABRICKS_HOST`, `DATABRICKS_TOKEN`, and OAuth client
+settings cannot override it, and an invalid profile fails instead of using
+ambient credentials.
+
+If OAuth refresh fails, run `databricks auth login --profile work` again in the
+same environment. Omnigent does not require `DATABRICKS_AUTH_STORAGE=plaintext`
+(some CLI versions use it for an older file credential cache); use a consistent
+storage setting for login and Omnigent, and restart an existing local host
+daemon after changing its authentication environment.
+
+#### Verify the connection
+
+Create a small file in your working directory and start a session:
+
+```
+printf 'Gateway smoke: file tools work.\n' > gateway-smoke.txt
+omni agy
+```
+
+Ask: *Read gateway-smoke.txt using the file tool and quote its contents.*
+Confirm a tool call occurs and the reply contains the file's actual text, then
+ask a follow-up question about it. Exit and run `omni agy --resume` to verify
+continuity. Repeat in a fresh conversation after switching credentials.
+
+- **404** — check both the API route and the availability of the requested
+  model; changing `/model` cannot repair an incompatible API protocol.
+- **401 / 403** — check the key or profile login and model permissions.
+
+Previously saved incompatible entries fail at launch with guidance instead of
+falling back to ambient credentials.
+
+#### Upgrading from an earlier Omnigent
+
+- A `gemini:` block in an existing `kind: gateway` or `kind: local` provider
+  becomes usable by native agy. If that provider has `default: true`, Gemini is
+  included in its defaults and takes precedence over agy OAuth; an incompatible
+  URL then fails with a setup error rather than falling back. Update it to a
+  native Gemini API root, or replace `default: true` with an explicit list of
+  its other families (for example `default: [anthropic, openai]`) in
+  `config.yaml` to restore OAuth for new sessions. You can also select another
+  Gemini default in setup.
+- Setup does not automatically adopt a detected `GEMINI_API_KEY` whose
+  companion `GOOGLE_GEMINI_BASE_URL` is incompatible. Correct the variable and
+  reopen setup; if an earlier setup already saved the rejected URL, edit or
+  remove that saved provider too — changing the environment alone does not
+  replace it.
+
+### MCP servers
+
+Each agy session (`omni agy` and web-started sessions) runs with its own
+isolated agy Gemini directory, so Omnigent never writes to your real
+`~/.gemini`. That directory gets a
+session-scoped `config/mcp_config.json` containing the Omnigent MCP relay (the
+`omnigent` server) **plus every server in the `mcpServers` object of your own
+`~/.gemini/config/mcp_config.json`**. MCP servers you've already configured
+for agy are available inside Omnigent sessions without extra setup.
+
+- Your file is read again each time Omnigent writes a session's config, and
+  Omnigent never modifies it. Edits you make take effect on the next launch,
+  including `omni agy --resume`.
+- On a name collision the relay wins: a server of your own named `omnigent` is
+  dropped from the session config.
+- If the file doesn't exist, the session gets only the relay. If it can't be
+  read, isn't valid JSON, or `mcpServers` isn't an object, the session also
+  gets only the relay, and Omnigent logs a warning that it is
+  *seeding only the Omnigent relay*.
+- Server `env` blocks are copied exactly as written, so the session copy can
+  hold credentials. Omnigent writes it readable by its owner only (`0600`).
+
+### Permission prompts
+
+Antigravity permission prompts appear in Chat and **Inbox**. You can approve
+or reject commands and use agy's pattern-based always-allow choices when
+available. Rules saved through these prompts apply only to the current
+Omnigent session.
+
+## Claude Code
+
+### Sandboxed `claude-sdk` sessions
+
+When a `claude-sdk` agent sets an active `os_env` sandbox, the whole Claude
+CLI runs inside it, together with its Bash calls, inline skill commands, hooks,
+and plugin subprocesses. Model access is relayed automatically, so you don't
+need a model egress rule and the CLI never receives the real credential.
+Sandboxed terminals in the session can also run Claude inference without a
+credential. See
+[Claude Code containment](/docs/reference/configuration/os-sandbox#claude-code-claude-sdk-containment)
+for requirements and limits.
+
+### Enterprise `managed-mcp.json`
+
+An organization can pin Claude Code's MCP servers with an enterprise
+`managed-mcp.json` (`/Library/Application Support/ClaudeCode/managed-mcp.json` on
+macOS, `/etc/claude-code/managed-mcp.json` on Linux). While that file exists,
+Claude Code loads only the servers it lists. It ignores user, project, and plugin
+servers, and it refuses `--mcp-config`, which is how Omnigent normally hands each
+`claude-sdk` and `claude-native` session its own tools (`sys_session_*`,
+`sys_os_*`, skills, and the rest).
+
+To keep those tools, add one static `omnigent` entry to the file. Omnigent sets
+the variables it reads for each session, so the same entry serves every session
+and every user on the machine. Merge it into the file's `mcpServers` and keep the
+organization's other servers:
+
+```json
+{
+  "mcpServers": {
+    "omnigent": {
+      "command": "${OMNIGENT_MCP_RELAY_PYTHON}",
+      "args": [
+        "-I",
+        "-m",
+        "omnigent.harnesses.claude_native.bridge",
+        "serve-mcp",
+        "--bridge-dir",
+        "${OMNIGENT_MCP_RELAY_BRIDGE_DIR}"
+      ],
+      "env": {
+        "PYTHONUNBUFFERED": "1",
+        "TMPDIR": "${OMNIGENT_MCP_RELAY_TMPDIR}",
+        "OMNIGENT_HARNESS_TMP_PARENT": "${OMNIGENT_MCP_RELAY_SOCKET_DIR:-}"
+      }
+    }
+  }
+}
+```
+
+- Name the entry `omnigent`. Sessions call these tools `mcp__omnigent__<tool>`,
+  and Omnigent looks for this name to decide whether the entry is deployed.
+- Keep the `${...}` references as written. Claude Code expands them from its own
+  environment when it starts:
+
+| Variable | Set by Omnigent to |
+| --- | --- |
+| `OMNIGENT_MCP_RELAY_PYTHON` | The Python interpreter that runs Omnigent. |
+| `OMNIGENT_MCP_RELAY_BRIDGE_DIR` | The session's private relay directory, which also holds the relay's access token. |
+| `OMNIGENT_MCP_RELAY_TMPDIR` | The temporary directory Omnigent's relay directories live under. |
+| `OMNIGENT_MCP_RELAY_SOCKET_DIR` | Where the relay's control socket goes. `claude-sdk` sessions get a private directory, so a sandbox can grant it without sharing the socket root. `claude-native` sessions get the configured harness socket root (`OMNIGENT_HARNESS_TMP_PARENT`). Empty means the default root. |
+
+- An entry without the `OMNIGENT_HARNESS_TMP_PARENT` line still works for
+  unsandboxed sessions. A `claude-sdk` session in a macOS Seatbelt sandbox needs
+  it: without it, the relay can't create its control socket and exits.
+- If managed settings define `allowedMcpServers`, also list
+  `{"serverName": "omnigent"}` there. Claude Code applies that allowlist to any
+  managed entry that uses `${VAR}`, and silently drops the entry when it isn't
+  listed.
+- Don't name `omnigent` in `deniedMcpServers`. The denylist wins over the
+  allowlist, and Claude Code drops a denied entry just as silently. Omnigent reads
+  only `managed-mcp.json`, not this policy, so with the entry denied or left off
+  the allowlist, sessions start without Omnigent's tools and without the
+  missing-entry warning. `claude-sdk` tells the model that a missing
+  `mcp__omnigent__` tool means the managed server didn't load, so the model
+  reports that instead of retrying.
+
+**Security note.** This entry hands its executable
+(`${OMNIGENT_MCP_RELAY_PYTHON}`) and its tool surface (the bridge directory) to
+whatever environment launches Claude Code. A Claude started separately can set
+these variables and run another program under the approved `omnigent` name. An
+organization that needs an administrator-fixed tool catalog shouldn't deploy
+this entry.
+
+What to expect:
+
+- **With the entry:** `claude-sdk` sessions and `claude-native` sessions (both
+  web-launched and `omni claude`) start with Omnigent's tools.
+- **Without it:** sessions still start, but without Omnigent's tools. The
+  launching process logs: *"Claude Code has an enterprise managed-mcp.json
+  without Omnigent's relay entry; starting without Omnigent's MCP tools."*
+- **Outside Omnigent:** a plain `claude` started by hand doesn't have these
+  variables, so `claude mcp list` reports the `omnigent` entry as failed to
+  connect. Nothing else is affected.
+- **In a Linux bubblewrap sandbox:** each `claude-sdk` Claude Code process can
+  read the managed config directory and use only its own session's relay
+  directory. Other sessions' relay directories stay hidden.
+- **`/mcp`:** while the file exists, `/mcp` in an Omnigent session lists only
+  the servers in `managed-mcp.json`, because those are the only ones Claude Code
+  loads. The `omnigent` entry itself is never listed.
+
+Through this entry, each Omnigent tool call runs in the relay with a budget of
+300 seconds of active work; time spent waiting for an approval doesn't count.
+When a call runs past it, Omnigent asks the tool to stop and returns an error:
+*"Omnigent tool dispatch timed out after 300s of active work (approval waiting
+excluded). Cancellation requested; completion is unknown."* The work may have
+partly finished, so check its effects before retrying. The budget applies even
+to a tool given a longer timeout of its own, such as a `sys_os_shell` command,
+and no setting changes it. Claude Code's own MCP tool timeout
+(`MCP_TOOL_TIMEOUT`, or a per-server timeout) also applies, so whichever is
+shorter ends the call. Without a managed file, `claude-sdk` runs Omnigent's
+tools in-process, where this relay budget doesn't apply.
+
+## Codex
+
+The native Codex harness (`codex-native`, launched by `omni codex`) decides how
+a session authenticates before it starts the Codex CLI. In roughly this order,
+the first source that applies wins:
+
+1. A provider configured for the codex harness — the agent spec's
+   `executor.auth` when you launch a custom agent, otherwise the provider you
+   set up with `omni setup` (API key, gateway, or Databricks).
+2. A provider Omnigent auto-detects on the machine when nothing has been
+   configured yet.
+3. A **self-sufficient built-in Codex provider** selected by your own Codex
+   `config.toml` (`~/.codex/config.toml`). Codex authenticates these providers
+   itself, so no Omnigent provider and no Codex login is needed.
+4. The Codex CLI's own login (`codex login`).
+
+### Use your Codex `config.toml` provider
+
+If plain `codex` already runs on your machine because `~/.codex/config.toml`
+selects a built-in provider that brings its own credentials, `omni codex` routes
+the same way instead of failing the first turn with *"Codex is not signed in and
+no Omnigent provider routes the codex harness"*. Every built-in Codex provider
+except `openai` qualifies — Amazon Bedrock (`amazon-bedrock`, `amazon-bedrock-runtime`), Ollama
+(`ollama`), and LM Studio (`lmstudio`). An explicit `model_provider = "openai"` still defers
+to Codex's own login.
+
+```toml
+# ~/.codex/config.toml
+model = "openai.gpt-5.6-terra"
+model_provider = "amazon-bedrock"
+
+[model_providers.amazon-bedrock.aws]
+region = "us-east-1"
+```
+
+With this file and no Omnigent provider configured, `omni codex` launches with
+`model_provider="amazon-bedrock"` and Codex resolves the AWS credential chain
+itself. The session's provider summary names the built-in provider so you can
+see which route was taken. A provider configured through `omni setup` (tier 1
+above) still takes precedence over the ambient `config.toml` selection.
+
+Omnigent also leaves built-in provider tables such as
+`[model_providers.amazon-bedrock]` untouched when it writes the session's private
+`config.toml`; only custom `[model_providers.<name>]` tables receive Omnigent's
+retry settings (`request_max_retries` and friends), because Codex discards the
+whole config when a built-in table carries fields it doesn't recognize.
+
+### Select a Codex profile with `--profile`
+
+The ambient config is read through the `--profile` (or `-p`) you pass to
+Codex, whether as a CLI pass-through arg or via
+[`harness.codex-native.args`](#override-the-harness-binary-and-launch-args).
+Omnigent layers the selected profile over `~/.codex/config.toml` exactly the way
+Codex does at start:
+
+- A file profile at `~/.codex/<name>.config.toml` is layered when it exists —
+  with or without a base `config.toml`.
+- Otherwise the legacy inline `[profiles.<name>]` table in `config.toml` is
+  used (Codex versions before 0.134 keep profiles inline).
+
+So `omni codex --profile bedrock` routes through Bedrock when that profile sets
+`model_provider = "amazon-bedrock"`, even if the base config doesn't, and
+`--profile openai` over a Bedrock base keeps Codex's own login. A profile that
+exists nowhere leaves this tier alone (the launch falls through to Codex login),
+and a malformed selector — a missing value, a repeated `--profile`, or an
+invalid profile name — is reported by launch-arg validation when the session
+starts rather than during routing.
+
+## Claude Code and Codex memory
+
+When Omnigent memory is available and the memory tool group is enabled,
+Omnigent turns off native Claude Code / Codex memory to keep one set of notes.
+Claude Code uses `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1` (an existing environment
+value is preserved); Codex uses `features.memories=false`. Existing notes
+stay on disk. If the server cannot confirm memory is available, the harness
+keeps its own memory.
+
+Set `tool_groups.memory: false` in agent YAML to keep native memory instead.
+You can ask the agent to import existing notes with the bundled `import-memory`
+skill; it asks before saving them and leaves the original files intact.
 
 ## Pi
 
@@ -331,6 +945,41 @@ carries **names only**, so it is forwarded through both the host daemon and the
 spawned runner without forwarding the named secrets themselves, and the Pi
 terminal removes those variables before launching `pi`. Other harnesses in the
 same deployment are unaffected.
+
+### MCP servers from Claude Code, Codex, and Cursor
+
+Pi sessions that Omnigent manages (`omnigent pi` with an Omnigent provider,
+and the Pi gateway executor) also get the MCP servers you've configured for
+Claude Code (`~/.claude.json`), Codex (`config.toml`), and Cursor
+(`~/.cursor/mcp.json`). You don't need to repeat them in Pi's own
+`~/.pi/agent/mcp.json`; run `/mcp` in the session to see them listed and
+connected. Pi's built-in MCP support requires Pi 0.99 or newer.
+
+- **Your Pi config wins.** If an entry in `~/.pi/agent/mcp.json` has the same
+  name and defines a transport (`command`, `url`, or `type`), it replaces the
+  host server. If it sets only `enabled`, `exposure`, or `toolExposure`, it
+  adjusts the host server instead. For example, `{"name": {"enabled": false}}`
+  turns that server off for Pi. Pi treats `-` and `_` in server names as the
+  same, so `search-docs` and `search_docs` clash.
+- **Your agent dir is never written.** When the host servers aren't already in
+  your file, the session's managed agent dir gets a merged copy of
+  `mcp.json`, readable only by its owner (`0600`). When your file already
+  defines every host server, the session links your file directly.
+- **Order on name clashes.** When more than one harness defines the same
+  name, Claude Code wins over Codex, and Codex wins over Cursor.
+- **Skipped servers.** Omnigent leaves out (and logs) any server that Pi can't
+  load: SSE transports, names with characters other than letters, digits,
+  `-`, and `_`, Cursor substitutions other than `${env:NAME}` and
+  `${userHome}`, and commands or URLs that reference an unset variable.
+- **Variables.** Claude Code and Cursor `${VAR}` placeholders in `command`,
+  `args`, and `url` resolve when the session launches. Placeholders in `env`
+  and `headers` stay as variables that Pi reads when it starts the server, so
+  the session's copy doesn't hold those secrets. A server that uses
+  `${VAR}` in its env or headers connects only if the runner has that
+  variable, for example through `OMNIGENT_RUNNER_ENV_PASSTHROUGH=VAR`. Codex
+  values are copied literally. Codex `env_http_headers`,
+  `bearer_token_env_var`, `tool_timeout_sec`, and `enabled_tools` /
+  `disabled_tools` are carried over.
 
 ## Custom ACP agents
 
@@ -497,9 +1146,10 @@ See [Models & Credentials](/docs/build/models) for how to set up API keys and ch
 
 By default each harness launches its vendor CLI from your `PATH` (e.g. `claude`,
 `codex`). You can point a harness at a specific executable, or prepend base
-launch args, from your Omnigent config — `~/.omnigent/config.yaml` (user) or
-`.omnigent/config.yaml` (project, takes precedence). View it with
-`omni config list`; set a value with `omni config set <key>=<value>`.
+launch args, from your user-level Omnigent config, `~/.omnigent/config.yaml`.
+A project's `.omnigent/config.yaml` can select the default harness but cannot
+set per-harness commands or args. View the config with `omni config list`; set
+a value with `omni config set --global <key>=<value>`.
 
 The top-level `harness:` config key is polymorphic. The legacy scalar form still
 works (and auto-migrates to the mapping form the next time the config is
@@ -530,9 +1180,14 @@ agent's own YAML, which pins the harness for that one agent.
 
 <div className="note">
 
-**Note:** A project's per-harness overrides are deep-merged onto your global
-ones — a `.omnigent/config.yaml` entry augments (rather than replaces) the
-matching `~/.omnigent/config.yaml` entry, with the project's fields winning.
+**Note:** Harness executables and launch args are user-owned. In a project's
+`.omnigent/config.yaml`, only the harness selection is honored, either as the
+scalar form (`harness: codex-native`) or as `harness.default`. Your user-level
+per-harness `command`/`args` entries still apply. Any per-harness entries in the
+project file (for example `harness.codex-native`) are ignored with a warning,
+and `omni config list` lists them as
+`# ignored project harness launch overrides: ...` and tells you to move them to
+`~/.omnigent/config.yaml`.
 
 </div>
 
@@ -562,6 +1217,40 @@ The `omni claude --command` flag is likewise deprecated (set
 removed in a future release. No other native command has a `--command` flag.
 
 </div>
+
+## Limit inherited MCP servers
+
+By default, launched Claude Code and Codex sessions inherit their CLI's
+file-configured MCP servers. Restrict them in user-level
+`~/.omnigent/config.yaml`:
+
+```yaml
+mcp:
+  inherit: false
+  allow: [github]
+harness:
+  codex-native:
+    mcp:
+      inherit: true # optional per-harness override
+```
+
+`inherit` defaults to `true`. With `false`, only `omnigent` and the server names
+in `allow` are kept; omitting `allow` keeps only Omnigent's tools. Per-harness
+`mcp` fields override the top-level fields for `claude-native`, `claude-sdk`
+(or `claude`), `codex-native`, and `codex`. Project config cannot change these
+settings. They apply to new sessions and cold resumes without editing the
+CLI's own files.
+
+Strict launches stop if config layers cannot be inspected or managed settings
+would bypass the allowlist; the error names what to fix. Malformed `inherit`
+or `allow` values are ignored with a warning. An unreadable Omnigent config
+falls back to inheriting all servers.
+
+**Limits:** Claude plugin MCP servers are blocked; Codex plugin MCP servers
+are not discovered or disabled. Remote, MDM, and Windows-registry managed
+policies are not inspected. Arbitrary launcher scripts can discard injected
+settings; use the CLI directly or a supported `env` wrapper when relying on
+this restriction.
 
 To add a runtime that Omnigent does not include, see
 [Community Harnesses](/docs/build/harnesses/community).

@@ -3,7 +3,7 @@ import ContentTabs, { ContentTabsProvider } from "@/components/ContentTabs";
 
 export const metadata = pageMeta(
   "Programmatic Usage",
-  "Run agents from scripts and CI, drive sessions with the Python SDK, and manage sessions through the Omnigent REST API.",
+  "Run agents from scripts and CI, drive sessions with the Python SDK, and manage sessions and automations through the Omnigent REST API.",
   {
     eyebrow: "Programmatic Usage",
     path: "/docs/programmatic",
@@ -21,6 +21,14 @@ their progress and results.
 - **Python SDK:** Send messages and manage sessions from Python.
 - **REST API:** Create sessions, read their history, and manage their lifecycle
   over HTTP.
+- **Automations:** Run an agent on a recurring schedule and manage those runs
+  over HTTP. See [Automate recurring work](#automate-recurring-work).
+- **GitHub Actions:** Run an agent in a CI workflow, such as a PR review. See
+  [Configure Omnigent in GitHub Actions](/docs/programmatic/github-actions).
+
+Every session you start this way is an ordinary Omnigent session, so it gets
+the same Web UI, sharing, and sub-agent support as one you start by hand. For
+request fields and response schemas, see the [API Reference](/reference).
 
 <ContentTabsProvider labels={["CLI", "Python", "REST API"]} defaultLabel="CLI">
 
@@ -135,8 +143,21 @@ Common options:
 </div>
 
 These examples use an agent YAML or directory through `omni run`; native
-terminal harnesses have their own CLI behavior. To run tools on another
-machine or in a cloud sandbox, use the REST API's host options.
+terminal harnesses have their own CLI behavior.
+
+**Start a session and exit.** Use `omni session create` to queue work without
+waiting for the agent's reply:
+
+```bash
+omni session create --agent claude --title "Fix flaky test" -m "Fix tests/test_example.py"
+```
+
+It runs as your signed-in user, using this machine's host and current directory
+by default. The command prints the session ID to stdout and exits. With
+`--json`, it returns `session_id`, `url`, and `message_queued`. If creation
+succeeds but the first message is refused, it still prints the ID and exits
+non-zero, with `message_queued: false`, so scripts can clean up.
+Use `omni session create --help` for host, workspace, model, and input options.
 
   </div>
   <div>
@@ -170,6 +191,31 @@ asyncio.run(main())
 
 Use the printed session ID to send a message in the next step, or open the
 URL to view the session.
+
+To run the session on a configured
+[cloud sandbox host](/docs/deploy/cloud-sandbox-host) instead of a connected
+runner, pass `host_type="managed"`. The optional `workspace` is then a
+repository clone URL rather than a host path, and `sandbox_provider` selects a
+specific provider such as `modal` (the server validates it; it is only
+accepted with `host_type="managed"`):
+
+```python
+session = await client.sessions.create_from_agent_id(
+    agent.id,
+    title="Code review",
+    host_type="managed",
+    workspace="https://github.com/example/repo",
+    sandbox_provider="modal",  # optional
+)
+```
+
+The server provisions the sandbox and connects its runner asynchronously, so
+don't call `bind_runner` for a managed session. While the launch is in
+progress or after it fails, `session.sandbox_status` holds a dict with the
+launch `stage` and, on failure, an `error` message, for example
+`{"stage": "failed", "error": "Launch failed"}`. It is `None` for sessions
+without a managed launch and once the launch succeeds. Re-read the session
+with `client.sessions.get(session.id)` to follow progress.
 
   </div>
   <div>
@@ -510,11 +556,32 @@ This copies the full history. Add `"up_to_response_id": "<response_id>"` to
 the body to copy history only through that response. Bind a runner to the fork
 before sending another prompt, or request a managed host in the fork body.
 
+To continue the conversation on a different agent, add `"agent_id"` (a
+built-in agent listed by `GET /v1/agents`) to the fork body. Forking is the
+only way to change agents: a session's bound agent can't be switched in
+place, and `POST /v1/sessions/{id}/switch-agent` returns `410 Gone`.
+
 Add `"side_chat": true` (default `false`) to mark the fork as a
 [side chat](/docs/interact/web-ui#side-chats): the fork is labeled
 `omnigent.side_chat` and omitted from `GET /v1/sessions`, so it stays out of
 the web UI's sidebar and appears only as a Workspace-rail tab. It otherwise
-behaves like any other fork, with its own runner and transcript.
+behaves like any other fork, with its own runner and transcript. Only the owner of the source session can create a side chat; anyone else gets
+`403 Forbidden`. The new session's `side_chat_parent_id` is set to the source
+session's ID.
+
+List a session's side chats, 20 at most per page and ordered by ID:
+
+```bash
+curl --fail-with-body "http://127.0.0.1:6767/v1/sessions/$SESSION_ID/side_chats?limit=20" | jq
+```
+
+Each entry has `id`, `object` (`"side_chat"`), `created_at`, and `title`.
+`limit` accepts 1–20 (default 20); pass the previous page's `last_id` as
+`after` to get the next page while `has_more` is `true`. Only the owner of the
+session's root gets results; any other caller with read access, admins
+included, gets an empty list. `GET /v1/sessions/{id}` also returns
+`side_chat_allowed`, which is `true` when the caller may start side chats in
+that session.
 
       </td>
     </tr>
@@ -674,35 +741,380 @@ The tool accepts `user_id`, `level` (`"read"`, `"edit"`, or `"manage"`), and an
 optional `session_id` that defaults to the calling session. The caller's
 permissions and server sharing settings still apply.
 
-## API endpoints reference
+## Edit an installed agent's configuration
 
-The server exposes these session endpoints. Replace `{id}` with a session ID.
+Agents you install on a server keep their `config.yaml` bundle server-side.
+Instead of re-uploading the whole bundle to change a description, prompt,
+model, harness, or MCP server, you can read the editable fields and send a
+partial update over the REST API. Only the agent's owner can read or edit its
+configuration, even when a session that uses the agent is shared.
+
+Check the server advertises support first: `GET /v1/info` returns
+`agent_config_edit: true` when configuration editing is available. Older
+servers omit the field; treat that as unsupported. On servers that lack
+support, the endpoints below return `501`.
+
+```bash
+SERVER_URL="http://127.0.0.1:6767"
+AGENT_ID="<agent-id>"   # from GET /v1/agents
+```
+
+<div style={{ overflowX: "auto" }}>
+<table style={{ tableLayout: "fixed", minWidth: "36rem" }}>
+  <thead>
+    <tr>
+      <th style={{ width: "25%" }}>Use case</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Read the editable configuration</td>
+      <td>
+
+Returns `id`, `name`, `version`, `description`, `harness`, `model`, the
+literal `instructions`, and `mcp_servers` keyed by server name. Each MCP entry
+lists its `transport`, `description`, `url`, `command`, `args`, and
+`editable` flag, plus the names of configured credentials in
+`configured_header_names` and `configured_env_names`. Credential values are
+never returned, and responses are sent with `Cache-Control: no-store`.
+
+```bash
+curl -fsS -i "$SERVER_URL/v1/agents/$AGENT_ID/config"
+```
+
+Save the `ETag` response header; the update request requires it:
+
+```bash
+ETAG=$(curl -fsS -D - -o /dev/null "$SERVER_URL/v1/agents/$AGENT_ID/config" \
+  | tr -d '\r' | awk 'tolower($1) == "etag:" { print $2 }')
+```
+
+      </td>
+    </tr>
+    <tr>
+      <td>Update only the fields you send</td>
+      <td>
+
+Send a JSON body with `If-Match` set to the saved ETag. Omitted fields keep
+their current contents, including credentials, skills, and other bundled
+files. The response returns the updated configuration and a new `ETag`.
+
+```bash
+curl --fail-with-body -X PATCH "$SERVER_URL/v1/agents/$AGENT_ID" \
+  -H 'Content-Type: application/json' \
+  -H "If-Match: $ETAG" \
+  -d '{
+    "description": "Reviews migrations",
+    "instructions": "Check compatibility and rollback steps.",
+    "mcp_servers": {
+      "docs": {"url": "https://docs.example.com/mcp"},
+      "old-tool": null
+    }
+  }' | jq
+```
+
+A request without `If-Match` returns `428`; a stale tag returns `412`
+(`precondition_failed`). Reload the configuration and reapply your change
+before retrying.
+
+      </td>
+    </tr>
+
+  </tbody>
+</table>
+</div>
+
+The body accepts these top-level fields. Unknown fields are rejected, and the
+agent's `name` and `executor.type` cannot change.
 
 <div style={{ overflowX: "auto" }}>
 
-| Method   | Path                                      | What you can do                               |
-| -------- | ----------------------------------------- | --------------------------------------------- |
-| `POST`   | `/v1/sessions`                            | Create a session                              |
-| `GET`    | `/v1/sessions`                            | List and filter sessions                      |
-| `GET`    | `/v1/sessions/{id}`                       | Read session details and status               |
-| `PATCH`  | `/v1/sessions/{id}`                       | Rename, configure, archive, or unarchive      |
-| `DELETE` | `/v1/sessions/{id}`                       | Delete a session and its associated resources |
-| `POST`   | `/v1/sessions/{id}/fork`                  | Copy conversation history into a new session  |
-| `GET`    | `/v1/sessions/{id}/items`                 | Read conversation history                     |
-| `GET`    | `/v1/sessions/{id}/child_sessions`        | List child sessions                           |
-| `GET`    | `/v1/sessions/{id}/stream`                | Receive live events via SSE                   |
-| `POST`   | `/v1/sessions/{id}/events`                | Send a message or interrupt active work       |
-| `PUT`    | `/v1/sessions/{id}/permissions`           | Grant or update user/public access            |
-| `GET`    | `/v1/sessions/{id}/permissions`           | List permission grants                        |
-| `DELETE` | `/v1/sessions/{id}/permissions/{user_id}` | Revoke a permission grant                     |
+| Field          | Behavior                                                                                                                                                                                                           |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `description`  | Replaces the description; `null` clears it.                                                                                                                                                                        |
+| `instructions` | Replaces the literal instructions; `null` or `""` clears them. Clearing does not restore a bundled `AGENTS.md`.                                                                                                    |
+| `model`        | Nonempty string that replaces `executor.model`. Requires `executor.type: omnigent`; other executors return `409`.                                                                                                  |
+| `harness`      | Nonempty harness id that replaces `executor.config.harness`. Requires `executor.type: omnigent`. See [Harnesses](/docs/build/harnesses).                                                                           |
+| `mcp_servers`  | Map of server name to a partial declaration or `null`. `null` deletes the server, an object patches it, and `{}` changes nothing. New servers need a complete `http` or `stdio` declaration including `transport`. |
 
 </div>
 
-See the [API Reference](/reference) for more details on these and other endpoints.
+Within an MCP server patch:
 
-## Automation features
+- `transport` cannot change on an existing server. Managed registry servers
+  (`editable: false` in the read response) are read-only and return `409`.
+- `headers` and `env` merge by key: a `null` value deletes that key, a `null`
+  map clears every key, and `{}` preserves the map. Omit credentials you are
+  not changing; `"[REDACTED]"` placeholders are rejected.
+- `args` replaces the whole array; `[]` clears it.
+- New servers are written as sidecar files under
+  [`tools/mcp/<name>.yaml`](/docs/build/tools#sidecar-mcp-files); existing
+  declarations are edited in place. The same safety checks as the session MCP
+  routes apply.
 
-### Let an agent manage other sessions
+A few things to know:
+
+- Only standard `config.yaml` bundles are editable. Other formats return `409`
+  with the code `agent_config_not_editable`.
+- Edited YAML loses its comments and formatting; untouched files keep their
+  contents. The agent keeps its ID and gets a new `version`; a patch that
+  changes nothing leaves the version unchanged.
+- Sessions pick up the new configuration on their next turn. Active turns are
+  not interrupted, and per-session overrides still take precedence.
+- Re-uploading the bundle through the install API still replaces the whole
+  bundle; use it when you need to change files the PATCH fields don't cover.
+
+## Automate recurring work
+
+An automation runs an agent with a saved prompt on a recurring schedule, with
+no one at the keyboard. Each run starts a new session, or continues one kept
+session, so you can follow and review runs in the Web UI like any other
+session. The web UI calls these **Automations**; the API and agent tools call
+them **scheduled tasks** (`/v1/scheduled-tasks`).
+
+You can create the same automation in three ways:
+
+- **REST API:** create and manage automations from your own scripts. See
+  [Manage automations with the REST API](#manage-automations-with-the-rest-api).
+- **Agent tools:** ask an agent to schedule its own follow-up work. See
+  [Schedule recurring agent runs](#schedule-recurring-agent-runs).
+- **Web UI:** use the **Automations** page. See
+  [Scheduled tasks in the Web UI](/docs/interact/web-ui#scheduled-tasks).
+
+Each automation belongs to the user who created it, and you can see only your
+own. Whichever way you create one, a host must be online when the automation
+runs, or the automation must use a fresh
+[cloud sandbox](/docs/deploy/cloud-sandbox-host) for each run. The agent also
+needs credentials and tool permissions that work without a person approving
+requests.
+
+Each run sends your prompt followed by a short note that tells the agent no one
+is watching. See [Scheduled Tasks](/docs/build/scheduled-tasks) for the full
+configuration, and
+[How a firing runs](/docs/build/scheduled-tasks#how-a-firing-runs) for the run
+sequence.
+
+### Manage automations with the REST API
+
+Before you call these endpoints:
+
+- Use your own user credentials, such as a session cookie or a CLI login bearer
+  token. Machine client-credentials tokens can't access `/v1/scheduled-tasks`.
+- Check that `GET /v1/info` returns `automations_enabled: true`. If it doesn't,
+  every `/v1/scheduled-tasks` route returns `404`.
+
+```bash
+SERVER_URL="http://127.0.0.1:6767"
+# For a shared server, add -H "Authorization: Bearer $ACCESS_TOKEN" to each request.
+```
+
+<div style={{ overflowX: "auto" }}>
+<table style={{ tableLayout: "fixed", minWidth: "36rem" }}>
+  <thead>
+    <tr>
+      <th style={{ width: "25%" }}>Use case</th>
+      <th>Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Create an automation</td>
+      <td>
+
+Run a review every weekday at 9am on a connected host. Get the agent ID from
+`GET /v1/agents` and the host ID from `GET /v1/hosts`. `TASK_ID` stores the
+new automation's ID:
+
+```bash
+TASK_ID=$(curl --fail-with-body "$SERVER_URL/v1/scheduled-tasks" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "name": "Weekday code review",
+    "prompt": "Review the latest commit and report findings without editing files.",
+    "rrule": "FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0",
+    "timezone": "America/Los_Angeles",
+    "agent_id": "ag_reviewer",
+    "host_id": "host_example",
+    "workspace": "/home/ci/my-repository"
+  }' | jq -er '.id')
+```
+
+      </td>
+    </tr>
+    <tr>
+      <td>Run it now</td>
+      <td>
+
+Start a run immediately to test the automation. This does not change the
+schedule, and it also works on a paused automation. The server returns `202`
+and starts the run in the background:
+
+```bash
+curl --fail-with-body -X POST "$SERVER_URL/v1/scheduled-tasks/$TASK_ID/run"
+```
+
+      </td>
+    </tr>
+    <tr>
+      <td>Check run history</td>
+      <td>
+
+List the most recent runs, newest first. Open a run's session at
+`$SERVER_URL/c/<conversation_id>`:
+
+```bash
+curl --fail-with-body "$SERVER_URL/v1/scheduled-tasks/$TASK_ID/runs?limit=10" \
+  | jq '.runs[] | {status, conversation_id, error_code}'
+```
+
+Run `status` values include `running`, `succeeded`, `failed`, and `skipped`.
+For a failed run, `error_code` gives the reason, such as `no_online_host` or
+`host_offline`. To read older runs, pass the returned `next_cursor` as `after`.
+
+      </td>
+    </tr>
+    <tr>
+      <td>List your automations</td>
+      <td>
+
+```bash
+curl --fail-with-body "$SERVER_URL/v1/scheduled-tasks" \
+  | jq '.scheduled_tasks[] | {id, name, state, next_run_at, last_run_status}'
+```
+
+      </td>
+    </tr>
+    <tr>
+      <td>Update or pause</td>
+      <td>
+
+Pause the automation without deleting it:
+
+```bash
+curl --fail-with-body -X PATCH "$SERVER_URL/v1/scheduled-tasks/$TASK_ID" \
+  -H 'Content-Type: application/json' \
+  -d '{"state": "paused"}' | jq
+```
+
+Send `{"state": "active"}` to resume it. The same request can change fields
+such as `prompt`, `rrule`, `timezone`, or `host_id`; fields you don't send stay
+the same.
+
+      </td>
+    </tr>
+    <tr>
+      <td>Delete</td>
+      <td>
+
+Stop all future runs and remove the run history. Sessions from earlier runs
+remain:
+
+```bash
+curl --fail-with-body -X DELETE "$SERVER_URL/v1/scheduled-tasks/$TASK_ID"
+```
+
+      </td>
+    </tr>
+
+  </tbody>
+</table>
+</div>
+
+The create request requires `name`, `prompt`, `rrule`, and `agent_id`. The
+schedule is an RFC 5545 recurrence rule, evaluated in `timezone`. If you omit
+`timezone`, it is `UTC`. Sending `"timezone": null` uses the owner's recorded
+browser timezone, and falls back to `UTC` if none is recorded. See
+[Default timezone](/docs/build/scheduled-tasks#default-timezone). See
+[Recurrence rules](/docs/build/scheduled-tasks#recurrence-rules) for the minimum
+interval.
+
+To record a default timezone yourself, send an IANA name to
+`PUT /v1/scheduled-tasks/default-timezone`. The web app sends this request
+each time it loads. An invalid name returns `400`. A server whose store can't
+save timezone preferences returns `501`, and the default stays `UTC`:
+
+```bash
+curl --fail-with-body -X PUT "$SERVER_URL/v1/scheduled-tasks/default-timezone" \
+  -H 'Content-Type: application/json' \
+  -d '{"timezone": "America/Chicago"}'
+```
+
+These optional fields control each run:
+
+<div style={{ overflowX: "auto" }}>
+
+| Field                                | Behavior                                                                                                                                                           |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `host_id`, `workspace`               | Run on a specific connected host and directory. A `workspace` requires a `host_id`. Omit both to use your most recently active online host and its home directory. |
+| `execution_target`                   | `connected_host` (default) or `managed_sandbox`, which starts each run in a fresh sandbox. Don't set `host_id` or `workspace` with `managed_sandbox`.              |
+| `session_mode`, `session_id`         | `new` (default) starts a new session for each run. `continue` sends every run's prompt into one session, so the agent keeps the context from earlier runs.         |
+| `model_override`, `reasoning_effort` | Override the agent's model or reasoning effort for each run.                                                                                                       |
+| `permission_mode`                    | The native harness's permission mode, such as Claude Code's `acceptEdits`. A mode that asks for approval can leave an unattended run waiting.                      |
+| `max_cost_usd`                       | A cost cap for each run. Once the run's recorded cost reaches the cap, its later requests and tool calls are blocked.                                              |
+| `project_id`                         | File each run's session into one of your [projects](/docs/interact/web-ui#projects).                                                                               |
+
+</div>
+
+### Schedule recurring agent runs
+
+Ask an agent to create a scheduled task when you want the same work repeated.
+Omnigent provides four built-in tools:
+
+<div style={{ overflowX: "auto" }}>
+
+| Tool                        | What it does                                         |
+| --------------------------- | ---------------------------------------------------- |
+| `sys_scheduled_task_create` | Save a prompt, agent, and recurring schedule.        |
+| `sys_scheduled_task_list`   | List your scheduled tasks.                           |
+| `sys_scheduled_task_update` | Change a task's prompt, schedule, or other settings. |
+| `sys_scheduled_task_delete` | Remove a task so it no longer runs.                  |
+
+</div>
+
+For example, replace the host name and repository path in this prompt:
+
+```text
+Create a scheduled task named "Weekday code review". Every weekday at 9am
+Asia/Singapore, run native Claude Code on host "my-host" in
+/home/ci/my-repository. Ask it to review the latest commit and report findings
+without editing files. Look up the agent and host IDs first.
+```
+
+The schedule uses this recurrence rule with `timezone: "Asia/Singapore"`:
+
+```text
+FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0
+```
+
+The chosen host must be online when the task fires, and the agent needs
+credentials and tool permissions suitable for unattended work.
+
+You can later ask, "Move Weekday code review to 10am," or "Delete Weekday code
+review." The agent uses the list and update or delete tools to make the change.
+
+Creating or updating a task from an agent always pauses for your approval
+before anything is saved, even when no policies are configured — review the
+agent, prompt, host, and permission settings in the prompt before accepting.
+Listing and deleting tasks do not ask. See
+[Approval for create and update](/docs/build/scheduled-tasks#approval-for-create-and-update).
+
+See [Scheduled Tasks](/docs/build/scheduled-tasks) for the full configuration.
+Scripts can also manage tasks through `/v1/scheduled-tasks`; machine
+client-credentials tokens do not grant access to that endpoint.
+
+### Start a session for each new ticket, message, or issue
+
+Automations created from Jira, Slack, or GitHub
+[trigger templates](/docs/interact/web-ui#trigger-templates) in the Web UI are
+ordinary scheduled tasks with a generated prompt. You can list, run, pause, and
+delete them with the same endpoints and tools. The templates check for new
+items on a schedule; they don't receive webhooks. To react to events that the
+templates don't cover, receive the event in your own service, then start a
+session and send it the work with `POST /v1/sessions` and
+`POST /v1/sessions/{id}/events`.
+
+## Let an agent manage other sessions
 
 You can ask an agent to delegate work to another Omnigent agent. It uses
 built-in session tools to create a child conversation, send instructions, and
@@ -716,10 +1128,12 @@ need to write an API client to use them.
 | `sys_agent_list`          | Find available agents and their IDs.                                                                       |
 | `sys_session_create`      | Create a child session from an existing agent ID or a local agent config, optionally with a first message. |
 | `sys_session_send`        | Send a follow-up to a child session, or start a named sub-agent declared by the parent agent.              |
-| `sys_session_list`        | Find child sessions and other sessions you can access.                                                     |
-| `sys_session_get_info`    | Check a session's status, agent, and workspace.                                                            |
+| `sys_session_message`     | Send a message to another session owned by the same user that is not a child of this one.                  |
+| `sys_session_list`        | Find child sessions and other sessions you can access. Pass `include_archived` to also list archived ones. |
+| `sys_session_get_info`    | Check a session's status, agent, workspace, and current permission mode.                                   |
 | `sys_session_get_history` | Read a session's recent messages and tool results.                                                         |
 | `sys_session_close`       | Close a finished child session while retaining its history.                                                |
+| `sys_session_link_pr`     | Link a pull request to a session, or remove the link, so it shows in the session's PR panel.               |
 
 </div>
 
@@ -748,12 +1162,117 @@ The returned `conversation_id` identifies the child. To continue its work, ask:
 Ask the "Review tests" child session to prioritize its findings by risk.
 ```
 
+`sys_session_create` also takes an optional `permission_mode`, in the new
+session's harness vocabulary (for example Claude Code `auto` or Codex
+`approve-for-me`); modes that skip approval, such as `bypassPermissions` or
+`full-access`, are refused. Without one, a session that runs the same harness
+as the session creating it starts in the creator's current permission mode, so
+nested agents can work as unattended as their parent. A creator's mode that
+skips approval carries over only when the new session runs on the creator's own
+host. A session on a different harness starts in its agent's default.
+Sessions an [automation](/docs/build/scheduled-tasks#permission-modes) run
+starts get the automation's mode first.
+
+`sys_session_get_info` reports the session's `permission_mode` in the same
+vocabulary `sys_session_create` takes, including a switch made while the session
+runs. It is `null` when the harness has no permission modes or the mode can't
+be determined. `GET /v1/sessions/{session_id}` returns the same
+`permission_mode` field.
+
 `sys_session_send` can write only to the calling session's direct children.
 For agents with named sub-agents, reusing the same `agent` and `title` continues
 that child conversation; a different title starts a separate one. Child sessions
 appear in the Web UI, where you can follow their progress.
 
-### Use bundled skills for multi-agent workflows
+By default, `sys_session_list` leaves out archived sessions. With
+`include_archived: true`, the global `sessions` view lists them too, and each
+row carries an `archived` field.
+
+To reach a session that isn't a child, the agent uses `sys_session_message`
+with a message of 1–8000 characters. Admins can turn this off with
+[**Message other sessions**](/docs/collaborate/auth#agent-messaging) under
+**Settings > Sharing**. Deployments can turn it off with the
+`peer_session_messaging` [release feature](/docs/deploy/overview#release-features).
+`sys_session_send` to child sessions keeps working either way.
+
+### Start a session on a connected host
+
+An agent can also start a session on one of your connected hosts, such as a
+review session in a fresh git worktree of a local repository. On top of its
+usual arguments, `sys_session_create` accepts:
+
+- `placement: "host"` with a `host_id` for a connected host you own. To find a
+  host ID, look in a session's `sys_session_get_info` response.
+- `workspace`, the absolute path of the source repository on that host.
+- An optional `git: {branch_name, base_branch}`. The session starts in a new
+  worktree on that branch.
+- `project_id` to file the session into one of your existing projects.
+
+For example:
+
+```json
+{
+  "agent_id": "<agent_id from sys_agent_list>",
+  "title": "Review example",
+  "placement": "host",
+  "host_id": "<host_id>",
+  "workspace": "/path/to/repo",
+  "git": { "branch_name": "review-example", "base_branch": "main" },
+  "project_id": "<project_id>"
+}
+```
+
+If you leave out these fields, the session is placed the usual way (as a child,
+on the same host, or in a managed sandbox). Source privacy, host ownership,
+workspace validation, and destination policy checks still apply. Linking a PR
+with `sys_session_link_pr` also requires edit access to the target session.
+
+These options are on by default. Deployments can turn them off with the
+`scripted_sessions` [release feature](/docs/deploy/overview#release-features).
+
+## Let an agent organize sessions and projects
+
+An agent can tidy your sidebar for you: find sessions, file them into
+[projects](/docs/interact/web-ui#projects), rename, pin, or archive them, and
+rename projects. These tools act only on sessions you own, and they make the
+same changes as the sidebar's row and project menus. An open sidebar updates
+live.
+
+<div style={{ overflowX: "auto" }}>
+
+| Tool                 | What it does                                                                                                                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sys_project_list`   | List your projects and your sessions with each one's project. Filter by `project` (`""` for unfiled), `search` (title or transcript text, case-insensitive), `pinned`, or `include_archived`.                       |
+| `sys_session_update` | Update one session; pass only the fields to change. `project` files it by name (a missing project is created; `""` unfiles it), `title` renames it, `pinned` pins or unpins it, `archived` archives or restores it. |
+| `sys_project_update` | Rename a project (`project` is its current name, `name` the new one) or set its emoji `icon` (`""` removes it). Its sessions stay in it.                                                                            |
+
+</div>
+
+For example:
+
+```text
+Find my sessions that mention "billing migration", file them into a project
+called "Billing", pin the newest one, and give the project a 💳 icon.
+```
+
+A few things to know:
+
+- Filing, renaming, and pinning only change how a session is listed, so running
+  sessions, including the calling one, keep working.
+- Archiving a session stops its runner and unpins it, ending any running turn.
+  An agent cannot archive its own session or a session it runs under.
+- Sub-agent sessions follow their parent, and sessions in a family share their
+  representative's project; the tool names the session to update instead.
+- Agents cannot delete projects. When renaming a project, any session that could
+  not be moved is reported back in `sessions_not_moved`.
+- A session shared with you but owned by someone else is refused. If the
+  calling session is shared with edit access, it cannot create, rename, or file
+  into projects, or rename, pin, or archive sessions; listing still works, and
+  a read-only share leaves every tool available.
+- Set `tool_groups.projects: false` in the agent configuration to remove all
+  three tools.
+
+## Use bundled skills for multi-agent workflows
 
 Skills are reusable instructions that guide how an agent uses its tools.
 The skills available depend on the agent you run. For example,
@@ -794,43 +1313,69 @@ coordinate the work; the workers still need access to the repository and models.
 See [Prompts & Skills](/docs/build/prompts) to add your own workflows in an
 agent's `skills/` directory or the project's `.agents/skills/` directory.
 
-### Schedule recurring agent runs
+## API endpoints reference
 
-Ask an agent to create a scheduled task when you want the same work repeated.
-Omnigent provides four built-in tools:
+These tables summarize the main endpoints for agents, sessions, and
+automations.
+
+The server exposes these agent, host, and project endpoints. Replace `{id}`
+with an agent ID from `GET /v1/agents`.
 
 <div style={{ overflowX: "auto" }}>
 
-| Tool                        | What it does                                         |
-| --------------------------- | ---------------------------------------------------- |
-| `sys_scheduled_task_create` | Save a prompt, agent, and recurring schedule.        |
-| `sys_scheduled_task_list`   | List your scheduled tasks.                           |
-| `sys_scheduled_task_update` | Change a task's prompt, schedule, or other settings. |
-| `sys_scheduled_task_delete` | Remove a task so it no longer runs.                  |
+| Method   | Path                     | What you can do                                                    |
+| -------- | ------------------------ | ------------------------------------------------------------------ |
+| `GET`    | `/v1/agents`             | List server agents, or your own agents with `scope=user`           |
+| `POST`   | `/v1/agents`             | Install or reinstall one of your agents from a bundle              |
+| `GET`    | `/v1/agents/{id}`        | Read one agent's summary                                           |
+| `DELETE` | `/v1/agents/{id}`        | Remove one of your agents                                          |
+| `GET`    | `/v1/agents/{id}/config` | Read an owned agent's editable configuration and its `ETag`        |
+| `PATCH`  | `/v1/agents/{id}`        | Update only the supplied configuration fields; requires `If-Match` |
+| `GET`    | `/v1/hosts`              | List your hosts and their IDs                                      |
+| `GET`    | `/v1/projects`           | List your projects and their IDs                                   |
 
 </div>
 
-For example, replace the host name and repository path in this prompt:
+The server exposes these session endpoints. Replace `{id}` with a session ID.
 
-```text
-Create a scheduled task named "Weekday code review". Every weekday at 9am
-Asia/Singapore, run native Claude Code on host "my-host" in
-/home/ci/my-repository. Ask it to review the latest commit and report findings
-without editing files. Look up the agent and host IDs first.
-```
+<div style={{ overflowX: "auto" }}>
 
-The schedule uses this recurrence rule with `timezone: "Asia/Singapore"`:
+| Method   | Path                                      | What you can do                               |
+| -------- | ----------------------------------------- | --------------------------------------------- |
+| `POST`   | `/v1/sessions`                            | Create a session                              |
+| `GET`    | `/v1/sessions`                            | List and filter sessions                      |
+| `GET`    | `/v1/sessions/{id}`                       | Read session details and status               |
+| `PATCH`  | `/v1/sessions/{id}`                       | Rename, configure, archive, or unarchive      |
+| `DELETE` | `/v1/sessions/{id}`                       | Delete a session and its associated resources |
+| `POST`   | `/v1/sessions/{id}/fork`                  | Copy conversation history into a new session  |
+| `GET`    | `/v1/sessions/{id}/items`                 | Read conversation history                     |
+| `GET`    | `/v1/sessions/{id}/child_sessions`        | List child sessions                           |
+| `GET`    | `/v1/sessions/{id}/stream`                | Receive live events via SSE                   |
+| `POST`   | `/v1/sessions/{id}/events`                | Send a message or interrupt active work       |
+| `PUT`    | `/v1/sessions/{id}/permissions`           | Grant or update user/public access            |
+| `GET`    | `/v1/sessions/{id}/permissions`           | List permission grants                        |
+| `DELETE` | `/v1/sessions/{id}/permissions/{user_id}` | Revoke a permission grant                     |
+| `GET`    | `/v1/sessions/{id}/pull-requests`         | List the pull requests linked to a session    |
 
-```text
-FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0
-```
+</div>
 
-The chosen host must be online when the task fires, and the agent needs
-credentials and tool permissions suitable for unattended work.
+The server exposes these automation endpoints. Replace `{id}` with an
+automation ID from `GET /v1/scheduled-tasks`.
 
-You can later ask, "Move Weekday code review to 10am," or "Delete Weekday code
-review." The agent uses the list and update or delete tools to make the change.
+<div style={{ overflowX: "auto" }}>
 
-See [Scheduled Tasks](/docs/build/scheduled-tasks) for the full configuration.
-Scripts can also manage tasks through `/v1/scheduled-tasks`; machine
-client-credentials tokens do not grant access to that endpoint.
+| Method   | Path                             | What you can do                                     |
+| -------- | -------------------------------- | --------------------------------------------------- |
+| `POST`   | `/v1/scheduled-tasks`            | Create an automation                                |
+| `GET`    | `/v1/scheduled-tasks`            | List your automations                               |
+| `GET`    | `/v1/scheduled-tasks/{id}`       | Read one automation                                 |
+| `PATCH`  | `/v1/scheduled-tasks/{id}`       | Update fields, or pause and resume                  |
+| `DELETE` | `/v1/scheduled-tasks/{id}`       | Delete an automation and its run history            |
+| `POST`   | `/v1/scheduled-tasks/{id}/run`   | Start a run now without changing the schedule       |
+| `POST`   | `/v1/scheduled-tasks/{id}/clone` | Create a copy under a new ID (needs automations v2) |
+| `GET`    | `/v1/scheduled-tasks/{id}/runs`  | Read run history, newest first                      |
+
+</div>
+
+See the [API Reference](/reference) for request and response schemas and for
+other endpoints.

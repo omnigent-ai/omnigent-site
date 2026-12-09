@@ -22,7 +22,8 @@ shareable session, so you can start work in one place and keep going anywhere.
 
 ## Start a session
 
-The terminal interface requires `tmux`, so install it first if you don't have it:
+The terminal interface requires `tmux` 3.3 or newer, so install it first if you
+don't have it:
 
 ```
 # macOS
@@ -39,13 +40,17 @@ omni claude                          # Claude Code
 omni codex                           # Codex
 omni goose                           # Goose (native TUI)
 omni hermes                          # Hermes (native TUI)
+omni copilot                         # GitHub Copilot (SDK harness, via `omni run`)
 omni devin                           # Devin (native TUI)
 omni run agent.yaml                  # custom omnigent
 omni run ./my-agent/                 # directory with config.yaml
 ```
 
 `omni claude`, `omni codex`, `omni goose`, and `omni hermes` launch a built-in
-coding agent with Omnigent's UI. No YAML needed. See the
+coding agent with Omnigent's UI. No YAML needed. `omni copilot` is shorthand for
+`omni run --harness copilot` and forwards every `omni run` option; it requires
+the Copilot SDK (`copilot` extra) and appears in `omni --help` only when that
+SDK is installed. See the
 [Coding Agent tutorial](/quickstart/coding-agent) and the full harness list in
 [Harnesses](/docs/build/harnesses).
 
@@ -75,13 +80,46 @@ stays in sync with the [Web UI](/docs/interact/web-ui) both ways: run the
 agent in your terminal and glance at the browser whenever you want file diffs or inline
 comments.
 
+### Forward shell variables to one session
+
+Sessions run under the host daemon, which may have started from a different
+shell, so your terminal's variables don't reach the agent by default. To forward
+specific ones to the session you're launching, list their names in
+`OMNIGENT_SESSION_ENV_PASSTHROUGH`, comma-separated:
+
+```
+OMNIGENT_SESSION_ENV_PASSTHROUGH=TERMINAL_PANE_SOCKET,TOOL_TOKEN omni claude
+```
+
+- **Scope.** The values go only to the runner this command launches, through an
+  owner-only file in the `session-env/` folder of the Omnigent data directory
+  (`~/.omnigent` by default, or `OMNIGENT_DATA_DIR`) that the local daemon reads
+  and deletes at launch. They aren't sent to the server or stored in the
+  session. The server relays only an opaque handoff ID.
+- **Inheritance.** The forwarded variables become part of that runner's
+  environment, so the agent and any stdio MCP server that declares `env`
+  inherit them too.
+- **Lifetime.** A session whose runner is already running keeps its original
+  values. A runner the server relaunches later (for example, after an idle
+  timeout) starts without them.
+- **Names.** Names listed but unset in your shell are skipped, so one setting
+  works both inside and outside the terminal that defines them. Malformed names,
+  names starting with `OMNIGENT`, and `RUNNER_SERVER_URL` are rejected before
+  launch.
+- **Fallback.** If the daemon doesn't pick up the values (for example, the
+  server or daemon is older than the CLI, or the daemon uses a different data
+  directory), the CLI prints a warning and the runner starts without them.
+
+Forwarding isn't available on Windows yet: launching with values to forward
+fails there, so unset the variable to launch without forwarding.
+
 ## Sessions and conversations
 
 A session is a conversation. Every message, tool call, and file change lives in one
 continuous thread. Sessions are the core unit of work in Omnigent, and three properties make
 them useful:
 
-- **Agent-independent.** A session belongs to you, not to a specific agent. Switch agents mid-conversation: start with a planner, switch to a coder, bring in a reviewer. The full history carries forward.
+- **Agent-independent.** A session belongs to you, not to a specific agent. Fork it at any point to continue on a copy (`omni run --fork <conversation_id>`). To continue on a different agent, use **Clone session** in the web UI or pass `agent_id` to `POST /v1/sessions/{id}/fork`. A session's bound agent can't be changed in place.
 - **Persistent.** Every session has a conversation ID and lives beyond the current terminal window. Close your laptop, come back tomorrow, resume where you left off: `omni resume <conversation_id>`
 - **Shared.** Any omnigent can read the history of other sessions you have access to. When you spin up a new task, the agent already has context from previous work.
 
@@ -98,8 +136,9 @@ omni config set --global \
 
 The isolated title generator receives the current date (as `YYYY-MM-DD`) and
 then applies your requirements to the first user message. Generated titles
-longer than 60 characters are rejected, leaving the first-message fallback title
-in place.
+longer than 100 characters are rejected, leaving the first-message fallback title
+in place. With custom requirements the limit is 200 characters, and longer output
+is truncated with an ellipsis.
 
 Your requirements also apply to later agent-initiated renames through the
 `sys_session_rename` tool, not just the first-message title. When custom
@@ -132,7 +171,8 @@ session_title_instructions: |
 `session_title_instructions` key in the YAML passed to `omni server --config`;
 it then applies to every session on that server. Invalid values (non-string, or
 longer than 4,000 characters) are ignored and fall back to the default title
-prompt.
+prompt. Users can add their own requirements on top; see
+[Personal title instructions](/docs/reference/configuration#personal-title-instructions).
 
 </div>
 

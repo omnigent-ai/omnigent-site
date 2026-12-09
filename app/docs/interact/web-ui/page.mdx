@@ -19,7 +19,8 @@ printed in your terminal. Open it in any browser to get started.
 ## Session management
 
 See all your sessions in one place. Resume any previous conversation, start new ones, switch
-between them. Switch agents mid-conversation directly from the UI.
+between them. To continue a conversation on a different agent, use **Clone session** to fork
+it and pick the new agent for the fork; a session's bound agent can't be changed in place.
 
 Sessions persist across browser refreshes and server restarts.
 
@@ -38,6 +39,11 @@ a new top-level session; turn it off to keep the default session name and
 rename sessions yourself. This is a per-user preference stored on the server, so
 it follows your account across browsers and devices.
 
+To set your own title format, open **Settings → General → Sessions**, enter
+guidance under **Title instructions**, and click **Save**. These apply on top
+of the server's instructions; see
+[Personal title instructions](/docs/reference/configuration#personal-title-instructions).
+
 ### Export a session
 
 Save a conversation as a local file without leaving the browser: open the
@@ -55,6 +61,41 @@ Long conversations are exported in full — the UI pages through the whole
 history before saving. If the export can't be built, an **Export failed** toast
 appears and nothing is downloaded.
 
+### Mute a session
+
+To stop a session from asking for your attention, open its menu in the sidebar
+(the `⋯` button, or right-click the row) or its card menu on the project Kanban
+board, and choose **Mute**. In the sidebar, the muted session's title dims. When
+the session is idle, its row shows a muted bell; status indicators for a running
+agent and unsent drafts still show in that spot instead.
+
+A muted session:
+
+- sends no browser or desktop notifications
+- shows no unread dot in the sidebar, the Kanban board, or [Canvas](#canvas)
+- doesn't count toward the app badge
+- stays out of the **Unread** status group, the Kanban **Unread** lane, and the
+  [Inbox](#inbox)'s **Unread** list
+
+You can still mark a muted session as read, but not as unread. Its menus hide
+**Mark as unread**, a bulk **Mark as unread** skips it, the `⌘⌥U`
+(`Ctrl+Alt+U`) unread shortcut shows **Unmute the session to mark it as
+unread.** instead, and its Kanban card can't be dragged into **Unread**.
+Approval requests and questions from a muted session still appear under
+**Awaiting response**.
+
+When a muted session belongs to a [scheduled task](#scheduled-tasks), its failed
+output stays out of **Unread** too. The failure still shows on the automation's
+card and in its run history. A failed run that never created a session still gets
+its own Inbox card.
+
+Muting only affects you. Collaborators on a [shared session](/docs/collaborate)
+keep their notifications and unread state, and a fork of a muted session starts
+unmuted. Choose **Unmute** from the same menu to undo it.
+
+**Mute** appears only when the server reports `session_mute` in `/v1/info`.
+Older servers don't offer it.
+
 ### Hide unconfigured harnesses
 
 By default the new-chat picker lists every harness and badges the ones that
@@ -71,6 +112,30 @@ picker shows on this browser — no account or host state is touched — and fai
 open: when no host is connected or readiness information is unavailable, nothing
 is hidden.
 
+### Choose which entries appear in agent pickers
+
+To declutter the agent pickers, hide individual harnesses and agents you don't
+use. Open **Settings › Appearance › Show in agent pickers**. A summary line
+reports what the pickers show, such as **Showing all 17.** or
+**Showing 15 of 17. Hidden: Debby and Codex.**
+
+- **Edit** opens a checklist grouped into **Harnesses** and **Agents**. Type to
+  filter it, then select an entry to hide it or show it again.
+- **Show all** clears every hidden entry.
+
+Hidden entries are left out of the New Chat picker, the New automation picker,
+and the project-default picker. Sessions you've already started aren't
+affected, and the entry currently selected in a picker always stays visible.
+Changes apply right away to open pickers, including ones in other tabs. If you
+hide every entry a picker can offer, it shows **Every entry is hidden.** and
+points you back to this setting.
+
+This is a per-device browser preference, included in settings export and
+import. It doesn't depend on
+[Hide unconfigured harnesses](#hide-unconfigured-harnesses), which removes only
+harnesses that can't launch on the selected host. This setting removes the
+entries you choose.
+
 ### Projects
 
 Organize related sessions into a named `Project`. Each project is a collapsible
@@ -82,16 +147,29 @@ agent, and settings you like.
 Create a project from the sidebar at any time, including an empty one with no
 sessions yet, then move sessions into it as the work takes shape.
 
-You can file a session into a project from two places:
+You can file a session into a project from these places:
 
 - Start a new session already filed there: each project folder in the sidebar
   has a shortcut that opens the new-chat composer with the session assigned to
   that project.
-- Move an existing session: open the session's `⋯` menu and choose
-  `Move session`, then search your projects, create a new one, or remove the
-  session from its project.
+- Start a sibling session from inside a conversation: type **`/new`** in the
+  composer (or type `/n`, press `Tab` to complete it, then `Enter`; selecting
+  **/new** in the slash menu's **Commands** list works too). This opens a blank
+  new-session composer filed into the same project as the session you're in.
+  See [`/new`](#new-session-with-new) below.
+- Move an existing session: open the session's `⋯` menu (or right-click its
+  sidebar row) and choose `Move session` → **Projects** (`Add to project` for
+  a session that isn't filed and can't join a nest), then search your
+  projects, create a new one, or remove the session from its project.
+- File every run of a [scheduled task](#scheduled-tasks) into a project with
+  the task dialog's **Project** field.
 
 Removing a session from a project moves the session back to `Sessions` section, and deleting a project archives all its sessions.
+
+You can also ask an agent to do this for you: list and search sessions, file
+them into projects, rename, pin, or archive them, and rename a project or set
+its emoji. See
+[Let an agent organize sessions and projects](/docs/programmatic#let-an-agent-organize-sessions-and-projects).
 
 #### Reordering projects
 
@@ -135,6 +213,92 @@ you leave unset falls back to your usual settings, and a default that no longer
 applies (an offline host, an uninstalled agent) is skipped rather than blocking
 the session. Leave the settings empty and the project stays a pure organizing
 tool.
+
+The composer also remembers how you started the **last session in each
+project**: the agent and harness pick (including Smart Routing), the launch
+options it ran with (such as model and effort), the host or sandbox, and the
+working directory. The next new session in that project pre-fills from that
+last start, layered over the project's stored defaults, so you can keep working
+the way you just did without saving anything. This memory is kept per project
+in your browser, so it doesn't follow you to another browser or device.
+
+- An option you change in the composer during the visit still wins.
+- If the last start's agent no longer exists, the composer falls back to the
+  project's stored default agent.
+- Once the project's stored settings change after that start, the last start is
+  ignored and the stored defaults apply again.
+
+When a last start is remembered, `Project settings` opens with its fields
+filled in from it and a note reading `Filled in from the last session you
+started in <project name>.` Saving the dialog makes those values the project's stored
+defaults and clears the remembered last start, even if you didn't change
+anything.
+
+#### New session with `/new`
+
+When you're already in a conversation and want a fresh one alongside it, type
+`/new` in the composer and press `Enter`. The slash menu lists it under
+**Commands** as **Start a blank session in the same project**; `/n` followed by
+`Tab` completes it to `/new `, and clicking the row runs it directly.
+
+`/new` is handled by the web UI itself — it's local navigation, not a message.
+Nothing is sent to the agent, the current session keeps running untouched, and
+the composer is cleared. It takes no arguments: `/new something` shows
+**/new does not accept arguments** and does nothing else.
+
+Where it lands depends on the session you ran it from:
+
+- **Session in a project** — opens the new-session composer pre-filed into that
+  project, so it picks up the project's
+  [settings and defaults](#project-settings-and-defaults). The working directory
+  follows the project's defaults, not the old session's.
+- **Session not in a project** (or whose project has since been deleted) —
+  opens the plain, unfiled new-session composer.
+- **Project can't be looked up** (for example, the server is temporarily
+  unavailable) — you stay in the current session and a toast reads **Couldn't
+  open a new session in this project. Please try again.** Running `/new` again
+  retries the lookup rather than reusing a stale project name.
+
+This is the same destination as the [new-session shortcut](#other-global-shortcuts)
+(`⌘⇧O`) and the command palette's new-session action, with the current project
+carried over.
+
+### Nested agents
+
+Open a session's header `⋯` menu and choose **Add nested agent** to start
+another agent alongside it, either on the same compute or on separate compute.
+Nested agents and the session they came from form a **session family**, which
+is grouped under one row in the sidebar. Use the row's chevron to **Collapse
+session family** or **Expand session family**. Agents can also create
+private worker sessions, and those are grouped into the same family.
+
+- A family holds at most 100 retained members, archived members included.
+- People you share a session with see its family members as flat rows.
+
+#### Moving sessions into and out of a nest
+
+You can also move an existing session you own into a nest, or take one out:
+
+- **Menu:** open the session's sidebar `⋯` menu (or right-click the row), choose
+  `Move session` → **Nests**, then pick a destination. **Search nests** filters
+  by a nest's or member's title. Choose **Remove from nest** to detach just that
+  session; the rest of the family stays together.
+- **Drag:** drop a session onto the center of a nest's row to join it. To remove
+  a nested session, drag it into the session list above or below the nest, or
+  onto the floating **Remove from nest** target over the sidebar footer.
+
+Only active, independent sessions can move: archived sessions, sub-agent
+sessions, and side chats can't. Both the moved session and the destination nest
+must be yours. A session that joins a nest takes on the nest's project and pin
+placement; one removed from a nest becomes a standalone session again.
+Other rows keep their pin and custom ordering.
+
+Nested agents are on by default. An operator can turn off new nested creation
+and same-sandbox fork selection with `OMNIGENT_FEATURES=-sibling_sessions` (see
+[Release features](/docs/deploy/overview#release-features)), then reload the UI.
+Existing families stay visible, and sessions can still be removed from a nest,
+but moving a session into a nest is unavailable. A saved **Add nested agent** link opened while
+the feature is off, or against an older server, shows an unavailable message.
 
 ### Worktree branches
 
@@ -182,8 +346,75 @@ A project's stored **Default model** (see
 remembered per-harness pick while the composer sits on the project's default
 agent, so a project can pin its own launch model. It only applies when the
 stored model is still a valid choice for that harness; a retired or unknown id
-falls back to your remembered pick. An explicit model you pick in the composer
-always wins for that session.
+falls back to your remembered pick. When the project's last session started on
+the same harness, the options it launched with (model, effort, and so on)
+pre-fill instead. An explicit model you pick in the composer always wins for
+that session.
+
+### Change reasoning effort mid-session
+
+Custom agents running on the `claude-sdk` or `codex` harness get an in-session
+**Effort** dial in the composer. Open the config gear, choose **Edit**, and pick
+a rung from the **Effort** section. The ladder is the harness's declared effort
+family, read from the server's harness catalog (`/v1/harnesses` →
+`capabilities.effort`):
+
+- `claude-sdk` (`anthropic` family): `low`, `medium`, `high`, `xhigh`, `max`.
+- `codex` (`openai` family): `none`, `minimal`, `low`, `medium`, `high`, `xhigh`.
+
+The pick is saved on the session's `reasoning_effort` right away — no turn has
+to be sent — and is restored when you reload the page. Changing effort after a
+completed turn applies on the next conversational turn and keeps the
+conversation history. On `claude-sdk`, effort is a launch option, so Omnigent
+rebuilds the SDK client with the history replayed; `/compact` still operates on
+the existing client's context. `/effort default` drops the override and
+restores the harness's default. On `codex`, restoring the default re-applies
+the thread's original effort; if the Codex app-server reports no default for
+the model, the turn fails with an error asking you to select an explicit effort
+or start a new session.
+
+This is the in-session dial, distinct from the effort choice in the new-chat
+composer. It appears only on top-level sessions (a sub-agent child takes no
+input of its own, so it gets no dial; side chats have their own picker — see
+[Model and effort in a side chat](#model-and-effort-in-a-side-chat)) and only
+for harnesses that declare an effort ladder — `antigravity` declares none, so its sessions show no dial.
+Native TUI sessions (`claude-native`, `codex-native`, …) keep their own effort
+controls.
+
+### Clear the conversation with `/clear`
+
+Type **`/clear`** in the composer and press `Enter`, or pick **/clear** from the
+slash menu, to start over with an empty context. The composer offers it in:
+
+- **Claude Code** and **Codex** native sessions (`claude-native`,
+  `codex-native`), when the server lists `clear` in `session_event_types` in
+  `/v1/info`.
+- **`claude-sdk`** sessions, when the server reports
+  `session_claude_sdk_clear: true` in `/v1/info`. Older servers don't report it,
+  so the composer doesn't offer `/clear` there.
+
+On any other harness, or a server that doesn't advertise the control, a typed
+`/clear` goes to the harness as ordinary text.
+
+On `claude-sdk`, `/clear` doesn't empty the session in place, because the SDK
+replays the Omnigent transcript every time its client restarts. Omnigent
+instead continues your work in a **new, empty session**, and the view switches
+to it:
+
+- The new session runs on the same host, workspace and runner as the original
+  and keeps its agent, labels and run settings. On a managed sandbox it stays
+  in the same sandbox. No messages or files are copied over.
+- It starts untitled, so its first message names it like any new chat. It is
+  shared with exactly the people the original was shared with.
+- The original chat ends with the notice **This conversation was ended by
+  `/clear`.**, which links to the new chat. Sending a message in the original
+  chat resumes it with its own history.
+
+`/clear` on `claude-sdk` is available only to the session's owner, and only in
+a top-level session (not a sub-agent or a side chat). It is refused while a
+turn is running or starting (**Stop the current turn before running
+/clear.**). Messages and `/compact` sent to the original chat while the clear
+is in progress are refused and point you to the new session.
 
 ### Set what the agent can do without asking
 
@@ -197,31 +428,229 @@ options in the dropdown depend on the selected harness:
 - **Claude Code** (`claude-native`) offers its permission modes (for example
   **Accept edits** or **Bypass permissions**). The pick rides along as
   `--permission-mode`.
-- **Codex** (`codex-native`) offers its approval presets — **Default**,
-  **Full access**, and **Read only** — plus the most-permissive
-  **Bypass approvals & sandbox** option. Full access launches Codex with
-  `--sandbox danger-full-access --ask-for-approval never`; the bypass option
-  maps to Codex's `--dangerously-bypass-approvals-and-sandbox` stance and is
-  create-time only (a running Codex session switches approvals through its own
-  `/permissions` popup, which has no bypass row).
+- **Codex** (`codex-native`) offers its approval presets when you start a
+  session:
+  - **Default** sends no permission flags, so Codex uses its own built-in
+    default or your Codex config.
+  - **Ask for approval** reads, edits, and runs in the workspace, and asks you
+    before reaching the internet or editing outside it (`--sandbox
+workspace-write --ask-for-approval on-request -c approvals_reviewer="user"`).
+  - **Approve for me** uses the same sandbox but hands escalations to Codex's
+    automatic reviewer, so it asks only for actions it detects as potentially
+    unsafe (`-c approvals_reviewer="auto_review"`).
+  - **Full Access** edits any file and accesses the internet without approval
+    (`--sandbox danger-full-access --ask-for-approval never`).
+  - **Read Only** reads files only and needs approval to edit files or access
+    the internet (`--sandbox read-only --ask-for-approval on-request`).
+  - **Bypass approvals & sandbox** is the most permissive option. It maps to
+    Codex's `--dangerously-bypass-approvals-and-sandbox` stance.
+
+  A running Codex session's dropdown offers only **Ask for approval**,
+  **Approve for me**, and **Full Access**. These match the names in Codex's
+  `/permissions` popup, so the running session shows the preset you created it
+  with.
+
 - **Cursor** (`cursor-native`) offers its execution mode, such as **Plan**.
 - **Antigravity** (`antigravity-native`) offers **Ask every time** or
   **Skip permissions**. Skip permissions is a dangerous bypass that runs the
   session with all tool prompts disabled; while it's selected the composer shows
-  a red warning banner.
+  a red warning banner. Under **Ask every time**, each Antigravity permission
+  prompt appears as an approval card in Chat and in the Inbox, including agy's
+  pattern-scoped always-allow choices — see
+  [Antigravity permission prompts](/docs/build/harnesses/configuration#permission-prompts).
 
 Your choice is remembered and seeds the next new session, the same way the model
 picker is remembered.
 
-### Shared sessions
+### Start Codex in Plan mode
 
-On a multi-user server the sidebar splits your session list across two tabs:
+You can start a Codex (`codex-native`) session in Codex's own Plan mode before
+you send the first prompt. On the new-session composer, select a Codex agent,
+open the **+** menu, and choose **Plan** (**Enter Plan mode**). A **Plan mode**
+badge appears in the composer tray. Choose the row again (**Exit Plan mode**)
+to turn it off. Switching to a different agent also clears it.
 
-- **My sessions** — the sessions you own. This tab keeps the full sidebar
-  structure: the `Pinned` section, `Project` folders, and the `Sessions`
-  list.
-- **Shared with me** — a flat list of sessions other people have
-  [shared with you](/docs/collaborate).
+The session is created with its `omnigent.codex_native.collaboration_mode`
+label set to `plan`. The runner switches the Codex thread into Plan mode before
+any web turn reaches it, and does so again when the thread resumes. Codex keeps
+its built-in Plan prompt, and your agent's instructions still apply. To switch
+modes after the session starts, use the composer's Plan toggle.
+
+The **Plan** row is disabled in these cases:
+
+- **Smart Routing** is selected.
+- The agent is an unsaved custom agent. Its tooltip reads _Turn Plan mode on
+  after this custom agent's session starts_.
+- The server has turned off the `codex_plan_at_launch` release feature. This
+  feature is on by default, and `OMNIGENT_FEATURES=-codex_plan_at_launch`
+  turns it off (see
+  [Release features](/docs/deploy/overview#release-features)). The tooltip
+  reads _This server does not support starting Codex in Plan mode_.
+
+The selected host must also support starting Codex in Plan mode. If a connected
+host runs an older omnigent that doesn't, creating the session fails with a
+conflict: _This host is too old to start a Codex session in Plan mode._ Update
+omnigent on the host and reconnect it, or turn Plan mode off, then try again.
+If the runner can't switch the thread into Plan mode, it doesn't run the queued
+message. It shows **Plan mode could not start** and asks you to restart the
+session and send the message again.
+
+### Set a goal in a Claude Code session
+
+In a Claude Code (`claude-native`) session, open the composer's **+** menu and
+choose **Goal**, or type `/goal <condition>` (also listed in the slash menu).
+For example: `/goal all tests pass`. Either way, Omnigent sends Claude Code's
+own built-in `/goal <condition>` command to the session, so Claude Code keeps
+working toward that condition.
+
+The transcript shows the `/goal` invocation as a **Command** entry, the same way
+it shows `/clear`, `/compact`, `/effort`, and `/model`. Claude Code tracks the
+goal itself, so the composer shows no goal indicator. Progress appears as
+ordinary agent work in the conversation. For Polly's Goal mode, see
+[Polly → Goal mode](/docs/use/builtin-agents/polly#goal-mode).
+
+### Choose MCP services before launch
+
+On a server whose administrator publishes an MCP registry, the new-chat composer
+lets you pick server-configured MCP services for the session before you launch
+it. Open **MCPs** (the plug icon) in the workspace bar above the composer — the
+same bar as the working-directory and worktree chips — and the **Tools for this
+session** panel lists the catalog. Turn a service on or off with its switch; the
+chip reads `MCPs · N` while services are selected. When the bar runs out of
+room the label collapses and only the plug icon remains.
+
+Each row shows the service's connection state:
+
+- **Ready** — the service needs no account and can be used as-is.
+- **Connected** — your account is already linked.
+- **Needs sign-in** — turning the service on opens a sign-in popup; the service
+  is selected only once authorization succeeds, and the **Send** button stays
+  disabled (**Finish signing in to the MCP service…**) until then. Cancelling
+  leaves it off.
+- **Connect your account in settings** — bearer-token services can't be turned
+  on until you connect them under **Settings → MCP**, reachable from the
+  **Manage MCP accounts** link at the bottom of the panel.
+- **A custom server already uses this name** — the agent's own MCP
+  configuration already declares a server with this id, so the registry entry
+  can't be added.
+
+Turning a service off removes it from this session only; the saved account stays
+connected. The selected ids ride along on session creation as
+`mcp_registry_services`, so the first turn can use the tools without a second
+attach or restart step. Selection is per session, not a host- or sandbox-wide
+default.
+
+**Remembered selections.** The composer remembers your explicit choices in this
+browser and applies them to the next new session — including choosing none. An
+unsent draft takes precedence over the remembered set. The preference applies
+across projects on the same browser origin, stores service ids only (never
+credentials), and a fresh browser starts with nothing selected. Existing
+sessions keep their own selection; changing the remembered set never touches
+them. Working-directory `.mcp.json` files are not read for automatic selection.
+
+When remembered selections are restored, launch waits for the catalog to load
+(**Loading MCP services…**). If the catalog can't be loaded, sending is blocked
+with **Could not load MCP services. Open MCPs to retry.**; open the panel and
+choose **Retry**. Ids that are no longer in the catalog are filtered out of the
+launch request without clearing your stored preference, and the panel lists them
+as **No longer available · turn off to remove**. A restored service whose
+connection has expired is called out in amber: the chip appends
+**· N needs sign-in**, and the row offers **Reconnect** — reconnect it or turn
+it off before launching.
+
+The **MCPs** control appears, and the catalog is requested, only when the server
+advertises the `mcp` connection capability; on other servers the composer shows
+no picker.
+
+### Check MCP connections with `/mcp`
+
+Type `/mcp` in the composer to list the session's MCP servers and whether each
+one is connected.
+
+In a `claude-sdk` session whose agent is running, each row also shows the
+connection that agent holds in this session, as **In this session:** followed
+by one of:
+
+- **Connected**
+- **Failed** — followed by the error the harness reported, when there is one.
+- **Needs sign-in**
+- **Connecting…** — the panel refreshes until the connection settles.
+- **Disabled**
+- **Not loaded** — the agent reported its connections but didn't include this
+  server.
+
+The panel also lists servers that only the Claude CLI loaded, even though
+Omnigent doesn't manage them. Before the session's first turn the panel shows
+**Live connection status appears once this session's agent is running; send a
+message to start it.** If the agent can't be asked, the panel shows **Couldn't
+read this session's live MCP connections** with the reason.
+
+A **Failed** or **Needs sign-in** row offers **Reconnect** once the server's
+account needs no sign-in (rows that do need sign-in ask you to sign in first).
+Reconnect retries that one server inside the running agent without starting a
+new session. The button reads **Reconnecting…** while it runs, and only one
+server reconnects at a time. The row then shows the refreshed state, or
+**Reconnect failed:** with the agent's reason. Read-only viewers of a shared
+session see the live state but not **Reconnect**.
+
+Live status is available only for `claude-sdk` sessions; other harnesses show
+the server list without it. The panel's **Go to Settings** link opens the
+harness settings for the session's host and keeps that host selected, even when
+it is a sandbox host that the host picker otherwise hides.
+
+### Sidebar filter menu
+
+The funnel button on the `Projects` header opens the sidebar's filter menu. The
+menu has four submenus:
+
+- **Grouping**: **Default**, **Status**, **Harness**, **Created**, or **Updated**.
+  **Default** keeps the `Pinned`, `Projects`, `Shared with me`, and `Sessions`
+  sections. The other groupings replace `Projects`, `Shared with me`, and
+  `Sessions` with titled groups.
+  - **Status** sorts sessions into **Needs attention**, **Unread**, **Working**,
+    **Draft**, and **Done**.
+  - **Harness** groups sessions under each harness name. Sessions with no harness
+    go under **Unknown harness**.
+- **Display**: **All sessions**, **My sessions**, **Shared with me**, or
+  **Archived sessions**. On a multi-user server, sessions other people have
+  [shared with you](/docs/collaborate) appear in the `Shared with me` section.
+  The **Shared with me** filter hides `Projects`.
+- **Ordering**: **Updated**, **Created**, or **Custom**. To switch to **Custom**,
+  drag a session onto another row, or use **Move up** and **Move down** in the
+  row's menu. On touch screens, long-press a row to open its menu.
+- **Show**: the metadata on each row: **Harness**, **Updated**, **Environment**,
+  **Repo**, and **Branch**.
+
+**Select sessions** lets you select several rows at once.
+
+These options are a [release feature](/docs/deploy/overview#release-features),
+`sidebar_grouping_ui`, which is on by default. To restore the previous sidebar,
+set `-sidebar_grouping_ui` in `OMNIGENT_FEATURES`. The flag is scheduled for
+removal in 0.23.0.
+
+### Profile menu and Settings
+
+The bottom of the sidebar shows your name (**Local user** on a local server) and
+the server you're connected to. Click it to open the profile menu:
+
+- **Settings** — opens Settings. The row shows the `⌘⌥,` (`Ctrl+Alt+,`) shortcut
+  in a browser and `⌘,` (`Ctrl+,`) in the desktop app.
+- **Server** — in a browser, the server this window is connected to. In the
+  [desktop app](/docs/interact/desktop#work-with-multiple-servers), the menu lists
+  your servers and lets you switch between them.
+- **Sign out** — appears only when `/v1/info` reports a `login_url`, which means
+  the server has a sign-in page.
+
+The settings button next to the profile opens Settings. In Settings, the same
+button is labeled **Home**.
+
+### Back and Forward
+
+The sidebar header has **Back** and **Forward** buttons. They appear once the app
+has in-app history. Each one is disabled when there is no page in its direction.
+Hovering a button shows its chord: `⌘[` / `⌘]` (`Ctrl+[` / `Ctrl+]`). The buttons
+are hidden on small screens. In the [desktop app](/docs/interact/desktop#go-back-and-forward),
+the same chords work.
 
 ### Browser-first mode
 
@@ -243,6 +672,10 @@ Open the printed URL (by default **http://localhost:6767**) and drive the agent
 entirely from the browser; no further terminal interaction needed. Stop the
 daemon later with the `omni host stop` command it prints.
 
+To open the UI in the [desktop app](/docs/interact/desktop#open-the-host-ui-from-the-cli)
+instead of a browser, add `--open-in-desktop` (or set
+`OMNIGENT_HOST_OPEN_IN_DESKTOP=1`).
+
 Sign-in still happens in the foreground, before the spawn: pointing
 `--background` at an authenticated remote server (for example
 `omni host --background --server https://your-server.databricksapps.com`) runs
@@ -253,7 +686,11 @@ terminal to prompt on.
 
 The web UI ships a set of global keyboard shortcuts. Press `⌘/` (`Ctrl+/` on
 Windows/Linux) at any time to open the in-app shortcuts overlay, which lists the
-current bindings for your platform.
+current bindings for your platform. Many controls also show their shortcut
+inline: hover the sidebar's collapse, **Back**, **Forward**, **Search**, or
+**Settings** button or a
+Workspace tab, or open the Workspace rail's **+** menu, and the keycaps appear
+in the tooltip or menu row.
 
 ### Platform-aware modifiers
 
@@ -266,20 +703,29 @@ only that modifier fires it:
   composer and terminal.
 - On **Windows/Linux** the shortcuts use **Ctrl**, and only Ctrl triggers them.
 
+Exceptions: `Ctrl+Shift+M` (model picker), `Ctrl+Shift+L` (focus chat input), ``Ctrl+` `` (new shell), and `Ctrl+Tab` (desktop recent sessions) use Control on every platform.
+
 What you see in the shortcuts overlay is what fires: the overlay shows ⌘ on
 macOS and Ctrl elsewhere.
 
-### Switch sessions
+### Go back and forward
 
-Move between sidebar sessions without leaving the composer:
+Step back and forward through the pages you've visited in the app, as in a
+browser:
 
-- **Previous session** — `⌘[` (`Ctrl+[`)
-- **Next session** — `⌘]` (`Ctrl+]`)
+- **Go back** — `⌘[` (`Ctrl+[`)
+- **Go forward** — `⌘]` (`Ctrl+]`)
 
-The selection wraps at the ends of the list. The bracket chords carry no
-text-editing meaning, so they fire even while the composer is focused; inside a
-terminal or the code editor — which bind `⌘[` / `⌘]` themselves (indent/outdent,
-or forwarding to the PTY) — the shortcut yields to that surface.
+Back stops at the first page you opened in the app. When the web UI is embedded
+in another page, Back stops at the page the app opened on.
+
+The bracket chords fire even while the composer is focused. Inside a terminal,
+the code editor, or the command palette, the shortcut goes to that surface
+instead.
+
+To switch to a specific session, use the [session picker](#find-a-session-by-name).
+In the [desktop app](/docs/interact/desktop#keyboard-shortcuts), `Ctrl+Tab`
+switches between your five most recent sessions.
 
 ### Find a session by name
 
@@ -295,20 +741,71 @@ command palette (`⌘K`), which searches sessions _and_ runs commands. The
 search loads more sessions as you narrow the query; when there are more matches
 than fit, a **Search older sessions** control pulls in older pages.
 
+### Workspace sidebar and tabs
+
+`⌘⌥]` (`Ctrl+Alt+]` on Windows/Linux) is a keyboard path into the right
+**Workspace** rail rather than a plain toggle:
+
+- Pressed from anywhere outside the rail, it opens the rail if it's collapsed
+  (or hidden behind the Terminal panel) and moves focus into the rail's tab
+  strip, landing on the currently selected tab. If the rail is already open,
+  it only moves focus there. Reopening brings back the file you last had
+  selected.
+- Pressed while focus is already inside the tab strip, the same chord closes
+  the rail — so two presses in a row open and then close it.
+
+Once the tab strip has focus, press a plain digit to jump to one of the
+[pinned](#pin-workspace-tabs) tabs: `1`–`4` select **Files**, **Changes**,
+**GitHub**, and **Agents** in the order they appear in the strip. Your
+[Default Workspace tab](#default-workspace-tab) comes first when it's
+available, and tabs that aren't available in the session (GitHub outside
+coding-agent sessions, Files/Changes without an on-disk workspace) or that
+you've unpinned are skipped so the numbers stay contiguous. Hover a tab to see its number in the tooltip.
+The digits only act while the tab strip is focused, so typing numbers in the
+composer, the editor, or a terminal is unaffected.
+
 ### Other global shortcuts
 
-| Action                                                      | Shortcut                                    |
-| ----------------------------------------------------------- | ------------------------------------------- |
-| Open the command palette                                    | `⌘K` (`Ctrl+K`)                             |
-| Find a session by name                                      | `⌘⌥S` (`Ctrl+Alt+S`)                        |
-| New session                                                 | `⌘N` (`Ctrl+N`)                             |
-| Open the model picker                                       | `⌘⇧M` (`Ctrl+Shift+M`)                      |
-| Toggle the left (Conversations) / right (Workspace) sidebar | `⌘⌥[` / `⌘⌥]` (`Ctrl+Alt+[` / `Ctrl+Alt+]`) |
-| Toggle voice dictation                                      | `⌘⌥V` (`Ctrl+Alt+V`)                        |
-| Approve a pending request                                   | `⌘↵` (`Ctrl+Enter`)                         |
-| Show the shortcuts overlay                                  | `⌘/` (`Ctrl+/`)                             |
+| Action                                       | Shortcut                                       |
+| -------------------------------------------- | ---------------------------------------------- |
+| Open the command palette                     | `⌘K` (`Ctrl+K`)                                |
+| Find a session by name                       | `⌘⌥S` (`Ctrl+Alt+S`)                           |
+| New session                                  | `⌘⇧O` (`Ctrl+Shift+O`)                         |
+| Open Settings                                | `⌘⌥,` (`Ctrl+Alt+,`)                           |
+| Open the model picker                        | `⌃⇧M` (`Ctrl+Shift+M` on every platform)       |
+| Focus the chat input                         | `⌃⇧L` (`Ctrl+Shift+L` on every platform)       |
+| Toggle the left (Conversations) sidebar      | `⌘⌥[` (`Ctrl+Alt+[`)                           |
+| Focus or close the right (Workspace) sidebar | `⌘⌥]` (`Ctrl+Alt+]`)                           |
+| Select a Workspace tab                       | `⌘⌥]` then `1`–`4` (`Ctrl+Alt+]` then `1`–`4`) |
+| Open a new browser tab (desktop app only)    | `⌘T` (`Ctrl+T`)                                |
+| Open a new shell                             | ``⌃` `` (``Ctrl+` `` on every platform)        |
+| Toggle voice dictation                       | `⌘⌥V` (`Ctrl+Alt+V`)                           |
+| Approve a pending request                    | `⌘↵` (`Ctrl+Enter`)                            |
+| Show the shortcuts overlay                   | `⌘/` (`Ctrl+/`)                                |
 
-`⌘⇧M` is the keyboard equivalent of typing `/model` in the composer: it opens
+`⌘⇧O` (`Ctrl+Shift+O` on Windows/Linux) opens a clean, focused new-session
+composer from any page — the same destination as the command palette's
+new-session action. Inside a conversation, typing
+[`/new`](#new-session-with-new) in the composer does the same while keeping the
+new session in the current project. It fires even while the composer is
+focused, and any unsent draft in the session you left is kept. The chord matches the `O` character your
+keyboard layout types, so it follows the key labeled O on non-QWERTY layouts.
+The [desktop app](/docs/interact/desktop#keyboard-shortcuts) uses `⌘N`
+(`Ctrl+N`) for this action instead. When the web UI is embedded in another
+page, the shortcut only fires while focus is inside the Omnigent app, so the
+host page keeps its own keys. `⌘⌥,` jumps straight to **Settings** from anywhere in the app. `⌘T` (the
+desktop menu's **New Browser Tab**) is available only in the
+[desktop app](/docs/interact/desktop#keyboard-shortcuts), where the embedded
+browser lives; the shortcuts overlay and the Workspace rail's **+ → Browser**
+row list it only there.
+
+``⌃` `` (``Ctrl+` ``) opens a new shell of your remembered default type in the
+Workspace rail — the keyboard path for the rail's **+** menu. It uses Control on every
+platform and also works while a terminal has focus. It does nothing while the
+host is offline, the session can't be reached, or a shell is still being
+created.
+
+`Ctrl+Shift+M` is the keyboard equivalent of typing `/model` in the composer: it opens
 the model picker without leaving the keyboard. It works both in an existing
 session's composer and on the new-chat screen, where it opens the agent/model
 picker and drills straight into the selected harness's model submenu. The chord
@@ -316,6 +813,11 @@ fires only when a model picker is available to open (it stays inert while the
 composer is read-only, the session is unreachable, or config is busy), and it
 yields to surfaces that own their own keys, such as the terminal and the code
 editor.
+
+`⌘⌥V` toggles the composer's microphone button and does nothing when the
+button isn't shown. In the desktop app, dictation depends on the connected
+server and your OS — see
+[Voice dictation](/docs/interact/desktop#voice-dictation).
 
 Jump straight to a pinned session with the command modifier plus a digit
 (`1`–`9` for the first nine, `0` for the tenth). In a browser tab — where plain
@@ -334,9 +836,65 @@ per project, so each project keeps its own layout.
 Canvas is **off by default**. It's a gated release feature: an operator enables
 it deployment-wide by including `canvas` in the server's release features
 (`OMNIGENT_FEATURES=canvas`, or `--features canvas` on a Databricks deploy —
-combine comma-separated with other features like `usage_page,harness_install`).
+combine comma-separated with other features like `usage_page,harness_install`;
+see [Release features](/docs/deploy/overview#release-features)).
 Once enabled, a **Canvas** entry appears in the sidebar navigation and the page
 is served at `/canvas`.
+
+## Saved workflows
+
+A saved workflow is a named plan you can run again: running it starts a session
+with the workflow's steps as that session's plan. The **Workflows** page
+(`/workflows`, linked from the sidebar) lists your workflows, with a search and a
+**New workflow** button. Each one can be run, cloned, or deleted.
+
+Workflows are **off by default**. An operator enables them deployment-wide by
+including `workflows` in the server's release features
+(`OMNIGENT_FEATURES=workflows`; see
+[Release features](/docs/deploy/overview#release-features)).
+
+### Share a workflow
+
+On a multi-user server, the owner of a workflow can share it with people and
+groups. Open the workflow and click **Share workflow** to open **Share this
+workflow**, then add each person or group by user ID. Workflow shares are
+always **Read** access, and a workflow can never be made public.
+
+People you share a workflow with:
+
+- See it under **Shared with you** on their **Workflows** page and in the
+  workflow picker when starting a chat, marked **Shared by** _owner_.
+- Can view it, **Run** it, and **Clone** it into a copy of their own. Edit,
+  share, and delete are disabled with a note that only the workflow's owner can
+  take those actions.
+- Run it in their own session, so runs stay private. A workflow's runs list
+  shows each person only the runs in sessions they can read. Removing someone's
+  access doesn't affect the runs they already have.
+
+When a workflow is deleted, its shares are removed too. If the owner's account is
+deleted, the workflow stops being shared right away.
+
+The server's [sharing policy](/docs/collaborate/auth#session-sharing) applies:
+when sharing is off, nothing new can be shared. A workflow saved before sharing
+was available can't be shared. Its **Share workflow** button is disabled with
+"This workflow was saved before sharing was available. Clone it, then share the
+copy."
+
+Only the owner can view or change who a workflow is shared with. Agents can't:
+an agent may load a shared workflow by ID, for example so a run can read its
+description, but `sys_workflow_list` and lookups by name only cover the caller's
+own workflows.
+
+Over the API, the owner manages shares at `/v1/workflows/{id}/permissions`:
+`GET` lists the grants, `PUT` with `user_id` and `level` adds one, and
+`DELETE /v1/workflows/{id}/permissions/{user_id}` removes one.
+`GET /v1/workflows/shared` lists the workflows others have shared with the
+caller, ordered by ID and paged with `limit` (1–100, default 50) and `after`
+(the previous page's `next_cursor`). A page can be short, or even empty, while
+`next_cursor` is still set. Each workflow reports a `viewer_role` of `owner` or
+`viewer`, and a viewer also gets `owner_display_name`. `shareable: false` marks a
+workflow whose shares the server can't store. `GET /v1/info` reports
+`workflow_sharing: true` on servers that support workflow sharing.
 
 ## Install as an app
 
@@ -373,25 +931,51 @@ to the default look.
 
 New chats start with the right **Workspace** rail **collapsed** by default, so a
 session stays visually stable while its runner and workspace hydrate. Expand it
-at any time from the header's **Expand right panel** control (or toggle it with
-`⌘⌥]` / `Ctrl+Alt+]`).
+at any time from the header's **Expand right panel** control, or press
+`⌘⌥]` / `Ctrl+Alt+]`, which opens the rail and focuses its tab strip (see
+[Workspace sidebar and tabs](#workspace-sidebar-and-tabs)).
 
 To make new chats open the rail automatically instead, set the **Workspace
-panel** default under **Settings → Appearance** to **Open**. The two choices
-are **Open** and **Collapsed**. This is a per-device browser preference that
+panel** default in the **Workspace** group under **Settings → Appearance** to
+**Open**. The two choices are **Open** and **Collapsed**. This is a per-device browser preference that
 only seeds sessions with no saved open-state — once you expand or collapse the
 rail in a given session, that session keeps its own remembered state regardless
 of the default.
 
+### Pin Workspace tabs
+
+The right **Workspace** rail's built-in pages — **Files**, **Changes**,
+**Pull Requests** (the [GitHub](#github) tab), and **Agents** — are all pinned
+to the tab strip by default. To declutter the strip, open the **Workspace**
+group under **Settings → Appearance** and use **Sidebar tabs** to toggle each
+page between **Pinned** and **Pin**. A **Sidebar preview** shows which icons
+the strip will display.
+
+Unpinned pages stay one click away in the rail's **`+`** (`Open new`) menu,
+listed above the browser, side-chat, and shell entries. Choosing one opens it
+as a closable tab next to your file, shell, and side-chat tabs; close it with
+its **×** button or a middle-click. Each session remembers which unpinned pages
+you opened. Sessions that had a page selected when you unpin it forget that
+selection and reopen on your default tab instead. If you unpin everything and
+haven't opened a page, the rail shows **Open a Workspace tab from the + menu.**
+
+Pinned tabs are a per-device browser preference, included in settings export
+and import.
+
 ### Default Workspace tab
 
-Choose which tab the right **Workspace** rail opens on first. Under
-**Settings → Appearance → Default Workspace tab**, pick one of:
+Choose which tab the right **Workspace** rail opens on first. In the
+**Workspace** group under **Settings → Appearance → Default Workspace tab**,
+pick one of your [pinned](#pin-workspace-tabs) pages:
 
 - **Files** — the default.
 - **Changes**
 - **GitHub**
 - **Agents**
+
+Only pinned pages are offered, and the control is hidden when no page is
+pinned. If your saved default is unpinned, the first pinned page is used
+instead.
 
 The tab you pick is shown first in the rail; the remaining tabs keep their
 relative order. Changing this default also updates existing chats when they're
@@ -426,21 +1010,128 @@ what was added, modified, or removed.
 ### Attach a selection to the agent
 
 In a coding-agent session, select lines in the code viewer or a diff and an
-`Attach to agent` button appears next to `Add comment`. Clicking it drops the
-selected line span into the composer as a chip (shown as `@path:start-end`),
-so you can ask the agent about an exact range without copy-pasting it into chat.
-The chip is delivered to the agent at send time as a path reference — the agent
-reads the on-disk file directly (no upload). This button shows only for native
+`Attach to agent` button appears next to `Add comment`. Clicking it adds the
+selected line span to the end of your draft as an `@path:start-end` token (see
+[Mentioning sessions and files](#mentioning-sessions-and-files)), so you can ask
+the agent about an exact range without copy-pasting it into chat. The token is
+delivered to the agent at send time as a path reference — the agent reads the
+on-disk file directly (no upload). This button shows only for native
 coding-agent sessions, since those harnesses run in the workspace and resolve
 the referenced file themselves.
 
+### Open in VS Code or Cursor
+
+The Files panel header and the file viewer toolbar have an outlined **Open**
+split button. Click **Open** to open the current folder (from the Files panel)
+or file (from the viewer) in your preferred editor. Use the chevron
+(`Choose app to open in`) to pick **VS Code** or **Cursor**. Omnigent remembers
+the editor you picked last on this device and uses it for both buttons. When the
+file viewer toolbar is too narrow, its other actions collapse into the `⋯` menu
+but **Open** stays visible.
+
+The button works in the browser and the [desktop app](/docs/interact/desktop).
+The mobile apps hide it. Your browser or the desktop app may ask for permission
+the first time it opens the editor's link.
+
+- **Local files**: the desktop app opens the path directly when the session's
+  host is the machine it runs on. The menu also includes your file manager's
+  reveal action (for example `Open in Finder` for a folder or `Show in Finder`
+  for a file).
+- **Remote hosts**: for some managed sandbox hosts, the editor can open the
+  path over Remote SSH. Install the editor and its Remote SSH support on the
+  machine where you click the button, and make sure the host's SSH alias exists
+  in your local SSH config. The host must be online, and remote links support
+  POSIX paths only.
+
+Omnigent hides the remote options when it can't infer an SSH alias for the
+host, including for custom SSH aliases and offline hosts. The browser can't
+check whether the editor or the SSH alias is installed on your machine.
+
+### Data files as tables
+
+CSV (`.csv`), TSV (`.tsv`), Excel (`.xlsx`), and Parquet (`.parquet`) files
+open in the file viewer as a read-only table. This works from the Files panel
+(Explore or Changes), from a file link in an agent's reply, and from the path
+on a Read, Write, or Edit tool row. The table shows a summary and each
+column's inferred type. You can sort, filter each column, resize columns, use
+find, move between cells with the keyboard, and copy a cell or a row
+(tab-separated). **Download** always fetches the whole file.
+
+- **CSV and TSV**: the **Source** toggle switches to the raw text and back.
+- **Excel**: a workbook shows one tab per visible sheet. Hidden sheets are
+  skipped, and the arrow keys move between tabs. Dates show as ISO dates or
+  times, booleans as `TRUE`/`FALSE`, and formulas as their saved result. If
+  the file has no saved result, the formula text shows instead.
+- **Parquet**: the file is read in your browser, and the row count comes from
+  the file's footer. Only Snappy-compressed and uncompressed files can be
+  read. A file that uses another codec (for example ZSTD, the Polars default)
+  shows a message naming the codec, with a link to download it.
+- Excel and Parquet files always open as a table. They have no Source toggle,
+  diff, or line view, even when the file changed or the link points at a line.
+
+The preview keeps at most the first 1,000 rows and 500 columns, and caps the
+total cell count and text size, so a wide file shows fewer rows. A note tells
+you when rows, columns, or text were cut. Sorting and filtering apply only to
+the rows the preview kept. The server sends at most the first 10 MiB of a
+file. Past that limit, a CSV or TSV row count reads "At least N rows". An
+Excel or Parquet file over the limit can't be previewed, because the reader
+needs the end of the file, so the viewer offers Download instead. Older
+binary `.xls` workbooks and password-protected workbooks aren't supported and
+show a message.
+
+## Open chat commands in a shell
+
+When the agent replies with a fenced shell code block (tagged `bash`, `sh`,
+`zsh`, `fish`, or `shell`), a play button labeled **Open in a new shell**
+appears in the block's header, next to the copy button. Clicking it starts a
+fresh shell for the session and pastes the block's exact contents at the
+prompt **without pressing Enter**, so you can review or edit the command before
+you run it.
+
+- **Where it opens.** On desktop the new shell opens as a tab in the
+  Workspace rail; on mobile it opens in the shells panel. Every click starts
+  a new shell; it never reuses one that's already open.
+- **Which shell.** If the block's language matches one of the agent's
+  declared terminals (for example, a `zsh` block and a `zsh` terminal), that
+  shell is used. Otherwise the agent's default shell is used.
+- **Multiline commands** are sent as a single bracketed paste, so the lines
+  don't run one at a time. Omnigent waits up to 5 seconds for the shell to
+  accept a bracketed paste. If the shell isn't ready by then, nothing is sent
+  and an error toast appears. A single-line command is pasted as soon as the
+  shell connects.
+- **Rejected input.** A block that contains terminal control characters is
+  never pasted. Nothing is sent if the shell disconnects first.
+
+The button appears only if you have owner access to the session and its
+agent declares at least one `bash`, `sh`, `zsh`, `fish`, or `shell` terminal.
+It isn't shown in the multi-session grid view. It's disabled while the message
+is still streaming, while the code block isn't closed yet, when the block is
+empty, or when a shell can't be launched right now.
+
 ## GitHub
 
-Coding-agent sessions have a **GitHub** tab in the right workspace rail. It
+For unattended reviews triggered by PR events, see
+[GitHub Actions](/docs/programmatic/github-actions). This panel tracks PRs during
+interactive sessions; it does not configure CI.
+
+Coding-agent sessions have a **Pull Requests** tab in the right workspace rail. It
 tracks the pull requests associated with the session and shows the selected
-one's summary (PR description and comments), CI checks, and a stacked diff with
-a file-tree navigator. Nothing is pushed or mutated — recording an association
-never touches the remote PR.
+one's summary (reviewers, CI checks, and the PR description), its conversation
+comments and commit history, and a stacked diff with a file-tree navigator.
+Recording an association never touches the remote PR; only an explicit action,
+such as posting a [review reply or new conversation](#review-conversations),
+writes to GitHub.
+
+For GitHub PRs you can also act from the tab: edit the title and description,
+add or remove labels, request or withdraw reviewers, post comments, and merge
+or disable auto-merge. These actions need edit access to the session and run as
+the host's active `gh` account, or the account saved for that repository (in
+a sandbox, the sandbox's GitHub identity).
+GitLab merge requests and Azure DevOps pull requests stay read-only.
+
+Server admins can make specific code hosts read-only with
+[`read_only_code_hosts`](/docs/reference/configuration#read-only-code-hosts).
+Pull requests still load, but server-side changes are refused.
 
 ### Tracked pull requests
 
@@ -454,38 +1145,226 @@ how it was found:
   it.
 - **attached** — you linked it manually (see below).
 - **inferred** — matched from the current branch when the session has no
-  recorded PR yet; shown as `(from branch)` in the selector.
+  recorded PR yet; shown as `(from branch)` in the list.
 
 Associations are stored on the host, independent of the current checkout, so
-they stay with the session even as its branch or worktree changes.
+they stay with the session even as its branch or worktree changes. Servers that
+store session pull requests also keep a copy of each session's linked PRs, so
+the tab still works while the host is offline (see
+[When the host is offline](#when-the-host-is-offline)).
 
-When a session tracks more than one PR, a selector at the top of the tab
-switches between them; each entry reads `owner/repo #number` (prefixed with the
-host for GitHub Enterprise). The details, changed files, and diff below are
-always the selected PR's, fetched from GitHub — including fork PRs and renamed
-files — so they match the PR's "Files changed" exactly.
+When a session tracks PRs, the tab opens on a list of them. Each row reads
+`owner/repo #number` (prefixed with the host for GitHub Enterprise) followed by
+the PR title, with an icon colored by state (open, merged, or closed) and a
+compact status on the right:
+
+- An open PR shows its passed, pending, and failed check counts (hover a count
+  for the checks behind it), `Draft`, `No checks`, or `Incomplete checks` when
+  some checks couldn't be loaded.
+- A closed or merged PR shows its status instead of checks.
+- When an open, non-draft PR is ready to merge and you can edit the session, the
+  row shows a **Merge** button. It asks you to confirm and pick a merge method
+  before merging.
+
+Open rows refresh about every 30 seconds while the tab is visible. Closed and
+merged rows stop refreshing, but **Refresh** still reloads them.
+
+Each row's **⋯** menu can **Unlink PR**, **Open in GitHub** (the provider's
+name), or **Copy PR link**. Click a row to open its details. **All pull
+requests (N)** at the top of the details takes you back to the list. The
+details, changed files, and diff are always the selected PR's, fetched from
+GitHub (fork PRs and renamed files included), so they match the PR's "Files
+changed" exactly.
+
+On a phone the tab opens in a drawer. **Refresh** and **Link a PR** sit next to
+**Close** in the drawer header, and in a PR's details the header title turns
+into the **All pull requests** back button.
+
+While the session's host is offline (or its sandbox is asleep), the list still
+shows each PR's stored title and status. Each row shows **Host offline** or
+**Sandbox asleep** instead of checks and **Merge**. Hover or focus that notice
+to see the last sync time and how to reconnect. Clicking a row opens the stored
+summary, and the row menu still opens, copies, or unlinks the PR. Linking a new
+PR needs the host online. Live checks and merge controls come back once the host
+reconnects.
+
+When a file diff is computed from the local checkout instead, Omnigent diffs
+`HEAD` against the merge base with the base branch. In a shallow or
+single-branch clone (for example one created under an admin's
+[`sandbox.git_clone`](/docs/reference/configuration/cloud-sandbox#git-clone-options)
+policy) a missing merge base or unfetched base branch produces an error naming
+the `git fetch` command to run, rather than a misleading branch-tip comparison.
+File content that cannot be read is also reported as an error, never shown as
+an added or deleted file.
+
+### Summary tab
+
+The **Summary** tab opens with a **Reviewers** section, followed by CI checks
+and the PR description. Each assigned reviewer is listed with its current review
+state — **Pending**, **Approved**, **Commented**, **Changes requested**, or
+**Dismissed**. Team reviewers are marked `(team)`. A reviewer whose review has
+been re-requested shows as **Pending** even if they approved earlier. A PR with
+no reviewers reads `No reviewers assigned.`
+
+Reviewer data comes from the same `gh pr view` call as the rest of the PR. If
+GitHub refuses the reviewer fields for the active token (or the host's `gh` is
+too old to know them), Omnigent re-fetches the PR without them: the Reviewers
+section is simply omitted and the summary, checks, and comments still load.
+
+### Comments tab
+
+In the **Comments** tab, each author's avatar initial gets a distinct color
+within the thread so you can follow who said what at a glance.
+
+For GitHub pull requests, the tab also shows the PR's commits and force pushes,
+sorted by time among the comments. A commit row reads "committed" after the
+author. A force-push row reads "force-pushed". Hover a relative time to see the
+exact time.
+
+If part of the commit or force-push history is unavailable, the tab shows
+`Some commit and push history is unavailable.` with a link to the pull request.
+
+### Review conversations
+
+For GitHub pull requests, the **Changes** tab shows published inline review
+conversations beside the code they discuss, on old- and new-side lines in both
+diff layouts. Top-level PR comments stay in the **Comments** tab.
+
+- **Reading.** Multiline conversations are labeled with their line range, and a
+  line can hold several separate conversations. **Resolved** conversations start
+  collapsed; **Outdated** ones are marked. Use **Previous/Next unresolved
+  conversation** in the diff toolbar to jump between open threads. Conversations
+  that can't be placed on the current diff (outdated, hidden context,
+  file-level, or no diff available) are listed under **Earlier conversations and
+  unavailable diffs**, shown with their original code context — never attached
+  to an unrelated current line.
+- **Suggestions.** A fenced `suggestion` block renders as a **Suggested change**:
+  the referenced lines as removals and the replacement as additions, with line
+  numbers and syntax highlighting. Outdated threads use the saved snippet,
+  labeled **Original context**. Suggestions are display-only — applying them
+  isn't supported.
+- **Replying.** Focus an expanded conversation's **Write a reply…** input to open
+  the Markdown composer (with **Write**/**Preview** tabs); **Cancel** collapses
+  it but keeps the draft. **Reply** publishes immediately as the host's GitHub
+  account shown under the composer — there is no pending draft review.
+- **Starting a conversation.** Select a line number and click the gutter **+**
+  or **Comment on selected lines**. Drag across line numbers or Shift-click to
+  select a range; the range must be on one side and within one diff hunk. A
+  new conversation is posted immediately as a single-comment review on the
+  displayed commit and never appends to an existing thread, even on a line
+  that already has one. If the PR's head or base commit changes before you
+  post, the draft is kept but you must reselect its lines.
+
+Threads load separately from the rest of the PR (the first 25 conversations,
+with up to 20 comments each) and refresh every 10 seconds while **Changes** is
+visible; other tabs and the closed panel stop polling. **Load more
+conversations** and **Load more replies** fetch older history on demand. Reply
+and new-conversation drafts survive tab and layout switches within the app, but
+not a browser reload. Reading threads requires the same file-sharing permission
+as the diff; posting requires edit permission on the session. Resolving or
+reopening conversations isn't supported yet.
 
 ### Link or unlink a PR
 
 Use the **+** (`Link a PR`) button to attach a pull request by URL — paste a
 `https://github.com/owner/repo/pull/123` link (GitHub Enterprise hosts work
-too). The linked PR becomes an `attached` association and is selected. The
-**trash** (`Unlink PR`) button removes the selected association; an unlinked PR
-stays out of the list until you link it again, even if the agent keeps touching
-it. When a session tracks no PRs yet, the tab's empty state offers the same
+too). The linked PR becomes an `attached` association and is selected. To
+remove an association, choose `Unlink PR` from the row's **⋯** menu, or use the
+**trash** (`Unlink PR`) button in the header while viewing that PR's details.
+An unlinked PR stays out of the list until you link it again, even if the agent
+keeps touching it. When a session tracks no PRs yet, the tab's empty state offers the same
 `Link a PR` action.
 
 The composer status line mirrors this: it shows `#123` for a single tracked PR
-or `N PRs` when several are tracked, and clicking it opens the GitHub tab.
+or `N PRs` when several are tracked, and clicking it opens the **Pull Requests** tab.
 
-## Mentioning workspace files
+An open draft PR shows a **Draft** status badge next to its title.
 
-In a coding-agent session, type `@` in the composer to browse and attach
-workspace files and folders. Attached paths appear as chips above the input and
-can be removed individually; the agent reads each one directly from disk at send
-time.
+### When the host is offline
 
-![Tagging workspace files](/images/docs/tag_workspace_files.gif)
+If the server stores session pull requests, the **Pull Requests** tab keeps
+working when the session's runner and host are offline, or its sandbox is
+asleep. The selector lists the session's linked PRs as the server stored them,
+and the selected PR shows its title, link, and status (**Open**, **Draft**,
+**Merged**, or **Closed**). Below that, the tab shows a **Last sync time** and
+asks you to reconnect the session's host. For a sleeping sandbox, it asks you
+to send a message to start the sandbox instead. Reviewers, checks, comments,
+and the diff stay on the host, so they load once it's back.
+
+While the host is offline:
+
+- **Link a PR** is disabled (`Link a PR (needs the host online)`), because
+  linking verifies the PR with the host's provider account.
+- **Unlink PR** still works. The server records the unlink.
+- If the server hasn't imported the session's PRs from its host yet, the tab
+  says the PRs haven't synced to the server yet instead of showing an empty
+  list.
+
+The session's sidebar tooltip and its [Canvas](#canvas) card read the same
+stored PR, so the PR number, status, and link stay visible while the host is
+offline. When the stored status is more than five minutes old, their tooltips
+add its age, for example `#123 · Open (as of 2h ago)` in the sidebar. Sessions the server hasn't
+imported yet appear once it imports them.
+
+Against older servers that don't store session pull requests, the tab works as
+it did before: it needs the host online, and unlinking goes through the host.
+
+### GitLab merge requests
+
+The same tab shows GitLab merge requests. The execution host reads them with
+either its `glab` login or a GitLab token. The GitHub CLI (`gh`) is not
+required. To use an existing CLI login:
+
+```sh
+glab auth login --hostname gitlab.com
+```
+
+If `glab` is not installed, the panel can read GitLab directly using an exported
+`GITLAB_TOKEN` with API read access. For a private instance, select its HTTPS
+host explicitly. When Omnigent launches a background host and runner, opt in to
+forwarding the token:
+
+```sh
+export GITLAB_HOST=git.example.com
+export GITLAB_TOKEN=<token>
+export OMNIGENT_RUNNER_ENV_PASSTHROUGH=GITLAB_TOKEN
+```
+
+Keep any existing names in the comma-separated
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH` list. `GLAB_HOST` and `GLAB_TOKEN` work too;
+if you use `GLAB_TOKEN`, put that name in the passthrough list instead. Restart
+the host and reconnect the session after setting these variables.
+
+- The token is used only for the selected host, including its HTTPS port. With
+  no `GITLAB_HOST` or `GLAB_HOST` set, it applies to GitLab.com. Other instances
+  use their saved `glab` login.
+- When `glab` is installed, its configuration still controls API routing.
+- `GITLAB_HOST` and `GLAB_HOST` are passed on to background hosts, runners, and
+  agent tools automatically, but the tokens are not. Agent tools need token
+  access granted to them separately.
+- SSH keys authenticate git fetch and push, but they cannot read merge request
+  details from the GitLab API.
+
+If a token is rejected, the panel shows an access hint rather than asking you
+to install a CLI. If Omnigent can't identify a remote's git provider, the panel
+suggests running `glab auth login --hostname <host>` (GitLab) or
+`gh auth login --hostname <host>` (GitHub Enterprise) on the execution host. For
+a GitHub SSH alias, it suggests `git config --local omnigent.gitprovider github`
+in the checkout.
+
+## Mentioning sessions and files
+
+Type `@` in a composer to tag a session, a subagent, or a file. When you send the
+message, each tag is replaced by a marker the agent can read: `[Attached: <path>]`
+for a file, or `[Session: "<title>" id=<id> subagent=yes|no]` for a session.
+
+### Messages from other sessions
+
+When another session sends a message with `sys_session_message`, the delivered
+text starts with a `[Message from session <id>]` line. Chat hides that line in
+the user bubble and shows `From @<sender>` as a session pill. Click the pill to
+open the sender. The agent still receives the prefix. If you can't read the
+sender session, the bubble says **From another session**.
 
 ## Appearance settings
 
@@ -512,13 +1391,25 @@ sees exactly what you're referring to and revises it.
 **Addressing** closes the loop: resolve a comment and the Omnigent acts on the
 feedback. The workflow is: Omnigent proposes, you annotate, Omnigent revises.
 
+The comments panel (`Show comments` in the file viewer toolbar) sorts comments
+into two tabs, each with a count badge:
+
+- **Open** — comments you've left that haven't been sent to the Omnigent yet.
+- **Sent** — comments that have been dispatched to the Omnigent. Each card in
+  this tab carries a `Sent` status label. (This tab was previously labelled
+  **Addressed**; the underlying comment status is still `addressed`.)
+
+`Address All` sends every open comment to the Omnigent in a single message and
+moves them from **Open** to **Sent**. When a comment's status changes from
+elsewhere, its card moves tabs live — no reload needed.
+
 Where this matters most:
 
 - **Reviewing plans before execution.** Annotate the steps you want changed before the Omnigent starts building.
 - **Editing drafted docs.** Leave line-level feedback instead of rewriting in chat.
 - **Iterating on configs.** Flag the fields that need adjustment.
 
-![Addressing an inline comment](/images/docs/address-comment.png)
+![An inline comment in the Open tab, with Open and Sent counts and the Address All button](/images/docs/address-comment.png)
 
 ## Multi-modal input
 
@@ -526,25 +1417,31 @@ Paste images, screenshots, diagrams, and mockups directly into the conversation.
 Omnigent sees them alongside your text. Useful for frontend work where describing a layout
 issue in words is slower than screenshotting it.
 
-### Attach archives, Office documents, and databases
+### Attach archives, Office documents, databases, and MP4 videos
 
 Besides images, PDFs, and text/code files, the composer accepts ZIP archives
-(`.zip`), Office documents (`.docx`, `.xlsx`, `.pptx`), and SQLite databases
-(`.db`, `.sqlite`, `.sqlite3`). Drop them on the composer or pick them with the
+(`.zip`), Office documents (`.docx`, `.xlsx`, `.pptx`), SQLite databases
+(`.db`, `.sqlite`, `.sqlite3`), and MP4 videos (`.mp4`). Drop them on the composer or pick them with the
 attach button — the file picker filter includes these extensions. They appear as
 ordinary file cards showing an icon, filename, type, and size; images keep their
 thumbnail and preview.
 
 These formats are classified by filename extension, not by the MIME type the
 browser reports, so a `.docx` that the browser labels as a ZIP still attaches
-correctly. Anything outside the supported set (audio, video, unrecognised
-binaries) is rejected with an inline error.
+correctly. Anything outside the supported set (audio, other video formats such
+as `.webm`, unrecognised binaries) is rejected with an inline error.
 
-**Harness requirement.** These files need a harness that can open local files:
-Claude Code (`claude-native`) or Codex (`codex-native`), running on an
-up-to-date host/runner. On other harnesses the upload is rejected; the server
-suggests attaching images, PDF, or text/code files instead, or switching to
-Claude Code or Codex.
+MP4 videos are delivered as files, without decoding or frame extraction. The
+agent can inspect them with local tools such as `ffmpeg`; Claude Code's `Read`
+tool cannot read the video directly.
+
+**Harness requirement.** These files require an updated host/runner and a native
+Claude Code, Codex, Pi, Cursor, Kiro, Goose, Antigravity, Qwen Code, Kimi,
+Hermes, or Devin agent. OpenCode and API/SDK harnesses do not support them;
+use images, PDFs, or text/code instead. Forking sessions containing these
+files requires Claude Code or Codex. MP4 videos additionally need a host and runner new enough
+to deliver formats beyond the original archive, Office, and database
+extensions; older builds refuse them with an update message.
 
 **Size limits.** The web composer caps each of these files at 50 MiB. Server
 operators can lower the per-file limit, cap the number and combined size of such
@@ -552,13 +1449,52 @@ files per session, or deny specific extensions — see [Attachment
 limits](/docs/reference/configuration#attachment-limits). Images, PDFs, and
 text/code files keep their existing separate limits.
 
+## Images in agent replies
+
+When an agent's reply embeds an image saved in the session workspace using
+Markdown image syntax, the Web UI shows the image inline in the chat:
+
+```markdown
+![Login page after the fix](/absolute/workspace/path/screenshots/login.png)
+```
+
+Click the image to open it in the zoomable viewer. Omnigent adds guidance to
+every agent's instructions telling it to embed existing workspace screenshots
+this way, using the file's real path, unless your instructions say otherwise.
+
+- **Workspace files only.** The image is read with the displayed session's
+  permissions and stays confined to the workspace root, symlinks included.
+  Remote image URLs and files outside the workspace are not displayed.
+- **Raster formats.** `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.avif`, and
+  `.bmp` files up to 10 MB are rendered.
+- **Fallback.** A missing, unsupported, oversized, or unreadable image shows as
+  a chip with the filename instead. You also get the chip when the server is
+  too old to enforce the workspace-only read.
+
+Native harnesses (for example Claude Code and Codex) load this guidance when
+the session starts. After upgrading, start a new session, or restart or
+cold-resume an existing one, to pick it up. Reopening the Terminal view does
+not update a process that is already running.
+
 ## Message queue and steering
 
-Type a follow-up while the agent is still working and it's held in a client-side
-queue instead of interrupting the turn. Queued messages appear in a docked strip
-above the composer, and drain automatically — one at a time, in order — as soon as
-the session goes idle.
+By default, a follow-up you send while the agent is still working is steered:
+it's sent right away instead of waiting for the turn to finish. Where the
+harness supports live injection, the message lands in the running turn;
+otherwise it's folded in at the next turn boundary. Sending the follow-up
+doesn't stop the agent.
 
+To queue follow-ups instead, open **Settings → General** and switch off
+**Always steer**. With it off, a follow-up typed mid-turn is held in a
+client-side queue. Queued messages appear in a docked strip above the composer,
+and drain automatically — one at a time, in order — as soon as the session goes
+idle. The setting also applies to side chats. It's stored in your browser, so
+set it on each browser or device you use.
+
+Messages that are already queued keep their order: if you turn **Always steer**
+back on while messages are queued, new follow-ups still wait behind them.
+
+{/* TODO(doc-drafter): screenshot may be stale — GIF shows follow-ups queuing, which now requires switching off Always steer (on by default) */}
 ![Steering and queuing a message](/images/docs/steer-and-queue-msg.gif)
 
 Each queued row has inline actions:
@@ -567,6 +1503,38 @@ Each queued row has inline actions:
   flush.
 - **Edit** — pull the message back into the composer to revise it.
 - **Delete** — drop the message from the queue.
+
+## Inbox
+
+Open **Inbox** in the sidebar to catch up on your agents without opening each
+session. The **All**, **Unread**, and **Awaiting response** tabs filter what's
+listed: pending approval requests you can answer in place, and sessions with
+agent output you haven't seen yet. Each card expands in place.
+[Muted sessions](#mute-a-session) don't appear under **Unread**, but their
+approval requests still appear under **Awaiting response**.
+
+An expanded unread card previews the session's latest reply. If the preview is
+cut short, hover over it or focus it to see the whole reply in a card, rendered
+with the same markdown formatting as Chat. **Mark as read** clears the row, and
+**Open session** clears it and takes you to the conversation.
+
+### Reply from the Inbox
+
+If you have edit access to a session, its expanded unread card includes a
+**Reply…** box. Type a follow-up and click **Send** to post it to the session
+as a user message, just as if you'd typed it in Chat. The box uses the same
+send shortcut as the chat composer (Enter or Mod+Enter, depending on your
+setting), and Shift+Enter or Alt/Option+Enter adds a newline.
+
+Once the reply is sent, the card shows **Reply sent. The agent's answer will
+show up here.** When the agent answers, the row lights up as unread again and
+shows the new reply. Replying also counts as reading the session.
+
+**Send** stays disabled until the card's latest reply has loaded. If it can't
+load, open the session to reply instead. When a send fails, your draft stays in
+the box so you can try again. That includes a reply a policy blocked, or one
+sent while the session's host was offline. Wait for the host to reconnect, then
+send again.
 
 ## Side chats
 
@@ -590,11 +1558,72 @@ Start one from any of these places:
 - Select text in a reply and choose **Ask in side chat** — the quoted selection
   and your question are sent to the side chat instead of the main conversation.
 
+Only the session's owner can start side chats. On a
+[shared session](/docs/collaborate/auth), the server rejects a side chat from
+anyone else with **Only the session's owner can start a side chat**.
+
 Inside the tab you get a scoped composer (attachments and dictation included).
 Follow-ups go to the side chat, not the main conversation, and any approval
 request the agent raises there is answered there too. The side chat starts
 visually empty — the history it inherited from the parent is hidden — but the
 agent has the parent conversation's full context.
+
+### Model and effort in a side chat
+
+The side-chat composer has its own model/effort pill beside the microphone, in
+both the desktop Workspace panel and the mobile side-chat drawer. Open it, open
+the harness configuration row, and pick from the **Models** and **Effort**
+sections. The choices follow the same catalog and harness capability rules as
+the main composer; if the session hasn't reported its own model list yet, the
+picker uses the host's catalog. A harness that advertises no model or effort
+choices shows no pill.
+
+- **Before the first message** (an unsent tab from the `+` tray, the Workspace
+  menu, or **Ask in side chat**), your pick is kept with the tab's draft —
+  switching tabs and coming back keeps it — and is applied when the side chat is
+  created. If creating the side chat fails, the draft and the pick are kept so
+  you can retry.
+- **After the first message**, a pick is saved on the side chat's session and
+  applies to its next turn. Sending waits until the save finishes. If the save
+  fails, an error appears in the menu and your typed message is kept, so you can
+  retry the change or send with the previous selection.
+
+Changes apply only to that side chat; the parent session's model and effort
+stay as they were. Changing only the model keeps the current effort when the
+new model supports it and clears an explicit effort it doesn't. On Claude Code,
+the pill shows the model the runner reports, so a refused change leaves it on
+the model actually in use. Viewers and closed side chats can't change these
+settings, and native Codex (`codex-native`) side chats don't offer the picker.
+
+### Slash commands in a side chat
+
+The side-chat composer opens the same `/` menu as the main composer, with a
+narrower set of entries: **`/help`** plus the **session's skills**. Skills are
+discovered against the parent session's host and workspace, so the list matches
+what the main composer offers. Built-ins that act on the main session (`/model`,
+`/compact`, …) are not listed.
+
+- **`/help`** is handled locally in the side chat: it prints the available
+  commands and their descriptions above the composer and is never sent to the
+  agent as a turn. Choosing its menu row (or pressing Enter) runs it
+  immediately; **Tab** only completes the text into the draft so you can edit
+  it before sending.
+- **`/<skill> [arguments]`** invokes that skill in the side chat through the
+  same `slash_command` path as the main composer, rather than forwarding the
+  text as plain prose. A slash-command receipt card records the invocation and
+  stays visible after the skill's reply lands, even when the rest of the turn's
+  tool work folds behind the **Worked** row. If skill discovery is still in
+  flight when you submit a lone `/<skill>`, the submission is held until the
+  catalog resolves instead of leaking to the agent as plaintext.
+- A multi-word skill whose first word collides with a built-in (for example
+  `/help desk …`) still runs as the skill; a skill named exactly `help` can't be
+  invoked because the built-in wins, so it is left out of the menu.
+
+The menu and local routing apply only to in-process harnesses. In a **native
+terminal** side chat (`claude-native`, `codex-native`) no menu opens and slash
+text is sent as-is to the vendor TUI, which reads it itself. A message carrying
+a quote or an attachment is always sent as an ordinary message, and the menu
+stays closed on an empty side-chat tab that hasn't created its session yet.
 
 ### How a side chat is created
 
@@ -620,11 +1649,48 @@ sidebar's session list — it surfaces only as a rail tab.
 
 ### Side-chat tabs
 
-Side-chat tabs are stored in your browser, like the rail's file and browser
-tabs: they survive reloads and restarts on this device but don't follow you to
-another device. Switching to another conversation shows that conversation's own
-side-chat tabs. Close a tab with its `✕` (or a middle-click) to stop the side
-chat's runner and drop the tab.
+Side-chat tabs survive reloads and restarts, and they follow you to your other
+devices. When you open the same parent conversation on another device, its saved
+side chats appear on their own in the Workspace rail's tab strip (or the mobile
+**Side chats** drawer). There's nothing to browse or pick. Discovery loads up to
+20 side chats and doesn't change your active panel or tab. Only the session's
+owner can start side chats, and only the owner sees them on other devices.
+Side chats created before server discovery was added stay local to the browser
+where they were created.
+
+Which tab is selected, and which tabs are closed, is tracked per device.
+Switching to another conversation shows that conversation's own side-chat tabs.
+Close a tab with its `✕` (or a middle-click) to stop the side chat's runner and
+drop the tab. A tab you close stays closed on that device after a reload, while
+your other devices keep theirs.
+
+### Open sub-agents in the Workspace panel
+
+By default, clicking a sub-agent opens its own page and replaces the parent
+chat. To keep the parent on screen instead, open **Settings → General →
+Sessions** and switch on **Open sub-agents in the Workspace panel**. It's off by
+default and stored in your browser, so it applies only on this device.
+
+With the setting on, a plain click on a sub-agent — its link in the transcript,
+the composer's sub-agent indicator, a row in the [**Agents**](#pin-workspace-tabs)
+tab, or a node in the agents graph — opens it as a tab in the right
+**Workspace** rail, in the same strip as side-chat tabs, and reveals the rail if
+it's hidden. Sub-agent tabs are marked with a bot icon and show the sub-agent's
+full conversation, with a composer so you can chat with it there. Things that
+still open full screen:
+
+- A modified click (`⌘`/`Ctrl`, `Shift`, or `Alt`) or a non-left click, which
+  follows the link as usual.
+- Ancestors of the current session — only children open in the rail.
+- Any click on a phone-sized screen.
+- The tab's **Open full screen** link, which opens the sub-agent's own page on
+  its **Agents** tab.
+
+A sub-agent tab is read-only wherever its full-screen chat would be — for
+example a Claude Code sub-agent or a closed sub-agent, or when you don't have
+edit access — and it shows no composer until the sub-agent's session has
+loaded. Unlike a side-chat tab, closing a sub-agent tab only hides it; the
+sub-agent keeps running.
 
 Side chats are distinct from Claude Code's `/btw` overlay (below), which answers
 a one-off question inline without creating a session.
@@ -650,7 +1716,7 @@ routed straight into the fork and leaves no bubble in the main transcript.
 
 Side chats are **ephemeral**: nothing is written to disk, so a side chat is not
 resumable after a runner restart. If a `/side` request can't be opened, the
-session posts a visible notice so the question is never silently dropped.
+session posts a visible notice so the question is never silently dropped. Only the text you type counts as a `/side` command.
 
 You can also start a side chat from selected text. Select part of a message and
 choose **Ask in side chat**: the selection is added as a quote card, and when
@@ -658,37 +1724,487 @@ you send, it's forwarded as a `/side` command carrying the quoted text and your
 question. On a harness without side-chat support this action degrades to an
 ordinary quoted reply in the main chat.
 
+## Side chats with `/side`
+
+Side chats work on every harness. A side chat forks the conversation into a new
+session titled **Side chat** and opens it as a tab in the right **Workspace**
+rail, so you can ask a tangent question with the full context of the parent
+conversation without adding anything to the parent's transcript. The parent
+stays on its own page and its history is untouched; the side chat's messages
+are saved only on the forked session.
+
+There are three ways to start one:
+
+- Type `/side <your question>` in the composer and send it. The slash menu
+  offers `/side` on every session.
+- Pick **Start a new side chat** from the composer's `+` tray.
+- In the rail, click **Open new** (`+`) and choose **Side chat**, then type your
+  question in the side-chat pane.
+
+The side chat runs in the parent's **current working directory** — it shares
+the parent's workspace rather than cutting its own git worktree, and a branch
+saved on the parent (for example, from a worktree created on another machine)
+is neither required nor reused. Where it runs depends on how the parent is
+placed:
+
+- **Hosted sessions** (bound to a host and workspace) launch a separate runner
+  for the fork on the parent's host, in the parent's workspace.
+- **CLI sessions** with an online runner but no host reuse the parent's
+  existing runner.
+- **In-process sessions** with neither a host nor a runner use normal server
+  dispatch.
+
+If the parent is on a dormant resumable managed host, starting a side chat
+wakes the host first and then launches on the refreshed placement. If neither
+the parent's host nor its runner is reachable, the side chat isn't created and
+the composer shows **This session is disconnected. Reconnect it before starting
+a side chat.**
+
+Closing a side-chat tab stops the forked session only; the parent keeps
+working and you can continue chatting in it. Codex native sessions handle `/side`
+natively (an in-process fork) instead of using this generic flow.
+
 ## Scheduled tasks
 
 Run an agent on a recurring schedule instead of starting each session by hand. A
 scheduled task is a saved prompt plus a recurrence rule: it fires automatically,
 runs the chosen agent, and keeps firing until you delete it.
 
-To create one manually, open the **New scheduled task** dialog and fill in:
+Open **Automations** from the sidebar. The page has two tabs:
 
-- **Name** — a label for the task (for example, `Nightly triage`).
-- **Prompt** — the instruction the agent receives on every run.
-- **Runs with** — the agent or harness to run. Scheduled tasks use that agent's
-  default model, effort, and permission settings; there are no per-task model or
-  effort overrides in this dialog.
-- **Frequency** — one of four presets: **Hourly**, **Daily**, **Weekdays**, or
-  **Weekly**. Hourly fires once an hour and asks only for the **minute** of the
-  hour; Daily and Weekdays ask for a **time**; Weekly adds a weekday
-  multi-select (**On days**). Times are chosen in 15-minute steps. The schedule
-  is evaluated in your browser's local timezone.
-- **Host (optional)** — pin the task to a specific connected host, or leave it
-  set to **Resolve at fire time** to run on your connected host whenever the
-  task fires. When the server has [managed sandboxes](/docs/deploy/cloud-sandbox-host)
-  configured, the picker also offers **New Sandbox** (labelled with the
-  provider's name, e.g. **Modal Sandbox**): each run then provisions a fresh
-  sandbox instead of using a connected host, and the sandbox's shutdown follows
-  the server's sandbox configuration. Existing sandbox hosts can't be pinned.
-- **Workspace (optional)** — shown only once a connected host is pinned. Pick a
-  directory to pin it; leave it unset to default to the host's home directory. A
-  workspace can't be set without a host, and doesn't apply to sandbox runs.
+- **Your automations** — your existing tasks, with search and an
+  All / Active / Paused filter. Switching tabs keeps your search and filter.
+- **Templates** — a gallery of ready-made automations you can customize. The
+  tab can be linked directly at `/tasks?view=templates`; the older
+  `/tasks/templates` URL redirects there.
 
-The **Create task** button stays disabled until Name, Prompt, a valid schedule,
-and an agent are all set.
+To create one manually, click **New automation** on the Automations page. The
+dialog opens with **Instructions** focused. The fields appear in this order:
+
+- **Name** — a label for the automation (for example, `Nightly triage`).
+- **Trigger type** — appears when you create an automation, unless it starts
+  from a session. It starts on **Schedule**. The integration choices are
+  described under [Trigger type](#trigger-type).
+- **Repeat** — how often the automation runs. Choose **Interval**, **Every
+  hour**, **Every day**, **Every weekday**, **Every week**, or **Custom
+  schedule**.
+  - **Interval** — the number of minutes between runs.
+    On Omnigent 0.24 and later, the shortest interval is 10 minutes for every
+    **Run on** target and session mode. On older servers, the picker keeps a
+    60-minute minimum wherever the server doesn't advertise the shorter one. A
+    shorter value blocks saving.
+  - **Every hour** — the minute of the hour that each run starts at.
+  - **Every day**, **Every weekday**, and **Every week** — a time of day and the
+    timezone the schedule is evaluated in.
+  - **Custom schedule** — shows more fields in place: **Repeats**, **Every**,
+    **Month**, and **Start time**. **Repeats** offers **Hourly**, **Daily**,
+    **Weekly**, **Monthly**, and **Yearly**, and **Minutely** on servers with
+    sub-hour support.
+  - **Visual** / **RRULE** — a toggle at the top of the schedule picker.
+    **Visual** shows the choices above. **RRULE** replaces them with an
+    **RRULE string** field where you write the schedule as one
+    [RFC 5545 recurrence rule](/docs/build/scheduled-tasks#recurrence-rules),
+    with the **Timezone** picker below it. The field starts with the current
+    schedule's rule. Use it for schedules the visual controls can't express,
+    such as hourly from 9 AM to 5 PM on weekdays:
+    `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9,10,11,12,13,14,15,16,17;BYMINUTE=0`.
+    - Case, surrounding spaces, and a leading `RRULE:` don't matter. A new
+      rule is saved in upper case without the prefix.
+    - Write a single line. Set the timezone with the picker instead of
+      `DTSTART;TZID`, and set the end under **Ends** instead of with `COUNT` or
+      `UNTIL`.
+    - The form checks only the rule's shape: `NAME=VALUE` pairs separated by
+      semicolons, each name used once, supported field names, and a `FREQ`.
+      When you save, the server checks whether the rule runs and how often,
+      and reports why it can't run.
+    - Below the field, a plain-language summary of the rule appears when one
+      describes it exactly. Otherwise the field shows a hint.
+    - Switching back to **Visual** shows the rule in the visual controls when
+      they can express it. Otherwise, the form returns to the visual schedule
+      you had before you switched.
+    - The **RRULE** tab is disabled on servers that don't support custom
+      schedules.
+- **Ends** — **Never**, **On date**, or **After** a number of occurrences.
+- **Instructions** — what the agent does on every run. When the automation
+  comes from a template that has a system prompt, this field is labelled **Your
+  prompt**, and the system prompt appears in its own field.
+- **Run on** — where the automation runs. Offline hosts are marked **(offline)**.
+  For a new automation on a server with a managed sandbox provider, **Run on**
+  starts on the sandbox option. Otherwise it starts on your first online
+  connected host. Editing keeps the saved target. The sandbox option provisions a
+  new sandbox for each run. Existing sandbox hosts can't be pinned. See
+  [managed sandboxes](/docs/deploy/cloud-sandbox-host).
+- **Agent** — the agent or harness to run. Future runs use the new agent. Past
+  runs keep the agent they ran with.
+- **Start each run in a new session** — a switch. When it is on, each run starts
+  a new session. When it is off, later runs continue in the same session and keep
+  its context. When you edit an automation that continues one session, you can
+  choose **Start a new session on the next run**.
+- **Advanced** — less common settings. The section starts collapsed. If a setting
+  inside it is invalid, the section opens, or the dialog shows **Expand Advanced
+  to fix settings before saving.** Its settings are:
+  - **Workspace (optional)** — for a connected host. Pick a directory to pin it,
+    or leave it unset to use the host's home directory.
+    - **Random worktree** — shown when the workspace is a Git repository. Off by
+      default. When it is on, each new session gets a fresh, randomly named git
+      worktree cut from the repository's current `HEAD`. A task that continues a
+      session reuses that session's worktree. Turn it off when you edit the
+      automation to run in the selected directory again.
+  - **Repository (optional)** — for a sandbox target, in place of the workspace.
+    Pick a repository to clone into each run's sandbox, or leave it on **Provider
+    default**. When you edit, choosing **Provider default** clears a saved
+    repository. Switching between a connected host and a sandbox replaces the workspace or
+    repository value with the new target's value.
+  - **Project (optional)** — pick a project, or leave it on **No project**. New
+    automations default to **Omnigent Automation**.
+  - **Model**, **Effort**, and **Permission mode** — shown when the selected
+    harness supports them. Each one starts at **Default**, which keeps the
+    agent's configuration. For a new automation, Permission mode starts at `auto`
+    for Claude Code and at `approve-for-me` for Codex. Other harnesses start at
+    Default. See [Per-harness settings](#per-harness-settings).
+
+Click **Create** (or **Save changes** when you edit) to save the automation.
+Escape closes the open agent, project, or folder menu.
+
+When you edit an automation whose saved rule the visual controls can't show,
+such as one an agent wrote, the schedule opens on **RRULE**. A `COUNT` or
+`UNTIL` in the rule appears under **Ends**. If you save without changing the
+schedule, the stored rule is kept exactly as written, so the next run isn't
+rescheduled. Automation summaries show such rules as written instead of in
+plain language. A rule with `COUNT=1` (a single run) still can't be edited in
+the form.
+
+To rerun an existing conversation on a schedule, choose **Create automation**
+from a session's menu in the sidebar or session header. The dialog shows the
+session under **Starts from**, and the prompt becomes optional **Additional
+instructions**. Each run starts from a copy of the session's history as of when
+you save. See [Starting each run from a session](/docs/build/scheduled-tasks#starting-each-run-from-a-session).
+
+### Starting from a template
+
+The gallery offers **Jira tickets**, **Slack messages**, and **GitHub issues**
+templates. Each card shows what the template watches for, that it **Checks every
+hour**, and what access it needs (for example, _Requires a Jira MCP server._).
+Choosing a card opens the creation dialog with that integration's trigger
+settings filled in and ready to customize. Nothing is saved until you submit the
+dialog. These templates poll hourly; they don't receive webhooks from the
+service.
+
+When you have no automations yet, **Your automations** also shows a **Start
+from a template** preview of the same cards below the empty-state message.
+
+The templates keep one session across runs and start a worker session for each
+match, so they need a server with session continuity and session orchestration
+enabled. On a server without those, the Templates tab says templates aren't
+available, the empty-state preview is hidden, and you can still create an
+automation from scratch.
+
+### Cloning an automation
+
+To copy an automation you own, open its **⋯** menu on the **Automations** page,
+or right-click its card, and choose **Clone**. Omnigent creates a new automation
+named after the original with ` (copy)` appended, with the same settings and
+schedule, and opens the copy's page. The automation's own page has no **Clone**
+action.
+
+- **New ID, no history.** The copy has its own ID and none of the original's
+  runs.
+- **Same schedule days.** The copy keeps the original's schedule phase, so an
+  every-other-day automation's copy runs on the same days. Its first run is the
+  next occurrence after you clone it.
+- **Both can run.** A copy of a paused automation is paused too. Otherwise the
+  original and the copy both run until you pause or delete one. The toast after
+  cloning says which case applies, for example **Automation cloned. Pause or
+  delete the original so they don't both run.**
+- **Continued sessions.** The copy of an automation that continues one session
+  starts its own session on its first run instead of sending to the original's.
+- **Failures.** If the server refuses the clone (for example, because the
+  automation's agent or host can no longer be used), a toast shows the reason
+  and nothing is created.
+
+On an automation shared with you, **Clone** shows disabled with the tooltip
+**Only the automation's owner can clone it.** Cloning needs a server that
+advertises `scheduled_task_clone` in `/v1/info`, which requires automations v2;
+on other servers the menu has no **Clone**. See
+[Cloning a task](/docs/build/scheduled-tasks#cloning-a-task) for the API.
+
+### Failed runs
+
+When a task's latest run failed, its card on the **Automations** page shows a
+red warning icon beside the name (tooltip: **Last run failed**). The warning
+appears on paused tasks too, and it stays until a later run replaces the
+failed one.
+
+A failed run that never started a session (for example, because no connected
+host was online when the task fired) also appears in the **Inbox** as an
+**Automation failed** item. These items appear under **All** and **Unread**,
+but not under **Awaiting response**. Each item shows the task name, when the
+run failed, and the failure reason. Expand it to choose:
+
+- **Open automation** — go to the task.
+- **Mark as read** — dismiss this failure from the Inbox. This does not rerun
+  the task, change its run history, or clear the warning on its card. A later
+  failed run can appear again.
+
+Some things to know about the failure feed:
+
+- **One item per task.** The Inbox shows only a task's latest run, so it isn't a
+  record of every past failure. A newer run replaces the previous item.
+- **Session-linked failures aren't duplicated.** If a failed run already created
+  a session, the failure stays on that session's own Inbox entry, and no
+  separate automation item is added.
+- **Older tasks are checked page by page.** The Inbox checks your tasks 50 at a
+  time, newest-created first. When older tasks haven't been checked yet, the
+  sidebar Inbox badge shows a **+** after the count, and **Check more
+  automations** at the bottom of the Inbox checks the next page. A page can
+  contain no failures and still have more pages after it.
+- **Read state is stored in your browser.** Dismissals are saved per server and
+  user in this browser, and they persist across reloads. The browser keeps the
+  most recent 1,000 dismissals, so very old dismissed failures can come back.
+  Other browsers and devices keep their own read state.
+- **Refresh timing.** Opening the Inbox refreshes the feed. Otherwise the
+  sidebar count refreshes every five minutes.
+
+The failure feed needs a server that reports the `scheduled_task_inbox`
+capability. Against older servers, the Inbox works as before, without
+automation items.
+
+### Trigger type
+
+When you create an automation, the **Trigger type** field sets what starts it.
+It starts on **Schedule**. Choose **Jira**, **Slack**, **GitHub**, **Linear**, or
+**PagerDuty** to make the automation an integration trigger that acts on matching
+items. An integration trigger shows an event, a scope, optional conditions, and
+the instructions each session receives, in place of the schedule fields.
+
+Switching types keeps a separate draft for each type. The first switch carries
+over the instructions you typed and a custom name. Switching back to a type
+brings back its fields. Drafts last until the dialog closes.
+
+If the server doesn't support integration triggers, those options are greyed out
+and the dialog says **Integration triggers aren't available on this server.**
+**Schedule** always works.
+
+When you edit a scheduled automation, there is no Trigger type field. When you
+edit an integration trigger, the field lists the integrations. Switching it
+replaces the trigger source on save.
+
+### Per-harness settings
+
+The dialog shows only the settings the selected harness supports. Model and
+Effort come from the catalog of the selected target: the pinned connected host,
+or the sandbox provider for **New Sandbox**. While a pinned host is offline, the
+dialog shows **Connect your host to load models.** Permission mode lists the
+harness's create-time choices, the same ones the new-chat permissions dropdown
+offers. The saved values are listed under
+[Permission modes](/docs/build/scheduled-tasks#permission-modes).
+
+Modes that skip approval, such as **Bypass permissions** or **Don't ask**,
+appear only when the server advertises `scheduled_task_approval_skipping_modes`.
+Automations run unattended, so a permission mode that asks for approval can pause
+a run until someone responds.
+
+### Worker settings for trigger templates
+
+The Jira, Slack, GitHub, Linear, and PagerDuty templates create an automation
+with a polling session. For each matching item, the polling session starts one
+**worker** session. The prompt contains a `sys_session_create` call that starts
+the worker. Its harness, model, and effort are written into that call. New
+templates use the automation's own agent, model, and effort for workers.
+
+When you edit a saved trigger automation, the dialog shows these controls:
+
+- **Harness for matching sessions** — the agent that new workers run with.
+- **Model** and **Effort** — the worker's model and reasoning effort. **Default**
+  uses the selected harness's configuration.
+
+These controls change the worker settings in that call.
+
+If you changed the prompt so the call can't be recognized, the dialog shows
+**Edit worker instructions** instead. It opens the system prompt, or the full
+Prompt when the two can't be separated, so you can edit the call as text.
+
+### Trigger templates
+
+Trigger templates watch a service and start one session for each newly created
+item that matches. They are offered as **Jira tickets**, **Slack messages**,
+**GitHub**, **Linear issues**, and **PagerDuty incidents** under **Suggested
+Automations**, and as **Trigger type** options in the **New automation** dialog.
+
+Instead of a free-form prompt, the form builds a trigger sentence. It has an
+event, a scope, optional **Add condition** rows (all must match), and a _then_
+row. The _then_ row either posts the session link back to the service or only
+starts the session. You also write the instructions each new session receives,
+up to 2,000 characters. Each run starts at most 10 sessions; remaining matches
+wait for the next run. Posts the sessions make include a `Sent with Omnigent`
+line.
+
+Trigger templates poll. They don't receive webhooks. With automations v2, the
+server decides when a trigger polls. It checks every 2 minutes while the polling
+session is busy, and never past the saved schedule's next occurrence. Where the
+server cannot check the session, such as with custom dispatch hooks, the saved
+interval applies. New templates use the configured interval, 10 minutes by
+default, when automations v2 is enabled and either the server supports sub-hour
+schedules or the interval is 60 minutes or more. Otherwise they poll hourly.
+The operator sets the interval with
+[`automation_trigger_poll_minutes`](/docs/reference/configuration#automation-trigger-polling).
+
+Saving creates an ordinary automation that keeps one session as its manager and
+checks for matches on the polling interval. Use **Preview prompt** to read the
+generated prompt, or **Edit as prompt** to edit it as plain text.
+
+The Jira, GitHub, and Linear templates have these events and scopes:
+
+- **Jira tickets** — the **Ticket created** and **Assignee changed** events. The
+  scope is a project key.
+- **GitHub** — the **Issue opened**, **Pull request opened**, **Issue or pull
+  request opened**, and **Review requested** events. The scope is `owner/repo`.
+- **Linear issues** — the **Issue created** event. The scope is a team key, such
+  as `ENG`.
+
+Each template has its own condition fields, such as label, status, priority, and
+assignee.
+
+The agent needs the service's tools where the task runs: a Jira, Slack, or
+Linear MCP server, or the GitHub CLI or a GitHub MCP server for GitHub. Link-back
+comments post with your account.
+
+#### Slack
+
+An automation can watch Slack and start a session for each matching message. Set
+the trigger type to **Slack**, or pick the **Slack messages** template, and then
+choose an event:
+
+- **Message posted in a channel** — top-level messages in the listed channels.
+- **Direct message received** — messages the listed people send you in your
+  one-to-one DM with each of them.
+- **Group DM message received** — top-level messages in the one group DM whose
+  members are exactly you and the listed people.
+
+Channel scopes take a `#` prefix, and person scopes take an `@` prefix. A leading
+`#` or `@` that you paste is removed, so `#eng-support` becomes `eng-support`.
+A person can be listed by handle, display name, or email. A name that matches no
+one, or more than one person, counts as no match, and the agent says so in its
+reply.
+
+A group DM needs at least two people besides you. With fewer, the dialog shows
+_List at least two people. For one person, choose Direct message received._ and
+the task can't be created. A group DM that includes anyone else doesn't match.
+
+**Direct message received** hides the **Author** condition, because the sender is
+already the scope. Other conditions, such as text filters, still apply.
+
+DM triggers need a Slack MCP server that can read direct messages or group DMs.
+If the agent's Slack tools can't read them, the agent says so in its reply.
+
+#### PagerDuty
+
+**PagerDuty incidents** use these fields:
+
+- **Event** — fixed to **Incident triggered**.
+- **Scope** — a PagerDuty service name or ID. **equals** matches one service.
+  **contains** matches services whose name includes the text. **in** matches any
+  service in a comma-separated list. A name that matches no service, or more than
+  one, counts as no match.
+- **Conditions** — **Urgency**, **Priority**, **Status**, or **Assignee** (equals
+  or doesn't equal), or **Title** (contains or doesn't contain). An Assignee of
+  `me` is the automation's owner.
+
+Each new session is titled `PagerDuty #<incident number>`.
+
+The agent needs a PagerDuty MCP server where the task runs. Anyone who can
+trigger an incident on a watched service can affect the sessions it starts.
+
+#### Change events
+
+Most events fire when an item is created. Items created before the automation's
+first search window are not picked up.
+
+Two events fire when an existing item changes:
+
+- **GitHub — Review requested from _reviewer_.** The reviewer is `me`, a
+  username, or `org/team`, and is required. Link-back is off by default for this
+  event. A link-back choice you set yourself stays when you switch events.
+- **Jira — Assignee changed to _assignee_.** The assignee is `me`, an email, or
+  `unassigned`. Leave it empty to match any assignee. The automation searches for
+  tickets whose assignee changed to that person.
+
+Both change events record a `Watching since:` time on their first run. They don't
+search before that time, so changes made before the automation existed don't
+count.
+
+#### One task session for every trigger match
+
+An integration trigger checks for new matching items on its schedule. By default,
+it starts a new session for each match. To send every match to **one task
+session** instead, turn off **Start a new session for each match** under
+**Advanced** when you create the trigger.
+
+With the switch off:
+
+- The polling session starts the task session on the first match. The task
+  session is titled with the automation's name, cut to 200 characters.
+- Later matches arrive in the task session as messages from the polling session.
+- The instructions field is labelled **Instructions for the task session**. The
+  Advanced summary shows **One task session**, and the cadence line reads
+  "Matching items go to the task session automatically."
+- If you archive the task session, the next match starts a new one.
+
+Matches are delivered with peer session messaging. It is on by default, through
+the `peer_session_messaging` release feature and the **Message other sessions**
+switch under **Settings > Sharing**.
+
+**Which items count.** Each run looks for items created since the previous
+run that meet every condition by the time it checks, so a label added half an
+hour after creation still counts. To allow for slow search indexing, the
+search window starts 5 minutes before the previous run's window ended. Items
+created earlier never count, even if they are edited or start matching later.
+
+**How a run works.** The kept session acts as a manager, and its own replies
+hold its state. Each run it:
+
+1. Reads where it left off from the `Checked through:` line of its most recent
+   reply, plus any `Delivery pending:` and `Link-back pending:` lines, and
+   retries pending link-backs.
+2. Searches the service with its own Jira, Slack, or GitHub tools for items
+   created since then, oldest first, through every page of results.
+3. Skips items it already handled: ones named in its earlier replies, or with
+   a worker titled after them among the sessions it created (archived workers
+   included).
+4. Starts one worker per remaining item with `sys_session_create`, **at most
+   10 per run**. On a connected host the workers run beside the manager and
+   share its workspace, so each is told to make its own git worktree before
+   changing files; a `managed_sandbox` automation starts each worker in a new
+   sandbox. A refused or unclear create stops starting sessions for that run,
+   and an unclear one is never retried automatically.
+5. Posts each session link back, if enabled. A failed post is retried on the
+   next run.
+6. Ends its reply with a new `Checked through:` time.
+
+Workers use the automation's agent, model, and effort. A worker started without
+a permission mode runs in the automation's permission mode when its harness
+supports it. Otherwise it starts in the polling session's mode when it runs the
+same harness, and in its agent's default when it doesn't. Each worker's first
+message starts with your instructions and then gives the item's text fenced as
+untrusted data. That lowers prompt-injection risk but is not a security boundary: anyone who can
+write in the watched source can try to steer the sessions, which run with your
+tools, and link-back posts with your account.
+
+Keep in mind:
+
+- The trigger chips appear only when the server supports continuing one
+  session across runs and has session orchestration on
+  (`features.session_orchestration` in `/v1/info`).
+- Link-back uses the manager's own tools unattended. Claude Code's auto mode
+  can block an external write such as `gh issue comment` unless its permission
+  settings allow that command.
+- Editing a saved trigger automation edits the rendered prompt as plain text.
+  Changing its host, model, or effort afterwards doesn't update the worker
+  settings written into the prompt.
+- Starting a new manager session, or switching the session mode, loses the
+  manager's state, so its first run may start sessions again for items created
+  in the last hour.
+- Deleting a worker doesn't make its item start a new session later.
 
 ## Collaboration
 

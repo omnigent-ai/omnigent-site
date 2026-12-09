@@ -61,6 +61,11 @@ dispatch that doesn't pass its own effort. Precedence, highest first:
 2. `executor.reasoning_effort` from the spec.
 3. The harness CLI default.
 
+In the Web UI, `claude-sdk` and `codex` sessions also expose an in-session
+**Effort** dial that overrides the spec default for that session and applies on
+the next turn without losing history — see
+[Change reasoning effort mid-session](/docs/interact/web-ui#change-reasoning-effort-mid-session).
+
 <div className="note">
 
 **Back-compat:** the older `llm.reasoning_effort` key is still accepted and is
@@ -89,7 +94,7 @@ logged-in CLIs, and local servers) so you can confirm them with one tap.
 | **API key** | A first-party provider key (Anthropic, OpenAI, OpenRouter, and more) |
 | **Subscription** | A Claude Pro/Max or ChatGPT Plus/Pro plan, via the official `claude` / `codex` CLIs |
 | **Gateway** | Bring your own proxy or local model. Just paste a base URL and key. |
-| **Databricks** | A Databricks workspace profile, routing through the [Foundation Model API](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/) |
+| **Databricks** | A Databricks workspace profile, routing through the [Foundation Model API](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/) — or, for native Antigravity, the workspace's native Gemini API |
 
 ### API key
 
@@ -111,11 +116,23 @@ codex login          # for ChatGPT
 
 `omni setup` auto-detects an active CLI login and offers it as a one-tap option.
 
+For Codex, a `~/.codex/config.toml` that selects a self-authenticating built-in
+provider (Amazon Bedrock, Ollama, LM Studio) also works with no login and no
+Omnigent provider — see
+[Codex configuration](/docs/build/harnesses/configuration#codex).
+
 ### Gateway
 
 Omnigent works with any **OpenAI-compatible** or **Anthropic-compatible** gateway:
 
 <GatewayLogos />
+
+For the native Antigravity harness (`omni agy`), a gateway must instead serve
+the **native Gemini API** — OpenAI-compatible routes are not accepted, even
+when they serve Gemini models. Add one under `omni setup` → **Antigravity** →
+**Configure native agy API key / gateway**; see
+[Antigravity](/docs/build/harnesses/configuration#antigravity) for the URL
+rules and compatibility requirements.
 
 `omni setup` asks for a **base URL** and a **key**. The base URL differs depending on the agent:
 
@@ -173,6 +190,16 @@ rates is priced with your configured values rather than the vendor's. Pricing is
 attached to the provider family (`anthropic` or `openai`) that the session's
 harness uses.
 
+A Claude id with Claude Code's `[1m]` 1M-context marker (for example
+`claude-sonnet-4-5[1m]`) is priced as its base model. The catalog publishes no
+long-context premium, so none is applied. When a new variant isn't in the
+catalog, Omnigent falls back to the model family's pricing only within the same
+version: `claude-sonnet-4-<date>` doesn't pick up `claude-sonnet-4-5` rates.
+
+If your deployment can't price sessions accurately, a server operator can hide
+USD cost in the session view with
+[`OMNIGENT_HIDE_COST`](/docs/deploy/overview#hiding-cost-in-the-session-view).
+
 <div className="note">
 
 **Note:** Custom pricing is resolved from the default provider for the
@@ -200,3 +227,10 @@ Model names are prefixed with `databricks-` so Omnigent routes them through your
 workspace automatically. See the
 [Databricks Foundation Model API docs](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models)
 for the full list of available models.
+
+To route the native Antigravity harness (`omni agy`) through a workspace's
+native Gemini API, add the profile with **Databricks — profile** under
+`omni setup` → **Antigravity** → **Configure native agy API key / gateway**
+instead; the resulting provider carries `native_gemini: true` and serves only
+the Gemini surface. See
+[Antigravity → Databricks](/docs/build/harnesses/configuration#databricks).

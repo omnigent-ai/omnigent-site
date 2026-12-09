@@ -24,7 +24,7 @@ person using it is allowed to see.
 ## How it works
 
 The connection is one file in the agent's folder. Omnigent discovers every
-file under `tools/mcp/` at load time ([sidecar MCP files](/docs/build/tools)),
+`.yaml` file under `tools/mcp/` at load time ([sidecar MCP files](/docs/build/tools)),
 so the agent's `config.yaml` doesn't have to change:
 
 ```
@@ -122,7 +122,11 @@ A knowledge source answers as the identity behind its credentials. When each
 person runs the agent with their own token, each gets their own view. If you
 register one agent on a shared server with a single token in the server's
 environment, everyone who uses that agent searches as the token's owner, so
-choose a token whose access suits everyone who can use the agent.
+choose a token whose access suits everyone who can use the agent. The same
+holds for a shared session: collaborators search as the owner's token. And
+because `omni run` puts the resolved token in the uploaded agent, use a token
+made for this agent alone (see the dedicated-key note on
+[MCP & Tools](/docs/build/tools#example-image-and-video-generation)).
 
 ## Limit what the agent can use
 

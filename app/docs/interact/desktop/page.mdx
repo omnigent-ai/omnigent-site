@@ -677,7 +677,7 @@ The desktop app registers the `omnigent://` URL scheme, so a link can open a
 specific session on a specific server the way a web link opens a page. The link
 names the server by host and the session by its conversation id:
 
-```
+```text
 omnigent://localhost:6767/c/conv_abc
 omnigent://my-workspace.cloud.databricks.com/c/conv_xyz
 ```
@@ -706,7 +706,7 @@ By default, `omni host` and `omni start` open the host web UI in your browser.
 To open it in the desktop app instead, pass `--open-in-desktop` or set
 `OMNIGENT_HOST_OPEN_IN_DESKTOP=1`:
 
-```
+```bash
 omni host --open-in-desktop
 omni start --open-in-desktop
 ```

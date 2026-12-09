@@ -44,7 +44,9 @@ the file into another agent's folder gives that agent the same knowledge.
 knowledge layer that indexes tools such as Slack, Jira, Google Drive,
 Confluence and GitHub, and serves them over MCP. It checks permissions on every
 search using the identity behind the token, so an answer only draws on
-documents that person can already open.
+documents that person can already open. For indexed code repositories it also
+offers experimental `pipeshub_code_*` tools that query a code graph: callers
+and callees, what a change affects, and the pull requests that changed a file.
 
 **1. Run PipesHub and create a token.** PipesHub runs locally with Docker:
 
@@ -53,9 +55,10 @@ curl -fsSL https://get.pipeshub.com/install | bash
 ```
 
 Open `http://localhost:3000`, load the [demo data](https://docs.pipeshub.com/demo-data)
-or connect one of your own tools, then create a token under **Workspace Settings
-→ Developer Settings → Personal Access Tokens → New token**. Export the two
-values it shows:
+or connect one of your own tools, then create a token under **Workspace settings
+→ Developer settings → Personal access tokens → New token**. The default scopes
+cover searching and reading records, and the code tools. Export the two values
+it shows:
 
 ```
 export PIPESHUB_MCP_URL=http://localhost:3000/mcp
@@ -126,7 +129,8 @@ choose a token whose access suits everyone who can use the agent. The same
 holds for a shared session: collaborators search as the owner's token. And
 because `omni run` puts the resolved token in the uploaded agent, use a token
 made for this agent alone (see the dedicated-key note on
-[MCP & Tools](/docs/build/tools#example-image-and-video-generation)).
+[MCP & Tools](/docs/build/tools#example-image-and-video-generation)). In
+PipesHub, **Change access** on a token limits it to the sources you pick.
 
 ## Limit what the agent can use
 
@@ -135,6 +139,14 @@ tools. For PipesHub, for example, search and read only:
 
 ```
 tools: [pipeshub_search, pipeshub_get_record_content]
+```
+
+For a coding agent that only needs PipesHub's code tools, connect to the
+code-only endpoint instead. Once you have an indexed repository, the server
+offers just those:
+
+```
+url: ${PIPESHUB_MCP_URL}?tools=code
 ```
 
 ## Other knowledge sources

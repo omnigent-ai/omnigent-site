@@ -328,6 +328,12 @@ server settings. A rejected edit leaves the stored bundle unchanged. The agent
 configuration read and patch endpoints apply the same validation to older
 bundles.
 
+Creating a session, replacing a session's agent, and installing an agent also
+test-run every `cel_policy` expression in the bundle, including those in nested
+agents. An expression that can't evaluate on some event type is rejected with
+HTTP 400. See
+[Validation when you upload a bundle](/docs/policies/custom#validation-when-you-upload-a-bundle).
+
 To migrate an existing uploaded agent:
 
 1. Expose its custom tools through an [MCP server](#mcp-servers) and replace the

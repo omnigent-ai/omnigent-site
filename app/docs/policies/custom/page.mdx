@@ -88,6 +88,41 @@ State persists across the whole session. A companion policy can read
 Use `cel_policy` whenever your rule can be expressed as a boolean over the event fields. You
 get the same policy lifecycle (ALLOW / ASK / DENY) without writing or deploying any code.
 
+### Validation when you upload a bundle
+
+When you upload an agent bundle over HTTP (to create a session, replace a
+session's agent, or install an agent), Omnigent test-runs every `cel_policy`
+expression in the agent and its sub-agents. Each expression runs once against a
+neutral event of every type (`request`, `tool_call`, `tool_result`,
+`response`). If an expression fails to compile, or fails to evaluate on any event
+type, the upload is rejected with HTTP 400. Without this check, the policy would
+silently skip those events at runtime instead of deciding them. The error names
+the policy and the event type that failed:
+
+```
+guardrails policy 'block_rm' is invalid: CEL policy: expression fails to evaluate a request event, ...
+```
+
+The usual cause is a field that only some events have. Check `event.type` before
+you read it:
+
+```yaml
+# Rejected: request events have no event.data.arguments
+expression: 'event.data.arguments.command == "rm" ? {"result": "DENY"} : null'
+
+# Accepted
+expression: >
+  event.type == "tool_call" && event.target == "Bash" &&
+  event.data.arguments.command == "rm" ? {"result": "DENY"} : null
+```
+
+The test run has work limits. Each expression gets its own limit, and all CEL
+policies in a bundle, including those in sub-agents, also share a total limit
+of four times the per-policy limit. If a bundle goes over the total, the upload
+is rejected with `the bundle's total CEL validation budget was exceeded`.
+Simplify the expressions or declare fewer of them. Bundles that are already
+stored aren't re-checked when they're read back.
+
 ## Python policies
 
 Use a Python policy when `cel_policy` isn't enough — for example, when your rule needs
@@ -251,7 +286,7 @@ A policy callable returns `None` (abstain) or a dict with the following fields:
 | Field           | Type             | Required | Description                                                                                                                                                                               |
 | --------------- | ---------------- | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `result`        | `str`            | Yes      | `"ALLOW"`, `"DENY"`, or `"ASK"` (case-insensitive).                                                                                                                                       |
-| `reason`        | `str`            | No       | Human-readable explanation. Shown to the user on `ASK`; logged on `DENY`. Optional on `ALLOW`.                                                                                            |
+| `reason`        | `str`            | No       | Human-readable explanation. Shown to the user on `ASK`; on `DENY`, shown after the deciding policy's name.                                                                                |
 | `data`          | any              | No       | Replacement payload. When present on `ALLOW`, the enforcement site substitutes this value for the original event content — useful for returning a PII-redacted version of tool arguments. |
 | `state_updates` | list             | No       | Ordered list of session state mutations. Applied on `ALLOW` and `DENY`; withheld on `ASK` pending approval. See [StateUpdateEntry](#reference-stateupdateentry).                          |
 | `set_labels`    | `dict[str, str]` | No       | Label key-value writes. Filtered through the policy's declared `set_labels` allowlist.                                                                                                    |

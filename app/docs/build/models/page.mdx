@@ -16,7 +16,7 @@ your agent YAML, and Omnigent manages the credentials that authenticate to each 
 
 Declare the model in your agent YAML:
 
-```
+```yaml
 executor:
   harness: claude-sdk
   model: claude-sonnet-4-6
@@ -24,7 +24,7 @@ executor:
 
 Override it at runtime without editing the file:
 
-```
+```bash
 omni run agent.yaml --model claude-sonnet-4-6
 ```
 
@@ -79,7 +79,7 @@ lifted to `executor.reasoning_effort` when the spec is parsed. Prefer
 
 Omnigent needs credentials to talk to a model provider.
 
-```
+```bash
 omni setup
 ```
 
@@ -109,7 +109,7 @@ If you have a **Claude Pro/Max** or **ChatGPT Plus/Pro** plan,
 Omnigent can use your existing CLI login. No API key needed. Just make sure you're
 logged in:
 
-```
+```bash
 claude auth login    # for Claude Pro/Max
 codex login          # for ChatGPT
 ```
@@ -214,7 +214,7 @@ Route models through your Databricks workspace using the
 [Foundation Model API](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/).
 Omnigent resolves credentials from your `~/.databrickscfg` profile.
 
-```
+```yaml
 executor:
   harness: claude-sdk
   model: databricks-claude-sonnet-4-6

@@ -122,7 +122,7 @@ on full recursion — list it under `mask_paths`. Entries are resolved like `rea
 are hidden regardless of name or depth, on top of the dotfile mask. A directory is
 masked as an empty view, a file as an empty file.
 
-```
+```yaml
 sandbox:
   mask_paths:
     - config/production.key
@@ -222,7 +222,7 @@ copy-on-write-specific errors.
 To check support, run this as the same user and inside the same container/VM as the
 runner, from a directory containing an existing `dependencies` folder:
 
-```
+```bash
 uname -r
 bwrap --version
 cow_probe_dir=$(mktemp -d)
@@ -316,7 +316,7 @@ Each entry has a `type`. The host-keyed types — `https_bearer`, `https_basic`,
 `git_https`, and `gh_basic` — bind a credential to a `target`/`targets` host and
 resolve the secret from a `source`.
 
-```
+```yaml
 sandbox:
   egress_rules:
     - "* api.github.com/**"
@@ -377,7 +377,7 @@ parent reads the protected `source` and renews the token. Codex gets a private
 home with no host auth or provider configuration, and only the agent bundle's
 skills.
 
-```
+```yaml
 executor:
   model: gpt-daybreak-blue-latest
   auth:
@@ -405,7 +405,7 @@ os_env:
 
 Configure the provider in the host's `~/.omnigent/config.yaml`:
 
-```
+```yaml
 providers:
   locked-model:
     kind: gateway
@@ -544,7 +544,7 @@ In a multi-harness setup, each sub-agent defines its own sandbox in its own
 `config.yaml` file in the `agents/` subdirectory. Agent entries
 in `tools.agents` are just names (strings), not inline config blocks.
 
-```
+```yaml
 # Parent config.yaml
 tools:
   agents:
@@ -653,7 +653,7 @@ expansion (``!`command` ``), hooks, and plugin subprocesses such as plugin stdio
 MCP servers. System-installed and SDK-bundled Claude CLIs use the same launcher.
 This outer boundary is separate from Claude's own Bash sandbox.
 
-```
+```yaml
 executor:
   harness: claude-sdk
 os_env:
@@ -743,7 +743,7 @@ for mutable hard-link aliases even when `os_env` is omitted, and a failure can
 stop startup. If an older `uv tool` install fails with a `mutable hard-link
 alias` error, reinstall its dependencies as copies:
 
-```
+```bash
 uv tool upgrade --reinstall --link-mode copy omnigent
 ```
 
@@ -757,7 +757,7 @@ If agents on a host need to reach paths outside the workspace, the host operator
 lists those paths in the host's own `config.yaml` instead
 (`$OMNIGENT_CONFIG_HOME/config.yaml`, default `~/.omnigent/config.yaml`):
 
-```
+```yaml
 runner:
   sandbox_grants:
     read_paths: [/srv/example/repo/.git]

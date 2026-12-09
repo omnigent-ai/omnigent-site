@@ -48,7 +48,7 @@ There are a few options for hosting the server on the cloud:
 Deploy the Omnigent server with Docker Compose. The stack includes the server and a Postgres
 database.
 
-```
+```bash
 cd deploy/docker
 ./bootstrap.sh          # generates DB password + cookie secret into .env
 docker compose up -d    # Omnigent server + Postgres
@@ -200,7 +200,7 @@ Both default to built-in `accounts` auth, so multi-user works out of the box.
 **Fly.io.** Deploy with `fly deploy` using SQLite on a persistent
 volume. Configuration files are in `deploy/fly/` in the repo.
 
-```
+```bash
 cd deploy/fly
 fly deploy
 ```
@@ -272,7 +272,7 @@ image variant — the standard server image plus the `kubernetes` client extra
 (`OMNIGENT_EXTRAS=kubernetes`). No self-built image is required; the overlay's
 `images:` block already points at it.
 
-```
+```bash
 kubectl apply -k deploy/kubernetes/overlays/sandbox-runners
 # then create the omnigent-creds harness Secret (see the overlay README)
 ```
@@ -297,7 +297,7 @@ argument). Each feature has a default, and the value overrides those defaults:
 Unknown names, including unknown `-name` overrides, fail startup, so a typo
 can't silently change what's rolled out.
 
-```
+```bash
 OMNIGENT_FEATURES=usage_page,harness_install,-claude_osc_status
 ```
 
@@ -360,7 +360,7 @@ serve them under a path prefix instead — behind code-server's port proxy at
 `https://<host>/proxy/6767/`, or an nginx/Traefik `location /omnigent/` block —
 set the base path. The environment variable and the CLI flag are equivalent:
 
-```
+```bash
 OMNIGENT_WEB_BASE_PATH=/proxy/6767 omni server
 # or
 omni server --base-path /proxy/6767

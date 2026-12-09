@@ -1190,6 +1190,44 @@ A few things to know:
 - Set `tool_groups.projects: false` in the agent configuration to remove all
   three tools.
 
+## Let an agent compact its own session
+
+An agent can ask Omnigent to compact its own context with the
+`sys_session_compact` tool, for example before starting a long new phase of
+work. It takes no arguments and only affects the session that calls it; it
+can't target another session.
+
+For example, send this prompt in an Omnigent session:
+
+```text
+Write a summary of where we are and what's left to do to NOTES.md, then
+compact this session and end your turn.
+```
+
+How it works:
+
+- The call only queues the request. Compaction runs after the current turn
+  ends and the session is idle, using the same compaction as `/compact` in that
+  harness. Ask the agent to save any working state it needs before calling the
+  tool, then finish its turn.
+- A `"status": "queued"` result means the request was accepted, not that
+  compaction has happened. The usual compaction indicator appears when the
+  harness starts compacting.
+- Repeated calls while a request is pending are combined into one; the result
+  reports `"already_queued": true`.
+- A pending request has no time limit. Stopping the turn, `/clear`, deleting
+  the session, the session's terminal exiting, or a runner restart drops it.
+  A call made while the current turn is being stopped is refused.
+- The agent must call the tool directly. Running it through `sys_call_async`
+  returns an error.
+
+Supported harnesses are `claude-sdk`, `claude-native`, `codex-native`,
+`opencode-native`, `cursor-native`, `pi-native`, `hermes-native`,
+`qwen-native`, and `devin-native`. On any other harness the tool returns
+**Compaction is unavailable for this harness.** In native Claude Code, Codex,
+and Cursor sessions the tool is pre-approved, so the CLI doesn't show its own
+permission prompt for it. Your Omnigent [policies](/docs/policies/overview) still apply.
+
 ## Use bundled skills for multi-agent workflows
 
 Skills are reusable instructions that guide how an agent uses its tools.

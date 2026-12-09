@@ -65,12 +65,14 @@ tools:
 ```
 
 Omnigent fills in `${VAR}` references in `url`, `headers` and `env` from the
-environment of whoever starts the agent. `omni run` fills them in from your
-shell before it uploads the agent; an agent registered with
-`omni server --agent` is filled in from the server's environment when the
-server loads it. So a remote server's config can be committed to version
+environment of whoever starts the agent. `omnigent run` (v0.17.0 and later)
+fills them in from your shell before it uploads the agent; an agent registered
+with `omnigent server --agent` is filled in from the server's environment when
+the server loads it. So a remote server's config can be committed to version
 control with neither the endpoint nor the credential in it, and each person who
-runs the agent supplies their own.
+runs the agent supplies their own. The values themselves do travel with an
+agent that `omnigent run` uploads, so use a dedicated key (see the note under
+[the image and video example](#example-image-and-video-generation)).
 
 If a referenced variable isn't set, Omnigent stops with an error that names it,
 instead of sending a literal `${...}` to the server:

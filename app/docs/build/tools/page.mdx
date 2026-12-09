@@ -97,7 +97,7 @@ args: [-y, server-github]
 tools: [search_issues, get_pull_request]   # only these two are exposed
 ```
 
-```
+```yaml
 # tools/mcp/docs.yaml
 name: docs
 transport: http
@@ -119,7 +119,7 @@ As shown in the examples above, custom MCP servers accept credentials through:
 - **`headers`**: HTTP headers for remote servers, with `${...}` env var expansion (e.g., `Authorization: "Bearer ${API_TOKEN}"`)
 - **`auth:` with `type: databricks`**: resolves an OAuth token from a profile in your `~/.databrickscfg`. `databricks` is the only supported `auth` type; inside it, `profile` is required. Other servers don't use `auth:` — they authenticate via `env` or `headers` above:
 
-```
+```yaml
 tools:
   internal-api:
     type: mcp
@@ -213,7 +213,7 @@ keyless public endpoint and runs out of the box; supplying an `api_key`
 switches to the authenticated endpoint and lifts rate limits. Set the optional
 `max_results` to control how many results are returned (1–20, default 5):
 
-```
+```yaml
 tools:
   builtins:
     - name: web_search
@@ -246,7 +246,7 @@ export HINDSIGHT_API_KEY=hsk_...    # https://ui.hindsight.vectorize.io
 
 Enable the tools by name under `tools.builtins`:
 
-```
+```yaml
 tools:
   builtins:
     - name: hindsight_recall
@@ -298,7 +298,7 @@ parsed result as structured JSON.
 
 `nimble_research` needs the optional `nimble` extra:
 
-```
+```bash
 pip install 'omnigent[nimble]'
 ```
 
@@ -346,7 +346,7 @@ with `tool_groups.files: true` is an error.
 Expose any Python callable as a tool. The function is referenced by its fully qualified
 import path:
 
-```
+```yaml
 tools:
   summarize_file:
     type: function
@@ -414,7 +414,7 @@ To migrate an existing uploaded agent:
 For trusted in-process tools, register the agent as the operator instead of
 uploading it:
 
-```
+```bash
 omnigent server --agent ./my-agent           # operator-registered agent
 omnigent run ./my-agent --no-session         # dedicated local server, trusted startup registration
 ```
@@ -433,7 +433,7 @@ sub-agent inline, or keep it in its own directory and reference it by name.
 
 Define the sub-agent's full spec directly in the `tools` block:
 
-```
+```yaml
 tools:
   reviewer:
     type: agent
@@ -456,7 +456,7 @@ independently, give it its own directory under the parent's `agents/`
 folder and list it by name under `tools.agents`. Omnigent discovers every
 `agents/<name>/config.yaml` at load time:
 
-```
+```yaml
 # Parent config.yaml
 tools:
   agents:
@@ -516,7 +516,7 @@ that gives an agent long-term memory. Three tools are available:
 These tools ship in an optional extra. Install it and set your Hindsight API
 key before declaring them:
 
-```
+```bash
 pip install 'omnigent[hindsight]'
 export HINDSIGHT_API_KEY=hsk_...        # https://ui.hindsight.vectorize.io
 ```
@@ -525,7 +525,7 @@ Declare them by their reserved names under `builtins`, passing the API key and
 an optional `bank_id` (omit `bank_id` and the memory bank defaults to the agent
 id):
 
-```
+```yaml
 tools:
   builtins:
     - name: hindsight_recall
@@ -544,7 +544,7 @@ tools:
 A single agent can mix all tool types. The `tools` block is a flat map of names
 to definitions:
 
-```
+```yaml
 tools:
   github:
     type: mcp

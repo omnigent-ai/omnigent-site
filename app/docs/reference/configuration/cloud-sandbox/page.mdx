@@ -278,6 +278,8 @@ sandbox:
 - `image` defaults to the official Omnigent host image.
 - `env` lists server environment variables copied into each sandbox. A listed
   variable that is not set fails the launch.
+- `snapshot` names a registered Daytona snapshot to launch from instead of an
+  image. See [Launch from a registered snapshot](#launch-from-a-registered-snapshot).
 
 Daytona has no platform lifetime cap. Omnigent disables Daytona's 15-minute
 idle auto-stop when it provisions a sandbox, so a host survives gaps between
@@ -297,6 +299,62 @@ Daytona Tier 1 and 2 organizations restrict outbound traffic to a
 higher lift that restriction. On the free tier, use a Cloudflare Worker relay
 on the allowlisted `*.workers.dev` domain; the repository includes an example
 under `deploy/daytona/`. Modal has full egress on its entry tier.
+
+### Launch from a registered snapshot
+
+The first launch from an image is slow because Daytona pulls the image and
+builds an internal snapshot. To skip that build, register a snapshot in the
+Daytona organization and region the server uses. Set `HOST_SHA` to the short
+commit hash from a published Omnigent host image tag:
+
+```sh
+daytona-v0 snapshot create "omnigent-host-${HOST_SHA}" \
+  --image "ghcr.io/omnigent-ai/omnigent-host:sha-${HOST_SHA}" \
+  --cpu 2 --memory 4 --disk 10
+```
+
+Then set `snapshot` to the registered name:
+
+```yaml
+sandbox:
+  provider: daytona
+  server_url: https://your-server.example.com
+  daytona:
+    snapshot: omnigent-host-a1b2c3d
+    env: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
+```
+
+- The snapshot supplies the host image and sandbox resources. If you also set
+  `image`, `cpu`, `memory`, or `disk` in the `daytona` block, the server fails
+  to start. A blank `snapshot` also fails startup.
+- A configured `snapshot` takes precedence over the host image environment
+  override. `env`, `secrets`, `auto_stop_minutes`, `auto_delete_interval`, and
+  the outbound proxy apply just as they do for image launches.
+- To upgrade, register a new snapshot from the new image tag and update
+  `snapshot`. The new name applies to future launches.
+
+Daytona deactivates a snapshot after two weeks without use, and creating a
+sandbox from an inactive snapshot fails. By default, Omnigent creates directly
+from the snapshot without checking its state. If the snapshot is inactive,
+reactivate it in Daytona and retry.
+
+To have Omnigent reactivate it automatically, add
+`daytona_snapshot_reactivation` to the server's
+[`OMNIGENT_FEATURES`](/docs/deploy/overview#release-features) and grant the
+server's Daytona API key `write:snapshots`. This flag is off by default. With
+it on, each launch:
+
+1. Checks the snapshot's state once and starts activation if it is inactive.
+   If activation is refused but a concurrent launch has already activated the
+   snapshot, the launch continues.
+2. Polls at most once per second until the snapshot is active.
+3. Fails before creating a sandbox if the snapshot is in the `error`,
+   `build_failed`, or `removing` state. The error includes Daytona's reason
+   when Daytona provides one.
+
+Activation and sandbox creation share a 15-minute budget. A launch that runs
+out of time fails with a timeout. The flag is read live: turning it off while a
+launch is waiting stops the polling and fails that launch.
 
 ## Islo
 

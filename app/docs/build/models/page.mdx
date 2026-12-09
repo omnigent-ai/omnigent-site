@@ -224,3 +224,8 @@ native Gemini API, add the profile with **Databricks — profile** under
 instead; the resulting provider carries `native_gemini: true` and serves only
 the Gemini surface. See
 [Antigravity → Databricks](/docs/build/harnesses/configuration#databricks).
+
+The GitHub Copilot harness (`omni copilot`) can use a Databricks provider too:
+pick it under `omnigent setup` → **Copilot** → **Use Databricks (Unity
+Gateway)**, or set `auth: {type: databricks}` on a `copilot` spec. See
+[GitHub Copilot → Databricks (Unity Gateway)](/docs/build/harnesses/configuration#databricks-unity-gateway).

@@ -36,8 +36,11 @@ row follows its SDK extra.
 
 ### Authentication
 
-The `copilot` harness authenticates with a GitHub token that carries Copilot
-access. Omnigent resolves one from the first source that's set, in this order:
+By default the `copilot` harness talks to GitHub's Copilot backend and
+authenticates with a GitHub token that carries Copilot access. (To route it
+through a Databricks workspace instead, see
+[Databricks (Unity Gateway)](#databricks-unity-gateway).) Omnigent resolves a
+token from the first source that's set, in this order:
 
 1. A `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, or `GITHUB_TOKEN` environment variable.
 2. A token you stored through `omnigent setup` → *configure harnesses* →
@@ -72,6 +75,77 @@ Provide a bare hostname; a pasted `https://` scheme or trailing slash is
 stripped automatically. When set, Omnigent forwards it to the bundled Copilot
 CLI as the `COPILOT_GH_HOST` environment variable and fetches your `gh` token
 for that host. With no host configured, Copilot uses its default `github.com`.
+
+### Databricks (Unity Gateway)
+
+Copilot can also run against Databricks serving endpoints. In this mode the
+Copilot SDK sends model calls to your workspace's Unity Gateway through its
+bring-your-own-provider mode, and no GitHub token is used. The gateway URLs are
+derived from the profile's workspace host, and the bearer token comes from
+`databricks auth token`; Omnigent mints a fresh one at a turn boundary every
+15 minutes. Each model goes to the gateway surface its family speaks: Claude
+models use the Anthropic Messages surface, GPT models the Responses surface,
+and other models MLflow chat completions.
+
+**From setup.** Run `omnigent setup` → *configure harnesses* → **Copilot** →
+**Use Databricks (Unity Gateway)** (this needs the `databricks` extra). Pick a
+Databricks provider you already set up for Claude or Codex, or choose
+**+ Add another workspace** and enter a `~/.databrickscfg` profile name or a
+workspace URL to sign in to. Your choice is saved in `~/.omnigent/config.yaml`:
+
+```yaml
+copilot:
+  backend: databricks
+  databricks_provider: databricks   # name of a providers: entry
+```
+
+The Claude and Codex defaults stay as they are. Once Databricks is selected,
+the menu shows **Change Databricks workspace** and
+**Use GitHub Copilot instead**. Choosing GitHub records `backend: github` and
+turns Databricks routing off. A stored GitHub token is kept, but it isn't used
+while Databricks is selected. The *configure harnesses* list shows Copilot as
+`Databricks · <profile>` when a launch without an explicit model would use the
+gateway.
+
+**From an agent spec.** A Databricks auth on the spec always routes through
+the gateway:
+
+```yaml
+executor:
+  harness: copilot
+  model: databricks-claude-sonnet-4-6
+  auth:
+    type: databricks
+    profile: <your-profile>
+```
+
+An `executor.auth` naming a `providers:` entry works too, but only a
+Databricks provider can serve Copilot. Naming any other kind of provider fails
+at launch. An `api_key` auth is always treated as a GitHub token.
+
+On the gateway, set the model to a `databricks-*` serving endpoint id. A leading
+`databricks/` route prefix is removed. With explicit Databricks routing, a
+GitHub Copilot catalog id such as `gpt-5-mini` fails at launch. If you leave
+the model unset, Omnigent uses the catalog's default Databricks Claude model.
+
+**Without an explicit choice.** When neither the spec nor setup picks a
+backend, Omnigent decides as follows:
+
+1. A Copilot GitHub token stored through `omnigent setup` wins, and the
+   session uses GitHub's backend.
+2. Otherwise, the default Databricks provider for Claude or Codex models (or a
+   global `auth: {type: databricks}` block) is used when the model is unset or
+   a `databricks-*` id. A GitHub Copilot model id stays on GitHub's backend.
+3. Otherwise, a `databricks-*` model goes through the gateway using your
+   default `~/.databrickscfg` profile.
+4. Otherwise, if the model is unset and the host has no GitHub credential (no
+   token environment variable and no `gh` login) but does have Databricks
+   credentials, Copilot uses that Databricks profile.
+
+In every other case Copilot uses GitHub's backend and an ambient GitHub token.
+Host readiness agrees with these rules: a host counts as ready for Copilot when
+it has a default Databricks provider or a credentialed Databricks profile,
+unless `copilot.backend` is `github`.
 
 ## Grok Build
 

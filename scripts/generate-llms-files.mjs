@@ -1,4 +1,4 @@
-// Generates public/llms.txt and public/llms-full.txt.
+// Generates public/llms.txt, public/llms-full.txt, and public/ecosystem.md.
 //
 // Runs before `next build` (and `next dev`); the outputs are gitignored. See
 // docs in the PR that introduced this for the storage decision.
@@ -12,6 +12,10 @@
 //   - plus the homepage and FAQ summaries below (those pages are JSX, not MDX)
 // llms.txt links docs/quickstart in full and keeps blog posts and releases
 // under "Optional"; llms-full.txt contains the full text of everything.
+// ecosystem.md is the agent-readable /ecosystem reference: every integration
+// with its config snippet, built from lib/ecosystem.js and
+// lib/ecosystem-config.js (the same data the page renders). llms.txt links it
+// and llms-full.txt embeds it.
 //
 // Output is deterministic: no timestamps, network, or LLM calls, and a stable
 // sort. It fails (non-zero exit) only on real breakage: a missing source file
@@ -26,6 +30,7 @@ import { discoverPages } from "../lib/routes.js";
 import { productionSiteUrl } from "../lib/site.js";
 import { convertMdx } from "./llms/mdx-to-markdown.mjs";
 import { answers, answerPath, answerMarkdown } from "../lib/answers.js";
+import { buildEcosystemMarkdown } from "../lib/ecosystem-config.js";
 
 const SITE_URL = productionSiteUrl;
 
@@ -141,8 +146,8 @@ async function loadPage({ href, file, fallbackTitle }) {
 }
 
 /**
- * Builds both files in memory.
- * @returns {Promise<{ llmsTxt: string, llmsFullTxt: string, pages: object[] }>}
+ * Builds all three files in memory.
+ * @returns {Promise<{ llmsTxt: string, llmsFullTxt: string, ecosystemMd: string, pages: object[] }>}
  */
 export async function buildLlmsFiles() {
   // 1. Docs and quickstart: auto-discovered from the filesystem.
@@ -211,9 +216,18 @@ export async function buildLlmsFiles() {
   const warnings = pages.flatMap((page) => page.warnings);
   for (const warning of warnings) console.warn(`llms: warning: ${warning}`);
 
+  const ecosystemMd = buildEcosystemMarkdown(SITE_URL);
+
   return {
     llmsTxt: buildLlmsTxt({ docs, blog, releases, answerPages }),
-    llmsFullTxt: buildLlmsFullTxt({ docs, blog, releases, answerPages }),
+    llmsFullTxt: buildLlmsFullTxt({
+      docs,
+      blog,
+      releases,
+      answerPages,
+      ecosystemMd,
+    }),
+    ecosystemMd,
     pages,
     warnings,
   };
@@ -234,7 +248,7 @@ function buildLlmsTxt({ docs, blog, releases, answerPages }) {
     "",
     "Use this file to find the most relevant Omnigent documentation for coding agents, custom agents, deployment, collaboration, policies, sandboxing, and end-user interfaces.",
     "",
-    `For a single-file expanded context, use [llms-full.txt](${absolute("/llms-full.txt")}).`,
+    `For a single-file expanded context, use [llms-full.txt](${absolute("/llms-full.txt")}). To configure an integration, use [ecosystem.md](${absolute("/ecosystem.md")}): every supported agent, model provider, sandbox, tool, workflow, and platform with its exact config.`,
     "",
   ];
 
@@ -249,6 +263,13 @@ function buildLlmsTxt({ docs, blog, releases, answerPages }) {
   }
   lines.push("");
 
+  lines.push(
+    "## Ecosystem",
+    "",
+    `- [Ecosystem config reference](${absolute("/ecosystem.md")}): Every built-in integration by layer, with its support tier, config snippet, and docs link.`,
+    `- [Ecosystem](${absolute("/ecosystem")}): The same integrations as a browsable page.`,
+    "",
+  );
   lines.push(
     "## Answers",
     "",
@@ -305,7 +326,7 @@ function fullEntry(page) {
   return ["---", "", `## ${absolute(page.href)}`, "", body.join("\n\n"), ""];
 }
 
-function buildLlmsFullTxt({ docs, blog, releases, answerPages }) {
+function buildLlmsFullTxt({ docs, blog, releases, answerPages, ecosystemMd }) {
   const lines = [
     "# Omnigent Full Documentation",
     "",
@@ -322,6 +343,7 @@ function buildLlmsFullTxt({ docs, blog, releases, answerPages }) {
     "",
   ];
   for (const page of docs) lines.push(...fullEntry(page));
+  lines.push("---", "", `## ${absolute("/ecosystem.md")}`, "", ecosystemMd, "");
   lines.push("---", "", `## ${absolute("/answers")}`, "", "# Answers", "");
   for (const page of answerPages) lines.push(link(page));
   lines.push("");
@@ -332,18 +354,19 @@ function buildLlmsFullTxt({ docs, blog, releases, answerPages }) {
 }
 
 export async function writeLlmsFiles(outDir = "public") {
-  const { llmsTxt, llmsFullTxt, pages } = await buildLlmsFiles();
+  const { llmsTxt, llmsFullTxt, ecosystemMd, pages } = await buildLlmsFiles();
   mkdirSync(outDir, { recursive: true });
   writeFileSync(path.join(outDir, "llms.txt"), llmsTxt);
   writeFileSync(path.join(outDir, "llms-full.txt"), llmsFullTxt);
-  return { llmsTxt, llmsFullTxt, pages };
+  writeFileSync(path.join(outDir, "ecosystem.md"), ecosystemMd);
+  return { llmsTxt, llmsFullTxt, ecosystemMd, pages };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   try {
-    const { llmsTxt, llmsFullTxt, pages } = await writeLlmsFiles();
+    const { llmsTxt, llmsFullTxt, ecosystemMd, pages } = await writeLlmsFiles();
     console.log(
-      `llms: wrote public/llms.txt (${llmsTxt.length} bytes) and public/llms-full.txt (${llmsFullTxt.length} bytes) from ${pages.length} pages`,
+      `llms: wrote public/llms.txt (${llmsTxt.length} bytes), public/llms-full.txt (${llmsFullTxt.length} bytes) from ${pages.length} pages, and public/ecosystem.md (${ecosystemMd.length} bytes)`,
     );
   } catch (error) {
     console.error(`llms: ${error.message}`);

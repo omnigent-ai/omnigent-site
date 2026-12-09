@@ -1,0 +1,247 @@
+.page {
+  padding-top: 3rem;
+  padding-bottom: 4rem;
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+.header h1 {
+  margin-bottom: 0.4rem;
+}
+.lede {
+  margin: 0;
+  color: var(--fg-soft);
+  font-size: 1.1rem;
+}
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: min(18rem, 100%);
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--btn-bg);
+  color: var(--fg-soft);
+}
+.search:focus-within {
+  border-color: var(--accent);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+/* ---- spotlight ---- */
+.spotlight {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.card {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1.25rem 1.4rem;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-grey-pink);
+  color: var(--fg);
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.card:hover {
+  text-decoration: none;
+  border-color: var(--accent);
+}
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cardText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+.cardName {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.cardTagline {
+  color: var(--fg-soft);
+  font-size: 0.9rem;
+  line-height: 1.35;
+}
+.cardArrow {
+  margin-left: auto;
+  color: var(--fg-soft);
+  transition:
+    transform 0.15s,
+    color 0.15s;
+}
+.card:hover .cardArrow {
+  color: var(--accent);
+  transform: translateX(3px);
+}
+
+/* ---- index ---- */
+.index {
+  margin-top: 3rem;
+  columns: 3 16rem;
+  column-gap: 2.5rem;
+}
+.group {
+  break-inside: avoid;
+  margin-bottom: 2rem;
+}
+.groupTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+.groupCount {
+  color: var(--fg-soft);
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+.rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.4rem;
+  margin: 0 -0.4rem;
+  border-radius: 10px;
+  color: var(--fg);
+}
+.row:hover {
+  text-decoration: none;
+  background: var(--bg-soft);
+}
+.row:hover .rowName {
+  color: var(--accent);
+}
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.rowText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.rowName {
+  font-size: 0.98rem;
+  font-weight: 500;
+}
+.rowToken,
+.rowSetup {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--fg-soft);
+}
+.rowToken {
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: 0.1rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  /* Reset the global inline-code chip; the row is already the container. */
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.rowSetup {
+  margin-top: 0.1rem;
+  font-size: 0.8rem;
+}
+
+/* Quiet 2-character monogram for entries without a cleared logo. */
+.monogram {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-soft);
+  color: var(--fg-soft);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.subTitle {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0.9rem 0 0.35rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--border);
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--fg-soft);
+}
+.subNote {
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.empty {
+  color: var(--fg-soft);
+}
+
+.footer {
+  margin-top: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+@media (max-width: 900px) {
+  .spotlight {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .spotlight {
+    grid-template-columns: 1fr;
+  }
+}

@@ -129,6 +129,15 @@ const repoRel = (abs) => toPosix(relative(ROOT, abs));
 
 const PAGE_FILE_RE = /\/page\.(jsx?|tsx?|mdx?)$/;
 
+// Files scripts/generate-llms-files.mjs writes into public/ on dev/build. They
+// are gitignored, so they don't exist on a fresh checkout (where CI runs this
+// check before the build), but they are always served on the live site.
+const GENERATED_PUBLIC_ASSETS = [
+  "/llms.txt",
+  "/llms-full.txt",
+  "/ecosystem.md",
+];
+
 /**
  * Map an `app/**​/page.*` file (relative to `app/`) to its URL, following Next's
  * App Router rules: drop the `page.*` leaf, strip route groups `(group)` and
@@ -192,7 +201,7 @@ function buildModel() {
     else validPaths.add(url);
   }
 
-  const publicAssets = new Set();
+  const publicAssets = new Set(GENERATED_PUBLIC_ASSETS);
   for (const f of walk(join(ROOT, "public"))) {
     publicAssets.add("/" + repoRel(f).replace(/^public\//, ""));
   }

@@ -53,6 +53,9 @@ export default function Nav({ menuToggle }) {
           <Link href="/docs/use/coding-agents" className="nav-link">
             Docs
           </Link>
+          <Link href="/ecosystem" className="nav-link">
+            Ecosystem
+          </Link>
           <Link href="/reference" className="nav-link">
             API
           </Link>
@@ -130,6 +133,9 @@ export default function Nav({ menuToggle }) {
           </Link>
           <Link href="/docs/use/coding-agents" className="nav-mobile-link">
             Docs
+          </Link>
+          <Link href="/ecosystem" className="nav-mobile-link">
+            Ecosystem
           </Link>
           <Link href="/reference" className="nav-mobile-link">
             API

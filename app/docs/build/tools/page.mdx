@@ -32,6 +32,10 @@ On a machine where Claude Code reads an enterprise `managed-mcp.json`, Claude
 Code sessions get Omnigent's tools only through an `omnigent` entry in that file.
 See [Enterprise `managed-mcp.json`](/docs/build/harnesses/configuration#enterprise-managed-mcpjson).
 
+Claude Code and Codex also inherit their CLI's configured MCP servers by default.
+See [Limit inherited MCP servers](/docs/build/harnesses/configuration#limit-inherited-mcp-servers)
+for `mcp.inherit` and the server allowlist.
+
 ### Custom servers
 
 For MCP servers not in the bundled set, declare them in your agent YAML. Transport is
@@ -124,6 +128,45 @@ tools:
       type: databricks
       profile: my-profile
 ```
+
+### Example: image and video generation
+
+Media models often run as asynchronous jobs behind an MCP server: one tool submits a
+job, and another returns its result. The
+[`media` example agent](https://github.com/omnigent-ai/omnigent/tree/main/examples/media)
+uses [TensorScale](https://tensorscale.io/) to generate images and short videos this
+way. Its sidecar file limits the agent to four tools:
+
+```yaml
+# tools/mcp/tensorscale.yaml
+name: tensorscale
+transport: http
+url: https://mcp.tensorscale.io/mcp
+headers:
+  Authorization: Bearer ${TENSORSCALE_API_KEY}
+timeout: 280
+tools: [list_resolutions, text_to_image, text_to_video, get_task_status]
+```
+
+Run it from a clone of the Omnigent repository:
+
+```bash
+read -rs TENSORSCALE_API_KEY && export TENSORSCALE_API_KEY
+omnigent run examples/media/
+```
+
+When you connect a server like this:
+
+- **Allow the polling tool.** Without `get_task_status`, the agent can pay for a job
+  and never get the result.
+- **Tell the agent to submit once.** Generation is billed, so the example's prompt
+  polls the existing job instead of submitting again.
+- **Save results promptly.** TensorScale's links expire after 15 minutes, and chat
+  shows them as links instead of inline media.
+- **Use a dedicated key.** `omnigent run` puts the resolved key in the uploaded
+  bundle, which collaborators with Edit access can download. Registering the agent
+  with `omnigent server --agent` stores the `${TENSORSCALE_API_KEY}` placeholder
+  instead; see the example's README.
 
 ## Built-in tools
 
@@ -276,6 +319,28 @@ don't need a research run. For the full config reference (polling, agent
 instances, extract templates, and where to get an API key), see
 [Nimble's Omnigent connector docs](https://docs.nimbleway.com/integrations/connectors/omnigent).
 
+### Session file tools
+
+Enable the `files` tool group in agent YAML to share files through the session's
+file store. It is **off by default** and needs no `tools.builtins` entries:
+
+```yaml
+tool_groups:
+  files: true
+```
+
+| Tool | Purpose |
+| --- | --- |
+| `sys_files_upload` | Upload a workspace file for the user to download. |
+| `sys_files_list` | List stored files and their IDs. |
+| `sys_files_download` | Read a stored file by `file_id` as text; binary content is not returned intact. |
+
+The old `upload_file`, `list_files`, and `download_file` builtins were removed.
+Delete those entries, enable `tool_groups.files`, and update policy selectors
+(for example, `upload_file` becomes `sys_files_upload`). A spec that still lists
+an old builtin gets no file tools and logs a warning; combining an old name
+with `tool_groups.files: true` is an error.
+
 ## Python function tools
 
 Expose any Python callable as a tool. The function is referenced by its fully qualified
@@ -315,6 +380,11 @@ before any of their code is imported. An uploaded bundle cannot declare:
 - `type: function` policies whose `handler` is not a
   [registered policy handler](/docs/policies/custom#2-register-on-the-server).
 - Absolute working directories, or working directories that escape the workspace.
+
+An uploaded bundle also cannot declare absolute, `~`, or `..` entries in
+`os_env.sandbox` `read_paths`, `write_paths`, or `write_files`. Host operators
+can grant outside paths through
+[`runner.sandbox_grants`](/docs/reference/configuration/os-sandbox#host-sandbox-grants).
 
 These checks also apply to terminals and nested agents in the bundle. They run
 on multi-user servers and, starting in 0.19.0, on local single-user servers

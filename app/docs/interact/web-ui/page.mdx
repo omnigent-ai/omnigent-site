@@ -61,6 +61,41 @@ Long conversations are exported in full — the UI pages through the whole
 history before saving. If the export can't be built, an **Export failed** toast
 appears and nothing is downloaded.
 
+### Mute a session
+
+To stop a session from asking for your attention, open its menu in the sidebar
+(the `⋯` button, or right-click the row) or its card menu on the project Kanban
+board, and choose **Mute**. In the sidebar, the muted session's title dims. When
+the session is idle, its row shows a muted bell; status indicators for a running
+agent and unsent drafts still show in that spot instead.
+
+A muted session:
+
+- sends no browser or desktop notifications
+- shows no unread dot in the sidebar, the Kanban board, or [Canvas](#canvas)
+- doesn't count toward the app badge
+- stays out of the **Unread** status group, the Kanban **Unread** lane, and the
+  [Inbox](#inbox)'s **Unread** list
+
+You can still mark a muted session as read, but not as unread. Its menus hide
+**Mark as unread**, a bulk **Mark as unread** skips it, the `⌘⌥U`
+(`Ctrl+Alt+U`) unread shortcut shows **Unmute the session to mark it as
+unread.** instead, and its Kanban card can't be dragged into **Unread**.
+Approval requests and questions from a muted session still appear under
+**Awaiting response**.
+
+When a muted session belongs to a [scheduled task](#scheduled-tasks), its failed
+output stays out of **Unread** too. The failure still shows on the automation's
+card and in its run history. A failed run that never created a session still gets
+its own Inbox card.
+
+Muting only affects you. Collaborators on a [shared session](/docs/collaborate)
+keep their notifications and unread state, and a fork of a muted session starts
+unmuted. Choose **Unmute** from the same menu to undo it.
+
+**Mute** appears only when the server reports `session_mute` in `/v1/info`.
+Older servers don't offer it.
+
 ### Hide unconfigured harnesses
 
 By default the new-chat picker lists every harness and badges the ones that
@@ -122,9 +157,10 @@ You can file a session into a project from these places:
   **/new** in the slash menu's **Commands** list works too). This opens a blank
   new-session composer filed into the same project as the session you're in.
   See [`/new`](#new-session-with-new) below.
-- Move an existing session: open the session's `⋯` menu and choose
-  `Move session`, then search your projects, create a new one, or remove the
-  session from its project.
+- Move an existing session: open the session's `⋯` menu (or right-click its
+  sidebar row) and choose `Move session` → **Projects** (`Add to project` for
+  a session that isn't filed and can't join a nest), then search your
+  projects, create a new one, or remove the session from its project.
 - File every run of a [scheduled task](#scheduled-tasks) into a project with
   the task dialog's **Project** field.
 
@@ -239,10 +275,29 @@ private worker sessions, and those are grouped into the same family.
 - A family holds at most 100 retained members, archived members included.
 - People you share a session with see its family members as flat rows.
 
+#### Moving sessions into and out of a nest
+
+You can also move an existing session you own into a nest, or take one out:
+
+- **Menu:** open the session's sidebar `⋯` menu (or right-click the row), choose
+  `Move session` → **Nests**, then pick a destination. **Search nests** filters
+  by a nest's or member's title. Choose **Remove from nest** to detach just that
+  session; the rest of the family stays together.
+- **Drag:** drop a session onto the center of a nest's row to join it. To remove
+  a nested session, drag it into the session list above or below the nest, or
+  onto the floating **Remove from nest** target over the sidebar footer.
+
+Only active, independent sessions can move: archived sessions, sub-agent
+sessions, and side chats can't. Both the moved session and the destination nest
+must be yours. A session that joins a nest takes on the nest's project and pin
+placement; one removed from a nest becomes a standalone session again.
+Other rows keep their pin and custom ordering.
+
 Nested agents are on by default. An operator can turn off new nested creation
 and same-sandbox fork selection with `OMNIGENT_FEATURES=-sibling_sessions` (see
 [Release features](/docs/deploy/overview#release-features)), then reload the UI.
-Existing families stay visible. A saved **Add nested agent** link opened while
+Existing families stay visible, and sessions can still be removed from a nest,
+but moving a session into a nest is unavailable. A saved **Add nested agent** link opened while
 the feature is off, or against an older server, shows an unavailable message.
 
 ### Worktree branches
@@ -439,6 +494,20 @@ omnigent on the host and reconnect it, or turn Plan mode off, then try again.
 If the runner can't switch the thread into Plan mode, it doesn't run the queued
 message. It shows **Plan mode could not start** and asks you to restart the
 session and send the message again.
+
+### Set a goal in a Claude Code session
+
+In a Claude Code (`claude-native`) session, open the composer's **+** menu and
+choose **Goal**, or type `/goal <condition>` (also listed in the slash menu).
+For example: `/goal all tests pass`. Either way, Omnigent sends Claude Code's
+own built-in `/goal <condition>` command to the session, so Claude Code keeps
+working toward that condition.
+
+The transcript shows the `/goal` invocation as a **Command** entry, the same way
+it shows `/clear`, `/compact`, `/effort`, and `/model`. Claude Code tracks the
+goal itself, so the composer shows no goal indicator. Progress appears as
+ordinary agent work in the conversation. For Polly's Goal mode, see
+[Polly → Goal mode](/docs/use/builtin-agents/polly#goal-mode).
 
 ### Choose MCP services before launch
 
@@ -772,6 +841,61 @@ see [Release features](/docs/deploy/overview#release-features)).
 Once enabled, a **Canvas** entry appears in the sidebar navigation and the page
 is served at `/canvas`.
 
+## Saved workflows
+
+A saved workflow is a named plan you can run again: running it starts a session
+with the workflow's steps as that session's plan. The **Workflows** page
+(`/workflows`, linked from the sidebar) lists your workflows, with a search and a
+**New workflow** button. Each one can be run, cloned, or deleted.
+
+Workflows are **off by default**. An operator enables them deployment-wide by
+including `workflows` in the server's release features
+(`OMNIGENT_FEATURES=workflows`; see
+[Release features](/docs/deploy/overview#release-features)).
+
+### Share a workflow
+
+On a multi-user server, the owner of a workflow can share it with people and
+groups. Open the workflow and click **Share workflow** to open **Share this
+workflow**, then add each person or group by user ID. Workflow shares are
+always **Read** access, and a workflow can never be made public.
+
+People you share a workflow with:
+
+- See it under **Shared with you** on their **Workflows** page and in the
+  workflow picker when starting a chat, marked **Shared by** _owner_.
+- Can view it, **Run** it, and **Clone** it into a copy of their own. Edit,
+  share, and delete are disabled with a note that only the workflow's owner can
+  take those actions.
+- Run it in their own session, so runs stay private. A workflow's runs list
+  shows each person only the runs in sessions they can read. Removing someone's
+  access doesn't affect the runs they already have.
+
+When a workflow is deleted, its shares are removed too. If the owner's account is
+deleted, the workflow stops being shared right away.
+
+The server's [sharing policy](/docs/collaborate/auth#session-sharing) applies:
+when sharing is off, nothing new can be shared. A workflow saved before sharing
+was available can't be shared. Its **Share workflow** button is disabled with
+"This workflow was saved before sharing was available. Clone it, then share the
+copy."
+
+Only the owner can view or change who a workflow is shared with. Agents can't:
+an agent may load a shared workflow by ID, for example so a run can read its
+description, but `sys_workflow_list` and lookups by name only cover the caller's
+own workflows.
+
+Over the API, the owner manages shares at `/v1/workflows/{id}/permissions`:
+`GET` lists the grants, `PUT` with `user_id` and `level` adds one, and
+`DELETE /v1/workflows/{id}/permissions/{user_id}` removes one.
+`GET /v1/workflows/shared` lists the workflows others have shared with the
+caller, ordered by ID and paged with `limit` (1–100, default 50) and `after`
+(the previous page's `next_cursor`). A page can be short, or even empty, while
+`next_cursor` is still set. Each workflow reports a `viewer_role` of `owner` or
+`viewer`, and a viewer also gets `owner_display_name`. `shareable: false` marks a
+workflow whose shares the server can't store. `GET /v1/info` reports
+`workflow_sharing: true` on servers that support workflow sharing.
+
 ## Install as an app
 
 The web UI is an installable [Progressive Web App (PWA)](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps).
@@ -923,6 +1047,38 @@ Omnigent hides the remote options when it can't infer an SSH alias for the
 host, including for custom SSH aliases and offline hosts. The browser can't
 check whether the editor or the SSH alias is installed on your machine.
 
+### Data files as tables
+
+CSV (`.csv`), TSV (`.tsv`), Excel (`.xlsx`), and Parquet (`.parquet`) files
+open in the file viewer as a read-only table. This works from the Files panel
+(Explore or Changes), from a file link in an agent's reply, and from the path
+on a Read, Write, or Edit tool row. The table shows a summary and each
+column's inferred type. You can sort, filter each column, resize columns, use
+find, move between cells with the keyboard, and copy a cell or a row
+(tab-separated). **Download** always fetches the whole file.
+
+- **CSV and TSV**: the **Source** toggle switches to the raw text and back.
+- **Excel**: a workbook shows one tab per visible sheet. Hidden sheets are
+  skipped, and the arrow keys move between tabs. Dates show as ISO dates or
+  times, booleans as `TRUE`/`FALSE`, and formulas as their saved result. If
+  the file has no saved result, the formula text shows instead.
+- **Parquet**: the file is read in your browser, and the row count comes from
+  the file's footer. Only Snappy-compressed and uncompressed files can be
+  read. A file that uses another codec (for example ZSTD, the Polars default)
+  shows a message naming the codec, with a link to download it.
+- Excel and Parquet files always open as a table. They have no Source toggle,
+  diff, or line view, even when the file changed or the link points at a line.
+
+The preview keeps at most the first 1,000 rows and 500 columns, and caps the
+total cell count and text size, so a wide file shows fewer rows. A note tells
+you when rows, columns, or text were cut. Sorting and filtering apply only to
+the rows the preview kept. The server sends at most the first 10 MiB of a
+file. Past that limit, a CSV or TSV row count reads "At least N rows". An
+Excel or Parquet file over the limit can't be previewed, because the reader
+needs the end of the file, so the viewer offers Download instead. Older
+binary `.xls` workbooks and password-protected workbooks aren't supported and
+show a message.
+
 ## Open chat commands in a shell
 
 When the agent replies with a fenced shell code block (tagged `bash`, `sh`,
@@ -972,6 +1128,10 @@ or disable auto-merge. These actions need edit access to the session and run as
 the host's active `gh` account, or the account saved for that repository (in
 a sandbox, the sandbox's GitHub identity).
 GitLab merge requests and Azure DevOps pull requests stay read-only.
+
+Server admins can make specific code hosts read-only with
+[`read_only_code_hosts`](/docs/reference/configuration#read-only-code-hosts).
+Pull requests still load, but server-side changes are refused.
 
 ### Tracked pull requests
 
@@ -1257,25 +1417,31 @@ Paste images, screenshots, diagrams, and mockups directly into the conversation.
 Omnigent sees them alongside your text. Useful for frontend work where describing a layout
 issue in words is slower than screenshotting it.
 
-### Attach archives, Office documents, and databases
+### Attach archives, Office documents, databases, and MP4 videos
 
 Besides images, PDFs, and text/code files, the composer accepts ZIP archives
-(`.zip`), Office documents (`.docx`, `.xlsx`, `.pptx`), and SQLite databases
-(`.db`, `.sqlite`, `.sqlite3`). Drop them on the composer or pick them with the
+(`.zip`), Office documents (`.docx`, `.xlsx`, `.pptx`), SQLite databases
+(`.db`, `.sqlite`, `.sqlite3`), and MP4 videos (`.mp4`). Drop them on the composer or pick them with the
 attach button — the file picker filter includes these extensions. They appear as
 ordinary file cards showing an icon, filename, type, and size; images keep their
 thumbnail and preview.
 
 These formats are classified by filename extension, not by the MIME type the
 browser reports, so a `.docx` that the browser labels as a ZIP still attaches
-correctly. Anything outside the supported set (audio, video, unrecognised
-binaries) is rejected with an inline error.
+correctly. Anything outside the supported set (audio, other video formats such
+as `.webm`, unrecognised binaries) is rejected with an inline error.
 
-**Harness requirement.** These files need a harness that can open local files:
-Claude Code (`claude-native`) or Codex (`codex-native`), running on an
-up-to-date host/runner. On other harnesses the upload is rejected; the server
-suggests attaching images, PDF, or text/code files instead, or switching to
-Claude Code or Codex.
+MP4 videos are delivered as files, without decoding or frame extraction. The
+agent can inspect them with local tools such as `ffmpeg`; Claude Code's `Read`
+tool cannot read the video directly.
+
+**Harness requirement.** These files require an updated host/runner and a native
+Claude Code, Codex, Pi, Cursor, Kiro, Goose, Antigravity, Qwen Code, Kimi,
+Hermes, or Devin agent. OpenCode and API/SDK harnesses do not support them;
+use images, PDFs, or text/code instead. Forking sessions containing these
+files requires Claude Code or Codex. MP4 videos additionally need a host and runner new enough
+to deliver formats beyond the original archive, Office, and database
+extensions; older builds refuse them with an update message.
 
 **Size limits.** The web composer caps each of these files at 50 MiB. Server
 operators can lower the per-file limit, cap the number and combined size of such
@@ -1344,6 +1510,8 @@ Open **Inbox** in the sidebar to catch up on your agents without opening each
 session. The **All**, **Unread**, and **Awaiting response** tabs filter what's
 listed: pending approval requests you can answer in place, and sessions with
 agent output you haven't seen yet. Each card expands in place.
+[Muted sessions](#mute-a-session) don't appear under **Unread**, but their
+approval requests still appear under **Awaiting response**.
 
 An expanded unread card previews the session's latest reply. If the preview is
 cut short, hover over it or focus it to see the whole reply in a card, rendered
@@ -1621,11 +1789,10 @@ dialog opens with **Instructions** focused. The fields appear in this order:
   hour**, **Every day**, **Every weekday**, **Every week**, or **Custom
   schedule**.
   - **Interval** — the number of minutes between runs.
-    The shortest interval depends on the server, the **Run on** target, and the
-    session mode. On servers that support sub-hour schedules, a connected host
-    (in either session mode) or a sandbox that continues one session can run
-    every 10 minutes. A sandbox that starts a new session on each run needs at
-    least 60 minutes. A shorter value blocks saving.
+    On Omnigent 0.24 and later, the shortest interval is 10 minutes for every
+    **Run on** target and session mode. On older servers, the picker keeps a
+    60-minute minimum wherever the server doesn't advertise the shorter one. A
+    shorter value blocks saving.
   - **Every hour** — the minute of the hour that each run starts at.
   - **Every day**, **Every weekday**, and **Every week** — a time of day and the
     timezone the schedule is evaluated in.
@@ -1633,6 +1800,30 @@ dialog opens with **Instructions** focused. The fields appear in this order:
     **Month**, and **Start time**. **Repeats** offers **Hourly**, **Daily**,
     **Weekly**, **Monthly**, and **Yearly**, and **Minutely** on servers with
     sub-hour support.
+  - **Visual** / **RRULE** — a toggle at the top of the schedule picker.
+    **Visual** shows the choices above. **RRULE** replaces them with an
+    **RRULE string** field where you write the schedule as one
+    [RFC 5545 recurrence rule](/docs/build/scheduled-tasks#recurrence-rules),
+    with the **Timezone** picker below it. The field starts with the current
+    schedule's rule. Use it for schedules the visual controls can't express,
+    such as hourly from 9 AM to 5 PM on weekdays:
+    `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9,10,11,12,13,14,15,16,17;BYMINUTE=0`.
+    - Case, surrounding spaces, and a leading `RRULE:` don't matter. A new
+      rule is saved in upper case without the prefix.
+    - Write a single line. Set the timezone with the picker instead of
+      `DTSTART;TZID`, and set the end under **Ends** instead of with `COUNT` or
+      `UNTIL`.
+    - The form checks only the rule's shape: `NAME=VALUE` pairs separated by
+      semicolons, each name used once, supported field names, and a `FREQ`.
+      When you save, the server checks whether the rule runs and how often,
+      and reports why it can't run.
+    - Below the field, a plain-language summary of the rule appears when one
+      describes it exactly. Otherwise the field shows a hint.
+    - Switching back to **Visual** shows the rule in the visual controls when
+      they can express it. Otherwise, the form returns to the visual schedule
+      you had before you switched.
+    - The **RRULE** tab is disabled on servers that don't support custom
+      schedules.
 - **Ends** — **Never**, **On date**, or **After** a number of occurrences.
 - **Instructions** — what the agent does on every run. When the automation
   comes from a template that has a system prompt, this field is labelled **Your
@@ -1675,6 +1866,14 @@ dialog opens with **Instructions** focused. The fields appear in this order:
 Click **Create** (or **Save changes** when you edit) to save the automation.
 Escape closes the open agent, project, or folder menu.
 
+When you edit an automation whose saved rule the visual controls can't show,
+such as one an agent wrote, the schedule opens on **RRULE**. A `COUNT` or
+`UNTIL` in the rule appears under **Ends**. If you save without changing the
+schedule, the stored rule is kept exactly as written, so the next run isn't
+rescheduled. Automation summaries show such rules as written instead of in
+plain language. A rule with `COUNT=1` (a single run) still can't be edited in
+the form.
+
 To rerun an existing conversation on a schedule, choose **Create automation**
 from a session's menu in the sidebar or session header. The dialog shows the
 session under **Starts from**, and the prompt becomes optional **Additional
@@ -1699,6 +1898,35 @@ match, so they need a server with session continuity and session orchestration
 enabled. On a server without those, the Templates tab says templates aren't
 available, the empty-state preview is hidden, and you can still create an
 automation from scratch.
+
+### Cloning an automation
+
+To copy an automation you own, open its **⋯** menu on the **Automations** page,
+or right-click its card, and choose **Clone**. Omnigent creates a new automation
+named after the original with ` (copy)` appended, with the same settings and
+schedule, and opens the copy's page. The automation's own page has no **Clone**
+action.
+
+- **New ID, no history.** The copy has its own ID and none of the original's
+  runs.
+- **Same schedule days.** The copy keeps the original's schedule phase, so an
+  every-other-day automation's copy runs on the same days. Its first run is the
+  next occurrence after you clone it.
+- **Both can run.** A copy of a paused automation is paused too. Otherwise the
+  original and the copy both run until you pause or delete one. The toast after
+  cloning says which case applies, for example **Automation cloned. Pause or
+  delete the original so they don't both run.**
+- **Continued sessions.** The copy of an automation that continues one session
+  starts its own session on its first run instead of sending to the original's.
+- **Failures.** If the server refuses the clone (for example, because the
+  automation's agent or host can no longer be used), a toast shows the reason
+  and nothing is created.
+
+On an automation shared with you, **Clone** shows disabled with the tooltip
+**Only the automation's owner can clone it.** Cloning needs a server that
+advertises `scheduled_task_clone` in `/v1/info`, which requires automations v2;
+on other servers the menu has no **Clone**. See
+[Cloning a task](/docs/build/scheduled-tasks#cloning-a-task) for the API.
 
 ### Failed runs
 
@@ -1953,10 +2181,12 @@ hold its state. Each run it:
    next run.
 6. Ends its reply with a new `Checked through:` time.
 
-Workers use the automation's agent, model, and effort, but the agent's
-default permission mode. Each worker's first message starts with your
-instructions and then gives the item's text fenced as untrusted data. That
-lowers prompt-injection risk but is not a security boundary: anyone who can
+Workers use the automation's agent, model, and effort. A worker started without
+a permission mode runs in the automation's permission mode when its harness
+supports it. Otherwise it starts in the polling session's mode when it runs the
+same harness, and in its agent's default when it doesn't. Each worker's first
+message starts with your instructions and then gives the item's text fenced as
+untrusted data. That lowers prompt-injection risk but is not a security boundary: anyone who can
 write in the watched source can try to steer the sessions, which run with your
 tools, and link-back posts with your account.
 

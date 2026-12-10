@@ -143,8 +143,21 @@ Common options:
 </div>
 
 These examples use an agent YAML or directory through `omni run`; native
-terminal harnesses have their own CLI behavior. To run tools on another
-machine or in a cloud sandbox, use the Python SDK's or REST API's host options.
+terminal harnesses have their own CLI behavior.
+
+**Start a session and exit.** Use `omni session create` to queue work without
+waiting for the agent's reply:
+
+```bash
+omni session create --agent claude --title "Fix flaky test" -m "Fix tests/test_example.py"
+```
+
+It runs as your signed-in user, using this machine's host and current directory
+by default. The command prints the session ID to stdout and exits. With
+`--json`, it returns `session_id`, `url`, and `message_queued`. If creation
+succeeds but the first message is refused, it still prints the ID and exits
+non-zero, with `message_queued: false`, so scripts can clean up.
+Use `omni session create --help` for host, workspace, model, and input options.
 
   </div>
   <div>
@@ -1009,9 +1022,25 @@ curl --fail-with-body -X DELETE "$SERVER_URL/v1/scheduled-tasks/$TASK_ID"
 </div>
 
 The create request requires `name`, `prompt`, `rrule`, and `agent_id`. The
-schedule is an RFC 5545 recurrence rule, evaluated in `timezone` (`UTC` by
-default). See [Recurrence rules](/docs/build/scheduled-tasks#recurrence-rules)
-for the minimum interval. These optional fields control each run:
+schedule is an RFC 5545 recurrence rule, evaluated in `timezone`. If you omit
+`timezone`, it is `UTC`. Sending `"timezone": null` uses the owner's recorded
+browser timezone, and falls back to `UTC` if none is recorded. See
+[Default timezone](/docs/build/scheduled-tasks#default-timezone). See
+[Recurrence rules](/docs/build/scheduled-tasks#recurrence-rules) for the minimum
+interval.
+
+To record a default timezone yourself, send an IANA name to
+`PUT /v1/scheduled-tasks/default-timezone`. The web app sends this request
+each time it loads. An invalid name returns `400`. A server whose store can't
+save timezone preferences returns `501`, and the default stays `UTC`:
+
+```bash
+curl --fail-with-body -X PUT "$SERVER_URL/v1/scheduled-tasks/default-timezone" \
+  -H 'Content-Type: application/json' \
+  -d '{"timezone": "America/Chicago"}'
+```
+
+These optional fields control each run:
 
 <div style={{ overflowX: "auto" }}>
 
@@ -1102,9 +1131,10 @@ need to write an API client to use them.
 | `sys_session_send`        | Send a follow-up to a child session, or start a named sub-agent declared by the parent agent.              |
 | `sys_session_message`     | Send a message to another session owned by the same user that is not a child of this one.                  |
 | `sys_session_list`        | Find child sessions and other sessions you can access. Pass `include_archived` to also list archived ones. |
-| `sys_session_get_info`    | Check a session's status, agent, and workspace.                                                            |
+| `sys_session_get_info`    | Check a session's status, agent, workspace, and current permission mode.                                   |
 | `sys_session_get_history` | Read a session's recent messages and tool results.                                                         |
 | `sys_session_close`       | Close a finished child session while retaining its history.                                                |
+| `sys_session_link_pr`     | Link a pull request to a session, or remove the link, so it shows in the session's PR panel.               |
 
 </div>
 
@@ -1133,6 +1163,23 @@ The returned `conversation_id` identifies the child. To continue its work, ask:
 Ask the "Review tests" child session to prioritize its findings by risk.
 ```
 
+`sys_session_create` also takes an optional `permission_mode`, in the new
+session's harness vocabulary (for example Claude Code `auto` or Codex
+`approve-for-me`); modes that skip approval, such as `bypassPermissions` or
+`full-access`, are refused. Without one, a session that runs the same harness
+as the session creating it starts in the creator's current permission mode, so
+nested agents can work as unattended as their parent. A creator's mode that
+skips approval carries over only when the new session runs on the creator's own
+host. A session on a different harness starts in its agent's default.
+Sessions an [automation](/docs/build/scheduled-tasks#permission-modes) run
+starts get the automation's mode first.
+
+`sys_session_get_info` reports the session's `permission_mode` in the same
+vocabulary `sys_session_create` takes, including a switch made while the session
+runs. It is `null` when the harness has no permission modes or the mode can't
+be determined. `GET /v1/sessions/{session_id}` returns the same
+`permission_mode` field.
+
 `sys_session_send` can write only to the calling session's direct children.
 For agents with named sub-agents, reusing the same `agent` and `title` continues
 that child conversation; a different title starts a separate one. Child sessions
@@ -1148,6 +1195,41 @@ with a message of 1–8000 characters. Admins can turn this off with
 **Settings > Sharing**. Deployments can turn it off with the
 `peer_session_messaging` [release feature](/docs/deploy/overview#release-features).
 `sys_session_send` to child sessions keeps working either way.
+
+### Start a session on a connected host
+
+An agent can also start a session on one of your connected hosts, such as a
+review session in a fresh git worktree of a local repository. On top of its
+usual arguments, `sys_session_create` accepts:
+
+- `placement: "host"` with a `host_id` for a connected host you own. To find a
+  host ID, look in a session's `sys_session_get_info` response.
+- `workspace`, the absolute path of the source repository on that host.
+- An optional `git: {branch_name, base_branch}`. The session starts in a new
+  worktree on that branch.
+- `project_id` to file the session into one of your existing projects.
+
+For example:
+
+```json
+{
+  "agent_id": "<agent_id from sys_agent_list>",
+  "title": "Review example",
+  "placement": "host",
+  "host_id": "<host_id>",
+  "workspace": "/path/to/repo",
+  "git": { "branch_name": "review-example", "base_branch": "main" },
+  "project_id": "<project_id>"
+}
+```
+
+If you leave out these fields, the session is placed the usual way (as a child,
+on the same host, or in a managed sandbox). Source privacy, host ownership,
+workspace validation, and destination policy checks still apply. Linking a PR
+with `sys_session_link_pr` also requires edit access to the target session.
+
+These options are on by default. Deployments can turn them off with the
+`scripted_sessions` [release feature](/docs/deploy/overview#release-features).
 
 ## Let an agent organize sessions and projects
 
@@ -1283,15 +1365,16 @@ automation ID from `GET /v1/scheduled-tasks`.
 
 <div style={{ overflowX: "auto" }}>
 
-| Method   | Path                            | What you can do                               |
-| -------- | ------------------------------- | --------------------------------------------- |
-| `POST`   | `/v1/scheduled-tasks`           | Create an automation                          |
-| `GET`    | `/v1/scheduled-tasks`           | List your automations                         |
-| `GET`    | `/v1/scheduled-tasks/{id}`      | Read one automation                           |
-| `PATCH`  | `/v1/scheduled-tasks/{id}`      | Update fields, or pause and resume            |
-| `DELETE` | `/v1/scheduled-tasks/{id}`      | Delete an automation and its run history      |
-| `POST`   | `/v1/scheduled-tasks/{id}/run`  | Start a run now without changing the schedule |
-| `GET`    | `/v1/scheduled-tasks/{id}/runs` | Read run history, newest first                |
+| Method   | Path                             | What you can do                                     |
+| -------- | -------------------------------- | --------------------------------------------------- |
+| `POST`   | `/v1/scheduled-tasks`            | Create an automation                                |
+| `GET`    | `/v1/scheduled-tasks`            | List your automations                               |
+| `GET`    | `/v1/scheduled-tasks/{id}`       | Read one automation                                 |
+| `PATCH`  | `/v1/scheduled-tasks/{id}`       | Update fields, or pause and resume                  |
+| `DELETE` | `/v1/scheduled-tasks/{id}`       | Delete an automation and its run history            |
+| `POST`   | `/v1/scheduled-tasks/{id}/run`   | Start a run now without changing the schedule       |
+| `POST`   | `/v1/scheduled-tasks/{id}/clone` | Create a copy under a new ID (needs automations v2) |
+| `GET`    | `/v1/scheduled-tasks/{id}/runs`  | Read run history, newest first                      |
 
 </div>
 

@@ -1,0 +1,57 @@
+{/* Auto-generated from the GitHub Release for v0.25.0. Edit the GitHub Release, not this file. */}
+
+# v0.25.0
+
+_Released 2026-12-09_ · 3 min read · Omnigent maintainers
+
+Omnigent 0.25.0 is a major release focused on giving your agents more structure and giving you a clearer view of their work, from deterministic multi-step routines to what fills each context window. Workflows and session task lists let agents run and manage repeatable multi-step routines. Automations get new controls that make them more dependable. The composer's context ring now shows a breakdown of your context window. A new Chrome browser tab gives each session its own browser on the session's host.
+
+## 1. Workflows and session task lists
+
+![TODO: add a demo screenshot or GIF for "Workflows and session task lists"](TODO)
+
+Some jobs should run the same way every time, and leaving an agent to improvise each step makes the result hard to predict. Workflows and session task lists are now available, so your agents can run and manage deterministic multi-step routines.
+
+When a job has a known sequence of steps, you can hand it to a workflow and get the same routine on every run. The session's task list keeps track of the work as it moves forward.
+
+_Learn more in the [Saved workflows](/docs/interact/web-ui#saved-workflows)._
+
+## 2. Automation reliability and run controls
+
+![TODO: add a demo screenshot or GIF for "Automation reliability and run controls"](TODO)
+
+An automation is only useful if you can rely on it and keep it from getting in your way. This release makes automations more dependable and easier to control. If a run fails during startup, you can retry it. If a run is still going when the next one is due, you can choose to skip the new run or queue it, so runs don't pile up on top of each other. Each day's runs are charted by outcome, so you can see at a glance how an automation is doing.
+
+Automations can now start from Google Calendar invites or when a meeting ends, which lets you tie agent work to your schedule. You can mute the sessions an automation starts so they don't crowd your attention. New automations also get a random default minute, which spreads start times out so they don't all fire together.
+
+_Learn more in the [Scheduled tasks](/docs/interact/web-ui#scheduled-tasks)._
+
+## 3. Context window breakdown in the context ring
+
+![TODO: add a demo screenshot or GIF for "Context window breakdown in the context ring"](TODO)
+
+When a session starts to feel crowded, you shouldn't have to guess what is using up the space. Click the context ring in the composer to see what fills the context window, broken down into the system prompt, tools, attachments, history, and free space.
+
+Side chats show their own ring whenever their usage differs from the main chat's, so you can check each one separately.
+
+## 4. Chrome browser tab with Set up browser and Reset browser
+
+![TODO: add a demo screenshot or GIF for "Chrome browser tab with Set up browser and Reset browser"](TODO)
+
+Agents often need a real browser, and it needs to run where the session runs. The new Chrome browser tab shows a Chrome running on the session's host, and each session gets its own tabs, so work in one session stays out of the others.
+
+When a task needs your work account, use **Set up browser** to sign that Chrome in. When you're finished, **Reset browser** signs it out again.
+
+Full Changelog: [https://github.com/omnigent-ai/omnigent/blob/main/CHANGELOG.md](https://github.com/omnigent-ai/omnigent/blob/main/CHANGELOG.md)
+
+## What's Next
+
+Install or upgrade Omnigent:
+
+```bash
+curl -fsSL https://omnigent.ai/install.sh | sh
+```
+
+- Star the project and file issues on [GitHub](https://github.com/omnigent-ai/omnigent).
+- Join the conversation on our [Discord](https://discord.gg/omnigent).
+- Browse the [docs](https://omnigent.ai/docs) to go deeper.

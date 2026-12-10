@@ -93,11 +93,11 @@ get the same policy lifecycle (ALLOW / ASK / DENY) without writing or deploying 
 When you upload an agent bundle over HTTP (to create a session, replace a
 session's agent, or install an agent), Omnigent test-runs every `cel_policy`
 expression in the agent and its sub-agents. Each expression runs once against a
-neutral event of every type (`request`, `tool_call`, `tool_result`,
-`response`). If an expression fails to compile, or fails to evaluate on any event
-type, the upload is rejected with HTTP 400. Without this check, the policy would
-silently skip those events at runtime instead of deciding them. The error names
-the policy and the event type that failed:
+neutral event of every type (`request`, `tool_call`, `tool_result`, `response`,
+`llm_request`, `llm_response`). If an expression fails to compile, or fails to
+evaluate on any event type, the upload is rejected with HTTP 400. An expression
+that can't evaluate on an event type can't decide those events at runtime, so the
+upload is rejected. The error names the policy and the event type that failed:
 
 ```
 guardrails policy 'block_rm' is invalid: CEL policy: expression fails to evaluate a request event, ...

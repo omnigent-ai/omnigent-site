@@ -34,9 +34,10 @@ is not enumerable.
 ## Approval for create and update
 
 Because a scheduled task persists work that will later run unattended, an agent
-cannot save or change one silently. Every call to `sys_scheduled_task_create`
-or `sys_scheduled_task_update` pauses for your interactive approval before the
-task is written:
+cannot save or change one silently. A call to `sys_scheduled_task_create` or
+`sys_scheduled_task_update` pauses for your interactive approval before the
+task is written, except in the cases described in
+[Sessions that don't ask a person](#sessions-that-dont-ask-a-person):
 
 > Approve these scheduled task settings for future unattended runs?
 
@@ -55,6 +56,43 @@ This check is an always-on guard, not something you configure: it is appended
 to every session's policy set — including sub-agent sessions — even when no
 [policies](/docs/policies/overview) are declared anywhere, and it cannot be
 removed. See [Always-on approval guards](/docs/policies/builtin#always-on-approval-guards).
+
+### Sessions that don't ask a person
+
+A session whose own permission mode doesn't ask a person already runs its other
+tools without approval. These are the [modes that skip approval](#modes-that-skip-approval)
+(for example Claude Code `bypassPermissions` or `dontAsk`, Codex `full-access`
+or `bypass`) and Claude Code's `auto` mode. In such a session a check runs
+instead of the review: it refuses a malformed call, and some valid creates run
+without a prompt, like the agent's other tools.
+
+This applies only in a session a person started. A sub-agent session, a session
+another session created, and a session an automation started keep the review in
+any mode, because an agent picked that mode. So if an automation's run creates
+or updates another automation, the call still waits for approval and is denied
+if nobody answers before the approval timeout.
+
+Even in a session a person started, a create skips the prompt only when
+Omnigent can tell that its runs skip approval only in a mode a person picked:
+
+- **New session per run**: the create states a `permission_mode` that doesn't
+  skip approval. `null` (the agent default) counts too. Runs in `null`, or in a
+  mode that passes the harness no flags (such as Codex `default`), can still
+  follow the host's own harness settings, which Omnigent can't see.
+- **Continued session**: the create continues the calling session, which runs in
+  that session's own mode.
+
+These calls still ask for approval:
+
+- every `sys_scheduled_task_update`, because an update keeps stored settings that
+  the call doesn't show;
+- a create that leaves `permission_mode` out;
+- a create that selects a mode that skips approval;
+- a create that continues a session other than the calling one.
+
+Omnigent reads the session's mode from its launch settings, where a confirmed
+mode switch is also recorded. If the mode the session reports differs from its
+launch settings, the review stays on.
 
 `sys_scheduled_task_list` and `sys_scheduled_task_delete` do not trigger this
 prompt. Tasks you create or edit directly in the [web UI](/docs/interact/web-ui#scheduled-tasks)

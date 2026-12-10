@@ -1069,7 +1069,9 @@ the agent about an exact range without copy-pasting it into chat. The token is
 delivered to the agent at send time as a path reference — the agent reads the
 on-disk file directly (no upload). This button shows only for native
 coding-agent sessions, since those harnesses run in the workspace and resolve
-the referenced file themselves.
+the referenced file themselves, and for
+[custom ACP agents](/docs/build/harnesses/configuration#workspace-file-mentions)
+that have `workspace_file_mentions: true` set on the session's host.
 
 ### Open in VS Code or Cursor
 
@@ -1409,6 +1411,11 @@ in the checkout.
 Type `@` in a composer to tag a session, a subagent, or a file. When you send the
 message, each tag is replaced by a marker the agent can read: `[Attached: <path>]`
 for a file, or `[Session: "<title>" id=<id> subagent=yes|no]` for a session.
+
+Workspace files and folders show up in the `@` menu only when the session's
+agent can open them. That includes native coding agents and
+[custom ACP agents](/docs/build/harnesses/configuration#workspace-file-mentions)
+with `workspace_file_mentions: true` set in the selected host's config.
 
 ### Messages from other sessions
 

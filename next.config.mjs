@@ -45,7 +45,13 @@ const nextConfig = {
       {
         source: "/download/mac",
         destination:
-          "https://diksk5m140cfbma7.public.blob.vercel-storage.com/mac/Omnigent-0.24.0-arm64.dmg",
+          "https://diksk5m140cfbma7.public.blob.vercel-storage.com/mac/Omnigent-0.25.0-arm64.dmg",
+        permanent: false,
+      },
+      {
+        source: "/download/mac/v0.25.0",
+        destination:
+          "https://diksk5m140cfbma7.public.blob.vercel-storage.com/mac/Omnigent-0.25.0-arm64.dmg",
         permanent: false,
       },
       {
@@ -117,7 +123,13 @@ const nextConfig = {
       {
         source: "/download/mac-x64",
         destination:
-          "https://diksk5m140cfbma7.public.blob.vercel-storage.com/mac/Omnigent-0.24.0-x64.dmg",
+          "https://diksk5m140cfbma7.public.blob.vercel-storage.com/mac/Omnigent-0.25.0-x64.dmg",
+        permanent: false,
+      },
+      {
+        source: "/download/mac-x64/v0.25.0",
+        destination:
+          "https://diksk5m140cfbma7.public.blob.vercel-storage.com/mac/Omnigent-0.25.0-x64.dmg",
         permanent: false,
       },
       {

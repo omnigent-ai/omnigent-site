@@ -229,8 +229,7 @@ leaves the session without a host. Unlike a move, an attach can use a provider
 that manages [sandbox profiles](/docs/deploy/sandbox-profiles). The launch
 resolves the provider's default profile, but if the session already has a saved
 profile, the request must use that profile's provider. The server returns 409
-while a sandbox is already starting for the session. Older servers refuse the
-attach; the web UI then asks you to reconnect one of your machines instead.
+while a sandbox is already starting for the session.
 
 #### How long a sandbox stays warm
 

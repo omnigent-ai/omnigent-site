@@ -109,7 +109,7 @@ For a `uv tool` install, `omni upgrade` reinstalls dependencies as copies
 (`uv tool upgrade --reinstall --link-mode copy omnigent`) rather than hard
 links into uv's cache. The install script and `update_nightly.sh` do the same.
 If a sandboxed session fails to start with a `mutable hard-link alias` error,
-which can happen with installs made by older releases, run:
+run:
 
 ```
 uv tool upgrade --reinstall --link-mode copy omnigent

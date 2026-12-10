@@ -62,9 +62,9 @@ removed. See [Always-on approval guards](/docs/policies/builtin#always-on-approv
 A session whose own permission mode doesn't ask a person already runs its other
 tools without approval. These are the [modes that skip approval](#modes-that-skip-approval)
 (for example Claude Code `bypassPermissions` or `dontAsk`, Codex `full-access`
-or `bypass`) and Claude Code's `auto` mode. In such a session the review is
-replaced by a check: a malformed call is still refused, and some valid
-creates run without a prompt, like the agent's other tools.
+or `bypass`) and Claude Code's `auto` mode. In such a session a check runs
+instead of the review: it refuses a malformed call, and some valid creates run
+without a prompt, like the agent's other tools.
 
 This applies only in a session a person started. A sub-agent session, a session
 another session created, and a session an automation started keep the review in

@@ -273,30 +273,110 @@ sandbox:
   daytona:
     image: docker.io/you/omnigent-host:latest
     env: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
+    cpu: 4
+    memory: 8
+    disk: 20
+    auto_stop_minutes: 60
+    auto_delete_interval: 60
+    secrets: { MY_API_KEY: my-secret-name }
 ```
 
-- `image` defaults to the official Omnigent host image.
-- `env` lists server environment variables copied into each sandbox. A listed
-  variable that is not set fails the launch.
+| Setting                | Default             | Purpose                                                                                                         |
+| ---------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `image`                | official host image | Registry image with Omnigent pre-installed.                                                                     |
+| `env`                  | none                | Server environment variable names copied into each sandbox. A listed variable that is not set fails the launch. |
+| `cpu`                  | `2`                 | vCPUs per sandbox. Positive integer.                                                                            |
+| `memory`               | `4`                 | Memory per sandbox, in GiB. Positive integer.                                                                   |
+| `disk`                 | Daytona's default   | Disk per sandbox, in GiB. Positive integer. Your Daytona account's per-sandbox limit still applies.             |
+| `auto_stop_minutes`    | disabled            | Idle minutes before Daytona stops a sandbox. Unset or `0` disables idle auto-stop. Non-negative integer.        |
+| `auto_delete_interval` | never               | Minutes a **stopped** sandbox is kept before Daytona deletes it. `0` deletes on stop. Non-negative integer.     |
+| `secrets`              | none                | Map of a sandbox variable name to the name of an existing Daytona secret. String values.                        |
 
-Daytona has no platform lifetime cap. Omnigent disables Daytona's 15-minute
-idle auto-stop when it provisions a sandbox, so a host survives gaps between
-turns, and deletes the sandbox when its session is deleted. If a managed
-sandbox is stopped or archived out-of-band, the next message resumes the same
-sandbox in place, preserving its filesystem and workspace; an archived sandbox
-may first need a restore, so the wake waits up to 15 minutes (the same budget
-as a cold create). A sandbox that is mid-transition (starting, stopping, or
+Any other key under `sandbox.daytona`, or a value of the wrong type or range,
+stops server startup. A misspelled key fails instead of quietly keeping the
+default size.
+
+`auto_delete_interval` counts only from when a sandbox stops. It does not stop
+a running sandbox, and it does not clean up after a failed delete request. With
+`sandbox.stop_on_archive: true`, archived sandboxes can also expire. Resuming a
+session whose sandbox was auto-deleted creates a fresh workspace, so
+uncommitted changes are lost.
+
+Sizing and `auto_delete_interval` apply only to newly created sandboxes. A
+resumed sandbox keeps the settings it was created with.
+
+Daytona has no platform lifetime cap. Unless `auto_stop_minutes` is set,
+Omnigent disables Daytona's 15-minute idle auto-stop when it provisions a
+sandbox, so a host survives gaps between turns. Omnigent deletes the sandbox
+when its session is deleted. If a managed sandbox is stopped or archived
+out-of-band, the next message resumes the same sandbox in place, preserving its
+filesystem and workspace; an archived sandbox may first need a restore, so the
+wake waits up to 15 minutes (the same budget as a cold create). A sandbox that is mid-transition (starting, stopping, or
 archiving) is waited on rather than replaced. Only when the sandbox has been
 deleted does Omnigent create a replacement with a fresh workspace; a sandbox
 that is still being deleted, or a provider error during the wake, fails the
 turn with a retryable error and leaves the existing sandbox binding intact.
 
+With `auto_stop_minutes` set, Daytona stops a sandbox after that many idle
+minutes, and the next message resumes it in place with its workspace. While the
+sandbox is [kept warm](/docs/deploy/cloud-sandbox-host#how-long-a-sandbox-stays-warm),
+each keepalive (every 10 minutes by default, set by
+`OMNIGENT_MANAGED_KEEPALIVE_INTERVAL_S`) restarts the idle timer. A positive
+value must be at least twice the keepalive interval, rounded up to whole
+minutes, which is 20 with the default; a smaller one fails server config
+validation. A sandbox gets the configured value when it is created and keeps
+that timer, except when a slower keepalive interval raises the minimum above it;
+the next keepalive then extends the timer to the new minimum. A stopped sandbox
+is still subject to `auto_delete_interval`.
+
 Daytona Tier 1 and 2 organizations restrict outbound traffic to a
 [fixed allowlist](https://www.daytona.io/docs/en/network-limits). The
-`server_url` and model endpoints must be reachable from Daytona. Tier 3 and
-higher lift that restriction. On the free tier, use a Cloudflare Worker relay
-on the allowlisted `*.workers.dev` domain; the repository includes an example
-under `deploy/daytona/`. Modal has full egress on its entry tier.
+`server_url` and model endpoints must be reachable from Daytona. A private or
+gateway endpoint set as `OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL` is blocked,
+and the allowlist doesn't include Tailscale `ts.net` addresses. You have two
+options:
+
+- **Tier 3 and higher** lift the restriction entirely, so `server_url` can
+  point at your real server and the agent can use any model endpoint.
+- **On Tier 1 or 2**, contact [Daytona support](mailto:support@daytona.io)
+  with the hosts your sandboxes must reach: your `server_url`, plus any model
+  endpoint that isn't on the allowlist. Daytona can lift the restriction for
+  legitimate use.
+
+Use `env` for values the sandbox must read directly, and `secrets` for
+credentials that must not be readable as plaintext inside it. Create each secret
+in your Daytona organization first; Omnigent references it by name. In the
+sandbox, the mapped variable holds an opaque placeholder, and Daytona's egress
+proxy substitutes the real value only in HTTPS request headers sent to hosts on
+the secret's allowlist (any host if the secret has none), never in request
+bodies, query strings, or plain HTTP. When `secrets` or
+`DAYTONA_OUTBOUND_PROXY_URL` is set, Omnigent adds the proxy variables
+(`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` and their lowercase forms) and the CA
+bundle variables (`SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`,
+`CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`) to `OMNIGENT_RUNNER_ENV_PASSTHROUGH` in the
+sandbox. The in-sandbox host forwards the standard credential variables
+(`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GIT_TOKEN`, and so on) to runners; name
+any other mapped variable, such as `MY_API_KEY`, in
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH` too. Give every secret a host allowlist in
+Daytona: without one, code in the sandbox could send its value to a host it
+controls. Values from `env` are sent to Daytona's API as plaintext sandbox
+environment variables and stored in sandbox metadata.
+
+To route a sandbox's outbound HTTP(S) traffic through a proxy, set
+`DAYTONA_OUTBOUND_PROXY_URL` in the environment of the process that launches
+the sandbox (the server for managed sandboxes, or the machine running
+`omni sandbox create`). It is an environment variable rather than a config key
+because the URL usually embeds credentials:
+
+```
+export DAYTONA_OUTBOUND_PROXY_URL=https://user:pass@proxy.example.com:28431
+```
+
+Daytona sets `HTTP_PROXY` and `HTTPS_PROXY` inside the sandbox from this value,
+so only processes that honor those variables use the proxy. An empty value is
+treated as unset. The proxy is fixed when the sandbox is created: a resumed
+sandbox keeps the proxy it was created with, so changing the proxy takes effect
+only for newly created (or replacement) sandboxes.
 
 ## Islo
 
@@ -686,3 +766,9 @@ untouched.
 Do not put secrets in `host_config`. Use `api_key_ref: env:VAR`; the variable
 is resolved inside the sandbox from its provider-specific credential source.
 Inline `api_key` values are rejected. The server validates the block at startup.
+
+To have the provider's hosts continue interrupted turns automatically after a
+host restart, set `host_config.host.recover_interrupted_sessions: true`.
+`host_config.host.recovery_prompt` overrides the server's recovery prompt for
+those hosts. See
+[Automatic session recovery](/docs/reference/configuration#automatic-session-recovery).

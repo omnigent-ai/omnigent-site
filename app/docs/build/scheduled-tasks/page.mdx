@@ -34,9 +34,10 @@ is not enumerable.
 ## Approval for create and update
 
 Because a scheduled task persists work that will later run unattended, an agent
-cannot save or change one silently. Every call to `sys_scheduled_task_create`
-or `sys_scheduled_task_update` pauses for your interactive approval before the
-task is written:
+cannot save or change one silently. A call to `sys_scheduled_task_create` or
+`sys_scheduled_task_update` pauses for your interactive approval before the
+task is written, except in the cases described in
+[Sessions that don't ask a person](#sessions-that-dont-ask-a-person):
 
 > Approve these scheduled task settings for future unattended runs?
 
@@ -56,6 +57,43 @@ to every session's policy set — including sub-agent sessions — even when no
 [policies](/docs/policies/overview) are declared anywhere, and it cannot be
 removed. See [Always-on approval guards](/docs/policies/builtin#always-on-approval-guards).
 
+### Sessions that don't ask a person
+
+A session whose own permission mode doesn't ask a person already runs its other
+tools without approval. These are the [modes that skip approval](#modes-that-skip-approval)
+(for example Claude Code `bypassPermissions` or `dontAsk`, Codex `full-access`
+or `bypass`) and Claude Code's `auto` mode. In such a session a check runs
+instead of the review: it refuses a malformed call, and some valid creates run
+without a prompt, like the agent's other tools.
+
+This applies only in a session a person started. A sub-agent session, a session
+another session created, and a session an automation started keep the review in
+any mode, because an agent picked that mode. So if an automation's run creates
+or updates another automation, the call still waits for approval and is denied
+if nobody answers before the approval timeout.
+
+Even in a session a person started, a create skips the prompt only when
+Omnigent can tell that its runs skip approval only in a mode a person picked:
+
+- **New session per run**: the create states a `permission_mode` that doesn't
+  skip approval. `null` (the agent default) counts too. Runs in `null`, or in a
+  mode that passes the harness no flags (such as Codex `default`), can still
+  follow the host's own harness settings, which Omnigent can't see.
+- **Continued session**: the create continues the calling session, which runs in
+  that session's own mode.
+
+These calls still ask for approval:
+
+- every `sys_scheduled_task_update`, because an update keeps stored settings that
+  the call doesn't show;
+- a create that leaves `permission_mode` out;
+- a create that selects a mode that skips approval;
+- a create that continues a session other than the calling one.
+
+Omnigent reads the session's mode from its launch settings, where a confirmed
+mode switch is also recorded. If the mode the session reports differs from its
+launch settings, the review stays on.
+
 `sys_scheduled_task_list` and `sys_scheduled_task_delete` do not trigger this
 prompt. Tasks you create or edit directly in the [web UI](/docs/interact/web-ui#scheduled-tasks)
 or through the `/v1/scheduled-tasks` REST API keep their existing authorization
@@ -66,7 +104,7 @@ rules.
 `sys_scheduled_task_create` takes these fields:
 
 - **`name`** (required) — a human-readable task name, e.g. `nightly triage`.
-- **`prompt`** (required) — the instruction dispatched to the agent on each firing.
+- **`prompt`** (required unless `workflow_id` is set) — the instruction dispatched to the agent on each firing.
 - **`rrule`** (required) — the recurrence rule (see [Recurrence rules](#recurrence-rules)).
 - **`agent_id`** (required) — the agent to run, e.g. `ag_abc123` (from
   `sys_agent_list` or `sys_agent_get`).
@@ -84,7 +122,9 @@ rules.
     optionally suffixed with `#<branch>`. Omit it to use the sandbox provider's
     default.
 - **`timezone`** (optional) — the IANA timezone the rule is evaluated in, e.g.
-  `America/Los_Angeles`. Defaults to `UTC`.
+  `America/Los_Angeles`. A named timezone always wins. Omit it (or pass `null`)
+  to use your [recorded browser timezone](#default-timezone), falling back to
+  `UTC`.
 - **`model_override`** (optional) — a per-run model override. Omit for the
   agent default.
 - **`reasoning_effort`** (optional) — a per-run reasoning-effort hint, e.g.
@@ -103,12 +143,34 @@ rules.
   rejected as not found. Set `project_name` or `project_id`, not both. Omit
   both to leave fired sessions unfiled.
 
+- **`workflow_id`** (optional) — the saved workflow to run, from
+  `sys_workflow_list`. Omit `prompt` when using it.
+- **`workflow_details`** (optional, only with `workflow_id`) — the specifics
+  for each run. See [Running a saved workflow](#running-a-saved-workflow).
+
 Project filing needs a server that advertises `scheduled_task_projects` in
 `/v1/info`. On an older server, a create or update call that sets
 `project_name` or `project_id` is refused before anything (including a new
 project) is created; retry without those fields.
 
 Once created, the task fires automatically on its schedule until you delete it.
+
+### Default timezone
+
+Each time the web app loads (including in the desktop, mobile, and embedded
+shells), it records the browser's IANA timezone as your automation default.
+When `sys_scheduled_task_create` leaves `timezone` unset, the runner asks the
+server to use that recorded zone, so "every day at 9am" means 9am where you
+are rather than 9am UTC.
+
+- The runner requests the recorded zone only when the server advertises
+  `scheduled_task_default_timezone: true` in `GET /v1/info`. Against an older
+  server, or if that check fails, the task keeps the `UTC` default.
+- If no zone has been recorded yet (for example, you have only used the CLI or
+  the API), the task uses `UTC`. A task created before the web app finishes
+  reporting can also get `UTC`.
+- With several browsers, the most recently recorded zone wins.
+- Recording a zone never changes the timezone of existing tasks.
 
 To start one session per new Jira ticket, Slack message, or GitHub issue, use a
 [trigger template](/docs/interact/web-ui#trigger-templates) in the web UI. It
@@ -130,6 +192,12 @@ Without a `permission_mode`, the task uses the agent default. For Codex that is
 Codex's own default, which asks before escalations and Omnigent tool calls.
 Runs are unattended, so a mode that prompts can leave a run waiting for approval.
 Pick a mode that runs on its own only when its permission level suits the task.
+
+Sessions a run starts with `sys_session_create` and no `permission_mode` of
+their own use the task's mode when their harness supports it. Otherwise they
+start in the mode of the session that started them when it runs the same
+harness (a mode that skips approval carries over only on that session's host),
+and in their agent's default when it doesn't.
 
 ### Modes that skip approval
 
@@ -172,38 +240,39 @@ FREQ=DAILY;BYHOUR=9;BYMINUTE=0                       # daily at 9am
 FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0 # weekday mornings
 ```
 
+In the Web UI, switch the schedule picker to **RRULE** to type a rule directly.
+There, set the end under **Ends** instead of with `COUNT` or `UNTIL`. See
+[Scheduled tasks in the Web UI](/docs/interact/web-ui#scheduled-tasks).
+
 Rules are validated when you create or update a task. A rule is rejected (HTTP
 400) if it has bad syntax, never fires, fires only once, or fires more often
-than the minimum interval. **A task must fire at least twice**, and the minimum
-gap between consecutive fires depends on where the task runs and its session
-mode:
+than the minimum interval. **A recurring rule must fire at least twice**, and
+consecutive fires must be at least **10 minutes** apart on every execution target
+and session mode, including a `managed_sandbox` task that starts a fresh sandbox
+session each run. Servers started with the `one_time_automations` feature (off
+by default) also accept a one-time rule with an explicit `COUNT=1`; a rule that
+fires once only because of `UNTIL` is still rejected.
 
-| Execution target | Session mode | Minimum interval |
-| --- | --- | --- |
-| `connected_host` | either (`new` or `continue`) | 10 minutes |
-| `managed_sandbox` | `continue` (keep using the existing session) | 10 minutes |
-| `managed_sandbox` | `new` (fresh sandbox session each run) | 1 hour |
-
-Use `FREQ=MINUTELY;INTERVAL=10` for a ten-minute schedule. The shorter minimum
-is allowed because connected hosts and continued sessions don't provision a new
-sandbox on every fire.
+Use `FREQ=MINUTELY;INTERVAL=10` for a ten-minute schedule.
 
 The validator checks consecutive occurrences from a fixed UTC anchor, sampling
 until it reaches an occurrence at least 25 hours after the first or has sampled
 2,000 occurrences. Irregular recurrence sets can contain shorter gaps later, so
 passing validation does not guarantee the minimum for every future firing.
 
-An update that changes `rrule`, `execution_target`, or the session mode
-revalidates the schedule against the resulting combination. For example,
-switching a ten-minute sandbox task from `continue` to `new` is rejected until
-the interval is at least an hour. If another change to the task's schedule,
-session mode, or execution target lands while your update is being validated,
-the update fails with HTTP 409 and nothing is applied. Reload the task and try
-again.
+An update that sets `rrule` validates the new rule the same way. Changing only
+`execution_target` or the session mode does not revalidate the schedule,
+because the minimum no longer depends on them. If the task's schedule, session
+mode, execution target, agent, or MCP services change after the server reads
+the task for your update, the update fails with HTTP 409 and nothing is
+applied. Reload the task and try again.
 
-Servers that accept sub-hour schedules report `scheduled_task_subhour: true` in
-`GET /v1/info`. Clients connected to an older server that omits the field keep
-the hourly minimum.
+The web UI's **Interval** picker takes its minimum from `GET /v1/info`. If
+`scheduled_task_subhour` is absent or false, the picker requires 60 minutes for
+every task. If it is true but `scheduled_task_subhour_new_sandbox` is absent or
+false, the 60-minute minimum applies only to sandbox tasks that start a new
+session each run. Rules typed as RRULE text or sent by agent tools or the API
+are checked only by the server. Saved schedules are not rewritten.
 
 ## Pausing, updating, and deleting
 
@@ -211,7 +280,7 @@ the hourly minimum.
 untouched. You can update `name`, `prompt`, `rrule`, `timezone`,
 `model_override`, `reasoning_effort`, `permission_mode`, `workspace`,
 `host_id`, `execution_target`, `state`, and the project (`project_name` or
-`project_id`).
+`project_id`), and `workflow_id` / `workflow_details`.
 
 Setting a project moves **future** runs into it; `project_id=null` stops filing
 them into a project. Sessions from earlier runs stay where they are.
@@ -230,6 +299,55 @@ The `state` field accepts `active` or `paused`:
 
 To remove a task permanently, use `sys_scheduled_task_delete` — deletion is not
 done through `update`.
+
+## Cloning a task
+
+`POST /v1/scheduled-tasks/{id}/clone` creates a new automation with the
+original's settings and schedule and returns it the same way a create does. In
+the web UI, choose **Clone** from an automation's menu on the Automations page
+(see [Cloning an automation](/docs/interact/web-ui#cloning-an-automation)).
+There is no built-in agent tool for cloning.
+
+- The copy is named `<name> (copy)`, with the original name shortened so the
+  result fits in 256 characters.
+- It gets a new ID and none of the original's runs.
+- It keeps the original's `created_at`, which anchors an interval schedule's
+  phase and its `COUNT`. An every-other-day automation's copy therefore runs on
+  the same days, and the creation-ordered list shows the copy as old as the
+  original. Its first run is the next occurrence after the clone.
+- A copy of a paused automation is created paused. Otherwise both automations
+  run until you pause or delete one.
+- A `continue` automation's copy starts its own session on its first run rather
+  than sending to the original's session. An automation that
+  [starts each run from a session](#starting-each-run-from-a-session) gets its
+  own copy of the original's session copy.
+- The create checks still apply, so a clone fails if, for example, the agent or
+  host is no longer usable. If the original's project was deleted, the copy
+  starts unfiled.
+
+Only the owner may clone an automation, and reminders can't be cloned. The
+optional request body `{"host_id": ...}` names the original's host so the
+request reaches that host's replica on a sharded server. Any other `host_id` is
+rejected with HTTP 400.
+
+Cloning needs automations v2. Servers that serve the route report
+`scheduled_task_clone: true` in `GET /v1/info`; on other servers the route
+returns HTTP 400.
+
+## Running a saved workflow
+
+On servers advertising `scheduled_task_workflow_id` in `/v1/info`, pass
+`workflow_id` and optional `workflow_details` to `sys_scheduled_task_create`
+or `POST /v1/scheduled-tasks`. Each run starts a new session with the saved
+workflow's plan, and appears on the workflow's page.
+
+- The workflow must be runnable by you. If it becomes unavailable, the next
+  run fails with `workflow_missing` and the task pauses.
+- Omit `prompt`; it cannot be combined with `workflow_id`. `workflow_details`
+  requires a workflow, and `session_mode` must be `new`.
+- Update run-specific instructions with `workflow_details` (`null` clears
+  them). To switch back to a plain task, send `workflow_id: null` together
+  with a new `prompt`.
 
 ## Where a task runs
 
@@ -424,3 +542,30 @@ find the deleted session at the same time, the first one to save its new
 session wins, and the other continues in that session. For a `managed_sandbox`
 task, the task's sandbox is provisioned again under the same host id if no
 earlier session on it is known.
+
+## Timers
+
+For a shorter or repeating wake-up inside one session, agents have two timer
+tools. They are on for every agent by default, including Claude Code, Codex,
+and Pi sessions. To remove them, set `timers: false` at the top level of the
+agent YAML:
+
+```yaml
+timers: false
+```
+
+| Tool | What it does |
+| --- | --- |
+| `sys_timer_set` | Wake the calling session once after `seconds`, or every `seconds` with `repeat: true`. Returns a `timer_id`. |
+| `sys_timer_cancel` | Cancel a timer by its `timer_id`. |
+
+- **Saved timers.** A timer of 2 minutes or more in a top-level session is
+  saved on the server as a hidden scheduled task, so it survives runner exits,
+  idle shutdowns, and server restarts. This needs the database scheduler and
+  the `session_timers` release feature (`OMNIGENT_FEATURES=session_timers`),
+  which is off by default. A server with saved timers advertises
+  `session_timers` in `/v1/info`.
+- **Runner-only timers.** Every other timer lives only in the session's runner:
+  one under 2 minutes, one in a sub-agent's session or a side chat, and any
+  timer on a server that doesn't save timers. The tool's result then reports
+  `durable: false`. The timer is lost if the runner stops before it fires.

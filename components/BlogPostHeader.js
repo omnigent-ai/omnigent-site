@@ -2,6 +2,34 @@ import { getBlogPost, getReadingMinutes } from "@/lib/blog";
 import { getAuthorProfile } from "@/lib/authors";
 import { blogPosting } from "@/lib/structured-data";
 import JsonLd from "./JsonLd";
+import { BlueskyIcon, GitHubIcon, LinkedInIcon, XIcon } from "./icons";
+
+const PROFILE_LINKS = [
+  { key: "github", label: "GitHub", Icon: GitHubIcon },
+  { key: "linkedin", label: "LinkedIn", Icon: LinkedInIcon },
+  { key: "x", label: "X", Icon: XIcon },
+  { key: "bluesky", label: "Bluesky", Icon: BlueskyIcon },
+];
+
+function AuthorLinks({ author, links }) {
+  const present = PROFILE_LINKS.filter(({ key }) => links?.[key]);
+  if (present.length === 0) return null;
+  return (
+    <span className="blog-post-author-links">
+      {present.map(({ key, label, Icon }) => (
+        <a
+          key={key}
+          href={links[key]}
+          aria-label={`${author} on ${label}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Icon size={16} />
+        </a>
+      ))}
+    </span>
+  );
+}
 
 // Header rendered at the top of every blog post: title, then a byline row with
 // the author avatar, author name, publish date, and estimated reading time.
@@ -11,7 +39,8 @@ import JsonLd from "./JsonLd";
 //
 // Auto-generated posts use `author: "omnigent"`; for that byline the avatar is
 // the square Omnigent mark. Known human authors use their profile image and
-// link, while other human author names fall back to a monogram tile.
+// link, while other human author names fall back to a monogram tile. Authors
+// with a title or profile links in lib/authors.js show them under the name.
 
 function formatDate(date) {
   if (!date) return null;
@@ -84,7 +113,13 @@ export default function BlogPostHeader({ slug }) {
       />
       {category ? <span className="blog-card-cat">{category}</span> : null}
       <h1>{title}</h1>
-      <div className="blog-post-byline">
+      <div
+        className={
+          authorProfile?.title
+            ? "blog-post-byline blog-post-byline-profile"
+            : "blog-post-byline"
+        }
+      >
         <Avatar author={author} avatar={authorProfile?.avatar} />
         <div className="blog-post-byline-text">
           {authorProfile?.href ? (
@@ -99,6 +134,12 @@ export default function BlogPostHeader({ slug }) {
           ) : (
             <span className="blog-post-author">{displayAuthor}</span>
           )}
+          {authorProfile?.title ? (
+            <span className="blog-post-author-title">
+              {authorProfile.title}
+            </span>
+          ) : null}
+          <AuthorLinks author={displayAuthor} links={authorProfile?.links} />
           <span className="blog-post-meta">
             {formattedDate ? <span>{formattedDate}</span> : null}
             {formattedDate ? <span aria-hidden="true">·</span> : null}

@@ -598,6 +598,48 @@ the server list without it. The panel's **Go to Settings** link opens the
 harness settings for the session's host and keeps that host selected, even when
 it is a sandbox host that the host picker otherwise hides.
 
+### See what fills the context window
+
+Once a session has a finished turn, a context ring appears at the right end of
+the workspace bar above the composer. Hover it for the measured share of the
+window. Click the hover card's **N% context used** headline, or click the ring
+(Enter from the keyboard), to open the **Context usage** tray above the
+composer. The tray uses the same slot as the `/` slash menu, so opening one
+closes the other. Escape or the **—** control closes the tray and returns focus
+to the ring. Clicking outside the tray also closes it. The ring on the landing
+page only shows a tooltip, and the tray isn't offered on mobile.
+
+The tray shows **N% full** against the token total, a stacked bar, and a legend
+row per category:
+
+- **System prompt** — the agent's instructions plus Omnigent guidance. A harness
+  with no channel for instructions shows **Not delivered by this harness**
+  instead of a figure.
+- **Skill listing** — shown when the prompt carries the agent's skill listing.
+- **Tool definitions** — lists the agent's MCP servers and its built-in and
+  agent tool counts. No size is shown for it.
+- **Attachments** — each file with its size and how it reached the model:
+  inline (with an estimate, or **Size only** for PDFs and other binary files),
+  **In workspace** (saved to disk, so only its path reached the model), or
+  **Not delivered** (the file was removed, or a native harness couldn't write it
+  to disk). The per-file list sits behind a **Show N attachments** toggle.
+- **Conversation history** — the messages and tool calls still sent in full,
+  and how many earlier items a compaction summary replaced. Native harnesses
+  that keep their own history (all except Claude Code) get no figure here.
+- **Other** — the measured total minus the estimates above. It covers tool
+  schemas, content the harness adds itself, and the last reply. It says so
+  when the estimates add up to more than the measured total.
+- **Free space** — the rest of the window, drawn as the empty part of the bar.
+
+The total and free space come from the usage the harness reported for the last
+turn. All other figures are estimated from content size, not from a tokenizer,
+and are marked with `~`. They come from stored content, so they don't follow
+any trimming the harness does on its own. While the tray is open, it refreshes
+when a turn starts or ends and when the measured total or the context window
+changes. The same data is available from
+`GET /v1/sessions/{session_id}/context-breakdown`, which needs read access to
+the session.
+
 ### Sidebar filter menu
 
 The funnel button on the `Projects` header opens the sidebar's filter menu. The

@@ -91,6 +91,26 @@ session that fails to import doesn't stop the rest. Omnigent prints a summary of
 how many sessions were imported, already imported, and failed, and exits with a
 non-zero status if any failed.
 
+### Importing Claude Code sessions
+
+By default, a Claude Code transcript larger than 2 MB imports only from its last
+compaction onward, which is the context the agent still holds. A transcript that
+grew past 2 MB without ever compacting imports whole.
+
+To keep the earlier turns too, pass `--full-history`:
+
+```
+omnigent import --harness claude --session <session-id> --full-history
+```
+
+The whole transcript is imported, and each Claude Code compaction becomes a
+compaction item, so the turns before it stay readable in the imported session.
+When you resume it, the agent starts from the latest compaction summary and the
+turns that compaction kept, the same place it left off in Claude Code. A session
+over the import caps described below for Codex threads still imports from its
+last compaction onward, and the import says so. Other harnesses ignore
+`--full-history`.
+
 ### Importing Codex threads
 
 A Codex thread imports with its whole history, however large the rollout is.

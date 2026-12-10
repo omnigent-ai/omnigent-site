@@ -30,8 +30,8 @@ Great for pairing or handing the keyboard to a domain expert mid-investigation.
     <strong>Share</strong> and send the link to your teammate.
     <ul>
       <li>
-        Share grants one of two permission levels: <strong>Read</strong>{" "}
-        (read-only, teammates watch the session stream) or <strong>Edit</strong>{" "}
+        Share adds people in one of two roles: <strong>Viewer</strong>{" "}
+        (read-only, teammates watch the session stream) or <strong>Editor</strong>{" "}
         (teammates can co-drive and send messages). Changing the session's agent
         — its MCP servers or the agent bundle itself — stays with the owner; see{" "}
         <a href="#owner-only-agent-changes">
@@ -64,52 +64,64 @@ sharing policy — see [Session sharing](/docs/collaborate/auth#session-sharing)
 
 ### The Share dialog
 
-**Share this session** has these controls:
+**Share this session** ("Choose who can see this session and what they can do")
+has these controls, top to bottom:
 
-- **General access** — access for _anyone with the link_ (sign-in still
-  required). Choose **No access** (the default for a private session),
-  **Read**, or **Edit**. **Edit** appears only when the server allows public
-  edit access, and it's disabled on a read-only sharing server.
-- **Workspace files** — lets people with view access browse the session's
-  files (see [below](#read-only-sharing-keeps-workspace-files-private)).
-- **People** — everyone you've shared with directly, listed by **Name** and
-  **Permission**. Change a person's level between **Read** and **Edit** from
-  their row, or remove them with the revoke (trash) button. The owner's row
-  can't be changed or removed. A **Manage** grant shows as a fixed label that
-  you can still revoke. On a read-only sharing server, every level is a fixed
-  label.
-- **Add people** — enter a **User ID** (for example `alice@example.com`), pick
-  a **Level** (**Read** or **Edit**; only **Read** on a read-only sharing
-  server), and click **Grant**.
+- **People with access** — everyone you've shared with directly, with their
+  role. Change a person's role between **Viewer** and **Editor** from their row,
+  or remove them with the revoke (trash) button. The owner's row can't be
+  changed or removed. A **Manager** grant shows as a fixed label that you can
+  still revoke. On a read-only sharing server, every role is a fixed label.
+- **Invite** — enter a user ID (for example `alice@example.com`), pick a role,
+  and click **Invite**. Each option in the role menu says what it allows:
+  - **Viewer** — reads the chat and the agent's outputs, but can't send
+    messages. Sees files only if **Viewers can see files** is on.
+  - **Editor** — everything a Viewer can do, plus send messages, approve tool
+    calls, edit files, open terminals and merge PRs.
+
+  On a read-only sharing server only **Viewer** is offered ("This server allows
+  read-only sharing, so people can only be added as Viewers").
+- **General access** — a switch for _anyone in your workspace with the link_
+  (sign-in still required). They need the link; the session won't appear in
+  their sidebar. It's off for a private session, and turning it on gives them
+  **Viewer**. When the server allows public edit access, a role menu next to the
+  switch lets you pick **Viewer** or **Editor**; **Editor** is disabled on a
+  read-only sharing server.
+- **Files in this session's folder** — the **Viewers can see files** switch,
+  which lets Viewers browse the session's files (see
+  [below](#viewers-dont-see-files-by-default)). A line under it says whether
+  Viewers can see files now, or that the switch has no effect until someone is
+  a Viewer.
 - **Copy link** and **Open in mobile app** (a QR code) to hand off the session
   link. Click **Done** to close the dialog.
 
-Saved workflows can be shared too, always with **Read** access: the people you
+Saved workflows can be shared too, always as Viewers: the people you
 share one with can view it, run it, and clone it, and their runs stay private.
 See [Share a workflow](/docs/interact/web-ui#share-a-workflow).
 
-### Read-only sharing keeps workspace files private
+<h3 id="viewers-dont-see-files-by-default">Viewers don't see files by default</h3>
 
-A **Read** (view-only) share gives a teammate the conversation — messages, tool
-calls, and streaming updates — but **not** the session's workspace files. By
-default, view-only viewers don't see the **Files**, **Changes**, or GitHub diff
-surfaces, because a workspace routinely holds secrets like `.env` files and
-keys. **Edit** collaborators always have workspace access.
+A **Viewer** gets the conversation — messages, tool calls, and streaming
+updates — but **not** the session's files. By default, Viewers don't see the
+**Files**, **Changes**, or GitHub diff surfaces, because a session's folder
+routinely holds secrets like `.env` files and keys. **Editors** always see
+files.
 
-To let view-only viewers browse the files too, open the **Share** dialog and
-turn on **Workspace files** ("Let people with view access browse this session's
-files"). This toggle appears only for sessions that have a workspace on disk,
-and only the session owner can change it. It's off by default. Turning it off
-again returns view-only viewers to conversation-only access.
+To let Viewers browse the files too, open the **Share** dialog and turn on
+**Viewers can see files** ("The file tree, diffs and search. Applies to every
+Viewer, including general access. Editors always see files."). This switch
+appears only for sessions that have a folder on disk, and only the session
+owner can change it. It's off by default. Turning it off again returns Viewers
+to conversation-only access.
 
 The opt-in never widens absolute-path browsing on the host filesystem — that
 stays owner-only regardless of this setting.
 
 <h3 id="code-execution-risk">Co-driving grants code execution on the host</h3>
 
-Only share **Edit** with people you trust to run arbitrary code on your machine.
+Only make **Editors** of people you trust to run arbitrary code on your machine.
 A session runs commands in a non-sandboxed process on whatever machine hosts it, so a teammate
-with Edit can drive the agent and gets the same access to your filesystem, credentials, and
+who is an Editor can drive the agent and gets the same access to your filesystem, credentials, and
 network.
 
 To collaborate more safely, share read-only instead, or host the session on a
@@ -118,40 +130,40 @@ an isolated remote container rather than on your personal machine. To constrain 
 agent can touch even on a trusted host, apply an
 [OS sandbox](/docs/reference/configuration/os-sandbox) policy.
 
-### What each permission level can do
+### What each role can do
 
-Everything an **Edit** collaborator does goes _through the agent_ — messages,
+Everything an **Editor** does goes _through the agent_ — messages,
 workspace-relative file edits, and answering the session's pending prompts — so
 it passes the same policy and approval gates as the owner's own turns. A few
 actions bypass the agent entirely and stay with the session owner:
 
-| Action                                                   | Read | Edit | Owner |
-| -------------------------------------------------------- | :--: | :--: | :---: |
-| Watch the session stream                                 |  ✓   |  ✓   |   ✓   |
-| Send messages and drive the agent                        |      |  ✓   |   ✓   |
-| Browse and edit files inside the workspace               |  \*  |  ✓   |   ✓   |
-| See and answer pending prompts (approvals, questions)    |      |  ✓   |   ✓   |
-| Download or fork the session's agent bundle              |  ‡   |  ✓   |   ✓   |
-| Start new sessions with the session's agent              |      |  ✓   |   ✓   |
-| Change a native session's permission mode or launch args |      |      |   ✓   |
-| Transfer a live terminal to another session              |      |      |  ✓†   |
-| Browse absolute paths on the host filesystem             |      |      |   ✓   |
-| Run a raw shell command in the session's environment     |      |      |   ✓   |
+| Action                                                   | Viewer | Editor | Owner |
+| -------------------------------------------------------- | :----: | :----: | :---: |
+| Watch the session stream                                 |   ✓    |   ✓    |   ✓   |
+| Send messages and drive the agent                        |        |   ✓    |   ✓   |
+| Browse and edit files inside the workspace               |   \*   |   ✓    |   ✓   |
+| See and answer pending prompts (approvals, questions)    |        |   ✓    |   ✓   |
+| Download or fork the session's agent bundle              |   ‡    |   ✓    |   ✓   |
+| Start new sessions with the session's agent              |        |   ✓    |   ✓   |
+| Change a native session's permission mode or launch args |        |        |   ✓   |
+| Transfer a live terminal to another session              |        |        |  ✓†   |
+| Browse absolute paths on the host filesystem             |        |        |   ✓   |
+| Run a raw shell command in the session's environment     |        |        |   ✓   |
 
-\* Off by default; the owner can enable it with the **Workspace files** toggle
-described above.
+\* Browse only, and off by default; the owner can enable it with the **Viewers
+can see files** switch described above.
 
 † The caller must own both sessions and the host the terminal runs on.
 
-‡ Read collaborators get a redacted copy of the agent; see
-[Read shares get a redacted agent bundle](#redacted-agent-bundle).
+‡ Viewers get a redacted copy of the agent; see
+[Viewers get a redacted agent bundle](#redacted-agent-bundle).
 
 The permission or approval mode of a native coding-agent session (for example
 Claude Code's permission mode or Codex's approval preset), and its terminal
 pass-through launch args, control what runs on the host without asking. Only
 the session owner can change them. The server enforces this on
 `PATCH /v1/sessions/{session_id}` (`permission_mode`, `approval_mode`, and
-`terminal_launch_args`). In the web UI, Edit collaborators see the composer's
+`terminal_launch_args`). In the web UI, Editors see the composer's
 permissions dropdown disabled, with the hint "Only the session owner can change
 the permission mode".
 
@@ -165,19 +177,18 @@ is **owner-only** (a server admin may also use it). A command has no path to
 inspect, so there is no "inside the workspace" form that could safely be opened
 to collaborators — any command reaches the owner's machine directly and passes
 no policy or approval gate on the way. It carries the same bar as browsing an
-absolute path. Collaborators with **Edit** get a `403` from this endpoint; they
+absolute path. **Editors** get a `403` from this endpoint; they
 can still ask the agent to run commands, which are subject to the session's
 policies.
 
-Pending prompts are answerable by anyone who can drive the agent (**Edit**),
-whether from the web UI's approval bar or the REST elicitation endpoints. A
-**Read** share can neither see nor answer them.
+Pending prompts are answerable by anyone who can drive the agent (an
+**Editor**), whether from the web UI's approval bar or the REST elicitation
+endpoints. A **Viewer** can neither see nor answer them.
 
-<h3 id="redacted-agent-bundle">Read shares get a redacted agent bundle</h3>
+<h3 id="redacted-agent-bundle">Viewers get a redacted agent bundle</h3>
 
-An agent bundle can carry its author's credentials, so only collaborators with
-**Edit** (or the owner) receive it verbatim. When a **Read** collaborator
-downloads the session's agent (`GET /v1/sessions/{session_id}/agent/contents`,
+An agent bundle can carry its author's credentials, so only **Editors** (or the
+owner) receive it verbatim. When a **Viewer** downloads the session's agent (`GET /v1/sessions/{session_id}/agent/contents`,
 or the `sys_agent_download` tool), the server returns a minimal redacted bundle
 instead. It holds a single `config.yaml` that keeps only the agent's name, its
 executor type, and, for `omnigent` executors, the harness. No other source
@@ -191,12 +202,12 @@ The response reports which copy you got:
 - `sys_agent_download` returns a `redacted` boolean alongside `path`,
   `agent_name`, `agent_version`, and `bytes_written`.
 
-Metadata reads such as `sys_agent_get` still work with **Read** access.
+Metadata reads such as `sys_agent_get` still work for a **Viewer**.
 
 Starting a new session with another user's session-scoped agent (for example
 an `agent_id` returned by `sys_agent_get` or `sys_agent_list`, passed to
-`sys_session_create` or `POST /v1/sessions`) requires **Edit** on a session that
-uses that agent. **Read** is not enough, because the new session would share
+`sys_session_create` or `POST /v1/sessions`) requires the **Editor** role on a
+session that uses that agent. **Viewer** is not enough, because the new session would share
 the agent's mutable row. The server checks the owning session and any other
 session that shares the agent, such as a fork.
 
@@ -206,18 +217,18 @@ Co-driving lets a teammate send messages, but it does not let them reconfigure
 the agent a session runs. Adding, editing, or removing the session's **MCP
 servers**, and replacing the session's agent bundle (`PUT
 /v1/sessions/{session_id}/agent`), require **owner** access to the session —
-**Edit** is not enough. On top of session ownership, the caller must also own
+**Editor** is not enough. On top of session ownership, the caller must also own
 the agent bound to the session (or be a workspace admin). Both checks are
 enforced by the server, so this applies to API clients as well as the UI. If
 the agent belongs to a different session (for example, a session-scoped agent
-shared into this one), the caller also needs **Edit** on that owning session.
+shared into this one), the caller also needs **Editor** on that owning session.
 
 In the web UI, open the session's actions menu and choose **Agent info** to see
 the bound agent's tools and policies. Everyone with access to the session sees
 the MCP server names listed there; only the owner sees the **Manage MCP
 servers** control and the per-server edit and delete actions. Child sessions
 inherit their parent's access, so an owner keeps the controls in sub-agent
-sessions too, while a collaborator with Edit sees a read-only list.
+sessions too, while an Editor sees a read-only list.
 
 Built-in template agents and native coding-agent harnesses (`*-native`) never
 expose MCP editing here, regardless of who is looking.
@@ -264,10 +275,10 @@ omni run --fork <session_id>
 Forking copies the full conversation history up to the fork point. From there, each session
 diverges independently.
 
-If you have only **Read** access to the source session and keep its agent, the fork runs on its own
+If you're only a **Viewer** of the source session and keep its agent, the fork runs on its own
 [redacted copy](#redacted-agent-bundle) of the agent. That copy keeps the agent's
 name, executor type, and harness, but none of the source agent's other
-configuration or files. With **Edit** access, the fork keeps the full agent.
+configuration or files. As an **Editor**, the fork keeps the full agent.
 
 ### Fork onto a cloud sandbox
 

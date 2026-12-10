@@ -1041,6 +1041,55 @@ tab isn't available in a given session (for example, GitHub only appears in
 coding-agent sessions, and Files/Changes need an on-disk workspace), the rail
 falls back to the first available tab.
 
+## Chrome browser tab
+
+The **Chrome browser** Workspace tab shows a Chrome running on the session's
+host as a live picture you can click, type, scroll, and navigate in. Only the
+session's owner can see it. It needs the server's `chrome_browser` feature
+(`OMNIGENT_FEATURES=chrome_browser omnigent server`). Open it from the
+Workspace rail's **+** → **Chrome browser**.
+
+### Run a Chrome browser on the host
+
+The host's owner can have a host run its own headless Chrome from **Settings →
+General → Chrome browser**. Pick the host under **Machine**, then turn on
+**Run a Chrome browser on this host**. The host starts or stops Chrome right
+away, without a restart, and saves the choice as `host.chrome_browser: host` in
+its `config.yaml`:
+
+- **On**: sessions started from then on get the host's Chrome browser. A
+  session whose runner was already running gets it the next time it starts.
+  Settings waits up to 15 seconds for Chrome's first launch. If the launch fails
+  in that time (for example, Chrome is missing or its port is taken), the switch
+  turns back off without saving and shows the reason.
+- **Off**: the host stops its Chrome, and every session's Chrome browser tab
+  then says no Chrome browser is set up. If the host can't record that, it
+  leaves Chrome on and Settings says why.
+
+The host won't turn Chrome off while a browser setup, reset, or sign-in copy is
+running. It won't turn Chrome on if Chrome isn't installed or another host on
+the machine owns the Chrome profile. The switch is disabled when the host uses
+your own Chrome through `OMNIGENT_CHROME_BROWSER_CDP_URL`. If the host was
+started with `omnigent host --chrome-browser`, Settings warns that the flag
+turns Chrome back on every time the host starts. Hosts and servers too old for
+the switch say so. Update Omnigent, or start the host with
+`--chrome-browser`.
+
+You can also turn it on without Settings. Set it in the host's
+`~/.omnigent/config.yaml`:
+
+```yaml
+host:
+  chrome_browser: host
+```
+
+Or pass `--chrome-browser` to `omnigent host`.
+
+When a session's host could run its own Chrome but doesn't, the tab's **No
+Chrome browser is set up** message shows the host's owner **Open Settings**.
+That opens the switch with the session's host already picked. If the host's
+Chrome is already on, the tab shows **Retry** instead.
+
 ## File editor
 
 A full markdown editor with syntax highlighting for browsing and editing every file your

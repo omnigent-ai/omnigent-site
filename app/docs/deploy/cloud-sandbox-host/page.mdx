@@ -209,6 +209,31 @@ repositories. The Python SDK's `client.sessions.create_from_agent_id` accepts
 `host_type="managed"`, a single repository URL in `workspace`, and an optional
 `sandbox_provider`; see [Programmatic Usage](/docs/programmatic#start-a-session).
 
+#### Start a session with no host in a sandbox
+
+A session with no host and no runner, such as an imported session or one a
+failed move left unbound, can continue in a new sandbox. When you resume it, the
+**Resume on a machine** dialog lists your online machines and, when the server
+can launch one, each sandbox provider in the **Host** picker. If none of your
+machines are online, a sandbox is selected by default. The host badge's
+**Switch host…** dialog offers the same choice ("Run this session on a connected
+machine or a new sandbox").
+
+Pick a sandbox, optionally enter a **Repository** to clone and a **Branch**, and
+click **Start in sandbox**. The conversation carries over, but files don't: the
+sandbox starts with a fresh filesystem, so the agent can't see files from any
+earlier machine. The session's model override is cleared once the server
+accepts the launch, so the new runner uses the harness default.
+
+The REST call is the same one that moves a session onto a sandbox,
+`POST /v1/sessions/{session_id}/managed-host`. For a session with no host it
+attaches a sandbox instead: no old host is read or detached, and a failed launch
+leaves the session without a host. Unlike a move, an attach can use a provider
+that manages [sandbox profiles](/docs/deploy/sandbox-profiles). The launch
+resolves the provider's default profile, but if the session already has a saved
+profile, the request must use that profile's provider. The server returns 409
+while a sandbox is already starting for the session.
+
 #### How long a sandbox stays warm
 
 While a managed sandbox's runner is connected, the server renews the sandbox

@@ -195,7 +195,9 @@ changed, so the tool closed.").
   or **Send to agent** (<kbd>Shift</kbd>+<kbd>Enter</kbd> adds a new line). The
   request includes the element's details and a screenshot of the element. If
   the screenshot can't be taken, the request is sent without it and the notice
-  tells you so.
+  tells you so. On a React page, see
+  [Annotate on React pages](#annotate-on-react-pages) for the extra details
+  and **Parent component**.
 - **Draw.** Mark up the page with **Pen**, **Rectangle**, **Arrow**, or
   **Text**. Each shape tool keeps its own color, and **Undo** removes the last
   mark. For text, click where it should go, type, and press <kbd>Enter</kbd> to
@@ -205,6 +207,14 @@ changed, so the tool closed.").
   your marks and your note. With no note, the request reads "Make the changes I
   marked on the attached screenshot." The message names only the page's origin,
   not its path or query string.
+
+When the Browser pane is too narrow for the address bar to show a URL, the
+toolbar's tools (**Toggle DevTools**, **Import cookies from Chrome**,
+**Annotate an element**, and **Draw on the page**) move into a **More tools**
+menu at the end of the row. They move back once the pane is wide enough again.
+The page is hidden while the menu is open, so a still image of it is shown in
+its place. Hover over any toolbar button, including a disabled one, to see a
+tooltip with its name and what it does.
 
 Requests show in the chat as a compact card. They don't use the composer's
 queue or the **Always steer** setting. Instead, each one waits in its own
@@ -233,6 +243,36 @@ Older desktop builds without these tools have a **Design mode** toggle
 instead: turn it on, click an element, and type your instruction in the
 floating popup. Those instructions follow the composer's queue and the
 **Always steer** setting.
+
+### Annotate on React pages
+
+On a page built with React in development mode, Annotate also reads React's
+debug data. Production React builds don't include that data, so Annotate works
+on them as it does on any other page.
+
+- The hover outline's tag starts with the nearest component's name, for
+  example `OrderSummary · button "Pay"`.
+- The request adds what React knows about the picked element: the component
+  it's in and the components around it, the source location (`file:line:column`)
+  of the element's JSX, where that component is used, and the nearest React
+  `key`. For markup React didn't render itself, such as raw HTML or nodes added
+  by other scripts, the request says "Not rendered by React" and gives the
+  location of the JSX around it. If these details are still loading when you
+  send, Send waits briefly for them.
+- **Parent component** (next to Cancel) changes the pick to the React
+  component around the picked element. Click it again to step out one more
+  component. It appears only when there is a component around the element to
+  step out to.
+
+A page can add its own details to Annotate's request by defining
+`window.omnigentPageDetails(element)`. Return `{ lines: [{ label, value }] }`,
+or a promise of it, within one second. Each line is added as
+`"<label>" (from the page): "<value>"`. Up to 16 lines are used. Labels must be
+plain words (letters, numbers, spaces, and `._/()-`) and are cut to 40
+characters. Values are cut to 400 characters, and control characters are
+removed from both. Like the rest of the request, these lines are the page's own
+text. The hook is read through the same React bridge, so it only runs on React
+development builds.
 
 ### Open chat links in the in-app browser
 

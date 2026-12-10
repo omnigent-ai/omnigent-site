@@ -895,6 +895,74 @@ see [Release features](/docs/deploy/overview#release-features)).
 Once enabled, a **Canvas** entry appears in the sidebar navigation and the page
 is served at `/canvas`.
 
+## Chrome browser
+
+The Chrome browser tab shows a Chrome running on the session's host as a live
+picture in the Workspace panel. Open it from the Workspace **+** menu >
+**Chrome browser**. Only the session's owner can see it. It's a gated release
+feature: an operator turns it on with `OMNIGENT_FEATURES=chrome_browser` (see
+[Release features](/docs/deploy/overview#release-features)).
+
+### Pages that need a signed-in profile
+
+You can tell the tab which pages mean the host's Chrome profile isn't signed in.
+On those pages the tab says "This browser needs to be signed in to open this
+page." and offers **Set up browser** and **Not now**, so you don't land on a
+sign-in page that can't work. The setting is JSON:
+
+```json
+{
+  "setup_start_url": "https://sso.example.com/start",
+  "setup_done_pattern": "https://app.example.com/home",
+  "setup_done_match": "prefix",
+  "needs_setup_patterns": ["https://sso.example.com/signin"],
+  "needs_setup_match": "prefix"
+}
+```
+
+- `setup_start_url` — where a guided sign-in starts. Required.
+- `setup_done_pattern` — a page that loads only for a fully signed-in profile.
+- `needs_setup_patterns` — pages that always mean the profile needs signing in.
+- `first_setup_patterns` — pages that mean so only until the profile has been
+  signed in once.
+
+By default each pattern is a Python regular expression matched against the
+whole page address. To give plain addresses instead, set the field's match key
+to `"prefix"`: `setup_done_match`, `needs_setup_match`, or `first_setup_match`.
+A page then matches when its address starts with the given one. An address
+that is just an origin, like `https://sso.example.com`, matches only pages on
+that host, not `https://sso.example.com.evil.test/`. A prefix must be an
+`http://` or `https://` address with a host. Hosts running an Omnigent that
+predates the match keys get each prefix from the server as the equivalent
+regular expression.
+
+There are three places to set it. If more than one is set, the first one in
+this list wins:
+
+1. **The server.** Set `OMNIGENT_CHROME_BROWSER_PROFILE_SETUP` on the server. It
+   is sent to every host while the `chrome_browser` feature is on. Restart the
+   server after changing it.
+2. **A host, from Settings.** Open **Settings** > **General** > **Chrome
+   browser** > **Advanced: profile setup** and pick the host under **Machine**.
+   Fill in **Sign-in start page**, **Signed in when this page loads**, **Needs
+   sign-in** (`needs_setup_patterns`), and **Needs sign-in until the first
+   sign-in** (`first_setup_patterns`), one address per line. Addresses are
+   prefixes; tick the box under a field to give regular expressions instead.
+   **Save** stores the setting as `chrome_browser_profile_setup` under `host:`
+   in the host's `config.yaml`. Sessions started afterwards use it, without a
+   restart. Saving keeps the file's other settings but not its comments.
+   Clearing every field and saving removes the setting.
+3. **A host's environment.** Set `OMNIGENT_CHROME_BROWSER_PROFILE_SETUP` on the
+   host itself.
+
+Only the host's owner can see or change the host's setting. If the server sends
+a setting, Settings shows it read-only with "Set by your deployment". If only
+the host's environment variable applies, Settings shows that value and says
+where it comes from. Saving then stores it on the host in its place. A host
+running an older Omnigent says it is too old. Settings uses
+`GET` and `PUT /v1/hosts/{host_id}/chrome_browser/profile_setup` with a body of
+`{"profile_setup": {...}}`, or `null` to remove the setting.
+
 ## Saved workflows
 
 A saved workflow is a named plan you can run again: running it starts a session

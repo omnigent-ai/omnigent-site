@@ -305,6 +305,17 @@ uncommitted changes are lost.
 Sizing and `auto_delete_interval` apply only to newly created sandboxes. A
 resumed sandbox keeps the settings it was created with.
 
+The `omnigent[daytona]` extra installs Daytona SDK 2.x, and Omnigent uses its
+v0 namespace, which connects only to Daytona Cloud. If `DAYTONA_API_URL` (or
+the older `DAYTONA_SERVER_URL`) is set to anything other than
+`https://app.daytona.io/api`, the launch stops with an error rather than sending
+your API key to Daytona Cloud. For a self-hosted Daytona, use Omnigent 0.25,
+the last release on Daytona SDK 0.x, which honors `DAYTONA_API_URL`:
+
+```
+pip install 'omnigent[daytona]>=0.25,<0.26'
+```
+
 Daytona has no platform lifetime cap. Unless `auto_stop_minutes` is set,
 Omnigent disables Daytona's 15-minute idle auto-stop when it provisions a
 sandbox, so a host survives gaps between turns. Omnigent deletes the sandbox

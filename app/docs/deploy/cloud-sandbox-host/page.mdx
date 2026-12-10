@@ -107,6 +107,9 @@ export DAYTONA_API_KEY=dtn_…
 Optionally set `DAYTONA_OUTBOUND_PROXY_URL` for new sandboxes' HTTP(S)
 traffic; see [Daytona settings](/docs/reference/configuration/cloud-sandbox#daytona).
 
+The Daytona launcher connects only to Daytona Cloud. Self-hosted Daytona
+isn't supported; see [Daytona settings](/docs/reference/configuration/cloud-sandbox#daytona).
+
 **Islo:** create an API key with the [Islo CLI](https://docs.islo.dev)
 (`islo login`, then `islo api-key create omnigent --show`) and set it on the
 server. The SDK exchanges the key for short-lived session tokens and refreshes

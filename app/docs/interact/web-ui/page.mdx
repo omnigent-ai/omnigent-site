@@ -598,10 +598,52 @@ the server list without it. The panel's **Go to Settings** link opens the
 harness settings for the session's host and keeps that host selected, even when
 it is a sandbox host that the host picker otherwise hides.
 
+### See what fills the context window
+
+Once a session has a finished turn, a context ring appears at the right end of
+the workspace bar above the composer. Hover it for the measured share of the
+window. Click the hover card's **N% context used** headline, or click the ring
+(Enter from the keyboard), to open the **Context usage** tray above the
+composer. The tray uses the same slot as the `/` slash menu, so opening one
+closes the other. Escape or the **—** control closes the tray and returns focus
+to the ring. Clicking outside the tray also closes it. The ring on the landing
+page only shows a tooltip, and the tray isn't offered on mobile.
+
+The tray shows **N% full** against the token total, a stacked bar, and a legend
+row per category:
+
+- **System prompt** — the agent's instructions plus Omnigent guidance. A harness
+  with no channel for instructions shows **Not delivered by this harness**
+  instead of a figure.
+- **Skill listing** — shown when the prompt carries the agent's skill listing.
+- **Tool definitions** — lists the agent's MCP servers and its built-in and
+  agent tool counts. No size is shown for it.
+- **Attachments** — each file with its size and how it reached the model:
+  inline (with an estimate, or **Size only** for PDFs and other binary files),
+  **In workspace** (saved to disk, so only its path reached the model), or
+  **Not delivered** (the file was removed, or a native harness couldn't write it
+  to disk). The per-file list sits behind a **Show N attachments** toggle.
+- **Conversation history** — the messages and tool calls still sent in full,
+  and how many earlier items a compaction summary replaced. Native harnesses
+  that keep their own history (all except Claude Code) get no figure here.
+- **Other** — the measured total minus the estimates above. It covers tool
+  schemas, content the harness adds itself, and the last reply. It says so
+  when the estimates add up to more than the measured total.
+- **Free space** — the rest of the window, drawn as the empty part of the bar.
+
+The total and free space come from the usage the harness reported for the last
+turn. All other figures are estimated from content size, not from a tokenizer,
+and are marked with `~`. They come from stored content, so they don't follow
+any trimming the harness does on its own. While the tray is open, it refreshes
+when a turn starts or ends and when the measured total or the context window
+changes. The same data is available from
+`GET /v1/sessions/{session_id}/context-breakdown`, which needs read access to
+the session.
+
 ### Sidebar filter menu
 
 The funnel button on the `Projects` header opens the sidebar's filter menu. The
-menu has four submenus:
+menu has four submenus and an **Archived** switch:
 
 - **Grouping**: **Default**, **Status**, **Harness**, **Created**, or **Updated**.
   **Default** keeps the `Pinned`, `Projects`, `Shared with me`, and `Sessions`
@@ -611,22 +653,34 @@ menu has four submenus:
     **Draft**, and **Done**.
   - **Harness** groups sessions under each harness name. Sessions with no harness
     go under **Unknown harness**.
-- **Display**: **All sessions**, **My sessions**, **Shared with me**, or
-  **Archived sessions**. On a multi-user server, sessions other people have
-  [shared with you](/docs/collaborate) appear in the `Shared with me` section.
-  The **Shared with me** filter hides `Projects`.
+- **Owner**: **Me** and **Others** checkboxes. **Owner** defaults to **Me**.
+  - **Me** lists your own sessions and project folders.
+  - **Others** lists sessions other people have
+    [shared with you](/docs/collaborate) in the `Shared with me` section, and
+    lists projects shared with you under `Projects`. A shared project is a
+    read-only link marked with a people icon. If there are more shared
+    projects than fit on one page, select **Show more projects**. If they fail
+    to load, select **Retry shared projects**.
+  - Check both to list all the work you can access. If you clear both, the list
+    is empty.
+  - **Others** is offered only when the server has sharing available.
+- **Archived**: an on/off switch. When it's on, the sidebar shows archived
+  sessions, still filtered by the **Owner** selection. This is separate from the
+  searchable archive list in Settings.
 - **Ordering**: **Updated**, **Created**, or **Custom**. To switch to **Custom**,
   drag a session onto another row, or use **Move up** and **Move down** in the
   row's menu. On touch screens, long-press a row to open its menu.
-- **Show**: the metadata on each row: **Harness**, **Updated**, **Environment**,
-  **Repo**, and **Branch**.
+- **Property visibility**: the metadata on each row: **Harness**, **Project**,
+  **Updated**, **Environment**, **Repo**, and **Branch**.
+
+The **Owner** and **Archived** choices are saved per device.
 
 **Select sessions** lets you select several rows at once.
 
 These options are a [release feature](/docs/deploy/overview#release-features),
-`sidebar_grouping_ui`, which is on by default. To restore the previous sidebar,
-set `-sidebar_grouping_ui` in `OMNIGENT_FEATURES`. The flag is scheduled for
-removal in 0.23.0.
+`sidebar_grouping_ui`, which is on by default. Set `-sidebar_grouping_ui` in
+`OMNIGENT_FEATURES` to turn these options off. The funnel then sits on the
+`Sessions` header and offers only **Owner** and **Archived**.
 
 ### Profile menu and Settings
 
@@ -848,10 +902,8 @@ with the workflow's steps as that session's plan. The **Workflows** page
 (`/workflows`, linked from the sidebar) lists your workflows, with a search and a
 **New workflow** button. Each one can be run, cloned, or deleted.
 
-Workflows are **off by default**. An operator enables them deployment-wide by
-including `workflows` in the server's release features
-(`OMNIGENT_FEATURES=workflows`; see
-[Release features](/docs/deploy/overview#release-features)).
+Workflows are on by default. Set `OMNIGENT_FEATURES=-workflows` on the server to
+turn them off; see [Release features](/docs/deploy/overview#release-features).
 
 ### Share a workflow
 

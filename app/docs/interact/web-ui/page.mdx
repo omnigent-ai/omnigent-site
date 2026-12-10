@@ -902,10 +902,8 @@ with the workflow's steps as that session's plan. The **Workflows** page
 (`/workflows`, linked from the sidebar) lists your workflows, with a search and a
 **New workflow** button. Each one can be run, cloned, or deleted.
 
-Workflows are **off by default**. An operator enables them deployment-wide by
-including `workflows` in the server's release features
-(`OMNIGENT_FEATURES=workflows`; see
-[Release features](/docs/deploy/overview#release-features)).
+Workflows are on by default. Set `OMNIGENT_FEATURES=-workflows` on the server to
+turn them off; see [Release features](/docs/deploy/overview#release-features).
 
 ### Share a workflow
 

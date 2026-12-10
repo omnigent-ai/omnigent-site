@@ -609,7 +609,7 @@ On the sandbox-capable adapters:
   [model broker](#automatic-model-access), stays available without direct
   provider connections.
 - Workers can't enforce worker-wide `tcp_egress`, and there is no supported
-  workaround yet. If the restriction has to cover the worker itself, treat the
+  workaround. If the restriction has to cover the worker itself, treat the
   configuration as unsupported.
 
 `sys_os_shell` shares the agent's primary `os_env`, so it doesn't replace worker
@@ -705,8 +705,7 @@ session placeholder. Real model tokens and auth commands stay in the parent.
 - These fail closed: arbitrary shell auth helpers, HTTP or nonstandard-port
   model endpoints, and Bedrock/Vertex/Foundry transports.
 
-This integration only applies to `claude-sdk`. It doesn't change `claude-native`
-launches or how other harnesses authenticate to models.
+This applies only to `claude-sdk`.
 
 ### Network and filesystem
 
@@ -740,8 +739,8 @@ launches or how other harnesses authenticate to models.
 
 On Linux, the default Claude CLI wrapper checks the installed Python runtime
 for mutable hard-link aliases even when `os_env` is omitted, and a failure can
-stop startup. If an older `uv tool` install fails with a `mutable hard-link
-alias` error, reinstall its dependencies as copies:
+stop startup. If a sandboxed session on a `uv tool` install fails to start with
+a `mutable hard-link alias` error, reinstall its dependencies as copies:
 
 ```
 uv tool upgrade --reinstall --link-mode copy omnigent

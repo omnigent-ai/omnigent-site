@@ -15,7 +15,7 @@ reusable instruction sets the agent can load on demand.
 Set your agent's system prompt with either `prompt` or `instructions`. Both take
 inline text; `instructions` also accepts a file path.
 
-```
+```yaml
 # Inline text (either field):
 prompt: You are a concise coding assistant.
 
@@ -53,7 +53,7 @@ Omnigent discovers skills from two sources:
 
 **1. Bundled skills**, shipped with the agent itself:
 
-```
+```text
 my-agent/
   config.yaml
   skills/
@@ -145,7 +145,7 @@ A few practical notes:
 Each skill lives in its own folder and must have a `SKILL.md` file with YAML
 frontmatter:
 
-```
+```text
 skills/
   my-skill/
     SKILL.md
@@ -197,7 +197,7 @@ Skills can bundle reference materials in `references/`, `scripts/`, and `assets/
 subdirectories. When a skill is loaded, the agent sees a listing of available files
 and can read them with the `read_skill_file` tool:
 
-```
+```text
 skills/
   deploy/
     SKILL.md
@@ -213,7 +213,7 @@ skills/
 The [Polly orchestrator](https://github.com/omnigent-ai/omnigent/tree/main/examples/polly)
 bundles three skills that define its workflows:
 
-```
+```text
 examples/polly/
   config.yaml
   skills/
@@ -234,7 +234,7 @@ dispatch sub-agents, and synthesize their reports.
 By default, all project and user skills are loaded (`skills: all`). You can
 restrict this in your agent YAML:
 
-```
+```yaml
 # Load all discovered skills (default):
 skills: all
 

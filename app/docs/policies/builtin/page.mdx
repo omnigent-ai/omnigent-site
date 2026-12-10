@@ -194,7 +194,7 @@ To let a CEL policy accumulate its own [session state](/docs/policies/overview#w
 across turns, the returned map may also include a `state_updates` key. It must
 be a list of maps, each shaped:
 
-```
+```text
 { "key": string, "action": "set" | "increment" | "delete" | "append", "value": any }
 ```
 
@@ -284,7 +284,7 @@ policies:
         max_cost_usd: 100.0
 ```
 
-```
+```bash
 omnigent server -c config.yaml
 ```
 

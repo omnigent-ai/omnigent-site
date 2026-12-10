@@ -21,7 +21,7 @@ deployment infrastructure, and [contextual policies](/docs/policies/overview).
 The recommended way to create a custom agent is to ask your coding agent to
 build it for you in natural language:
 
-```
+```text
 You: Build me a documentation reviewer agent. It should use Claude as
      the model, have access to the file system and GitHub, and follow
      our style guide at docs/STYLE.md.
@@ -86,7 +86,7 @@ discard it.
 Every custom agent lives in its own directory with a `config.yaml` at the
 root. You can place the directory anywhere on disk. Run it with:
 
-```
+```bash
 omni run ./my-agent/              # directory containing config.yaml
 ```
 
@@ -99,7 +99,7 @@ The config file supports these sections:
 The harness is the runtime that executes your agent loop. Swap one line
 to switch runtimes.
 
-```
+```yaml
 executor:
   type: omnigent
   config:
@@ -110,7 +110,7 @@ executor:
 
 Pick the LLM that powers your harness.
 
-```
+```yaml
 executor:
   type: omnigent
   config:
@@ -122,7 +122,7 @@ executor:
 
 Set the system prompt inline, or point at a file.
 
-```
+```yaml
 prompt: You are a concise coding assistant.
 
 # Or from a file:
@@ -133,7 +133,7 @@ instructions: AGENTS.md
 
 Wire in MCP servers, Python functions, or sub-agents.
 
-```
+```yaml
 tools:
   github:
     type: mcp
@@ -148,7 +148,7 @@ tools:
 
 Declarative guardrails in YAML.
 
-```
+```yaml
 policies:
   rate_limit:
     type: function
@@ -159,7 +159,7 @@ policies:
 
 ## Putting it all together
 
-```
+```yaml
 spec_version: 1
 name: coding_agent
 prompt: |

@@ -20,7 +20,7 @@ The `copilot` harness runs GitHub Copilot through the Copilot SDK (install the
 `copilot` extra). Launch it with the `omni copilot` shorthand, or spell out the
 harness on `omni run`:
 
-```
+```bash
 omni copilot                         # shorthand for the line below
 omni run --harness copilot
 ```
@@ -83,7 +83,7 @@ through your [contextual policies](/docs/policies/overview), just like the
 generic `acp` harness below. The difference is that it's built in: you select
 the `grok` harness id directly instead of registering a launch command.
 
-```
+```bash
 omni run --harness grok
 ```
 
@@ -93,7 +93,7 @@ than silently dropped), so it always runs its account-default model. To pin one,
 configure an [`acp:` agent](#custom-acp-agents) whose command passes the `grok`
 CLI's own model flag. Install the CLI and log in through xAI first:
 
-```
+```bash
 curl -fsSL https://x.ai/cli/install.sh | bash
 grok login --device-auth   # xAI OAuth (device-code capable)
 ```
@@ -114,7 +114,7 @@ and mirrors it into an Omnigent conversation, so you get
 tracking, and Devin's sub-agents as child sessions on top of the native
 experience.
 
-```
+```bash
 curl -fsSL https://cli.devin.ai/install.sh | bash
 devin auth login
 omni devin
@@ -144,7 +144,7 @@ Devin encodes reasoning effort as a suffix on the model id. Omnigent keeps model
 and effort as separate axes and recombines them at launch. Pass a model family
 slug or alias from `devin models list`, and optionally an effort rung:
 
-```
+```bash
 omni devin --model opus --effort xhigh
 omni devin --model gemini --effort max
 ```
@@ -180,7 +180,7 @@ permission requests through your [contextual policies](/docs/policies/overview).
 It's built in, so you select the `jcode` harness id directly instead of
 registering a launch command.
 
-```
+```bash
 omni run --harness jcode
 ```
 
@@ -189,7 +189,7 @@ ships via a curl installer (no npm package) and owns its provider and model
 selection in `~/.jcode/config.toml`, so install the CLI and configure a provider
 there first:
 
-```
+```bash
 curl -fsSL https://jcode.sh/install | bash
 ```
 
@@ -209,7 +209,7 @@ Hermes ships as a builtin harness with the id `hermes` and is offered directly
 in the web harness picker. Select it like any other builtin — in the picker, via
 `--harness hermes`, or in agent YAML:
 
-```
+```yaml
 executor:
   harness: hermes
   model: hermes-4-405b
@@ -220,7 +220,7 @@ credential and injects none. Hermes reads credentials from its own file-based
 store (`auth.json` / `.env` under `HERMES_HOME`), so log in and pick a model
 through its own CLI first:
 
-```
+```bash
 hermes setup    # file-based auth under HERMES_HOME
 hermes model    # choose the model Hermes runs
 ```
@@ -241,7 +241,7 @@ Kimi Code (`kimi`, alias `kimi-code`) brings **its own auth** — Omnigent store
 no credential. Kimi ships via a curl installer (no npm package), so install the
 CLI and sign in through it first:
 
-```
+```bash
 curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash
 kimi login   # Moonshot OAuth, or paste a Moonshot API key
 ```
@@ -254,7 +254,7 @@ completed; while the CLI is installed but no credential is present it shows
 Kimi has **no** `kimi logout` subcommand, so `omni setup` offers no sign-out
 row. To sign out, delete the credential file:
 
-```
+```bash
 rm ~/.kimi-code/credentials/kimi-code.json
 ```
 
@@ -281,7 +281,7 @@ installed version and the supported range. This is at your own risk: releases
 outside the range, including 3.x, haven't been validated. A missing CLI is
 still reported as missing.
 
-```
+```bash
 npm rm -g opencode-ai            # only if OpenCode 1.x is installed
 npm i -g @opencode/cli@2.0.32
 opencode auth login              # optional; free models need no sign-in
@@ -447,7 +447,7 @@ The native Antigravity harness (`antigravity-native`, launched by `omni agy`)
 wraps Google's `agy` CLI. It requires **agy 1.1.13 or newer**. Install the CLI
 first:
 
-```
+```bash
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
@@ -574,7 +574,7 @@ setup rejects Databricks hosts there. This path requires:
 
 For a CLI OAuth login, sign in and then run setup:
 
-```
+```bash
 databricks auth login --profile work
 omni setup
 ```
@@ -591,7 +591,7 @@ profile's authentication provider, maps agy's model names onto the workspace's
 Gemini model services, and forwards native Gemini bodies and streaming
 responses unchanged to:
 
-```
+```text
 https://<workspace>/ai-gateway/gemini/v1beta/models/<model-service>:streamGenerateContent
 ```
 
@@ -613,7 +613,7 @@ daemon after changing its authentication environment.
 
 Create a small file in your working directory and start a session:
 
-```
+```bash
 printf 'Gateway smoke: file tools work.\n' > gateway-smoke.txt
 omni agy
 ```
@@ -935,7 +935,7 @@ Pi's own auth rides the managed `models.json` key and needs none of those
 variables, so you can name the ones to strip from the Pi terminal's environment
 with `OMNIGENT_PI_ENV_UNSET`, a comma-separated list of variable names:
 
-```
+```bash
 OMNIGENT_PI_ENV_UNSET=ANTHROPIC_AUTH_TOKEN,OPENAI_API_KEY
 ```
 
@@ -1081,7 +1081,7 @@ whose binary isn't on your `PATH` is flagged as a hint, not blocked.
 To launch a single OpenClaw/acpx agent once **without** saving it to your config,
 use `--from-openclaw` on `omni run`:
 
-```
+```bash
 omni run --from-openclaw "Gemini CLI" -p "review the last commit"
 ```
 
@@ -1112,7 +1112,7 @@ acp:
 Replace `<gateway-url>` and `<token-file>` with your running Gateway's
 connection details, then launch it:
 
-```
+```bash
 omni run --harness acp:openclaw
 ```
 
@@ -1136,7 +1136,7 @@ per-session Omnigent MCP are not supported by this integration.
 Tools, policies, and other config stay the same across harnesses. Just change the
 `harness` value in your YAML, or override it at runtime:
 
-```
+```bash
 omni run agent.yaml --harness codex
 ```
 

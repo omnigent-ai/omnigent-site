@@ -23,7 +23,7 @@ Postgres is the production choice. It is required if you run more than one serve
 - For other platforms, bring your own. The fastest option is [Neon](https://pg.new): create a database and set `DATABASE_URL`.
 - Any `postgres://` or `postgresql://` URL works. The entrypoint normalizes it automatically.
 
-```
+```bash
 DATABASE_URL=postgresql://user:pass@host:5432/omnigent
 ```
 
@@ -33,13 +33,13 @@ The PostgreSQL driver (`psycopg`) ships in an opt-in extra rather than the base
 install. Install it whenever you point a self-installed Omnigent CLI or server at
 a Postgres database:
 
-```
+```bash
 pip install 'omnigent[postgres]'
 ```
 
 For a `uv tool` install, add the driver with:
 
-```
+```bash
 uv tool install omnigent --with 'psycopg[binary]'
 ```
 
@@ -49,7 +49,7 @@ start with an actionable error naming these install commands.
 Point the CLI or local server at Postgres by setting `OMNIGENT_DATABASE_URI`
 (or passing `--database-uri`) to a `postgresql+psycopg://` URL:
 
-```
+```bash
 OMNIGENT_DATABASE_URI=postgresql+psycopg://user:pass@host:5432/omnigent
 ```
 
@@ -64,7 +64,7 @@ yourself to keep it.
 CockroachDB is supported through its SQLAlchemy dialect. Install the optional
 driver before pointing Omnigent at a CockroachDB connection:
 
-```
+```bash
 pip install 'omnigent[cockroachdb]'
 ```
 
@@ -73,7 +73,7 @@ start with an actionable error naming this install command.
 
 Either URI form works. Omnigent normalizes the short form to psycopg 3:
 
-```
+```text
 cockroachdb://user:password@host:26257/database
 cockroachdb+psycopg://user:password@host:26257/database
 ```
@@ -111,7 +111,7 @@ release use normal Alembic upgrades for subsequent migrations.
 
 SQLite is the zero-dependency option for demos and single-instance deploys.
 
-```
+```bash
 DATABASE_URL=sqlite:////data/artifacts/chat.db
 ```
 

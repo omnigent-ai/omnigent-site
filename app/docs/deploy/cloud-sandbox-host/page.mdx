@@ -65,7 +65,7 @@ web UI.
 
 ### 1. Install
 
-```
+```bash
 pip install 'omnigent[databricks]'  # for Databricks Sandbox
 pip install 'omnigent[modal]'       # for Modal
 pip install 'omnigent[daytona]'     # for Daytona
@@ -100,7 +100,7 @@ app integration configured on the server; see
 **Daytona:** create an API key in the [Daytona dashboard](https://app.daytona.io)
 (Dashboard > Keys) and set it on the server:
 
-```
+```bash
 export DAYTONA_API_KEY=dtn_…
 ```
 
@@ -112,14 +112,14 @@ traffic; see [Daytona settings](/docs/reference/configuration/cloud-sandbox#dayt
 server. The SDK exchanges the key for short-lived session tokens and refreshes
 them automatically, so the API key is the only required runtime credential:
 
-```
+```bash
 export ISLO_API_KEY=islo_key_…
 ```
 
 **Blaxel:** log in to your workspace with the Blaxel CLI (`bl login your-workspace`),
 or set the control credentials on the server for a non-interactive process:
 
-```
+```bash
 export BL_WORKSPACE=your-workspace
 export BL_API_KEY=your-api-key
 ```
@@ -133,7 +133,7 @@ does not require a separate API key.
 provisions endpoints and tokens for contracted organizations; keep the token in
 the server process environment, not in `config.yaml`.
 
-```
+```bash
 export GENSEE_CONTROLLER_API_TOKEN=…
 ```
 
@@ -281,7 +281,7 @@ sandboxes alone does not guarantee a short shutdown time.
 Create and manage cloud sandbox hosts from the command line. The commands are the same across
 CLI-capable providers; switch the `--provider` flag:
 
-```
+```bash
 omni sandbox create --provider modal          # or --provider daytona / blaxel / islo / openshell
 omni sandbox connect --provider modal \
   --sandbox-id <id> --server <url>
@@ -369,7 +369,7 @@ or rejected plugin makes its provider name invalid in server configuration.
 Set `sandbox.provider` to the contributed name and, if the provider declares a
 config model, add a matching `sandbox.<provider>` block:
 
-```
+```yaml
 sandbox:
   provider: acme
   server_url: https://your-server.example.com

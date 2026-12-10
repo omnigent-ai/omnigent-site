@@ -16,7 +16,7 @@ You get the full platform on top of the coding agent you already use: web UI,
 persistent sessions, team collaboration, mobile access, and
 [contextual policies](/docs/policies/overview).
 
-```
+```bash
 omni claude    # Claude Code
 omni codex     # Codex
 omni goose     # Goose
@@ -50,7 +50,7 @@ be imported once unless you pass `--force` to replace the previous import.
 
 Import a single chat by its harness-native session ID:
 
-```
+```bash
 omnigent import --harness claude --session <session-id>
 omnigent import --harness codex --session <session-id>
 ```
@@ -70,7 +70,7 @@ To pull recent chats from every supported harness at once, pass
 single global recency order and imports the `N` most recent sessions in total
 (not `N` per harness), each tagged with its own source:
 
-```
+```bash
 omnigent import --harness all --last 25
 ```
 
@@ -82,7 +82,7 @@ Pass `--force` to replace the previous import instead — Omnigent deletes the o
 conversation and re-imports the transcript in place, keeping the same session
 ID:
 
-```
+```bash
 omnigent import --harness claude --session <session-id> --force
 ```
 

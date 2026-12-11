@@ -345,6 +345,12 @@ revealed with the new tab selected. The shortcut is only available where the
 embedded browser is. Older desktop builds without the **New Browser Tab** menu
 command have no browser-tab shortcut; use **+ → Browser** instead.
 
+When **Settings → General → Links → Default browser** is **Chrome browser**,
+`⌘T` opens the session's Chrome browser instead. If the Chrome browser isn't in
+the rail yet, it opens it showing the session's Chrome tabs. If it is, `⌘T`
+opens a new Chrome tab. See
+[Chrome browser tabs](/docs/interact/web-ui#chrome-browser-tabs).
+
 Starting a new session is `⌘N` (`Ctrl+N`). This differs from the browser web UI, which uses `⌘⇧O`
 (`Ctrl+Shift+O`); the shortcuts overlay and the sidebar's **New session**
 button show the chord for whichever app you're in.
@@ -359,6 +365,8 @@ conversation, `⌘W` leaves the conversation.
 - **File tabs** ask you to confirm before discarding unsaved edits.
 - **Side-chat tabs** close only that side chat. The parent and sibling chats keep
   running.
+- **Chrome tabs** close in Chrome on the session's host. Closing the last one
+  closes the Chrome browser.
 
 If the rail has focus and no closable tab is selected, `⌘W` hides the rail when
 the layout supports hiding. Otherwise it leaves the conversation.

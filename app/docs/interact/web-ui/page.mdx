@@ -1560,8 +1560,9 @@ Each queued row has inline actions:
 
 Open **Inbox** in the sidebar to catch up on your agents without opening each
 session. The **All**, **Unread**, and **Awaiting response** tabs filter what's
-listed: pending approval requests you can answer in place, and sessions with
-agent output you haven't seen yet. Each card expands in place.
+listed: pending approval requests you can answer in place, sessions with
+agent output you haven't seen yet, and [interrupted runs](#interrupted-runs)
+you can resume. Each card expands in place.
 [Muted sessions](#mute-a-session) don't appear under **Unread**, but their
 approval requests still appear under **Awaiting response**.
 
@@ -1587,6 +1588,32 @@ load, open the session to reply instead. When a send fails, your draft stays in
 the box so you can try again. That includes a reply a policy blocked, or one
 sent while the session's host was offline. Wait for the host to reconnect, then
 send again.
+
+### Interrupted runs
+
+If a host or runner disconnect stops a session's turn before the agent
+finishes, or automatic recovery of that turn fails, the Inbox lists a red
+**Run interrupted** card for the session under **All** and **Unread**. It
+replaces the session's unread card and counts toward the sidebar Inbox badge.
+Only top-level sessions get this card, because a sub-agent's run resumes
+through its parent. Sessions that are running again, have a pending approval
+request, or are [muted](#mute-a-session) don't show it.
+
+The card stays after the host reconnects, because a reconnect alone doesn't
+continue the turn. It clears when the agent produces new output, a new turn
+starts, you stop the session, or you dismiss it. Expand the card for these
+actions:
+
+- **Resume** (edit access only) — asks the agent to continue the existing
+  task from where it left off. It sends the same hidden prompt that automatic
+  recovery uses. If the host is still offline, the card stays with a note to
+  try again once it reconnects.
+- **Open session** — go to the conversation.
+- **Dismiss** — hide this interruption and mark the session as read.
+
+**Mark all as read** and the ⌘K palette's **Dismiss interrupted "…"** command
+also hide the card. ⌘K also lists **Open interrupted "…"**. Dismissing applies only to that one interruption in this browser. If the
+session is interrupted again later, a new card appears.
 
 ## Side chats
 

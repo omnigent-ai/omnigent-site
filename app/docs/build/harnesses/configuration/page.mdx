@@ -165,6 +165,25 @@ effort, not the session. You can also switch models mid-session with `/model`.
 Devin's own `--resume`/`-c`/`--config`/`--export` flags are reserved for
 Omnigent, which owns resume and hook wiring; use `omni devin --resume` instead.
 
+### Workspace trust
+
+Omnigent launches Devin with `--respect-workspace-trust true`, so Devin applies
+its own workspace-trust check to the session's workspace. Answer a trust prompt
+in the session's terminal. To turn the check off, pass the flag yourself — as a
+pass-through arg or in
+[`harness.devin-native.args`](#override-the-harness-binary-and-launch-args).
+Omnigent then doesn't add its own copy:
+
+```yaml
+# ~/.omnigent/config.yaml
+harness:
+  devin-native:
+    args: [--respect-workspace-trust, "false"]
+```
+
+Both `--respect-workspace-trust false` and `--respect-workspace-trust=false`
+work.
+
 The `devin` and `native-devin` spellings both resolve to `devin-native`. The
 former built-in ACP row `devin-acp` was **removed in 0.14** and its id now
 aliases onto the native wrap, so existing sessions and scripts keep resolving. A
@@ -668,6 +687,22 @@ for agy are available inside Omnigent sessions without extra setup.
 - Server `env` blocks are copied exactly as written, so the session copy can
   hold credentials. Omnigent writes it readable by its owner only (`0600`).
 
+### Workspace trust
+
+Omnigent doesn't pre-trust the session workspace for agy. The session's
+isolated agy settings start as a copy of your
+`~/.gemini/antigravity-cli/settings.json`, so folders already in your
+`trustedWorkspaces` list stay trusted. Omnigent doesn't add the session
+workspace to that list. For any other folder, agy shows its "Do you trust this
+project?" prompt in the session's terminal.
+
+To trust a workspace for one session without editing your own settings, pass a
+`--settings` launch arg with a `trustedWorkspaces` list (absolute paths):
+
+```
+--settings '{"trustedWorkspaces": ["/path/to/workspace"]}'
+```
+
 ### Permission prompts
 
 Antigravity permission prompts appear in Chat and **Inbox**. You can approve
@@ -876,6 +911,30 @@ The native Pi harness (`pi`, alias `pi-native`) runs the Pi CLI against the
 provider you configured with `omni setup`, writing a managed `models.json` and
 per-session Pi settings so Pi authenticates with the provider's key rather than
 its own credential env vars.
+
+### Project trust and `APPEND_SYSTEM.md`
+
+Omnigent doesn't pass `--approve` to Pi, so Pi decides on its own whether to
+trust the workspace. Pi may ask you to trust a project folder that contains
+`.pi/` resources. Answer that prompt in the session's terminal. To decide ahead
+of time, pass `--approve` (`-a`) or `--no-approve` (`-na`) as a pass-through
+arg or in
+[`harness.pi-native.args`](#override-the-harness-binary-and-launch-args):
+
+```yaml
+# ~/.omnigent/config.yaml
+harness:
+  pi-native:
+    args: [--approve]
+```
+
+In the default `append` system-prompt mode, Omnigent adds the agent's authored
+instructions to the end of Pi's prompt after Pi has resolved trust. A trusted
+project's `.pi/APPEND_SYSTEM.md` therefore applies. When the project isn't
+trusted, or that file is missing, Pi falls back to the global
+`APPEND_SYSTEM.md` in its agent directory. If you pass your own
+`--append-system-prompt`, or use `replace` mode, Omnigent passes the authored
+instructions as Pi CLI args instead.
 
 ### Curated `/model` shortlist
 

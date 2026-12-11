@@ -14,6 +14,19 @@ export const MACOS_X64_DOWNLOAD_URL = "/download/mac-x64";
 export const WINDOWS_DOWNLOAD_URL = "/download/windows";
 export const LINUX_DEB_DOWNLOAD_URL = "/download/linux-deb";
 export const LINUX_APPIMAGE_DOWNLOAD_URL = "/download/linux-appimage";
+// Every desktop build, one entry per download button. Rendered by
+// DesktopDownloadButtons and its llms.txt counterpart so no platform is left out.
+export const DESKTOP_DOWNLOADS = [
+  { os: "macOS", label: "macOS (Apple silicon)", href: MACOS_DOWNLOAD_URL },
+  { os: "macOS", label: "macOS (Intel)", href: MACOS_X64_DOWNLOAD_URL },
+  { os: "Windows", label: "Windows (.exe)", href: WINDOWS_DOWNLOAD_URL },
+  { os: "Linux", label: "Linux (.deb)", href: LINUX_DEB_DOWNLOAD_URL },
+  {
+    os: "Linux",
+    label: "Linux (.AppImage)",
+    href: LINUX_APPIMAGE_DOWNLOAD_URL,
+  },
+];
 export const DATABRICKS_URL = "https://www.databricks.com";
 // Shared privacy notice (applies to both Free Edition and Databricks).
 export const DATABRICKS_PRIVACY_URL =

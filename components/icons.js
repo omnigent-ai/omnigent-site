@@ -156,3 +156,50 @@ export function YouTubeIcon({ size = 17 }) {
     </svg>
   );
 }
+
+export function WindowsIcon({ size = 17 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M2 4.5 10 3.4v7.8H2V4.5Zm9-1.2L22 2v9.2H11V3.3ZM2 12.2h8V20l-8-1.1v-6.7Zm9 0h11V22l-11-1.5v-8.3Z" />
+    </svg>
+  );
+}
+
+export function LinuxIcon({ size = 17 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+    >
+      <path d="M12 2c-2.2 0-3.6 1.8-3.6 4.3 0 1.3.3 2.2-.3 3.3C6.9 11.7 5 14 5 16.6c0 .8.2 1.5.5 2-.8.4-1.7.9-1.5 1.8.3 1.1 2.4.8 3.6 1.4 1.2.6 2.3.4 2.8-.4.4.1.9.1 1.6.1s1.2 0 1.6-.1c.5.8 1.6 1 2.8.4 1.2-.6 3.3-.3 3.6-1.4.2-.9-.7-1.4-1.5-1.8.3-.5.5-1.2.5-2 0-2.6-1.9-4.9-3.1-7-.6-1.1-.3-2-.3-3.3C15.6 3.8 14.2 2 12 2Zm-1.4 3.4c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1Zm2.8 0c.4 0 .7.5.7 1.1s-.3 1.1-.7 1.1-.7-.5-.7-1.1.3-1.1.7-1.1ZM12 8.3c.9 0 2 .5 2 1s-1.1 1.1-2 1.1-2-.6-2-1.1 1.1-1 2-1Zm0 3.7c1.9 0 3.3 2 3.3 4.4 0 1.3-.4 2.3-1 3-.5-.3-1.3-.4-2.3-.4s-1.8.1-2.3.4c-.6-.7-1-1.7-1-3 0-2.4 1.4-4.4 3.3-4.4Z" />
+    </svg>
+  );
+}
+
+export function DesktopIcon({ size = 17 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </svg>
+  );
+}

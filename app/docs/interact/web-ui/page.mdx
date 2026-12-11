@@ -640,6 +640,35 @@ changes. The same data is available from
 `GET /v1/sessions/{session_id}/context-breakdown`, which needs read access to
 the session.
 
+### Pin session links
+
+Keep the links you return to while working in a session, such as a dev server
+the agent started, in the **Session links** menu. To open it, click the link
+button in the workspace bar above the composer. Once you have pins, the button
+shows how many there are. The menu lists only links you pinned, in the order
+you pinned them.
+
+- **Pin from a message** — every HTTP(S) link in a chat message has a pin
+  button next to it. Click it to pin the link, and click again to unpin it.
+- **Pin a typed address** — paste or type an address into **Paste a link to
+  pin** and click **Pin**. Without a scheme, `localhost`, `*.localhost`, and IP
+  addresses get `http://` (for example `localhost:3000` becomes
+  `http://localhost:3000/`), and other hosts get `https://`. A bare word with
+  no dot, like `dashboard`, is rejected. So are schemes other than `http` and
+  `https`, and addresses with a username or password in them. A `0.0.0.0`
+  address is saved as `localhost`.
+- **Open or unpin** — click a row to open its link in a new tab, or click the
+  row's unpin button to remove it.
+
+A session holds up to 8 pins. Once it has 8, you must unpin a link before you
+can pin another; older pins are never dropped to make room.
+
+Pins are stored in this browser for the signed-in user, so other browsers and
+devices don't see them. Each browser keeps pins for your 200 most recently
+pinned sessions; pinning in another session drops the oldest. Open windows of
+the same browser stay in sync. Pins are kept after you sign out and back in.
+You can't pin until you're signed in.
+
 ### Sidebar filter menu
 
 The funnel button on the `Projects` header opens the sidebar's filter menu. The

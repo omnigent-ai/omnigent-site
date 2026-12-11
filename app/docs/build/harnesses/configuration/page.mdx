@@ -1053,6 +1053,25 @@ access to `/tmp`; an agent that must write its own config directory needs
 
 </div>
 
+### Model picker
+
+ACP sessions get a model picker in the composer. This covers `acp:<slug>`
+agents and the builtin ACP harnesses (such as Grok Build, Jcode, and
+Antigravity ACP). The picker lists:
+
+- **The deployment's curated models**, when the agent's provider configuration
+  declares a `models:` shortlist. A curated list always wins. If it names only
+  one model, no picker appears, even if the agent offers more models.
+- **Otherwise, the models the agent itself offers.** Omnigent reads the agent's
+  own model list from the ACP session (its `availableModels`, or the options of
+  a `model` session config option) and shows it after the agent's first
+  successful turn. The picker shows each model's display name when the agent
+  provides one.
+
+The picker only appears when there are at least two models to choose between.
+Resetting the pick returns the session to the agent's configured model, or, if
+none is configured, to the model the agent started on.
+
 ### Import agents from OpenClaw
 
 If you already keep an agent registry for OpenClaw or the `acpx` CLI, Omnigent

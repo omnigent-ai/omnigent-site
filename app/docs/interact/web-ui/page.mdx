@@ -1041,6 +1041,57 @@ tab isn't available in a given session (for example, GitHub only appears in
 coding-agent sessions, and Files/Changes need an on-disk workspace), the rail
 falls back to the first available tab.
 
+### Chrome browser tabs
+
+When the server has the Chrome browser feature on, the Workspace rail's **`+`**
+menu offers **Chrome browser**: a live view of a Chrome running on the
+session's host. Only the session's owner gets the menu entry and the tab. Each
+session works in its own tabs of that Chrome, and each of those tabs is its own
+tab in the rail's tab strip, next to your **Browser** pages.
+
+- **Open.** If the Chrome browser isn't in the rail yet (the first time on a
+  device, or after you closed its last tab), **+ → Chrome browser** shows the
+  session's Chrome tabs, or a blank one. Once it's in the rail, the same entry
+  opens a new Chrome tab, the way **+ → Browser** opens a new page. A new tab
+  reads **New tab** until the host opens it, and you can select it in the
+  meantime. If the host can't open it, it leaves the rail.
+- **Labels.** Each tab is labelled with its page's title or site. A blank tab
+  reads **New tab**. The list is remembered with the session on this device,
+  except addresses that may carry a credential.
+- **Switch.** Click a tab to show it in the pane. **Next Tab** / **Previous
+  Tab** and the panel picker (when the rail is too narrow for its tab strip)
+  include Chrome tabs alongside the rail's other tabs.
+- **Close.** A tab's **×** button, a middle-click, right-click **Close** /
+  **Close other tabs** / **Close all tabs**, or `⌘W` in the
+  [desktop app](/docs/interact/desktop#close-a-tab) closes the tab in Chrome on
+  the host. The rail then shows the tab before it, or the one after it if there
+  is none, just as it does for Browser pages. Closing the last Chrome tab closes
+  the Chrome browser. If the host can't close a tab, the tab comes back.
+- **Reopen.** **Reopen Closed Tab** (`⇧⌘T` in the desktop app) reopens a closed
+  Chrome tab at its page. If the host can't reopen it, you get a message and the
+  entry stays so you can try again.
+- **Refresh.** The rail only refreshes the list while the Chrome browser is on
+  screen. Tabs that pages or agents open while it's hidden show up the next time
+  it's on screen, and closes you made in the meantime reach the host then. When
+  it comes back on screen, the host shows the tab it showed last and the rail
+  follows.
+- **Not restored.** Chrome tabs aren't reopened. After the session is stopped
+  or Chrome restarts, the session starts again with a single blank tab.
+
+If **Settings → General → Links → Default browser** is set to **Chrome
+browser**, chat links open in a new Chrome tab, which is shown once it opens.
+In the desktop app, `⌘T` follows the same rule as **+ → Chrome browser**: it
+opens the Chrome browser if it isn't in the rail yet, and a new Chrome tab once
+it is.
+
+While **Draw on the page** is open over a Chrome tab, the rail won't switch to
+or close any other Chrome tab. **+ → Chrome browser**, `⌘T`, and Reopen Closed
+Tab are unavailable until Draw closes. Selecting another kind of tab closes
+Draw.
+
+A host too old to open and close tabs keeps a single **Chrome browser** rail
+tab, with a tab picker in the pane's toolbar.
+
 ## File editor
 
 A full markdown editor with syntax highlighting for browsing and editing every file your

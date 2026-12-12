@@ -3,10 +3,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import IntegrationsGrid from "../components/IntegrationsGrid";
-import { integrations } from "../lib/integrations";
+import { FEATURED_INTEGRATION_COUNT, integrations } from "../lib/integrations";
 
 const root = join(import.meta.dir, "..");
-const LOGO_BASES = ["on-site", "published", "permission"];
+const LOGO_BASES = ["on-site", "official", "permission", "icon-set"];
 
 // Same rule as components/HeadingAnchors.js, which assigns ids to h1-h3 only.
 const slugify = (text) =>
@@ -59,4 +59,16 @@ test("the grid renders one linked tile per integration", () => {
     expect(html).toContain(`>${name}</span>`);
   }
   expect(html.match(/<li>/g)).toHaveLength(integrations.length);
+});
+
+test("only the featured rows show before See more", () => {
+  const html = renderToStaticMarkup(<IntegrationsGrid />);
+  const [visible, hidden] = html.split("<details");
+  expect(visible.match(/<li>/g)).toHaveLength(FEATURED_INTEGRATION_COUNT);
+  expect(hidden.match(/<li>/g)).toHaveLength(
+    integrations.length - FEATURED_INTEGRATION_COUNT,
+  );
+  expect(new Set(integrations.map((i) => i.name)).size).toBe(
+    integrations.length,
+  );
 });

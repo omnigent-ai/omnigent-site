@@ -73,3 +73,50 @@
     min-height: 7.25rem;
   }
 }
+
+.more {
+  margin-top: 0;
+}
+.more[open] {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.more > .grid {
+  margin-top: 0.75rem;
+}
+.toggle {
+  list-style: none;
+  width: fit-content;
+  margin: 1.25rem auto 0;
+  padding: 0.35rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--btn-bg);
+  color: var(--fg-soft);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.toggle::-webkit-details-marker {
+  display: none;
+}
+.toggle::after {
+  content: " \2304";
+}
+.more[open] .toggle::after {
+  content: " \2303";
+}
+.toggle:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.showLess,
+.more[open] .showMore {
+  display: none;
+}
+.more[open] .showLess {
+  display: inline;
+}

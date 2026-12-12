@@ -5,6 +5,7 @@ import InstallTerminal from "@/components/InstallTerminal";
 import CtaButtons from "@/components/CtaButtons";
 import PillarsTabs from "@/components/PillarsTabs";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
+import IntegrationsGrid from "@/components/IntegrationsGrid";
 import { DiscordIcon, CalendarIcon } from "@/components/icons";
 import { DISCORD_URL, EVENTS_URL } from "@/components/links";
 import { productionSiteUrl } from "@/lib/site";
@@ -131,6 +132,19 @@ export default function Home() {
                 height={700}
               />
             </figure>
+          </div>
+        </section>
+
+        <section className="section section-no-top" id="integrations">
+          <div className="wrap-wide">
+            <hr />
+
+            <h2>Works with your agents, models, and sandboxes</h2>
+            <p className="arch-outro">
+              Run the coding agents you already use on any model provider, in a
+              local or cloud sandbox, with the tools your team relies on.
+            </p>
+            <IntegrationsGrid />
           </div>
         </section>
 

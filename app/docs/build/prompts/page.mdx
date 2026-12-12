@@ -140,6 +140,36 @@ A few practical notes:
   warning in the logs; other plugins are unaffected.
 - With `skills: none`, Omnigent never queries the plugin inventory.
 
+### Existing Pi skills
+
+On the Pi harnesses (`pi` and `pi-native`), typing `/` in the composer also
+lists the skills Pi itself has enabled. Omnigent runs the installed Pi
+package's own resource loaders in offline mode, so the list follows Pi's
+settings, frontmatter naming, and precedence order. It includes:
+
+- **Global Pi skills** from the Pi agent directory (`~/.pi/agent`, or
+  `$PI_CODING_AGENT_DIR` when set; a relative value resolves against the
+  session's primary workspace).
+- **Workspace Pi skills** for the session's working directory.
+- **Skill paths configured in Pi settings.**
+- **Skills from installed Pi packages.**
+
+Pi skills appear as `skill:<name>`, so choosing one inserts `/skill:<name>`,
+which is Pi's own invocation syntax.
+
+A few practical notes:
+
+- Pi host skills are listed only when the agent's skill filter is
+  `skills: all` (the default). With `skills: none` or a named list, Omnigent
+  launches Pi with `--no-skills`, which turns off Pi's host auto-discovery, so
+  the menu lists only the agent's bundled skills.
+- Discovery needs the Pi CLI and Node.js on the machine running the agent. If
+  either is missing, the installed Pi package doesn't expose its skill loaders,
+  or discovery fails or times out (5 seconds), the menu shows a warning with
+  **Retry** instead of an empty skill list.
+- If a Pi settings file or skill source can't be read, the menu shows the
+  skills it could load along with a warning and **Retry**.
+
 ### SKILL.md format
 
 Each skill lives in its own folder and must have a `SKILL.md` file with YAML
@@ -248,8 +278,12 @@ skills:
 ```
 
 This only affects discovered skills (from `.agents/skills/` and `.claude/skills/`,
-and on the Codex harnesses, standalone Codex skills and Codex plugin skills).
+on the Codex harnesses, standalone Codex skills and Codex plugin skills, and on
+the Pi harnesses, Pi host skills).
 Bundled skills in the agent's own `skills/` directory are always available regardless.
+
+On the Pi harnesses, any filter other than `all` turns off Pi host skills
+entirely. A named list doesn't select individual Pi host skills.
 
 For Codex plugin skills, a list entry matches either the bare skill name or the
 namespaced form, so both `review` and `toolkit:review` select `toolkit:review`.

@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import IntegrationsGrid from "../components/IntegrationsGrid";
+import { gateways, providerKeys } from "../lib/docs-component-data";
 import { FEATURED_INTEGRATION_COUNT, integrations } from "../lib/integrations";
 
 const root = join(import.meta.dir, "..");
@@ -71,4 +72,68 @@ test("only the featured rows show before See more", () => {
   expect(new Set(integrations.map((i) => i.name)).size).toBe(
     integrations.length,
   );
+});
+
+// Docs inventories the grid must cover. Names differ slightly between the docs
+// and the tiles, so ALIASES maps a docs name to its tile.
+const ALIASES = {
+  Copilot: "GitHub Copilot",
+  Kimi: "Kimi Code",
+  OpenShell: "NVIDIA OpenShell",
+  "HashiCorp Vault Transit": "HashiCorp Vault",
+  "Postgres (recommended)": "PostgreSQL",
+  "Databricks Unity AI Gateway": "Databricks",
+  "TGI (Hugging Face)": "Hugging Face TGI",
+  google: "Google Search",
+};
+const docs = (path) => docsPageSource(path);
+const firstColumn = (section) =>
+  [...section.matchAll(/^\| \**([^|*]+?)\** +\|/gm)]
+    .map((m) => m[1].trim())
+    .filter((name) => !/^(-+|Harness|Platform|Backend)$/.test(name));
+const between = (text, start, end) =>
+  text.slice(text.indexOf(start), end ? text.indexOf(end) : undefined);
+const headings = (text, level) =>
+  [...text.matchAll(new RegExp(`^${"#".repeat(level)} (.+)$`, "gm"))].map((m) =>
+    m[1].trim(),
+  );
+
+test("every documented integration has a tile", () => {
+  const harnessPage = docs("/docs/build/harnesses/supported");
+  const documented = [
+    ...firstColumn(between(harnessPage, "## Harnesses")),
+    ...headings(docs("/docs/reference/configuration/cloud-sandbox"), 2).filter(
+      (h) =>
+        !/^(Common settings|Host token expiry|Git clone options|Default sandbox profile|Native harness bridge servers|Host configuration)$/.test(
+          h,
+        ),
+    ),
+    ...headings(docs("/docs/deploy/credential-store"), 2).filter(
+      (h) => !/^(Choosing a backend|Reading and rotation)$/.test(h),
+    ),
+    ...headings(docs("/docs/deploy/database"), 2).filter(
+      (h) => !/^(Comparison|First boot|Connection pool)$/.test(h),
+    ),
+    ...firstColumn(
+      between(
+        docs("/docs/deploy/overview"),
+        "### Cloud platforms",
+        "**Railway & Render.**",
+      ),
+    ),
+    ...[
+      ...between(
+        docs("/docs/build/tools"),
+        "### `web_search`",
+        "#### Keenable",
+      ).matchAll(/^\| `([a-z]+)` \|/gm),
+    ].map((m) => m[1]),
+    ...providerKeys.map((p) => p.name),
+    ...gateways.map((g) => g.name),
+  ];
+  const tiles = new Set(integrations.map((i) => i.name.toLowerCase()));
+  const missing = documented
+    .map((name) => ALIASES[name] ?? name)
+    .filter((name) => !tiles.has(name.toLowerCase()));
+  expect(missing).toEqual([]);
 });

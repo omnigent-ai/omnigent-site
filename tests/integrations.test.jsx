@@ -8,7 +8,7 @@ import { integrations } from "../lib/integrations";
 const root = join(import.meta.dir, "..");
 const LOGO_BASES = ["on-site", "published", "permission"];
 
-// Same rule as components/HeadingAnchors.js, which assigns heading ids.
+// Same rule as components/HeadingAnchors.js, which assigns ids to h1-h3 only.
 const slugify = (text) =>
   text
     .toLowerCase()
@@ -31,7 +31,7 @@ test("every integration links to an existing docs page and heading", () => {
     const source = docsPageSource(path);
     expect(source, `${name}: ${path}`).not.toBeNull();
     if (anchor) {
-      const ids = [...source.matchAll(/^#{1,6} (.+)$/gm)].map((m) =>
+      const ids = [...source.matchAll(/^#{1,3} (.+)$/gm)].map((m) =>
         slugify(m[1].replace(/`/g, "")),
       );
       expect(ids, `${name}: #${anchor}`).toContain(anchor);

@@ -14,7 +14,19 @@ export default function IntegrationsGrid() {
             <span className={styles.plate} aria-hidden="true">
               {item.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={item.logo} alt="" loading="lazy" />
+                <img
+                  src={item.logo}
+                  alt=""
+                  loading="lazy"
+                  style={
+                    item.logoScale
+                      ? {
+                          maxWidth: `${item.logoScale * 100}%`,
+                          maxHeight: `${item.logoScale * 100}%`,
+                        }
+                      : undefined
+                  }
+                />
               ) : (
                 <span className={styles.monogram}>{item.name[0]}</span>
               )}

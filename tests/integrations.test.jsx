@@ -7,7 +7,7 @@ import { gateways, providerKeys } from "../lib/docs-component-data";
 import { FEATURED_INTEGRATION_COUNT, integrations } from "../lib/integrations";
 
 const root = join(import.meta.dir, "..");
-const LOGO_BASES = ["on-site", "official", "permission", "icon-set"];
+const LOGO_BASES = ["existing", "official", "permission", "icon-set"];
 
 // Same rule as components/HeadingAnchors.js, which assigns ids to h1-h3 only.
 const slugify = (text) =>
@@ -136,4 +136,14 @@ test("every documented integration has a tile", () => {
     .map((name) => ALIASES[name] ?? name)
     .filter((name) => !tiles.has(name.toLowerCase()));
   expect(missing).toEqual([]);
+});
+
+test("logo SVGs are static artwork", () => {
+  for (const { name, logo } of integrations) {
+    if (!logo?.endsWith(".svg")) continue;
+    const svg = readFileSync(join(root, "public", logo), "utf8");
+    expect(svg, name).not.toMatch(
+      /<script|<foreignObject|<image|\son[a-z]+=|href="(https?:|\/\/)/i,
+    );
+  }
 });

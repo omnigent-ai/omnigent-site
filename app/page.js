@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import InstallTerminal from "@/components/InstallTerminal";
@@ -70,39 +69,6 @@ export default function Home() {
               title="Omnigent demo"
               poster="/images/hero-demo.webp"
             />
-          </div>
-        </section>
-
-        <section className="section">
-          <div className="wrap">
-            <h2>Features</h2>
-            <ul className="features">
-              <li>
-                <strong>
-                  <Link href="/docs/use/builtin-agents">Polly &amp; Debby</Link>
-                  :
-                </strong>{" "}
-                built-in multi-AI agents (a coding orchestrator and a model
-                debate). Build your own in YAML.
-              </li>
-              <li>
-                <strong>
-                  <Link href="/docs/policies/overview">
-                    Contextual Policies
-                  </Link>
-                  :
-                </strong>{" "}
-                stateful spend caps, model routing, and risk-based escalation.
-              </li>
-              <li>
-                <strong>
-                  <Link href="/docs/omnibox">Secure Sandboxes</Link>:
-                </strong>{" "}
-                run any agent in a local OS sandbox or a remote cloud sandbox.
-                On Linux and macOS, restrict filesystem and network access and
-                broker credentials without exposing them to the agent.
-              </li>
-            </ul>
           </div>
         </section>
 

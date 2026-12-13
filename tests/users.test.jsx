@@ -22,9 +22,10 @@ test("every logo has a recorded basis, an existing file, and safe SVG", () => {
       expect(logoBasis, name).toBeUndefined();
       continue;
     }
-    expect(["official", "customer-story", "icon-set"], name).toContain(
-      logoBasis,
-    );
+    expect(
+      ["official", "customer-story", "supplied", "icon-set"],
+      name,
+    ).toContain(logoBasis);
     const file = join(root, "public", logo);
     expect(existsSync(file), `${name}: ${logo}`).toBe(true);
     if (logo.endsWith(".svg")) {
@@ -43,11 +44,16 @@ test("every company is named in text, with or without a logo", () => {
   expect(html).not.toContain("<h2");
 });
 
-test("Datadog, TruGreen and VaultSpeed show a logo; TensorScale shows its name", () => {
+test("all four companies show a logo", () => {
   const html = renderToStaticMarkup(<UsersStrip />);
   const items = html.split("<li").slice(1);
   const withLogo = users
     .filter((_, i) => items[i].includes("<img"))
     .map((u) => u.name);
-  expect(withLogo).toEqual(["Datadog", "TruGreen", "VaultSpeed"]);
+  expect(withLogo).toEqual([
+    "Datadog",
+    "TruGreen",
+    "VaultSpeed",
+    "TensorScale",
+  ]);
 });

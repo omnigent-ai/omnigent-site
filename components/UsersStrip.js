@@ -13,9 +13,20 @@ export default function UsersStrip() {
           <li key={user.name} className={styles.item}>
             {user.logo && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img className={styles.logo} src={user.logo} alt="" height={32} />
+              <img
+                className={user.wordmark ? styles.wordmarkLogo : styles.logo}
+                src={user.logo}
+                alt=""
+                height={user.wordmark ? 24 : 32}
+              />
             )}
-            <span className={styles.wordmark}>{user.name}</span>
+            {/* A wordmark logo already shows the name, so the text stays
+                for screen readers only. */}
+            <span
+              className={user.wordmark ? "visually-hidden" : styles.wordmark}
+            >
+              {user.name}
+            </span>
           </li>
         ))}
       </ul>

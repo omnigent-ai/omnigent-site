@@ -88,3 +88,10 @@ test("homepage has no Features section; the pillars follow the demo", () => {
   expect(headings).not.toContain("Features");
   expect(headings[0]).toBe("What Omnigent gives you");
 });
+
+test("homepage shows the users strip under the hero call to action", () => {
+  const html = renderToStaticMarkup(<Home />);
+  const cta = html.indexOf("Used by teams at");
+  expect(cta).toBeGreaterThan(-1);
+  expect(cta).toBeLessThan(html.indexOf('aria-label="Product demo"'));
+});

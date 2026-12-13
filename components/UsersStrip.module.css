@@ -10,21 +10,34 @@
   text-transform: uppercase;
   color: var(--fg-soft);
 }
+/* Even rows only: one column on the narrowest phones, then 2 by 2, then all
+   four in a row. Wrapping let a lone tile hang below three others on folding
+   and other mid-width screens. */
 .list {
   list-style: none;
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
+  max-width: 48rem;
+}
+@media (min-width: 400px) {
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 820px) {
+  .list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 /* A light plate in both themes, as in the integrations grid, so dark-ink
    marks stay legible in dark mode. */
 .item {
   height: 56px;
-  min-width: 9rem;
-  padding: 0 1.25rem;
+  min-width: 0;
+  padding: 0 0.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -34,6 +47,7 @@
   background: #ffffff;
 }
 .logo {
+  flex: none;
   height: 32px;
   width: 32px;
   object-fit: contain;
@@ -41,10 +55,15 @@
 .wordmarkLogo {
   height: 24px;
   width: auto;
-  max-width: 9rem;
+  max-width: 100%;
+  object-fit: contain;
 }
 .wordmark {
+  min-width: 0;
   font-size: 1.05rem;
   font-weight: 700;
   color: #1a1620;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FEATURED_INTEGRATION_COUNT, integrations } from "@/lib/integrations";
+import { integrations } from "@/lib/integrations";
 import styles from "./IntegrationsGrid.module.css";
 
 function Tile({ item }) {
@@ -27,32 +27,24 @@ function Tile({ item }) {
   );
 }
 
-// Homepage grid of the integrations Omnigent works with. The best-known ones
-// show first; <details> keeps the rest in the page (for search and no-JS
-// readers) behind "See more".
+// Homepage grid of the integrations Omnigent works with, best known first.
+// Every tile is in the page (for search and no-JS readers). Collapsed, CSS
+// shows the first FEATURED_ROWS full rows at the current column count;
+// opening "See all" shows the rest.
 export default function IntegrationsGrid() {
-  const featured = integrations.slice(0, FEATURED_INTEGRATION_COUNT);
-  const more = integrations.slice(FEATURED_INTEGRATION_COUNT);
   return (
-    <>
+    <div className={styles.root}>
       <ul className={styles.grid}>
-        {featured.map((item) => (
+        {integrations.map((item) => (
           <Tile key={item.name} item={item} />
         ))}
       </ul>
-      {more.length > 0 && (
-        <details className={styles.more}>
-          <summary className={styles.toggle}>
-            <span className={styles.showMore}>See {more.length} more</span>
-            <span className={styles.showLess}>See less</span>
-          </summary>
-          <ul className={styles.grid}>
-            {more.map((item) => (
-              <Tile key={item.name} item={item} />
-            ))}
-          </ul>
-        </details>
-      )}
-    </>
+      <details className={styles.more}>
+        <summary className={styles.toggle}>
+          <span className={styles.showMore}>See all {integrations.length}</span>
+          <span className={styles.showLess}>See less</span>
+        </summary>
+      </details>
+    </div>
   );
 }

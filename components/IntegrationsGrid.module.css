@@ -1,10 +1,94 @@
+/* Explicit column counts (GRID_COLUMNS in lib/integrations.js), so the
+   collapsed view is FEATURED_ROWS full rows at every width; automatic column
+   counts left a lone tile in the last row at most widths between a phone
+   and an iPad. */
 .grid {
   list-style: none;
   margin: 2rem auto 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0.75rem;
+  --cols: 2;
+  --gap: 0.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--gap);
+}
+/* Flex with fixed widths rather than a grid, so the expanded list's partial
+   last row is centered instead of stranded at the left edge. */
+.grid > li {
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols));
+  min-width: 0;
+}
+@media (min-width: 360px) {
+  .grid {
+    --cols: 3;
+  }
+}
+@media (min-width: 540px) {
+  .grid {
+    --cols: 4;
+  }
+}
+@media (min-width: 720px) {
+  .grid {
+    --cols: 5;
+  }
+}
+@media (min-width: 900px) {
+  .grid {
+    --cols: 6;
+  }
+}
+@media (min-width: 1080px) {
+  .grid {
+    --cols: 7;
+  }
+}
+
+/* Collapsed: show only the first FEATURED_ROWS rows. Written with :has() so a
+   browser without it shows every tile rather than hiding them for good. */
+.root:not(:has(.more[open])) .grid > li:nth-child(n + 7) {
+  display: none;
+}
+@media (min-width: 360px) {
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 7) {
+    display: block;
+  }
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 10) {
+    display: none;
+  }
+}
+@media (min-width: 540px) {
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 10) {
+    display: block;
+  }
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 13) {
+    display: none;
+  }
+}
+@media (min-width: 720px) {
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 13) {
+    display: block;
+  }
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 16) {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 16) {
+    display: block;
+  }
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 19) {
+    display: none;
+  }
+}
+@media (min-width: 1080px) {
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 19) {
+    display: block;
+  }
+  .root:not(:has(.more[open])) .grid > li:nth-child(n + 22) {
+    display: none;
+  }
 }
 
 .tile {
@@ -66,8 +150,7 @@
 
 @media (max-width: 640px) {
   .grid {
-    grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-    gap: 0.5rem;
+    --gap: 0.5rem;
   }
   .tile {
     min-height: 7.25rem;
@@ -76,13 +159,6 @@
 
 .more {
   margin-top: 0;
-}
-.more[open] {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.more > .grid {
-  margin-top: 0.75rem;
 }
 .toggle {
   list-style: none;

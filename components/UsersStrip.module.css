@@ -1,0 +1,45 @@
+.strip {
+  margin: 2.5rem auto 0;
+  text-align: center;
+}
+.heading {
+  margin: 0 0 1rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-soft);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+/* A light plate in both themes, as in the integrations grid, so dark-ink
+   marks stay legible in dark mode. */
+.item {
+  height: 56px;
+  min-width: 9rem;
+  padding: 0 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  border: 1px solid #ece8ee;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.logo {
+  height: 32px;
+  width: 32px;
+  object-fit: contain;
+}
+.wordmark {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #1a1620;
+}

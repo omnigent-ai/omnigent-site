@@ -6,6 +6,7 @@ import CtaButtons from "@/components/CtaButtons";
 import PillarsTabs from "@/components/PillarsTabs";
 import YouTubeEmbed from "@/components/YouTubeEmbed";
 import IntegrationsGrid from "@/components/IntegrationsGrid";
+import UsersStrip from "@/components/UsersStrip";
 import { DiscordIcon, CalendarIcon } from "@/components/icons";
 import { DISCORD_URL, EVENTS_URL } from "@/components/links";
 import { productionSiteUrl } from "@/lib/site";
@@ -59,6 +60,7 @@ export default function Home() {
           </p>
           <InstallTerminal />
           <CtaButtons />
+          <UsersStrip />
         </section>
 
         <section className="hero-demo" aria-label="Product demo">

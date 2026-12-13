@@ -79,3 +79,12 @@ test("release posts do not skip heading levels in their source", () => {
     });
   }
 });
+
+test("homepage has no Features section; the pillars follow the demo", () => {
+  const html = renderToStaticMarkup(<Home />);
+  const headings = [...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/g)].map((m) =>
+    m[1].replace(/<[^>]+>/g, ""),
+  );
+  expect(headings).not.toContain("Features");
+  expect(headings[0]).toBe("What Omnigent gives you");
+});

@@ -82,7 +82,9 @@ test("release posts do not skip heading levels in their source", () => {
 
 test("homepage shows the users strip under the hero call to action", () => {
   const html = renderToStaticMarkup(<Home />);
-  const cta = html.indexOf("Used by teams at");
-  expect(cta).toBeGreaterThan(-1);
-  expect(cta).toBeLessThan(html.indexOf('aria-label="Product demo"'));
+  const strip = html.indexOf("Used by teams at");
+  const heroEnd = html.indexOf("</section>", html.indexOf('class="hero wrap"'));
+  expect(strip).toBeGreaterThan(html.indexOf("Get Started"));
+  expect(strip).toBeLessThan(heroEnd);
+  expect(heroEnd).toBeLessThan(html.indexOf('aria-label="Product demo"'));
 });

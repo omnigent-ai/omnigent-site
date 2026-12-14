@@ -569,3 +569,34 @@ timers: false
   one under 2 minutes, one in a sub-agent's session or a side chat, and any
   timer on a server that doesn't save timers. The tool's result then reports
   `durable: false`. The timer is lost if the runner stops before it fires.
+
+### Approval in native Claude Code and Codex sessions
+
+Timer wake-ups and workflow runs often have no one watching, so a default
+approval prompt would stall them. Native Claude Code (`claude-native`) and
+Codex (`codex-native`) sessions therefore run these Omnigent tools without
+their own permission prompt or auto-mode check:
+
+- `sys_timer_set` and `sys_timer_cancel`
+- `sys_reminder_set`
+- `sys_journal_read`, `sys_journal_write_plan`, `sys_journal_write_status`, and
+  `sys_journal_write_note`
+
+In these sessions a valid `sys_reminder_set` call also skips Omnigent's own
+reminder approval card, just as their timer and journal calls do. A malformed
+reminder is still refused, and Omnigent's [policies](/docs/policies/overview)
+still apply to all of these tools.
+
+You can still make these tools ask:
+
+- **Claude Code** asks in plan mode, and whenever an ask rule or a `PreToolUse`
+  hook in its settings covers the tool. Explicit deny rules also still apply.
+- **Codex** asks when its launch arguments, your Codex config, or managed
+  config set the tool's `approval_mode` to `prompt`, for example:
+
+  ```toml
+  [mcp_servers.omnigent.tools.sys_timer_set]
+  approval_mode = "prompt"
+  ```
+
+  Omnigent keeps that setting when it writes the session's Codex config.

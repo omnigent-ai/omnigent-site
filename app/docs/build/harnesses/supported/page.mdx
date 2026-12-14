@@ -85,6 +85,7 @@ tmux step.
 | Pi | `pi`, `pi-native` | Yes | Yes | Maintained | — |
 | Antigravity | `antigravity`, `antigravity-native` | Yes | Yes | Community-supported | — |
 | Devin | `devin-native` (`devin`, `native-devin`; `devin-acp` removed in 0.14) | No | Yes | Community-supported | — |
+| Genie Code | `genie` | Yes (headless) | No | — | — |
 | Hermes | `hermes`, `hermes-native` | Yes | Yes | Community-supported | — |
 | Kimi | `kimi` (`kimi-code`), `kimi-native` | Yes | Yes | Community-supported | — |
 | Kiro | `kiro-native` | No | Yes | Community-supported | — |
@@ -92,8 +93,14 @@ tmux step.
 | Rovo Dev | `rovo` (`rovo-cli`) | Yes | No | Community-supported | [shbhmrzd/omnigent-rovo](https://github.com/shbhmrzd/omnigent-rovo) |
 | ZCode | `zcode` (`z-code`) | Headless print mode | No | Community-supported | [anxkhn/omnigent-zcode](https://github.com/anxkhn/omnigent-zcode) |
 
+{/* TODO(doc-drafter): confirm Genie Code's support tier; the source change does not state one. */}
+
 Pi is a headless multi-model worker that runs on any gateway model — ideal for
 review, exploration, and read-heavy tasks delegated by a supervisor agent.
+
+Genie Code runs the Databricks Genie Code CLI headlessly. It uses the workspace,
+credential, and model that the CLI's own sign-in chose. See
+[Genie Code](/docs/build/harnesses/configuration#genie-code).
 
 ZCode requires the separate [community plugin](https://github.com/anxkhn/omnigent-zcode)
 and a configured ZCode CLI. See the plugin README for installation, supported

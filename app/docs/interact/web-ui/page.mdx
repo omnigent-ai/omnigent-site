@@ -1455,6 +1455,26 @@ into two tabs, each with a count badge:
 moves them from **Open** to **Sent**. When a comment's status changes from
 elsewhere, its card moves tabs live — no reload needed.
 
+### Commenting in Markdown Preview
+
+You can comment on a Markdown file in its rendered **Preview**, as well as in
+the Edit and Source modes. Select rendered text and click the `Add comment`
+button that appears above the selection. The comment is anchored to the
+matching range of the file's raw Markdown, so it appears on the same text when
+you switch to Edit or Source. A selection can cross formatting, such as a bold
+word in the middle of a sentence.
+
+Preview highlights existing comments and the comment you're drafting. Click a
+highlighted passage to make its comment active in the comments panel. Picking a
+comment in the panel scrolls its text into view. Only users who can edit the
+session see `Add comment`.
+
+Some rendered content can't hold a comment: math, Mermaid diagrams, images,
+the generated titles of GitHub-style alerts (`> [!NOTE]`), and raw HTML blocks
+such as `<div>` or `<details>`. Large Markdown files don't support commenting
+in Preview. Instead, Preview shows a banner that switches the file to Source,
+where you can comment.
+
 Where this matters most:
 
 - **Reviewing plans before execution.** Annotate the steps you want changed before the Omnigent starts building.

@@ -1043,6 +1043,30 @@ acp:
       omnigent_mcp: false
 ```
 
+### Workspace file mentions
+
+By default, the web UI doesn't offer `@` file and folder mentions or the
+**Attach to agent** button for a custom ACP agent, because Omnigent can't tell
+whether an arbitrary agent will open the paths it is sent. If your agent reads
+workspace-relative `[Attached: <path>]` markers in user messages with its own
+file tools, set `workspace_file_mentions: true` on its `acp:` entry to turn on
+both features for sessions with that agent (see
+[Mentioning sessions and files](/docs/interact/web-ui#mentioning-sessions-and-files)).
+Only a literal `true` enables it; anything else leaves it off.
+
+```yaml
+acp:
+  agents:
+    - name: My Agent
+      command: my-agent acp
+      workspace_file_mentions: true
+```
+
+The setting is per host: each host reads it from its own
+`~/.omnigent/config.yaml` and reports it to the server, keyed by harness id
+(`acp:<slug>`), when it connects. Restart the host after changing it so the new
+value is picked up.
+
 <div className="note">
 
 **Note:** The generic ACP harness has no fixed binary — each agent owns its own

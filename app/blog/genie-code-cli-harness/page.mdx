@@ -1,0 +1,55 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Run Genie Code CLI next to your other agents in Omnigent",
+  "Genie Code CLI is now a harness in Omnigent. Start a Genie session from the new-session picker and drive it from the same web UI as Claude, Codex, and the rest, using Genie's own sign-in and model.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/genie-code-cli-harness",
+  },
+);
+
+export const meta = {
+  title: "Run Genie Code CLI next to your other agents in Omnigent",
+  date: "2026-12-15",
+  category: "Multi-harness",
+  author: "omnigent",
+  heroArt: "/images/blog/genie-code-cli-harness.png",
+};
+
+<BlogPostHeader slug="genie-code-cli-harness" />
+
+If you code with Databricks Genie Code CLI, you can now start a Genie session
+in Omnigent and work with it from the same web UI where your Claude, Codex, and
+other agents already run.
+
+Until now, using Genie meant keeping it in a separate terminal, apart from the
+sessions, approvals, and history you manage in Omnigent. Now Genie is one more
+choice in the new-session picker. You send it messages from the browser, and
+when your workspace's admin policy makes Genie ask before running a command or
+changing a file, that request shows up as an approval card you can answer in
+the chat. Genie keeps its own sign-in and picks its own model, so it runs
+against the Databricks workspace you chose and Omnigent never stores a Genie
+credential.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: picking Genie under Other… in the new-session picker, sending a coding request, and approving a command from the approval card while Genie works on a real repo. */}
+
+To set it up, run `omnigent setup`, choose to configure harnesses, and select
+**Genie**. If the `genie` CLI isn't installed yet, setup offers to install it
+for you. It then runs Genie's own sign-in, which asks you to pick a Databricks
+CLI profile. When Genie's chat screen opens, type `/quit` to return to setup.
+
+```bash
+omnigent setup
+```
+
+After that, open a new session in the web UI and pick **Genie** under
+**Other…**. There is no model list for Genie, since it uses the model from its
+own sign-in. To point it at a different workspace, change the profile in
+`~/.genie/config.toml`. See the
+[harness configuration docs](/docs/build/harnesses/configuration) for how
+harnesses are set up in Omnigent.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

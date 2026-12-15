@@ -16,7 +16,7 @@ Omnigent supports three ways to authenticate users. Pick the one that fits your 
 | Mode                                          | When to use                                                              |
 | --------------------------------------------- | ------------------------------------------------------------------------ |
 | [Built-in accounts](#built-in-accounts)       | Standalone deploy, no external IdP. Username/password with invite links. |
-| [Single sign-on (OIDC)](#single-sign-on-oidc) | Your own IdP: Google, GitHub, Okta, Microsoft.                           |
+| [Single sign-on (OIDC)](#single-sign-on-oidc) | Your own IdP: Google, GitHub, Okta, Microsoft, Descope.                  |
 | [Header-based auth](#header-based-auth)       | Behind an existing SSO proxy that injects `X-Forwarded-Email`.           |
 
 ## Built-in accounts
@@ -54,7 +54,7 @@ boot, or keep the service private until you've completed setup.
 
 ## Single sign-on (OIDC)
 
-Let your team sign in with Google, GitHub, Okta, or Microsoft. Adding an OIDC issuer flips
+Let your team sign in with Google, GitHub, Okta, Microsoft, or Descope. Adding an OIDC issuer flips
 the mode to SSO. No extra flag needed.
 
 Set the following in `deploy/docker/.env`:
@@ -73,6 +73,29 @@ docker compose up -d    # restart to apply
 The only outside step is creating an app with your provider (e.g. Google Cloud Console, or
 GitHub > Settings > Developer settings) to get the client ID and secret. Set its
 callback URL to `https://<your-domain>/auth/callback`.
+
+### Descope
+
+[Descope](https://www.descope.com) works through the generic-OIDC path. In the
+Descope Console, create an **agentic client** for Omnigent, add
+`https://<your-domain>/auth/callback` as an approved callback URL, and copy its
+client ID and secret. Add `email` (and optionally `profile`) as attribute
+scopes on the client: Omnigent requests `openid email profile` and identifies
+users by the `email` claim, and Descope rejects scopes the client doesn't
+define. The issuer includes your Descope project ID:
+
+```
+OMNIGENT_OIDC_ISSUER=https://api.descope.com/v1/apps/<project-id>
+OMNIGENT_DOMAIN=agents.yourcompany.com
+OMNIGENT_OIDC_CLIENT_ID=...
+OMNIGENT_OIDC_CLIENT_SECRET=...
+OMNIGENT_OIDC_REQUIRE_REAUTH=0
+```
+
+Descope ID tokens don't include `auth_time`, so turn off the freshness check
+described in [Forced re-authentication window](#forced-re-authentication-window).
+If your project uses a custom Descope domain, use it in place of
+`api.descope.com`.
 
 ### Custom email claim
 
@@ -123,7 +146,7 @@ applies. Zero is rejected on purpose: Microsoft Entra ID caps the `id_token`'s
 the moment it's issued. Some providers, such as Authelia, also can't complete
 consent when asked for `max_age=0`.
 
-If your IdP can't return a fresh `auth_time` (for example, Cloudflare Access),
+If your IdP can't return a fresh `auth_time` (for example, Cloudflare Access or Descope),
 you can opt out of the check with `OMNIGENT_OIDC_REQUIRE_REAUTH=0`. GitHub
 login never forces re-authentication, so neither setting affects it.
 

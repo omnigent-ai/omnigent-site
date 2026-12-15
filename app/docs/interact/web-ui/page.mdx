@@ -509,6 +509,29 @@ goal itself, so the composer shows no goal indicator. Progress appears as
 ordinary agent work in the conversation. For Polly's Goal mode, see
 [Polly → Goal mode](/docs/use/builtin-agents/polly#goal-mode).
 
+### Move a running task to the background
+
+While a Claude Code (`claude-native`) turn is running a shell command or agent
+in the foreground, press `Ctrl+B` in the composer to move it to the background,
+as `Ctrl+B` does in Claude Code's own terminal. The chord uses Control on every
+platform, including macOS. Your unsent draft is kept. The turn then finishes
+while the task keeps running, and the composer lists it as a background task
+with its command.
+
+With the QuickPick command palette preview on, `⌘K` (`Ctrl+K`) also lists
+**Run in background** under **Conversation** at the same times.
+
+`Ctrl+B` only does this when all of these are true: the session is a Claude
+Code native session, a turn is running, you can send messages in the session
+(not a read-only viewer), and the server supports it. Otherwise `Ctrl+B` works
+as it did before, and the palette hides the command. If the request fails, a
+**Couldn't run in background** toast shows the reason.
+
+In the Windows and Linux [desktop app](/docs/interact/desktop), where `Ctrl+B`
+also toggles the sidebar, the composer's text box takes `Ctrl+B` while it can
+move a task to the background. Once focus leaves the text box (for example,
+when you click **Interrupt**), `Ctrl+B` toggles the sidebar again.
+
 ### Choose MCP services before launch
 
 On a server whose administrator publishes an MCP registry, the new-chat composer
@@ -757,7 +780,7 @@ only that modifier fires it:
   composer and terminal.
 - On **Windows/Linux** the shortcuts use **Ctrl**, and only Ctrl triggers them.
 
-Exceptions: `Ctrl+Shift+M` (model picker), `Ctrl+Shift+L` (focus chat input), ``Ctrl+` `` (new shell), and `Ctrl+Tab` (desktop recent sessions) use Control on every platform.
+Exceptions: `Ctrl+Shift+M` (model picker), `Ctrl+Shift+L` (focus chat input), ``Ctrl+` `` (new shell), `Ctrl+Tab` (desktop recent sessions), and `Ctrl+B` ([run a Claude Code task in the background](#move-a-running-task-to-the-background)) use Control on every platform.
 
 What you see in the shortcuts overlay is what fires: the overlay shows ⌘ on
 macOS and Ctrl elsewhere.

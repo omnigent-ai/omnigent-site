@@ -77,15 +77,12 @@ callback URL to `https://<your-domain>/auth/callback`.
 ### Descope
 
 [Descope](https://www.descope.com) works through the generic-OIDC path. In the
-Descope Console, create an **agentic client** for Omnigent, add
-`https://<your-domain>/auth/callback` as an approved callback URL, and copy its
-client ID and secret. Add `email` (and optionally `profile`) as attribute
-scopes on the client: Omnigent requests `openid email profile` and identifies
-users by the `email` claim, and Descope rejects scopes the client doesn't
-define. The issuer includes your Descope project ID:
+Descope Console, create an OIDC
+[Federated App](https://docs.descope.com/sso-integrations) for Omnigent and
+copy its client ID and secret. The issuer is your Descope project's issuer:
 
 ```
-OMNIGENT_OIDC_ISSUER=https://api.descope.com/v1/apps/<project-id>
+OMNIGENT_OIDC_ISSUER=https://api.descope.com/<project-id>
 OMNIGENT_DOMAIN=agents.yourcompany.com
 OMNIGENT_OIDC_CLIENT_ID=...
 OMNIGENT_OIDC_CLIENT_SECRET=...

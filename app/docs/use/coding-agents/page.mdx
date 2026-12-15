@@ -86,6 +86,17 @@ ID:
 omnigent import --harness claude --session <session-id> --force
 ```
 
+By default an imported session keeps the title the source harness gave it. Pass
+`--title` to set your own instead. `--title` requires `--session`, since one
+title can't name every session in a batch. To file imported sessions into a
+project, pass `--project <project-id>`. It works with both `--session` and
+`--last`, and you must own the project:
+
+```
+omnigent import --harness claude --session <session-id> --title "Fix login" --project <project-id>
+omnigent import --harness claude --last 10 --project <project-id>
+```
+
 When importing a batch, sessions that were already imported are skipped and a
 session that fails to import doesn't stop the rest. Omnigent prints a summary of
 how many sessions were imported, already imported, and failed, and exits with a

@@ -392,6 +392,14 @@ the Omnigent policy engine. An ASK verdict becomes a web approval card. The
 first answer wins, whether it comes from the web card or the TUI. OpenCode
 question forms appear as web question cards.
 
+A repository's `opencode.json` or `.opencode/` config can't relax this gate.
+The runner pins the same ask-all rule into the `OPENCODE_CONFIG_CONTENT` layer
+of the OpenCode server environment, and OpenCode merges that layer after
+project config. If you set `OPENCODE_CONFIG_CONTENT` yourself, its providers,
+models, MCP servers, and plugins are kept. Its top-level and per-agent
+permission maps are replaced with the ask-all rule. The value must be a JSON
+object; JSONC comments and trailing commas are accepted.
+
 Omnigent's relay tools, and any MCP servers merged from your own OpenCode
 config, run with OpenCode's Code Mode off. Each MCP call is asked under its own
 `<server>_<tool>` name, so a policy can gate it by name. OpenCode's

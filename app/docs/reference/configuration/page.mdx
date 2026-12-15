@@ -38,11 +38,25 @@ Some settings are read only from `~/.omnigent/config.yaml`. A project's
 - **`server`**: which server the CLI connects to. Setting it without `--global`
   is rejected, and a `server` value in a project file is ignored. To use a
   different server for one command, pass `--server`.
+- **`default_agent`**: the agent `omni run` launches when you don't name one.
+  Setting it without `--global` is rejected
+  (`omni config set --global default_agent=examples/hello_world.yaml`), and a
+  `default_agent` value in a project file is ignored. To run a different agent
+  in one project, pass it explicitly (`omni run <agent>` or `--agent`).
+- **`providers`** and **`auth`**: model provider and credential settings. A
+  project file can't add or change them. Set them in `~/.omnigent/config.yaml`
+  instead.
 - **`session_title_instructions`**: see
   [Automatic session titles](#automatic-session-titles).
 - **Per-harness `command` and `args`** under the `harness:` key. A project can
   still select the default harness (`harness: <id>` or `harness.default`). See
   [Override the harness binary and launch args](/docs/build/harnesses/configuration#override-the-harness-binary-and-launch-args).
+
+These keys decide what gets launched and which credentials it uses. A project
+config can arrive with an untrusted checkout, so it can't set them. When a
+project file sets `default_agent`, `providers`, or `auth` to a value that
+differs from your user config, Omnigent logs a warning that names the ignored
+keys.
 
 The user-level-only `mcp` and `harness.<id>.mcp` settings control inherited
 Claude Code and Codex MCP servers. See

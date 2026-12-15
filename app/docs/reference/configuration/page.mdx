@@ -39,8 +39,8 @@ Some settings are read only from `~/.omnigent/config.yaml`. A project's
   is rejected, and a `server` value in a project file is ignored. To use a
   different server for one command, pass `--server`.
 - **`default_agent`**: the agent `omni run` launches when you don't name one.
-  Setting it without `--global` is rejected
-  (`omni config set --global default_agent=examples/hello_world.yaml`), and a
+  Setting it without `--global` is rejected; use
+  `omni config set --global default_agent=examples/hello_world.yaml` instead. A
   `default_agent` value in a project file is ignored. To run a different agent
   in one project, pass it explicitly (`omni run <agent>` or `--agent`).
 - **`providers`** and **`auth`**: model provider and credential settings. A

@@ -66,6 +66,55 @@ picking it defers harness + model selection to the router on the first message.
 With neither an `llm:` block nor an external `routing:` block, routing stays off
 and the Auto option is hidden.
 
+## Approval mode for routed sessions
+
+A top-level Smart Routing session you start yourself launches the routed coding
+agent in its **automatic-review** mode. In this mode a reviewer, not a person,
+answers approval prompts, and risky actions are still refused. With Smart Routing
+selected, the composer's permissions dropdown offers two choices:
+
+- **Auto review** (the default) starts the routed CLI in its automatic-review mode:
+
+  | Routed harness                | Mode             |
+  | ----------------------------- | ---------------- |
+  | Claude Code (`claude-native`) | `auto`           |
+  | Codex (`codex-native`)        | `approve-for-me` |
+  | Cursor (`cursor-native`)      | `auto-review`    |
+  | Devin (`devin-native`)        | `smart`          |
+
+- **Manual** starts the routed CLI in its explicit manual mode, where you answer
+  every approval prompt. That's Claude Code `--permission-mode default` or Codex
+  **Ask for approval**. Cursor and Devin have no flag for their prompting
+  default, so they keep it. Omnigent names the mode on the command line rather
+  than relying on the CLI's own default, because your CLI settings might point
+  that default at an automatic reviewer.
+
+A harness without an automatic-review mode keeps its own default. If the CLI
+refuses the mode at launch, it starts in its default instead. Claude Code does
+this when its settings turn auto mode off. Your pick is remembered in the browser
+and seeds your next Smart Routing session. A server that predates this choice
+shows a locked **Default** row, and each routed CLI keeps its own default.
+
+The choice applies only to top-level sessions. Child sessions, workers,
+automation runs and Factory role sessions keep their own permission rules. An
+explicit `permission_mode` or `terminal_launch_args` on the create request wins,
+and so does a permission mode set in the agent spec for the routed harness.
+
+### Set the approval mode through the API
+
+Session create requests (`POST /v1/sessions` and the project session create)
+accept an optional boolean `automatic_approval`:
+
+- Omitted or `null`: automatic review is on for a Smart Routing create, using
+  the routed harness's mode, and off for any other create.
+- `true`: asks for the harness's automatic-review mode on any top-level create,
+  not only Smart Routing.
+- `false`: starts a Smart Routing create in the routed harness's explicit manual
+  mode. It changes nothing on any other create.
+
+Servers that support the choice report `smart_routing_automatic_approval: true`
+in their server info. Older servers ignore the field.
+
 ## Configure the external routing API
 
 To delegate routing to an external service, add a top-level `routing:` block to the

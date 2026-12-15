@@ -484,6 +484,11 @@ workspace-write --ask-for-approval on-request -c approvals_reviewer="user"`).
   prompt appears as an approval card in Chat and in the Inbox, including agy's
   pattern-scoped always-allow choices — see
   [Antigravity permission prompts](/docs/build/harnesses/configuration#permission-prompts).
+- **Smart Routing** offers **Auto review** (the default) or **Manual**. Auto
+  review starts the routed CLI in its automatic-review mode, such as Claude
+  Code `auto` or Codex **Approve for me**. Manual starts it in its explicit
+  manual mode, such as Claude Code `default` or Codex **Ask for approval**. See
+  [Approval mode for routed sessions](/docs/build/routing#approval-mode-for-routed-sessions).
 
 Your choice is remembered and seeds the next new session, the same way the model
 picker is remembered.

@@ -782,12 +782,18 @@ Through this entry, each Omnigent tool call runs in the relay with a budget of
 When a call runs past it, Omnigent asks the tool to stop and returns an error:
 *"Omnigent tool dispatch timed out after 300s of active work (approval waiting
 excluded). Cancellation requested; completion is unknown."* The work may have
-partly finished, so check its effects before retrying. The budget applies even
-to a tool given a longer timeout of its own, such as a `sys_os_shell` command,
-and no setting changes it. Claude Code's own MCP tool timeout
-(`MCP_TOOL_TIMEOUT`, or a per-server timeout) also applies, so whichever is
-shorter ends the call. Without a managed file, `claude-sdk` runs Omnigent's
-tools in-process, where this relay budget doesn't apply.
+partly finished, so check its effects before retrying. A `sys_os_shell` command
+given a longer `timeout` of its own gets that timeout plus 15 seconds instead,
+up to 7215 seconds, and the error names that budget. Other tools keep the
+300-second budget. Claude Code's own MCP tool timeout (`MCP_TOOL_TIMEOUT`, or a
+per-server timeout) also applies, so whichever is shorter ends the call.
+
+Native `claude-native` sessions use the same relay budget. There, an MCP
+server's own `timeout` in the agent spec also raises it for that server's tools,
+to that timeout plus 15 seconds, up to the same 7215-second limit.
+
+Without a managed file, `claude-sdk` runs Omnigent's tools in-process, where
+this relay budget doesn't apply.
 
 ## Codex
 

@@ -74,8 +74,7 @@ A muted session:
 - sends no browser or desktop notifications
 - shows no unread dot in the sidebar, the Kanban board, or [Canvas](#canvas)
 - doesn't count toward the app badge
-- stays out of the **Unread** status group, the Kanban **Unread** lane, and the
-  [Inbox](#inbox)'s **Unread** list
+- stays out of the **Unread** status group and the Kanban **Unread** lane
 
 You can still mark a muted session as read, but not as unread. Its menus hide
 **Mark as unread**, a bulk **Mark as unread** skips it, the `⌘⌥U`
@@ -1668,43 +1667,29 @@ Each queued row has inline actions:
 
 ## Inbox
 
-Open **Inbox** in the sidebar to catch up on your agents without opening each
-session. The **All**, **Unread**, and **Awaiting response** tabs filter what's
-listed: pending approval requests you can answer in place, sessions with
-agent output you haven't seen yet, and [interrupted runs](#interrupted-runs)
-you can resume. Each card expands in place.
-[Muted sessions](#mute-a-session) don't appear under **Unread**, but their
-approval requests still appear under **Awaiting response**.
+Open **Inbox** in the sidebar to see what needs you without opening each
+session: pending approval requests and questions you can answer in place,
+new comments on files, [interrupted runs](#interrupted-runs) you can resume,
+and [failed automation runs](#failed-runs). Each card expands in place. The
+**All** tab lists everything; **Awaiting response** lists only approval
+requests and questions. On **All**, **Mark all as read** clears the tab's
+unread items; approvals stay until you answer them.
 
-An expanded unread card previews the session's latest reply. If the preview is
-cut short, hover over it or focus it to see the whole reply in a card, rendered
-with the same markdown formatting as Chat. **Mark as read** clears the row, and
-**Open session** clears it and takes you to the conversation.
+A session with agent output you haven't seen yet isn't listed in the Inbox and
+doesn't add to the sidebar Inbox badge. It shows the unread dot on its sidebar
+row instead. Its approval requests and questions still appear in the Inbox and
+count toward the badge, including those from
+[muted sessions](#mute-a-session).
 
-### Reply from the Inbox
-
-If you have edit access to a session, its expanded unread card includes a
-**Reply…** box. Type a follow-up and click **Send** to post it to the session
-as a user message, just as if you'd typed it in Chat. The box uses the same
-send shortcut as the chat composer (Enter or Mod+Enter, depending on your
-setting), and Shift+Enter or Alt/Option+Enter adds a newline.
-
-Once the reply is sent, the card shows **Reply sent. The agent's answer will
-show up here.** When the agent answers, the row lights up as unread again and
-shows the new reply. Replying also counts as reading the session.
-
-**Send** stays disabled until the card's latest reply has loaded. If it can't
-load, open the session to reply instead. When a send fails, your draft stays in
-the box so you can try again. That includes a reply a policy blocked, or one
-sent while the session's host was offline. Wait for the host to reconnect, then
-send again.
+The selected tab is remembered in this browser. If you last used the removed
+**Unread** tab, the Inbox opens on **All**.
 
 ### Interrupted runs
 
 If a host or runner disconnect stops a session's turn before the agent
 finishes, or automatic recovery of that turn fails, the Inbox lists a red
-**Run interrupted** card for the session under **All** and **Unread**. It
-replaces the session's unread card and counts toward the sidebar Inbox badge.
+**Run interrupted** card for the session under **All**. It counts toward the
+sidebar Inbox badge.
 Only top-level sessions get this card, because a sub-agent's run resumes
 through its parent. Sessions that are running again, have a pending approval
 request, or are [muted](#mute-a-session) don't show it.
@@ -2126,8 +2111,8 @@ failed one.
 
 A failed run that never started a session (for example, because no connected
 host was online when the task fired) also appears in the **Inbox** as an
-**Automation failed** item. These items appear under **All** and **Unread**,
-but not under **Awaiting response**. Each item shows the task name, when the
+**Automation failed** item. These items appear under **All**, but not under
+**Awaiting response**. Each item shows the task name, when the
 run failed, and the failure reason. Expand it to choose:
 
 - **Open automation** — go to the task.
@@ -2140,8 +2125,8 @@ Some things to know about the failure feed:
 - **One item per task.** The Inbox shows only a task's latest run, so it isn't a
   record of every past failure. A newer run replaces the previous item.
 - **Session-linked failures aren't duplicated.** If a failed run already created
-  a session, the failure stays on that session's own Inbox entry, and no
-  separate automation item is added.
+  a session, the failure shows on that session's sidebar row and Kanban card
+  instead, and no separate automation item is added.
 - **Older tasks are checked page by page.** The Inbox checks your tasks 50 at a
   time, newest-created first. When older tasks haven't been checked yet, the
   sidebar Inbox badge shows a **+** after the count, and **Check more

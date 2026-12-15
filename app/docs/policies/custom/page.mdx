@@ -96,6 +96,15 @@ only on a particular type:
 expression: "event.type == 'tool_call' && event.data.name == 'sys_os_shell' ? {'result': 'DENY'} : null"
 ```
 
+At runtime, an expression that fails to evaluate on an event **denies** that
+event with the reason `CEL policy evaluation failed.` and logs a warning. It
+does not abstain. This applies even to an expression that normally returns
+`ALLOW`, because `cel_policy` has no setting for what to do on an error. The
+same happens when the `result`, `reason`, or `state_updates` value the
+expression returns contains an error, or when the expression reads an event
+value CEL can't represent. An expression that reads only fields CEL can
+represent still evaluates normally.
+
 Use `has()` for optional session-state keys. When a policy is created through
 the server API, syntax errors or failures on neutral sample events are rejected
 with HTTP 400. Expressions are limited to 16,384 characters and bounded nesting

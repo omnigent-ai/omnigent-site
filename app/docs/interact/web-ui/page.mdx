@@ -275,6 +275,32 @@ private worker sessions, and those are grouped into the same family.
 - A family holds at most 100 retained members, archived members included.
 - People you share a session with see its family members as flat rows.
 
+#### Switching nested agents from the session title
+
+By default, a session family's members are listed in the sidebar. To switch
+between them from the header instead, open **Settings → Appearance** and, in the
+**Sidebar** group, set **Nested agents** to **In the session title** (the other
+choice, **In the sidebar**, is the default). The choice is saved on this device.
+
+With **In the session title** on desktop:
+
+- The sidebar lists each family as just its head row, with no family chevron.
+  This applies to every sidebar list, including archived sessions. When a nested
+  agent is open, its family's head row is highlighted.
+- Clicking the title of any family member opens a menu showing the family as a
+  tree: the head first, then its nested agents. Pick a member to open it. Each
+  entry shows the details chosen under the sidebar's **Property visibility**.
+  When you can add to the family, the menu also has **New nested agent**.
+- Clicking the title no longer renames the session, but the rename keyboard
+  shortcut and the header `⋯` menu's rename still work.
+- If a collapsed project folder holds the open nested agent, the folder shows
+  only the family's head row, highlighted, with a +N count.
+- Unsent nested-agent drafts stay in the sidebar, so you can resume them or
+  choose **Delete draft**.
+
+Phones hide the session title, so they always list nested agents in the sidebar,
+whatever this setting says.
+
 #### Moving sessions into and out of a nest
 
 You can also move an existing session you own into a nest, or take one out:
@@ -458,6 +484,11 @@ workspace-write --ask-for-approval on-request -c approvals_reviewer="user"`).
   prompt appears as an approval card in Chat and in the Inbox, including agy's
   pattern-scoped always-allow choices — see
   [Antigravity permission prompts](/docs/build/harnesses/configuration#permission-prompts).
+- **Smart Routing** offers **Auto review** (the default) or **Manual**. Auto
+  review starts the routed CLI in its automatic-review mode, such as Claude
+  Code `auto` or Codex **Approve for me**. Manual starts it in its explicit
+  manual mode, such as Claude Code `default` or Codex **Ask for approval**. See
+  [Approval mode for routed sessions](/docs/build/routing#approval-mode-for-routed-sessions).
 
 Your choice is remembered and seeds the next new session, the same way the model
 picker is remembered.
@@ -508,6 +539,29 @@ it shows `/clear`, `/compact`, `/effort`, and `/model`. Claude Code tracks the
 goal itself, so the composer shows no goal indicator. Progress appears as
 ordinary agent work in the conversation. For Polly's Goal mode, see
 [Polly → Goal mode](/docs/use/builtin-agents/polly#goal-mode).
+
+### Move a running task to the background
+
+While a Claude Code (`claude-native`) turn is running a shell command or agent
+in the foreground, press `Ctrl+B` in the composer to move it to the background,
+as `Ctrl+B` does in Claude Code's own terminal. The chord uses Control on every
+platform, including macOS. Your unsent draft is kept. The turn then finishes
+while the task keeps running, and the composer lists it as a background task
+with its command.
+
+With the QuickPick command palette preview on, `⌘K` (`Ctrl+K`) also lists
+**Run in background** under **Conversation** at the same times.
+
+`Ctrl+B` only does this when all of these are true: the session is a Claude
+Code native session, a turn is running, you can send messages in the session
+(not a read-only viewer), and the server supports it. Otherwise `Ctrl+B` works
+as it did before, and the palette hides the command. If the request fails, a
+**Couldn't run in background** toast shows the reason.
+
+In the Windows and Linux [desktop app](/docs/interact/desktop), where `Ctrl+B`
+also toggles the sidebar, the composer's text box takes `Ctrl+B` while it can
+move a task to the background. Once focus leaves the text box (for example,
+when you click **Interrupt**), `Ctrl+B` toggles the sidebar again.
 
 ### Choose MCP services before launch
 
@@ -640,6 +694,35 @@ changes. The same data is available from
 `GET /v1/sessions/{session_id}/context-breakdown`, which needs read access to
 the session.
 
+### Pin session links
+
+Keep the links you return to while working in a session, such as a dev server
+the agent started, in the **Session links** menu. To open it, click the link
+button in the workspace bar above the composer. Once you have pins, the button
+shows how many there are. The menu lists only links you pinned, in the order
+you pinned them.
+
+- **Pin from a message** — every HTTP(S) link in a chat message has a pin
+  button next to it. Click it to pin the link, and click again to unpin it.
+- **Pin a typed address** — paste or type an address into **Paste a link to
+  pin** and click **Pin**. Without a scheme, `localhost`, `*.localhost`, and IP
+  addresses get `http://` (for example `localhost:3000` becomes
+  `http://localhost:3000/`), and other hosts get `https://`. A bare word with
+  no dot, like `dashboard`, is rejected. So are schemes other than `http` and
+  `https`, and addresses with a username or password in them. A `0.0.0.0`
+  address is saved as `localhost`.
+- **Open or unpin** — click a row to open its link in a new tab, or click the
+  row's unpin button to remove it.
+
+A session holds up to 8 pins. Once it has 8, you must unpin a link before you
+can pin another; older pins are never dropped to make room.
+
+Pins are stored in this browser for the signed-in user, so other browsers and
+devices don't see them. Each browser keeps pins for your 200 most recently
+pinned sessions; pinning in another session drops the oldest. Open windows of
+the same browser stay in sync. Pins are kept after you sign out and back in.
+You can't pin until you're signed in.
+
 ### Sidebar filter menu
 
 The funnel button on the `Projects` header opens the sidebar's filter menu. The
@@ -757,7 +840,7 @@ only that modifier fires it:
   composer and terminal.
 - On **Windows/Linux** the shortcuts use **Ctrl**, and only Ctrl triggers them.
 
-Exceptions: `Ctrl+Shift+M` (model picker), `Ctrl+Shift+L` (focus chat input), ``Ctrl+` `` (new shell), and `Ctrl+Tab` (desktop recent sessions) use Control on every platform.
+Exceptions: `Ctrl+Shift+M` (model picker), `Ctrl+Shift+L` (focus chat input), ``Ctrl+` `` (new shell), `Ctrl+Tab` (desktop recent sessions), and `Ctrl+B` ([run a Claude Code task in the background](#move-a-running-task-to-the-background)) use Control on every platform.
 
 What you see in the shortcuts overlay is what fires: the overlay shows ⌘ on
 macOS and Ctrl elsewhere.
@@ -909,8 +992,8 @@ turn them off; see [Release features](/docs/deploy/overview#release-features).
 
 On a multi-user server, the owner of a workflow can share it with people and
 groups. Open the workflow and click **Share workflow** to open **Share this
-workflow**, then add each person or group by user ID. Workflow shares are
-always **Read** access, and a workflow can never be made public.
+workflow**, then add each person or group by user ID. Everyone is added as a
+**Viewer**, and a workflow can never be made public.
 
 People you share a workflow with:
 
@@ -1069,7 +1152,9 @@ the agent about an exact range without copy-pasting it into chat. The token is
 delivered to the agent at send time as a path reference — the agent reads the
 on-disk file directly (no upload). This button shows only for native
 coding-agent sessions, since those harnesses run in the workspace and resolve
-the referenced file themselves.
+the referenced file themselves, and for
+[custom ACP agents](/docs/build/harnesses/configuration#workspace-file-mentions)
+that have `workspace_file_mentions: true` set on the session's host.
 
 ### Open in VS Code or Cursor
 
@@ -1410,6 +1495,11 @@ Type `@` in a composer to tag a session, a subagent, or a file. When you send th
 message, each tag is replaced by a marker the agent can read: `[Attached: <path>]`
 for a file, or `[Session: "<title>" id=<id> subagent=yes|no]` for a session.
 
+Workspace files and folders show up in the `@` menu only when the session's
+agent can open them. That includes native coding agents and
+[custom ACP agents](/docs/build/harnesses/configuration#workspace-file-mentions)
+with `workspace_file_mentions: true` set in the selected host's config.
+
 ### Messages from other sessions
 
 When another session sends a message with `sys_session_message`, the delivered
@@ -1454,6 +1544,26 @@ into two tabs, each with a count badge:
 `Address All` sends every open comment to the Omnigent in a single message and
 moves them from **Open** to **Sent**. When a comment's status changes from
 elsewhere, its card moves tabs live — no reload needed.
+
+### Commenting in Markdown Preview
+
+You can comment on a Markdown file in its rendered **Preview**, as well as in
+the Edit and Source modes. Select rendered text and click the `Add comment`
+button that appears above the selection. The comment is anchored to the
+matching range of the file's raw Markdown, so it appears on the same text when
+you switch to Edit or Source. A selection can cross formatting, such as a bold
+word in the middle of a sentence.
+
+Preview highlights existing comments and the comment you're drafting. Click a
+highlighted passage to make its comment active in the comments panel. Picking a
+comment in the panel scrolls its text into view. Only users who can edit the
+session see `Add comment`.
+
+Some rendered content can't hold a comment: math, Mermaid diagrams, images,
+the generated titles of GitHub-style alerts (`> [!NOTE]`), and raw HTML blocks
+such as `<div>` or `<details>`. Large Markdown files don't support commenting
+in Preview. Instead, Preview shows a banner that switches the file to Source,
+where you can comment.
 
 Where this matters most:
 
@@ -1560,8 +1670,9 @@ Each queued row has inline actions:
 
 Open **Inbox** in the sidebar to catch up on your agents without opening each
 session. The **All**, **Unread**, and **Awaiting response** tabs filter what's
-listed: pending approval requests you can answer in place, and sessions with
-agent output you haven't seen yet. Each card expands in place.
+listed: pending approval requests you can answer in place, sessions with
+agent output you haven't seen yet, and [interrupted runs](#interrupted-runs)
+you can resume. Each card expands in place.
 [Muted sessions](#mute-a-session) don't appear under **Unread**, but their
 approval requests still appear under **Awaiting response**.
 
@@ -1587,6 +1698,32 @@ load, open the session to reply instead. When a send fails, your draft stays in
 the box so you can try again. That includes a reply a policy blocked, or one
 sent while the session's host was offline. Wait for the host to reconnect, then
 send again.
+
+### Interrupted runs
+
+If a host or runner disconnect stops a session's turn before the agent
+finishes, or automatic recovery of that turn fails, the Inbox lists a red
+**Run interrupted** card for the session under **All** and **Unread**. It
+replaces the session's unread card and counts toward the sidebar Inbox badge.
+Only top-level sessions get this card, because a sub-agent's run resumes
+through its parent. Sessions that are running again, have a pending approval
+request, or are [muted](#mute-a-session) don't show it.
+
+The card stays after the host reconnects, because a reconnect alone doesn't
+continue the turn. It clears when the agent produces new output, a new turn
+starts, you stop the session, or you dismiss it. Expand the card for these
+actions:
+
+- **Resume** (edit access only) — asks the agent to continue the existing
+  task from where it left off. It sends the same hidden prompt that automatic
+  recovery uses. If the host is still offline, the card stays with a note to
+  try again once it reconnects.
+- **Open session** — go to the conversation.
+- **Dismiss** — hide this interruption and mark the session as read.
+
+**Mark all as read** and the ⌘K palette's **Dismiss interrupted "…"** command
+also hide the card. ⌘K also lists **Open interrupted "…"**. Dismissing applies only to that one interruption in this browser. If the
+session is interrupted again later, a new card appears.
 
 ## Side chats
 

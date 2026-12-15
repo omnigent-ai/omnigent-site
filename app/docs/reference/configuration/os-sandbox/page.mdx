@@ -312,6 +312,11 @@ adapters, nonbrokered Codex, and direct Claude CLI preparation without an owned
 worker environment reject it. See
 [Harness worker containment](#harness-worker-containment).
 
+You can't start or fork a session from another user's agent if that agent
+configures `credential_proxy` in its own sandbox, a terminal's sandbox, or a
+sub-agent's sandbox. The request is rejected with `Another user's agent
+configures a credential proxy. Select a different agent.`
+
 Each entry has a `type`. The host-keyed types — `https_bearer`, `https_basic`,
 `git_https`, and `gh_basic` — bind a credential to a `target`/`targets` host and
 resolve the secret from a `source`.

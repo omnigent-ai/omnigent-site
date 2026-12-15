@@ -165,6 +165,25 @@ effort, not the session. You can also switch models mid-session with `/model`.
 Devin's own `--resume`/`-c`/`--config`/`--export` flags are reserved for
 Omnigent, which owns resume and hook wiring; use `omni devin --resume` instead.
 
+### Workspace trust
+
+Omnigent launches Devin with `--respect-workspace-trust true`, so Devin applies
+its own workspace-trust check to the session's workspace. Answer a trust prompt
+in the session's terminal. To turn the check off, pass the flag yourself — as a
+pass-through arg or in
+[`harness.devin-native.args`](#override-the-harness-binary-and-launch-args).
+Omnigent then doesn't add its own copy:
+
+```yaml
+# ~/.omnigent/config.yaml
+harness:
+  devin-native:
+    args: [--respect-workspace-trust, "false"]
+```
+
+Both `--respect-workspace-trust false` and `--respect-workspace-trust=false`
+work.
+
 The `devin` and `native-devin` spellings both resolve to `devin-native`. The
 former built-in ACP row `devin-acp` was **removed in 0.14** and its id now
 aliases onto the native wrap, so existing sessions and scripts keep resolving. A
@@ -391,6 +410,14 @@ per-conversation config and never passes `--auto`, so every call goes through
 the Omnigent policy engine. An ASK verdict becomes a web approval card. The
 first answer wins, whether it comes from the web card or the TUI. OpenCode
 question forms appear as web question cards.
+
+A repository's `opencode.json` or `.opencode/` config can't relax this gate.
+The runner pins the same ask-all rule into the `OPENCODE_CONFIG_CONTENT` layer
+of the OpenCode server environment, and OpenCode merges that layer after
+project config. If you set `OPENCODE_CONFIG_CONTENT` yourself, its providers,
+models, MCP servers, and plugins are kept. Its top-level and per-agent
+permission maps are replaced with the ask-all rule. The value must be a JSON
+object; JSONC comments and trailing commas are accepted.
 
 Omnigent's relay tools, and any MCP servers merged from your own OpenCode
 config, run with OpenCode's Code Mode off. Each MCP call is asked under its own
@@ -668,6 +695,22 @@ for agy are available inside Omnigent sessions without extra setup.
 - Server `env` blocks are copied exactly as written, so the session copy can
   hold credentials. Omnigent writes it readable by its owner only (`0600`).
 
+### Workspace trust
+
+Omnigent doesn't pre-trust the session workspace for agy. The session's
+isolated agy settings start as a copy of your
+`~/.gemini/antigravity-cli/settings.json`, so folders already in your
+`trustedWorkspaces` list stay trusted. Omnigent doesn't add the session
+workspace to that list. For any other folder, agy shows its "Do you trust this
+project?" prompt in the session's terminal.
+
+To trust a workspace for one session without editing your own settings, pass a
+`--settings` launch arg with a `trustedWorkspaces` list (absolute paths):
+
+```
+--settings '{"trustedWorkspaces": ["/path/to/workspace"]}'
+```
+
 ### Permission prompts
 
 Antigravity permission prompts appear in Chat and **Inbox**. You can approve
@@ -782,12 +825,18 @@ Through this entry, each Omnigent tool call runs in the relay with a budget of
 When a call runs past it, Omnigent asks the tool to stop and returns an error:
 *"Omnigent tool dispatch timed out after 300s of active work (approval waiting
 excluded). Cancellation requested; completion is unknown."* The work may have
-partly finished, so check its effects before retrying. The budget applies even
-to a tool given a longer timeout of its own, such as a `sys_os_shell` command,
-and no setting changes it. Claude Code's own MCP tool timeout
-(`MCP_TOOL_TIMEOUT`, or a per-server timeout) also applies, so whichever is
-shorter ends the call. Without a managed file, `claude-sdk` runs Omnigent's
-tools in-process, where this relay budget doesn't apply.
+partly finished, so check its effects before retrying. A `sys_os_shell` command
+given a longer `timeout` of its own gets that timeout plus 15 seconds instead,
+up to 7215 seconds, and the error names that budget. Other tools keep the
+300-second budget. Claude Code's own MCP tool timeout (`MCP_TOOL_TIMEOUT`, or a
+per-server timeout) also applies, so whichever is shorter ends the call.
+
+Native `claude-native` sessions use the same relay budget. There, an MCP
+server's own `timeout` in the agent spec also raises it for that server's tools,
+to that timeout plus 15 seconds, up to the same 7215-second limit.
+
+Without a managed file, `claude-sdk` runs Omnigent's tools in-process, where
+this relay budget doesn't apply.
 
 ## Codex
 
@@ -857,6 +906,70 @@ and a malformed selector — a missing value, a repeated `--profile`, or an
 invalid profile name — is reported by launch-arg validation when the session
 starts rather than during routing.
 
+## Genie Code
+
+The `genie` harness runs the Databricks Genie Code CLI (`genie`) headlessly.
+It has no native terminal UI and no `omni genie` command. Start a session from
+the web UI's new-chat picker, where **Genie** is listed under **Other…** in the
+Harnesses group. You can also pin it in agent YAML:
+
+```
+executor:
+  harness: genie
+```
+
+### Install and sign in
+
+```
+curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download/install.sh | bash
+genie
+```
+
+Genie brings **its own auth**, and Omnigent stores no Genie credential. When you
+run bare `genie`, its onboarding asks you to pick a Databricks CLI profile and
+writes the chosen workspace to `$GENIE_HOME/config.toml` (default
+`~/.genie/config.toml`). Omnigent treats Genie as signed in once that config
+names a model provider.
+
+In the harness list in `omni setup`, Genie comes right after Claude and Codex.
+Its row shows **Not installed**, **Needs upgrade**, **Not signed in**, or
+**Signed in (`<profile>`)**. Select the row to install the CLI or to run
+**Sign in with `genie`**. When Genie's chat screen opens, type `/quit` to return
+to setup. Setup runs sign-in from an empty temporary folder, so Genie doesn't
+ask you to trust the directory where you ran setup. To use another workspace,
+change the profile in `$GENIE_HOME/config.toml`.
+
+### Model and routing
+
+Genie picks its model from its own sign-in and config. Omnigent sets no model,
+provider, or gateway for it:
+
+- A Genie session's configuration offers effort only, with no model picker. The
+  new-session composer shows no model list for Genie.
+- A per-turn model pick is ignored, so Genie always runs its configured model.
+- [Smart Routing](/docs/build/routing) doesn't route Genie sessions.
+
+### Approvals
+
+An admin policy can make Genie ask before it runs a command, changes a file, or
+answers an MCP elicitation. Omnigent shows each such request as an approval card
+in the web UI and sends your answer back to Genie. Declining a blocking request
+stops the turn. If no web UI is attached, the request is declined. Optional,
+non-blocking questions are declined automatically so the turn keeps running.
+
+### Binary and environment
+
+- Set `OMNIGENT_GENIE_PATH=/path/to/genie` when `genie` is on a `PATH` that the
+  host daemon doesn't inherit (see
+  [Binary-path precedence](#binary-path-precedence)).
+- `GENIE_HOME` is forwarded from the CLI to the host daemon and runner, so every
+  hop reads the same Genie config. `DATABRICKS_CONFIG_FILE` and
+  `DATABRICKS_AUTH_STORAGE` are passed through to Genie as well, so its
+  `databricks auth token` call finds the same profile and token store that
+  onboarding used.
+- Each session runs with a private `GENIE_HOME` seeded from your own
+  `config.toml`, so session history stays out of your `~/.genie`.
+
 ## Claude Code and Codex memory
 
 When Omnigent memory is available and the memory tool group is enabled,
@@ -870,12 +983,92 @@ Set `tool_groups.memory: false` in agent YAML to keep native memory instead.
 You can ask the agent to import existing notes with the bundled `import-memory`
 skill; it asks before saving them and leaves the original files intact.
 
+## Omnigent tools that run without a prompt
+
+Unattended wakes, such as a timer or a workflow step, and routine
+self-management call some Omnigent tools when nobody is watching. A default
+approval prompt would stall them. Native Claude Code (`claude-native`) and Codex
+(`codex-native`) sessions therefore run these tools without their own permission
+prompt or auto-mode check. Each one only reads, or changes only the session's
+own work, your own listings, or your own Inbox:
+
+- **Journal, timers, and reminders:** `sys_journal_read`,
+  `sys_journal_write_plan`, `sys_journal_write_status`, `sys_timer_set`,
+  `sys_timer_cancel`, `sys_reminder_set`.
+- **Workflows:** `sys_workflow_list`, `sys_workflow_load`, `sys_workflow_save`
+  (a save never replaces an existing workflow), and `sys_workflow_request_input`.
+- **Reads:** the server limits these to what the session's user may see.
+  `sys_read_inbox`, `sys_session_list`, `sys_session_get_info`,
+  `sys_session_get_history`, `sys_scheduled_task_list`, `sys_list_models`,
+  `sys_advise_models`, `sys_agent_list`, `sys_agent_get`, `sys_policy_registry`,
+  `sys_terminal_list`, `sys_terminal_read`, `sys_files_list`,
+  `sys_files_download`, `sys_user_inbox_list`, `load_skill`, `read_skill_file`,
+  `list_comments`, `sys_space_list`, `sys_space_get`, `sys_space_describe`,
+  `sys_space_action_list`, `sys_space_comment_list`, `sys_space_revision_get`.
+- **Changes to the session's own work and your own listings and Inbox:**
+  `sys_session_rename`, `sys_session_link_pr`, `sys_project_update`,
+  `sys_trigger_subscription_update`, `sys_cancel_task`, `sys_cancel_async`,
+  `sys_user_inbox_post`, `update_comment`, `ui_open_file`.
+
+`sys_scheduled_task_create` and `sys_scheduled_task_update` also run without
+the harness's prompt. They still go through Omnigent's own review (see
+[Sessions that don't ask a person](/docs/build/scheduled-tasks#sessions-that-dont-ask-a-person)).
+`sys_scheduled_task_delete` and `sys_session_update` keep the harness's prompt,
+since they can delete another automation or archive another session.
+
+Omnigent's [contextual policies](/docs/policies/overview) still apply to every
+one of these tools, and so do explicit ask and deny rules and hooks.
+
+- **Claude Code:** Plan mode still asks for these tools on purpose. Its prompt
+  reaches hooks exactly like one an explicit ask rule raised, so answering it
+  could override that ask.
+- **Codex:** pre-approves these tools in every mode unless the launch args,
+  your Codex config, or managed config set their `approval_mode` to `prompt`
+  (the `mcp_servers.omnigent.tools.<tool>.approval_mode` key). A launch-arg
+  setting for that key also reaches web-chat turns, for any `sys_*` tool and for
+  every tool listed above.
+
+The session's own memory tools follow their own rules:
+
+- **Claude Code:** in every mode except plan, Omnigent's managed relay runs
+  `memory_get`, `memory_list`, and `memory_write` without a prompt. In
+  `dontAsk` mode it also runs `memory_search` without one. It never
+  automatically allows `memory_delete`. This needs a Claude Code version whose
+  hook input names the MCP server (not 2.1.161).
+- **Codex:** runs the read-only memory tools without an approval card and asks
+  before `memory_write`, unless its permission settings say otherwise.
+
 ## Pi
 
-The native Pi harness (`pi`, alias `pi-native`) runs the Pi CLI against the
+The native Pi harness (`pi-native`, alias `native-pi`) runs the Pi CLI against the
 provider you configured with `omni setup`, writing a managed `models.json` and
 per-session Pi settings so Pi authenticates with the provider's key rather than
 its own credential env vars.
+
+### Project trust and `APPEND_SYSTEM.md`
+
+For `pi-native`, Omnigent doesn't pass `--approve` by default, so Pi decides
+on its own whether to trust the workspace. The headless `pi` harness passes
+`--approve` on Pi 0.79 and newer. Pi may ask you to trust a project folder that
+contains `.pi/` resources. Answer that prompt in the session's terminal. To
+decide ahead of time, pass `--approve` (`-a`) or `--no-approve` (`-na`) as a pass-through
+arg or in
+[`harness.pi-native.args`](#override-the-harness-binary-and-launch-args):
+
+```yaml
+# ~/.omnigent/config.yaml
+harness:
+  pi-native:
+    args: [--approve]
+```
+
+In the default `append` system-prompt mode, Omnigent adds the agent's authored
+instructions to the end of Pi's prompt after Pi has resolved trust. A trusted
+project's `.pi/APPEND_SYSTEM.md` therefore applies. When the project isn't
+trusted, or that file is missing, Pi falls back to the global
+`APPEND_SYSTEM.md` in its agent directory. If you pass your own
+`--append-system-prompt`, or use `replace` mode, Omnigent passes the authored
+instructions as Pi CLI args instead.
 
 ### Curated `/model` shortlist
 
@@ -1043,6 +1236,30 @@ acp:
       omnigent_mcp: false
 ```
 
+### Workspace file mentions
+
+By default, the web UI doesn't offer `@` file and folder mentions or the
+**Attach to agent** button for a custom ACP agent, because Omnigent can't tell
+whether an arbitrary agent will open the paths it is sent. If your agent reads
+workspace-relative `[Attached: <path>]` markers in user messages with its own
+file tools, set `workspace_file_mentions: true` on its `acp:` entry to turn on
+both features for sessions with that agent (see
+[Mentioning sessions and files](/docs/interact/web-ui#mentioning-sessions-and-files)).
+Only a literal `true` enables it; anything else leaves it off.
+
+```yaml
+acp:
+  agents:
+    - name: My Agent
+      command: my-agent acp
+      workspace_file_mentions: true
+```
+
+The setting is per host: each host reads it from its own
+`~/.omnigent/config.yaml` and reports it to the server, keyed by harness id
+(`acp:<slug>`), when it connects. Restart the host after changing it so the new
+value is picked up.
+
 <div className="note">
 
 **Note:** The generic ACP harness has no fixed binary — each agent owns its own
@@ -1052,6 +1269,24 @@ access to `/tmp`; an agent that must write its own config directory needs
 `sandbox: none` (the default) for now.
 
 </div>
+
+### Model picker
+
+ACP sessions get a model picker in the composer. This covers `acp:<slug>`
+agents and the builtin ACP harnesses Grok Build and Jcode. The picker lists:
+
+- **The deployment's curated models**, when the agent's provider configuration
+  declares a `models:` shortlist. A curated list always wins. If it names only
+  one model, no picker appears, even if the agent offers more models.
+- **Otherwise, the models the agent itself offers.** Omnigent reads the agent's
+  own model list from the ACP session (its `availableModels`, or the options of
+  a `model` session config option) and shows it after the agent's first
+  successful turn. The picker shows each model's display name when the agent
+  provides one.
+
+The picker only appears when there are at least two models to choose between.
+Resetting the pick returns the session to the agent's configured model, or, if
+none is configured, to the model the agent started on.
 
 ### Import agents from OpenClaw
 

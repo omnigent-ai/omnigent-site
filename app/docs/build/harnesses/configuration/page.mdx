@@ -871,6 +871,70 @@ and a malformed selector — a missing value, a repeated `--profile`, or an
 invalid profile name — is reported by launch-arg validation when the session
 starts rather than during routing.
 
+## Genie Code
+
+The `genie` harness runs the Databricks Genie Code CLI (`genie`) headlessly.
+It has no native terminal UI and no `omni genie` command. Start a session from
+the web UI's new-chat picker, where **Genie** is listed under **Other…** in the
+Harnesses group. You can also pin it in agent YAML:
+
+```
+executor:
+  harness: genie
+```
+
+### Install and sign in
+
+```
+curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download/install.sh | bash
+genie
+```
+
+Genie brings **its own auth**, and Omnigent stores no Genie credential. When you
+run bare `genie`, its onboarding asks you to pick a Databricks CLI profile and
+writes the chosen workspace to `$GENIE_HOME/config.toml` (default
+`~/.genie/config.toml`). Omnigent treats Genie as signed in once that config
+names a model provider.
+
+In the harness list in `omni setup`, Genie comes right after Claude and Codex.
+Its row shows **Not installed**, **Needs upgrade**, **Not signed in**, or
+**Signed in (`<profile>`)**. Select the row to install the CLI or to run
+**Sign in with `genie`**. When Genie's chat screen opens, type `/quit` to return
+to setup. Setup runs sign-in from an empty temporary folder, so Genie doesn't
+ask you to trust the directory where you ran setup. To use another workspace,
+change the profile in `$GENIE_HOME/config.toml`.
+
+### Model and routing
+
+Genie picks its model from its own sign-in and config. Omnigent sets no model,
+provider, or gateway for it:
+
+- A Genie session's configuration offers effort only, with no model picker. The
+  new-session composer shows no model list for Genie.
+- A per-turn model pick is ignored, so Genie always runs its configured model.
+- [Smart Routing](/docs/build/routing) doesn't route Genie sessions.
+
+### Approvals
+
+An admin policy can make Genie ask before it runs a command, changes a file, or
+answers an MCP elicitation. Omnigent shows each such request as an approval card
+in the web UI and sends your answer back to Genie. Declining a blocking request
+stops the turn. If no web UI is attached, the request is declined. Optional,
+non-blocking questions are declined automatically so the turn keeps running.
+
+### Binary and environment
+
+- Set `OMNIGENT_GENIE_PATH=/path/to/genie` when `genie` is on a `PATH` that the
+  host daemon doesn't inherit (see
+  [Binary-path precedence](#binary-path-precedence)).
+- `GENIE_HOME` is forwarded from the CLI to the host daemon and runner, so every
+  hop reads the same Genie config. `DATABRICKS_CONFIG_FILE` and
+  `DATABRICKS_AUTH_STORAGE` are passed through to Genie as well, so its
+  `databricks auth token` call finds the same profile and token store that
+  onboarding used.
+- Each session runs with a private `GENIE_HOME` seeded from your own
+  `config.toml`, so session history stays out of your `~/.genie`.
+
 ## Claude Code and Codex memory
 
 When Omnigent memory is available and the memory tool group is enabled,

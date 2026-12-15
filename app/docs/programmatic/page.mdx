@@ -1196,6 +1196,12 @@ with a message of 1–8000 characters. Admins can turn this off with
 `peer_session_messaging` [release feature](/docs/deploy/overview#release-features).
 `sys_session_send` to child sessions keeps working either way.
 
+Sharing the calling session with edit access doesn't block these tools. An
+editor can already steer that session, so it can still message the owner's
+other sessions, start new sessions, and organize sessions and projects. Agent
+tools that write the owner's private data, such as saved workflows and memory,
+still refuse a calling session shared with edit access.
+
 ### Start a session on a connected host
 
 An agent can also start a session on one of your connected hosts, such as a
@@ -1266,10 +1272,9 @@ A few things to know:
   representative's project; the tool names the session to update instead.
 - Agents cannot delete projects. When renaming a project, any session that could
   not be moved is reported back in `sessions_not_moved`.
-- A session shared with you but owned by someone else is refused. If the
-  calling session is shared with edit access, it cannot create, rename, or file
-  into projects, or rename, pin, or archive sessions; listing still works, and
-  a read-only share leaves every tool available.
+- A session shared with you but owned by someone else is refused. Sharing the
+  calling session, with read or edit access, leaves every tool available: it
+  still acts only on the owner's sessions and projects.
 - Set `tool_groups.projects: false` in the agent configuration to remove all
   three tools.
 

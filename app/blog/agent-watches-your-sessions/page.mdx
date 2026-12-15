@@ -1,0 +1,56 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Let one agent watch your other sessions and act when they need you",
+  "Turn any session into an orchestrator that wakes when your other sessions finish, fail, or ask a question, and tells you only what needs your attention.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/agent-watches-your-sessions",
+  },
+);
+
+export const meta = {
+  title: "Let one agent watch your other sessions and act when they need you",
+  date: "2026-12-15",
+  category: "Orchestration",
+  author: "omnigent",
+  heroArt: "",
+};
+
+<BlogPostHeader slug="agent-watches-your-sessions" />
+
+If you keep several agent sessions running at once, you can now hand the job of
+watching them to one agent. Ask a session to act as your orchestrator and it
+keeps an eye on the rest, so you stop clicking through every tab to see which
+one is stuck.
+
+The orchestrator subscribes to what happens across your sessions and project
+tickets. It wakes up when a turn finishes, a turn fails, or a session asks a
+question or waits for an approval. Events that arrive while it is busy are
+delivered together, so a burst of activity becomes one short report. That
+report leads with what needs you: open questions first, then failures with the
+actual error, then finished work worth knowing about. Routine noise is left
+out.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: ask a session to watch your other sessions, approve the trigger once, then show it reporting that another session is waiting on a question and that a third one failed, with the session titles and options listed. */}
+
+The orchestrator never answers or approves anything on your behalf. When
+another session asks a question, it tells you which session is asking, what it
+wants, and the options, and you decide. It messages another session only to
+pass along a decision you stated outright, and it tells you what it sent. It
+also mutes chatty sessions, such as a recurring status checker, and mentions
+each mute in its next report. Questions, approvals, and failures always get
+through, even from muted sessions. If you step away, it can post the item to
+your Inbox instead.
+
+To try it, open a session and ask it to use the bundled `orchestrator` skill to
+watch your sessions. You approve the watcher once when it is created. If the
+session belongs to a project, it watches only that project. You can ask it to
+narrow its focus further, for example to one agent or to sessions with a
+given label. The watcher is built on automations, so the
+[scheduled tasks guide](/docs/build/scheduled-tasks) covers how these runs work
+and how to pause or delete them.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

@@ -144,7 +144,7 @@ applies. Zero is rejected on purpose: Microsoft Entra ID caps the `id_token`'s
 the moment it's issued. Some providers, such as Authelia, also can't complete
 consent when asked for `max_age=0`.
 
-If your IdP can't return a fresh `auth_time` (for example, Cloudflare Access or Descope),
+If your IdP can't return a fresh `auth_time` (for example, Cloudflare Access),
 you can opt out of the check with `OMNIGENT_OIDC_REQUIRE_REAUTH=0`. GitHub
 login never forces re-authentication, so neither setting affects it.
 

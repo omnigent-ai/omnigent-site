@@ -36,7 +36,7 @@ showing how many sessions are waiting, and multiple independent windows.
 
 ## Why use it over the browser?
 
-- **OS notifications.** Get notified when an agent finishes, asks for input, or a runner disconnects. Notifications show the first few lines of the agent's message and only fire for sessions you're not actively viewing.
+- **OS notifications.** Get notified when an agent finishes, asks for input, or a runner disconnects. Notifications show the first few lines of the agent's message and, by default, skip the conversation you're actively viewing — see [Notifications](#notifications).
 - **Dock badge.** See at a glance how many sessions need your attention, without switching to the app.
 - **Multiple windows.** Open additional windows with `⌘⇧N` (`Ctrl+Shift+N`), **File → New Window**, to watch multiple sessions or servers side by side.
 - **Recent-session switcher.** Hold `Ctrl` and press `Tab` to flip between your five most recent sessions — see [Keyboard shortcuts](#keyboard-shortcuts).
@@ -45,6 +45,55 @@ showing how many sessions are waiting, and multiple independent windows.
 
 Everything else (sessions, file editor, inline comments, collaboration) works exactly the
 same as the web UI.
+
+## Notifications
+
+The desktop app sends a native notification when an agent finishes a turn,
+asks for input, or a runner disconnects. Only new events the app sees fire;
+sessions that had already settled when the app launched don't. By default, the
+conversation you're actively viewing doesn't notify.
+
+While the app is unfocused, a notification also bounces the macOS dock icon
+once, or flashes the window's taskbar frame on Windows and Linux.
+
+### Notification settings (macOS)
+
+On macOS, open **Settings → Notifications** to choose how notifications are
+delivered. You can also find these controls through Settings search with terms
+such as "notification", "alert", "sound", "test", or "macOS".
+
+- **When to notify.**
+  - **When I'm away from the conversation** (default): stay quiet while you're
+    viewing the active conversation.
+  - **Always**: notify even while you're viewing the active conversation.
+- **Sound.**
+  - **Play notification sound** is off by default, so a fresh install stays
+    silent until you turn it on.
+  - **Notification sound** picks one of the macOS system sounds (for example
+    Glass, Ping, or Hero).
+  - **Preview sound** plays the selected sound, even while notification sound
+    is off.
+
+  The app plays the sound itself, so you hear it whether Omnigent is in the
+  foreground or the background. It silences the notification's own sound so
+  the sound plays only once.
+- **Try it out.**
+  - **Send test notification** sends a sample notification. A successful send
+    only means the app handed it to macOS. If no alert appears, check macOS
+    notification settings and Focus.
+  - **Open macOS notification settings** opens the system page where you
+    choose banners or alerts.
+
+The app asks macOS to show banners even while Omnigent is in front, but your
+macOS notification and Focus settings decide whether one actually appears.
+
+These preferences are saved on this Mac in the desktop app's `settings.json`
+(see [locations](#previews-from-trusted-remote-hosts)). They apply to all of
+the app's windows, and a change in one window takes effect in the others.
+
+The page needs a current macOS desktop app and a server whose web UI supports
+it. On Windows, on Linux, and with older desktop builds or web UIs, the page
+isn't shown, and the active conversation doesn't notify.
 
 ## Embedded browser
 

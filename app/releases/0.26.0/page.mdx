@@ -8,15 +8,11 @@ Omnigent 0.26.0 is a major release focused on bringing more of your agents and t
 
 ## 1. Genie Code CLI Harness
 
-![TODO: add a demo screenshot or GIF for "Genie Code CLI Harness"](TODO)
-
 If you already work in Genie Code, you shouldn't have to give it up to use Omnigent. Genie Code CLI is now a harness you can pick from the new-session picker or set up with `omnigent setup`. It uses Genie's own sign-in and model, so there are no extra credentials to configure.
 
 Genie Code sessions follow your sandbox setup. Without an Omnigent sandbox policy, a session has full access and shows no approval prompts by default. Admins can still use policies to require approval wherever they need it.
 
 ## 2. Full-History Claude Code Imports with `--full-history`
-
-![TODO: add a demo screenshot or GIF for "Full-History Claude Code Imports with `--full-history`"](TODO)
 
 When you move a Claude Code session into Omnigent, the earlier conversation often matters as much as the latest turn. Add `--full-history` when you import a Claude Code session, and Omnigent keeps that earlier history as long as it fits within the import limits.
 
@@ -26,8 +22,6 @@ _Learn more in the [Import existing chats](/docs/use/coding-agents#import-existi
 
 ## 3. ACP Agent Model Picker and Workspace File Mentions
 
-![TODO: add a demo screenshot or GIF for "ACP Agent Model Picker and Workspace File Mentions"](TODO)
-
 ACP agents now feel more at home in the web UI. When an ACP agent advertises its models, you can pick one directly in the web composer.
 
 Host owners can also turn on workspace file mentions and **Attach to agent** for a custom ACP agent. Set `workspace_file_mentions: true` for that agent and restart the host. Your users can then point the agent at workspace files the same way they do with other harnesses.
@@ -35,8 +29,6 @@ Host owners can also turn on workspace file mentions and **Attach to agent** for
 _Learn more in the [Custom ACP agents](/docs/build/harnesses/configuration#custom-acp-agents)._
 
 ## 4. React Component Annotation in the Desktop Browser Pane
-
-![TODO: add a demo screenshot or GIF for "React Component Annotation in the Desktop Browser Pane"](TODO)
 
 Telling an agent which part of a page is wrong is much easier when it knows which code produced it. On React development builds, Annotate in the desktop Browser pane can now identify React components and their source locations.
 
@@ -46,15 +38,11 @@ _Learn more in the [Annotate and Draw](/docs/interact/desktop#annotate-and-draw)
 
 ## 5. On-Demand Large Text Attachments in Claude SDK Sessions
 
-![TODO: add a demo screenshot or GIF for "On-Demand Large Text Attachments in Claude SDK Sessions"](TODO)
-
 A large text attachment shouldn't take up space in every prompt for the rest of a session. In Claude SDK sessions, large text attachments can now be saved to the session workspace and read only when the agent needs them.
 
 This happens when the session's workspace and tools support it. You attach files the same way you always have, and your context window stays free for the work.
 
 ## 6. Agent-Requested Compaction with `sys_session_compact()`
-
-![TODO: add a demo screenshot or GIF for "Agent-Requested Compaction with `sys_session_compact()`"](TODO)
 
 Agents often know before you do that a session is getting crowded. They can now request compaction of their own session by calling `sys_session_compact()`.
 

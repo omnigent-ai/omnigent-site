@@ -53,6 +53,13 @@ Great for pairing or handing the keyboard to a domain expert mid-investigation.
 Teammates see everything in real time: messages, tool calls, and file changes stream to every
 connected viewer.
 
+`omni attach` only joins a session as a co-drive client. It refuses a session
+that runs in a native terminal wrapper (such as `omni claude`), because starting
+that wrapper would make your machine a host for the server, letting it read
+your files and launch runners there. To resume such a session on your machine,
+run the wrapper command the error names, for example
+`omni claude --server <server_url> --resume <session_id>`.
+
 <div className="note">
 
 An admin can restrict or disable sharing server-wide (read-only, or off

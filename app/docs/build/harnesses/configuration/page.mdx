@@ -718,6 +718,23 @@ or reject commands and use agy's pattern-based always-allow choices when
 available. Rules saved through these prompts apply only to the current
 Omnigent session.
 
+### Session token on a shared Linux host
+
+agy accepts its local RPC token only on its command line. On Linux, another
+account on the same host can read that command line from `/proc` unless `/proc`
+is mounted with `hidepid` (`1`, `2`, `4`, `noaccess`, `invisible`, or
+`ptraceable`) and no non-root `gid=` option. A `gid=` group can read other
+accounts' command lines even with `hidepid` set.
+
+By default Omnigent starts agy anyway and logs a warning. To refuse to start
+agy on a host where the token may be readable, set
+`OMNIGENT_ANTIGRAVITY_REQUIRE_HIDEPID=1` (`true` and `yes` also work) in the
+host's environment. The session then fails with *"Antigravity can't start on
+this host"* and says how to fix the `/proc` mount. When the mount can't be
+read, the launch is refused only if another account's command line is readable.
+Changing the variable takes effect after a host-daemon restart. Other
+platforms are not checked.
+
 ## Claude Code
 
 ### Sandboxed `claude-sdk` sessions
@@ -730,6 +747,38 @@ Sandboxed terminals in the session can also run Claude inference without a
 credential. See
 [Claude Code containment](/docs/reference/configuration/os-sandbox#claude-code-claude-sdk-containment)
 for requirements and limits.
+
+In a sandboxed `claude-sdk` session, native Bash runs inside the sandbox with
+the CLI and can change the CLI's own configuration after a policy check. To
+send policy-gated shell commands through `sys_os_shell` instead, which runs
+outside that sandbox, set
+`OMNIGENT_CLAUDE_SDK_GATED_SHELL_VIA_OS_TOOL_ENABLED=1` in the host's
+environment. This applies only when the session has policies, and the model
+then gets no native Bash, so skills that interpolate shell output lose it.
+
+### Claude Code configuration edits ask first
+
+`claude-native` sessions ask for approval before the agent edits Claude Code's
+own configuration. The rules cover:
+
+- `agents/`, `skills/`, `commands/`, `hooks/`, `output-styles/`, and
+  `settings*.json` under the project's `.claude/`, any nested `.claude/`, and
+  `~/.claude/`;
+- portable skills under `.agents/skills/` (project, nested, and home);
+- MCP server lists: `.mcp.json` (project and nested) and `~/.claude.json`;
+- the same files under `CLAUDE_CONFIG_DIR`, when it is set to an absolute path.
+
+Edits to the session's Omnigent bridge directory, which holds the files the
+policy hooks read, are denied. Project settings can't disable Omnigent's
+hooks, which run with the runner's `PATH` even when a repository's settings
+change the session's `PATH`. `CLAUDE_CODE_SIMPLE` and
+`CLAUDE_CODE_SHELL_PREFIX` are pinned to the launch environment's values, so
+project settings can't override them either. Your own status-line command
+still runs with the session's `PATH`.
+
+If a workflow needs the agent to write these files, set
+`OMNIGENT_CLAUDE_CONFIG_EDIT_GUARD_ENABLED=0` in the host's environment. It is
+forwarded to the runners the host starts and read when a session launches.
 
 ### Enterprise `managed-mcp.json`
 
@@ -905,6 +954,17 @@ exists nowhere leaves this tier alone (the launch falls through to Codex login),
 and a malformed selector — a missing value, a repeated `--profile`, or an
 invalid profile name — is reported by launch-arg validation when the session
 starts rather than during routing.
+
+### Policy hooks can't be turned off by project config
+
+A trusted project's `.codex/config.toml` can set `[features] hooks = false`,
+which would hide the hook Omnigent uses to enforce policies. When Omnigent
+registers its policy hook, it passes `-c features.hooks=true` last, after any
+earlier `features.hooks=` override, and also
+`-c profiles.<name>.features.hooks=true` when a Codex profile is active. A
+`-c` override outranks every config layer. Omnigent also removes
+`--disable hooks` (and `--disable=hooks`) from the launch args of a configured
+app-server wrapper, because Codex applies `--disable` over the override.
 
 ## Genie Code
 

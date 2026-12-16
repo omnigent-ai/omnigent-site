@@ -159,6 +159,28 @@ succeeds but the first message is refused, it still prints the ID and exits
 non-zero, with `message_queued: false`, so scripts can clean up.
 Use `omni session create --help` for host, workspace, model, and input options.
 
+To run the session in a [cloud sandbox](/docs/deploy/cloud-sandbox-host) the
+server provisions instead of on a connected host, pass `--host-type managed`
+(the default is `external`):
+
+```bash
+omni session create --agent-id ag_123 --host-type managed \
+  --workspace "https://github.com/example/repo#main" -m "Fix tests/test_example.py"
+```
+
+With `--host-type managed`:
+
+- `--workspace` is a git repository URL to clone, optionally with
+  `#<branch>`. Without it, the sandbox starts empty.
+- `--sandbox-provider` picks the server's sandbox provider, such as `modal`.
+  It defaults to the server's first provider and is only accepted with
+  `--host-type managed`.
+- `--host-id` is optional: an unused ID (32 lowercase hex characters) for the
+  new sandbox host. If the server doesn't accept a chosen ID, the command
+  fails; omit `--host-id` and the server picks one.
+- This machine's host isn't started. If no server is configured or passed with
+  `--server`, Omnigent starts a local one.
+
   </div>
   <div>
 

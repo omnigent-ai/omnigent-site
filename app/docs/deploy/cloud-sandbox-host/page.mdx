@@ -211,6 +211,8 @@ requires a managed session (`host_type: "managed"`), and it takes at most 10
 repositories. The Python SDK's `client.sessions.create_from_agent_id` accepts
 `host_type="managed"`, a single repository URL in `workspace`, and an optional
 `sandbox_provider`; see [Programmatic Usage](/docs/programmatic#start-a-session).
+From the command line, `omni session create --host-type managed` takes the same
+single repository URL in `--workspace` and an optional `--sandbox-provider`.
 
 #### Start a session with no host in a sandbox
 

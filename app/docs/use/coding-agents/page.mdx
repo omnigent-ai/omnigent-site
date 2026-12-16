@@ -138,8 +138,18 @@ in **Archived** instead of the main session list. Re-importing a thread without
 
 One imported session is capped at 100,000 items. A Codex thread over that cap,
 or over the server's size limit for one session, imports from its last
-compaction onward instead. A thread that was never compacted can't be trimmed,
-so its import fails.
+compaction onward instead. A thread that was never compacted isn't trimmed this
+way.
+
+Any history still over 100,000 items, compacted or not and from any harness,
+imports its first items instead of failing. This applies to imports from the CLI
+and from the web UI. The imported session ends with a **Later history not
+imported** notice that says how many items were kept and how many later items
+were left out. `omnigent import` reports the cut in its output:
+
+```
+Imported <count> item(s) (later <left-out> left out: too long to import in full) into <link>
+```
 
 A proxy in front of the server can also reject large requests. If
 `omnigent import` gets an HTTP 413 (or an "exceeds maximum allowed content

@@ -190,6 +190,7 @@ Supported backends:
 | --- | --- | --- |
 | `duckduckgo` | Keyless | No `api_key` required |
 | `keenable` | Optional | Keyless by default; supply `api_key` to lift rate limits |
+| `webrouter` | Optional | Keyless by default; falls back across several backends. Needs the `webrouter` extra |
 | `google` | Required | Also requires `engine_id` |
 | `perplexity` | Required | |
 | `nimble` | Required | |
@@ -221,6 +222,36 @@ tools:
       # api_key is optional — omit it to use the keyless free tier:
       # api_key: ${KEENABLE_API_KEY}
       # max_results: 5            # 1-20 (default 5)
+```
+
+#### WebRouter
+
+[WebRouter](https://docs.webrouter.net) runs one search through a chain of
+search backends, falling back to the next when one fails or is rate-limited.
+It is opt-in: install the optional extra first.
+
+```
+pip install 'omnigent[webrouter]'
+```
+
+WebRouter is keyless by default. With no credentials in the spec, queries go
+anonymously to Nimble, Tavily, You.com, Exa, Parallel and Keenable, trying each
+in turn. To put one keyed backend first, set `webrouter_backend` together with
+its `api_key`; the search can still fall back to the keyless backends. Both keys
+must be set together, and `webrouter_backend` must name a backend WebRouter
+supports. WebRouter never reads backend keys from the environment, so only keys
+in the spec are used. Set the optional `max_results` to control how many
+results are returned (1–20, default 5):
+
+```
+tools:
+  builtins:
+    - name: web_search
+      search_provider: webrouter
+      # max_results: 5            # 1-20 (default 5)
+      # Optional: put one keyed backend first in the chain, with its key:
+      # webrouter_backend: tavily
+      # api_key: ${TAVILY_API_KEY}
 ```
 
 ### Hindsight long-term memory

@@ -42,6 +42,13 @@ const nextConfig = {
         destination: "/docs/collaborate",
         permanent: true,
       },
+      // Bare /download (linked from posts) goes to the page listing every
+      // desktop build.
+      {
+        source: "/download",
+        destination: "/docs/interact/desktop",
+        permanent: false,
+      },
       {
         source: "/download/mac",
         destination:

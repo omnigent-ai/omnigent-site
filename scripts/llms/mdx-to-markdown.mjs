@@ -23,10 +23,7 @@ import {
   installPageCommands,
   providerKeys,
 } from "../../lib/docs-component-data.js";
-import {
-  MACOS_DOWNLOAD_URL,
-  MACOS_X64_DOWNLOAD_URL,
-} from "../../components/links.js";
+import { DESKTOP_DOWNLOADS } from "../../components/links.js";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_TYPES = new Set([
@@ -405,8 +402,10 @@ export async function convertMdx({ source, file, siteUrl }) {
         );
       case "GatewayLogos":
         return `Supported gateways:\n\n${gateways.map((g) => `- ${g.name}`).join("\n")}`;
-      case "MacDownloadButton":
-        return `[Download for Apple silicon](${abs(MACOS_DOWNLOAD_URL)}) · [Download for Intel](${abs(MACOS_X64_DOWNLOAD_URL)})`;
+      case "DesktopDownloadButtons":
+        return DESKTOP_DOWNLOADS.map(
+          ({ label, href }) => `[Download for ${label}](${abs(href)})`,
+        ).join(" · ");
       case "MermaidDiagram": {
         const chart = attr(node, "chart");
         const text =

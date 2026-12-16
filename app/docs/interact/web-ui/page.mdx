@@ -234,6 +234,66 @@ started in <project name>.` Saving the dialog makes those values the project's s
 defaults and clears the remembered last start, even if you didn't change
 anything.
 
+#### Set up a Factory project
+
+Factory projects are a beta feature that is **off by default**. An operator
+turns them on with the `factory` release feature
+(`OMNIGENT_FEATURES=factory`; see
+[Release features](/docs/deploy/overview#release-features)).
+
+A Factory project has a **Lead** that can set it up with you. While the
+project has no mandate and its team is just the Lead, the project shows a
+**Set up my project** banner: "The Lead can draft this project's goals and
+scope, and set up its team, with you." Choose **Set up my project** to have the
+Lead run its `setup-project` skill:
+
+1. **Read what's known.** The Lead reads the project, its current team, and
+   the workspace's README, contributor guide and agent instruction files (such
+   as `CLAUDE.md` or `AGENTS.md`), if there is a workspace.
+2. **Ask a few questions.** You get a few short questions, each with a ready
+   default.
+3. **Propose the mandate.** The mandate is the set of instructions every agent
+   session in the project follows. The Lead only *proposes* it. Nothing
+   changes until you or a Manager accepts the proposal. A mandate must stay
+   under 32 KB.
+4. **Suggest a team.** In the same turn, the Lead suggests the fewest roles
+   that cover the work, in one short message. It reuses existing roles where
+   they fit. A typical team is one engineer and a reviewer, plus a UI reviewer
+   when the work is something people see. Reply "looks good", or change a
+   role. New role names must be unique in the project, and `Lead` and
+   `Orchestrator` are taken.
+5. **Set up the team.** Once you agree, the Lead creates the agreed roles with
+   full instructions and starts each new role's session so its chat is ready.
+   It doesn't hand them any work yet. Each role's agent and overrides are left
+   for you to choose.
+6. **Summarize.** The Lead ends with a **team card** listing each role and what
+   it does, a **mandate proposal card**, and a short paragraph that ends with a
+   suggested **First step**.
+
+Accept or edit the proposed mandate on its card, or later from the board's
+`⋯` menu → **Edit mandate**. Open or edit any role's chat from the team card
+or the **Team** panel.
+
+Some decisions are always yours. The Lead never accepts the mandate for you
+and never edits the project's settings. It doesn't rename, rewrite or retire
+roles you already have unless you ask, and it doesn't edit the Lead or the
+roles marked as router or reviewer. It can create a role meant to review, but
+only you can make it the project's reviewer. Pick that role under **Reviews
+changes** in the **Team** panel's **Edit team** → **Routing**. Retiring roles
+is also up to you.
+
+If something doesn't go through, the summary says what happened:
+
+- **A role's session didn't start**, for example because the project has no
+  host or agent set. The role's row says **No session yet**. Fix the cause,
+  then start it from the **Team** panel or ask the Lead to try again.
+- **A team change was refused**, for example because it needs Manager access.
+  The team card lists only the roles that exist, and you can add the rest in
+  the **Team** panel.
+- **The proposal was refused.** A project holds at most 50 mandate proposals.
+  To make room, dismiss old ones under the board's `⋯` menu → **Edit
+  mandate**.
+
 #### New session with `/new`
 
 When you're already in a conversation and want a fresh one alongside it, type

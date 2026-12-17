@@ -30,56 +30,61 @@ Open **Automations** from the sidebar. The page has these tabs:
 
 ![The Automations page's Templates tab, with Jira, Slack, GitHub, Linear, PagerDuty, and Google Calendar templates](/images/docs/automations-templates.png)
 
-To create one manually, click **New automation** on the Automations page. The
-dialog opens with **Instructions** focused. The fields appear in this order:
+## Create an automation
 
-- **Name** — a label for the automation (for example, `Nightly triage`).
-- **Trigger type** — appears when you create an automation, unless it starts
-  from a session. It starts on **Schedule**. The integration choices are
-  described under [Trigger type](/docs/automate/triggers#trigger-type).
-- **Repeat** — how often the automation runs. Choose **Interval**, **Every
-  hour**, **Every day**, **Every weekday**, **Every week**, or **Custom
-  schedule**.
-  - **Interval** — the number of minutes between runs.
-    On Omnigent 0.24 and later, the shortest interval is 10 minutes for every
-    **Run on** target and session mode. On older servers, the picker keeps a
-    60-minute minimum wherever the server doesn't advertise the shorter one. A
-    shorter value blocks saving.
-  - **Every hour** — the minute of the hour that each run starts at.
-  - **Every day**, **Every weekday**, and **Every week** — a time of day and the
-    timezone the schedule is evaluated in.
-  - **Custom schedule** — shows more fields in place: **Repeats**, **Every**,
-    **Month**, and **Start time**. **Repeats** offers **Hourly**, **Daily**,
-    **Weekly**, **Monthly**, and **Yearly**, and **Minutely** on servers with
-    sub-hour support.
-  - **Visual** / **RRULE** — a toggle at the top of the schedule picker.
-    **Visual** shows the choices above. **RRULE** replaces them with an
-    **RRULE string** field where you write the schedule as one
-    [RFC 5545 recurrence rule](/docs/automate/automation-api#recurrence-rules),
-    with the **Timezone** picker below it. The field starts with the current
-    schedule's rule. Use it for schedules the visual controls can't express,
-    such as hourly from 9 AM to 5 PM on weekdays:
-    `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9,10,11,12,13,14,15,16,17;BYMINUTE=0`.
-    - Case, surrounding spaces, and a leading `RRULE:` don't matter. A new
-      rule is saved in upper case without the prefix.
-    - Write a single line. Set the timezone with the picker instead of
-      `DTSTART;TZID`, and set the end under **Ends** instead of with `COUNT` or
-      `UNTIL`.
-    - The form checks only the rule's shape: `NAME=VALUE` pairs separated by
-      semicolons, each name used once, supported field names, and a `FREQ`.
-      When you save, the server checks whether the rule runs and how often,
-      and reports why it can't run.
-    - Below the field, a plain-language summary of the rule appears when one
-      describes it exactly. Otherwise the field shows a hint.
-    - Switching back to **Visual** shows the rule in the visual controls when
-      they can express it. Otherwise, the form returns to the visual schedule
-      you had before you switched.
-    - The **RRULE** tab is disabled on servers that don't support custom
-      schedules.
-- **Ends** — **Never**, **On date**, or **After** a number of occurrences.
-- **Instructions** — what the agent does on every run. When the automation
-  comes from a template that has a system prompt, this field is labelled **Your
-  prompt**, and the system prompt appears in its own field.
+1. Click **New automation** on the Automations page.
+2. Enter a **Name**, such as `Nightly triage`. **Trigger type** starts on
+   **Schedule**. To act on new items in a service such as Jira or Slack instead,
+   pick that service. See [Triggers](/docs/automate/triggers).
+3. For a schedule, set how often it runs under **Repeat** and when it stops
+   under **Ends**. See [Schedule options](#schedule-options).
+4. Write the **Instructions**: what the agent does on every run.
+5. Choose where it runs under **Run on** and the **Agent** to run, then click
+   **Create**.
+
+The other settings are optional. See [More settings](#more-settings).
+
+To rerun an existing conversation on a schedule, choose **Create automation**
+from a session's menu in the sidebar or session header. The dialog shows the
+session under **Starts from**, and the prompt becomes optional **Additional
+instructions**. It has no **Trigger type** field. Each run starts from a copy of
+the session's history as of when you save. See [Starting each run from a session](/docs/automate/automation-api#starting-each-run-from-a-session).
+
+## Schedule options
+
+**Repeat** sets how often a scheduled automation runs:
+
+- **Interval** — the number of minutes between runs. The shortest interval is
+  10 minutes for every **Run on** target and session mode. A shorter value
+  blocks saving.
+- **Every hour** — the minute of the hour that each run starts at.
+- **Every day**, **Every weekday**, and **Every week** — a time of day and the
+  timezone the schedule is evaluated in.
+- **Custom schedule** — shows more fields in place: **Repeats**, **Every**,
+  **Month**, and **Start time**. **Repeats** offers **Hourly**, **Daily**,
+  **Weekly**, **Monthly**, and **Yearly**, and **Minutely** on servers with
+  sub-hour support.
+
+**Ends** is **Never**, **On date**, or **After** a number of occurrences.
+
+For a schedule these choices can't express, switch the picker from **Visual**
+to **RRULE** and type one
+[RFC 5545 recurrence rule](/docs/automate/automation-api#recurrence-rules),
+such as hourly from 9 AM to 5 PM on weekdays:
+`FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9,10,11,12,13,14,15,16,17;BYMINUTE=0`.
+See [Typing a rule in the web UI](/docs/automate/automation-api#typing-a-rule-in-the-web-ui)
+for what the field accepts.
+
+## More settings
+
+The dialog opens with **Instructions** focused. Its fields, in order, are
+**Name**, **Trigger type**, **Repeat**, **Ends**, **Instructions**, **Run on**,
+**Agent**, **Start each run in a new session**, and **Advanced**. Beyond the
+steps above:
+
+- **Instructions** — labelled **Your prompt** when the automation comes from a
+  template that has a system prompt. The system prompt then appears in its own
+  field.
 - **Run on** — where the automation runs. Offline hosts are marked **(offline)**.
   For a new automation on a server with a managed sandbox provider, **Run on**
   starts on the sandbox option. Otherwise it starts on your first online
@@ -117,20 +122,6 @@ dialog opens with **Instructions** focused. The fields appear in this order:
 
 Click **Create** (or **Save changes** when you edit) to save the automation.
 Escape closes the open agent, project, or folder menu.
-
-When you edit an automation whose saved rule the visual controls can't show,
-such as one an agent wrote, the schedule opens on **RRULE**. A `COUNT` or
-`UNTIL` in the rule appears under **Ends**. If you save without changing the
-schedule, the stored rule is kept exactly as written, so the next run isn't
-rescheduled. Automation summaries show such rules as written instead of in
-plain language. A rule with `COUNT=1` (a single run) still can't be edited in
-the form.
-
-To rerun an existing conversation on a schedule, choose **Create automation**
-from a session's menu in the sidebar or session header. The dialog shows the
-session under **Starts from**, and the prompt becomes optional **Additional
-instructions**. Each run starts from a copy of the session's history as of when
-you save. See [Starting each run from a session](/docs/automate/automation-api#starting-each-run-from-a-session).
 
 ## Per-harness settings
 

@@ -246,10 +246,6 @@ FREQ=DAILY;BYHOUR=9;BYMINUTE=0                       # daily at 9am
 FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0 # weekday mornings
 ```
 
-In the Web UI, switch the schedule picker to **RRULE** to type a rule directly.
-There, set the end under **Ends** instead of with `COUNT` or `UNTIL`. See
-[Automations](/docs/automate/automations).
-
 Rules are validated when you create or update a task. A rule is rejected (HTTP 400) if it has bad syntax, never fires, fires only once, or fires more often
 than the minimum interval. **A recurring rule must fire at least twice**, and
 consecutive fires must be at least **10 minutes** apart on every execution target
@@ -278,6 +274,38 @@ every task. If it is true but `scheduled_task_subhour_new_sandbox` is absent or
 false, the 60-minute minimum applies only to sandbox tasks that start a new
 session each run. Rules typed as RRULE text or sent by agent tools or the API
 are checked only by the server. Saved schedules are not rewritten.
+
+### Typing a rule in the web UI
+
+In the [automation dialog](/docs/automate/automations#schedule-options), switch
+the schedule picker from **Visual** to **RRULE** to type a rule. The **RRULE
+string** field starts with the current schedule's rule, with the **Timezone**
+picker below it.
+
+- Case, surrounding spaces, and a leading `RRULE:` don't matter. A new
+  rule is saved in upper case without the prefix.
+- Write a single line. Set the timezone with the picker instead of
+  `DTSTART;TZID`, and set the end under **Ends** instead of with `COUNT` or
+  `UNTIL`.
+- The form checks only the rule's shape: `NAME=VALUE` pairs separated by
+  semicolons, each name used once, supported field names, and a `FREQ`.
+  When you save, the server checks whether the rule runs and how often,
+  and reports why it can't run.
+- Below the field, a plain-language summary of the rule appears when one
+  describes it exactly. Otherwise the field shows a hint.
+- Switching back to **Visual** shows the rule in the visual controls when
+  they can express it. Otherwise, the form returns to the visual schedule
+  you had before you switched.
+- The **RRULE** tab is disabled on servers that don't support custom
+  schedules.
+
+When you edit an automation whose saved rule the visual controls can't show,
+such as one an agent wrote, the schedule opens on **RRULE**. A `COUNT` or
+`UNTIL` in the rule appears under **Ends**. If you save without changing the
+schedule, the stored rule is kept exactly as written, so the next run isn't
+rescheduled. Automation summaries show such rules as written instead of in
+plain language. A rule with `COUNT=1` (a single run) still can't be edited in
+the form.
 
 ## Pausing, updating, and deleting
 

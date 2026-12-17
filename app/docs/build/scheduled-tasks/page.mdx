@@ -535,6 +535,22 @@ of these:
 | The owner no longer owns the session | `failed` | `continued_session_forbidden` |
 | The automation has a budget, and the session already has a cost cap it did not set (for example, another automation's) | `failed` | `continued_session_budget_conflict` |
 
+**A session waiting on an answer skips the firing.** Under the default overlap
+behavior (`overlap_mode: "allow"`), a scheduled firing still goes into the
+continued session while an earlier turn is in progress. But if the session is
+waiting on an approval or a question, nothing runs there until a person answers.
+In that case the occurrence is recorded as a `skipped` run with `error_code`
+`session_awaiting_answer`, and the task moves on to its next occurrence. The web
+UI shows the reason as "The session was waiting for an approval or an answer, so
+this run was skipped." A few details:
+
+- Only a session with a live runner counts as waiting. A provider retry in
+  progress doesn't count.
+- The last occurrence of a schedule that ends always starts, so a one-time
+  automation still runs.
+- If Omnigent can't check the session, the occurrence starts.
+- Trigger automations don't use this check.
+
 **A deleted session is replaced.** If the continued session was deleted, the
 run doesn't fail. The next firing (or **Run now**) starts a new session, saves
 it as the task's `session_id`, and later firings continue in it. If two firings

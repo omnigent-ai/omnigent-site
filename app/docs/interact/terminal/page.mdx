@@ -25,7 +25,7 @@ shareable session, so you can start work in one place and keep going anywhere.
 The terminal interface requires `tmux` 3.3 or newer, so install it first if you
 don't have it:
 
-```
+```bash
 # macOS
 brew install tmux
 
@@ -35,7 +35,7 @@ apt install tmux
 
 Then launch an agent:
 
-```
+```bash
 omni claude                          # Claude Code
 omni codex                           # Codex
 omni goose                           # Goose (native TUI)
@@ -67,7 +67,7 @@ prints `--help` instead of blocking on a sign-in prompt.
 
 Override executor values at runtime without editing the YAML:
 
-```
+```bash
 omni run agent.yaml --harness codex --model gpt-4.1-mini
 ```
 
@@ -87,7 +87,7 @@ shell, so your terminal's variables don't reach the agent by default. To forward
 specific ones to the session you're launching, list their names in
 `OMNIGENT_SESSION_ENV_PASSTHROUGH`, comma-separated:
 
-```
+```bash
 OMNIGENT_SESSION_ENV_PASSTHROUGH=TERMINAL_PANE_SOCKET,TOOL_TOKEN omni claude
 ```
 
@@ -129,7 +129,7 @@ New sessions get an automatic title generated from your first message, so your
 session list stays readable without manual naming. You can steer the style or
 format of those titles with natural-language guidance in your Omnigent config:
 
-```
+```bash
 omni config set --global \
   'session_title_instructions=Prefix titles with the current date as lowercase mon-dd. Use PR-number-short-name for pull requests, issue-number-short-description for issues, and a short snake_case activity otherwise.'
 ```

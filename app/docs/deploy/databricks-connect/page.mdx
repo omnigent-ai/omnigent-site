@@ -59,7 +59,7 @@ obtain a client id / secret and register the callback URL. This is an account
 action and cannot be done from Omnigent (the same way the GitHub App is
 registered externally).
 
-```
+```bash
 databricks account custom-app-integration create --json '{
   "name": "omnigent-connect",
   "redirect_urls": ["https://<your-omnigent-origin>/v1/connections/databricks/callback"],
@@ -82,7 +82,7 @@ Set these on the **server**. The feature enables itself once a client id +
 secret + a resolvable redirect URI are present (and the credential store is
 configured):
 
-```
+```bash
 # Required.
 OMNIGENT_DATABRICKS_CLIENT_ID=<custom-app-integration id>
 OMNIGENT_DATABRICKS_CLIENT_SECRET=<generated secret>

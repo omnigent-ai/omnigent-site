@@ -148,7 +148,7 @@ and leave inline comments.
 On the native iOS app, an `omnigent://` link opens a specific session on a
 specific server directly in the app:
 
-```
+```text
 omnigent://<hostname>/c/<session_id>
 ```
 
@@ -160,7 +160,7 @@ link and a pasted URL never disagree. For a Databricks workspace, the workspace
 mount (`/ml/omnigents`) is **not** part of the link; the app discovers it
 automatically after connecting.
 
-```
+```text
 omnigent://localhost:8000/c/conv_abc               → http://localhost:8000/c/conv_abc
 omnigent://my-workspace.cloud.databricks.com/c/x   → https://…/ml/omnigents/c/x
 ```

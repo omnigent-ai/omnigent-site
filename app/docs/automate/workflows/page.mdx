@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Workflows",
-  "Save a plan as a workflow, run it again or on a schedule, and share it with other people on your server.",
+  "Save a plan as a workflow, run it again by hand or from an automation, and share it with other people on your server.",
   {
     eyebrow: "Workflows & Automations",
     path: "/docs/automate/workflows",
@@ -27,18 +27,25 @@ and where the step stands, such as **Running**, **Waiting for you**, or
 
 ![A workflow run in the session's Tasks tab, with three steps done, one running, and two not started](/images/docs/workflow-run-tasks.png)
 
-## Run a workflow on a schedule
+## Run a workflow automatically
 
-To run a workflow you own automatically, choose **Create automation** on the
-workflow's page or on its row on the **Workflows** page. The **New automation**
-dialog opens with the workflow set in its **Workflow** field, which can't be
-changed, and each run follows the workflow as saved. When you start from **New
-automation** on the [Automations](/docs/automate/automations) page instead, pick
-a saved workflow under **Workflow (optional)**.
+To run a workflow you own without starting it by hand, choose **Create
+automation** on the workflow's page or on its row on the **Workflows** page. The
+**New automation** dialog opens with the workflow set in its **Workflow** field,
+which can't be changed. Then choose a **Trigger type**:
+
+- **Schedule** runs the workflow on a recurring schedule.
+- **Jira**, **Slack**, **GitHub**, **Linear**, **PagerDuty**, or **Google
+  Calendar** runs it for new matching items. By default, each matching item
+  starts its own run. See [Triggers](/docs/automate/triggers).
+
+When you start from **New automation** on the
+[Automations](/docs/automate/automations) page instead, pick a saved workflow
+under **Workflow (optional)**.
 
 Each run starts a new session with the workflow's plan. The workflow's page
-lists the automations that run it under **Automations**. To do the same from an
-agent or the REST API, see
+lists the automations that run it under **Automations**. To run a workflow on a
+schedule from an agent or the REST API, see
 [Running a saved workflow](/docs/automate/automation-api#running-a-saved-workflow).
 
 ## Share a workflow

@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Triggers",
-  "Start an agent session for each new item in Jira, Slack, GitHub, Linear, or PagerDuty with an automation trigger.",
+  "Start an agent session for each new item in Jira, Slack, GitHub, Linear, PagerDuty, or Google Calendar with an automation trigger.",
   {
     eyebrow: "Workflows & Automations",
     path: "/docs/automate/triggers",
@@ -13,14 +13,14 @@ export const metadata = pageMeta(
 
 A trigger makes an [automation](/docs/automate/automations) act on new items in
 another service instead of only running on a schedule. Choose **Jira**,
-**Slack**, **GitHub**, **Linear**, or **PagerDuty** as the automation's trigger
-type, and by default Omnigent starts one session for each matching item.
+**Slack**, **GitHub**, **Linear**, **PagerDuty**, or **Google Calendar** as the
+automation's trigger type, and by default Omnigent starts one session for each matching item.
 
 ## Trigger type
 
 When you create an automation, the **Trigger type** field sets what starts it.
-It starts on **Schedule**. Choose **Jira**, **Slack**, **GitHub**, **Linear**, or
-**PagerDuty** to make the automation an integration trigger that acts on matching
+It starts on **Schedule**. Choose **Jira**, **Slack**, **GitHub**, **Linear**,
+**PagerDuty**, or **Google Calendar** to make the automation an integration trigger that acts on matching
 items. An integration trigger shows an event, a scope, optional conditions, and
 the instructions each session receives, in place of the schedule fields.
 

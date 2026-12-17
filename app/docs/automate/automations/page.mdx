@@ -12,19 +12,23 @@ export const metadata = pageMeta(
 # Automations
 
 Run an agent on a schedule, or for each new item in Jira, Slack, GitHub, Linear,
-or PagerDuty, instead of starting each session by hand. An automation is a saved
+PagerDuty, or Google Calendar, instead of starting each session by hand. An automation is a saved
 prompt plus a schedule or a [trigger](/docs/automate/triggers): it fires
 automatically, runs the chosen agent, and keeps firing until you pause or delete
 it. The agent tools and the REST API call an automation a _scheduled task_; see
 [Automation Tools & API](/docs/automate/automation-api).
 
-Open **Automations** from the sidebar. The page has two tabs:
+Open **Automations** from the sidebar. The page has these tabs:
 
 - **Your automations** — your existing tasks, with search and an
   All / Active / Paused filter. Switching tabs keeps your search and filter.
+- **Shared with me** — on a multi-user server, automations other people have
+  shared with you. You can view them but not change them.
 - **Templates** — a gallery of ready-made automations you can customize. The
   tab can be linked directly at `/tasks?view=templates`; the older
   `/tasks/templates` URL redirects there.
+
+![The Automations page's Templates tab, with Jira, Slack, GitHub, Linear, PagerDuty, and Google Calendar templates](/images/docs/automations-templates.png)
 
 To create one manually, click **New automation** on the Automations page. The
 dialog opens with **Instructions** focused. The fields appear in this order:
@@ -145,13 +149,15 @@ a run until someone responds.
 
 ## Starting from a template
 
-The gallery offers **Jira tickets**, **Slack messages**, and **GitHub issues**
-templates. Each card shows what the template watches for, that it **Checks every
-hour**, and what access it needs (for example, _Requires a Jira MCP server._).
+The gallery offers **Jira tickets**, **Slack messages**, **GitHub**, **Linear
+issues**, **PagerDuty incidents**, and **Google Calendar events** templates. Each
+card shows what the template watches for and what access it needs (for example,
+_Requires a Jira MCP server._).
 Choosing a card opens the creation dialog with that integration's trigger
 settings filled in and ready to customize. Nothing is saved until you submit the
-dialog. These templates poll hourly; they don't receive webhooks from the
-service.
+dialog. These templates poll the service; they don't receive webhooks from it.
+See [Trigger templates](/docs/automate/triggers#trigger-templates) for how often
+they check.
 
 When you have no automations yet, **Your automations** also shows a **Start
 from a template** preview of the same cards below the empty-state message.

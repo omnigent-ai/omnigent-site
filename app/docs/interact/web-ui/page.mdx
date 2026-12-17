@@ -234,6 +234,39 @@ started in <project name>.` Saving the dialog makes those values the project's s
 defaults and clears the remembered last start, even if you didn't change
 anything.
 
+#### Edit project text files
+
+Project files open read-only in the file viewer. If you can edit the project,
+a text file that was uploaded to it gets an **Edit** button in the viewer
+toolbar. Files an agent produced, links, spreadsheets (CSV, TSV, and Excel), and
+binary files don't get one.
+
+Text files are files served as `text/*` (except HTML), JSON, or XML. An upload
+stored with the generic `application/octet-stream` type also counts as text,
+and previews as plain text, when its filename has a recognized text or code
+extension (for example `example.ts`).
+
+**Edit** swaps the preview for a plain text box holding the file's raw text,
+so a Markdown file shows its Markdown source. While you edit, the toolbar shows
+only the comments toggle. **Save** turns on once your text differs from the
+file. **Cancel** discards your edits and returns to the preview. If you close the
+viewer with unsaved edits, it asks first, and **Keep editing** takes you back.
+
+Saving keeps the file's format:
+
+- A leading UTF-8 byte-order mark is kept.
+- Line endings are written back the way the file had them (`LF` or `CRLF`).
+- A file that mixes line-ending styles, or isn't valid UTF-8, can be viewed but
+  not edited.
+
+**Save** only goes through if the file hasn't changed since you opened it.
+If a newer version was saved in the meantime, the viewer shows **This file
+changed since you opened it. Reloading discards your edits.** Your draft stays
+in the text box, and **Save** stays off. Choose **Copy my text** to copy your
+draft to the clipboard, then **Reload latest** to open the current version.
+Older servers don't report file revisions, so against them project files stay
+view-only.
+
 #### New session with `/new`
 
 When you're already in a conversation and want a fresh one alongside it, type

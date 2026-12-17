@@ -543,6 +543,90 @@ session wins, and the other continues in that session. For a `managed_sandbox`
 task, the task's sandbox is provisioned again under the same host id if no
 earlier session on it is known.
 
+## Running on Omnigent events
+
+A task can run when something happens in Omnigent instead of on a schedule.
+Send `trigger_config` in place of `rrule` when you create it, or pass the
+`trigger_config` argument to `sys_scheduled_task_create`. This needs the
+database scheduler and the `session_triggers` release feature
+(`OMNIGENT_FEATURES=session_triggers`), which is off by default. A server that
+accepts the field advertises `scheduled_task_session_triggers` in `/v1/info`.
+
+```json
+{"provider": "omnigent",
+ "events": ["turn.completed", "turn.failed", "input.requested", "ticket.ask"],
+ "project_ids": ["..."], "muted_session_ids": ["..."]}
+```
+
+- **Session events** — `session.created`, `session.renamed`,
+  `session.archived`, `session.unarchived`, `turn.completed`, `turn.failed`,
+  `input.requested` (an approval or question), `input.resolved`, and
+  `comment.created`.
+- **Project ticket events** (Factory) — `ticket.created`, `ticket.updated`,
+  `ticket.ask`, and `ticket.comment`.
+- **Filters** (optional) — `agent_id`/`agent_ids`, `project_id`/`project_ids`,
+  `session_ids`, `created_by_session_id`, `labels`, `title_contains`, and
+  `muted_session_ids`. A muted session stops starting runs for routine events.
+  `input.requested`, `turn.failed`, and `ticket.ask` are never muted.
+  `include_own_sessions` (default `false`) keeps the task's own sessions from
+  triggering it.
+- **Scope** — only events on sessions the owner holds a grant on, and tickets in
+  projects the owner can read, start runs. Scope is checked again when a run
+  starts. An event whose session has moved out of the trigger's projects is
+  skipped with `event_out_of_scope`.
+
+### How events are delivered
+
+- **Events are recorded in batches.** Each event records one run a few seconds
+  after it happens. A server records the events it sees together, about every 3
+  seconds. The run stores no event data. Its trigger key names the event.
+- **Waiting events go out together.** A task's waiting event runs start
+  together, usually within seconds, with at most 50 events in one prompt. The
+  prompt lists the events after the task's prompt inside
+  `<omnigent-trigger-events>`, one line each, oldest first. Each line carries
+  what the owner can read when the runs start: the session title, status, and
+  failure or question summary, or the ticket title and stage. If an event in the
+  group has moved out of the task's projects, it is left out and its run is
+  skipped.
+- **Grouped events succeed or fail together.** Events sent together share the
+  retry budget of the event whose claim started the group. If that start fails
+  with no retry left (`max_retries` used up, or past its 30-minute start
+  deadline), every event in the message fails unsent with it. If the server
+  stops before the message goes out, each event is retried on its own. If it
+  stops after, the other events are recorded `failed` even though they were
+  delivered.
+- **Custom executors.** On a server whose automations run through a custom
+  executor, each event run is delivered on its own unless the executor says it
+  delivers groups.
+
+For a task that [continues one session](#continuing-in-the-same-session):
+
+- **It waits while the session is busy.** A turn running, or an approval or
+  question waiting, counts as busy. The task waits up to 5 minutes from each
+  event, then sends its waiting events as one message. After 5 minutes the
+  message goes in even while the session is busy, and the session takes it when
+  its turn allows.
+- **One message at a time.** While a message is on its way in, later events
+  wait as if the session were busy. That lasts until the session shows its
+  turn, or at most 30 seconds after the message arrives. So a burst of more than
+  50 events never sends a second message into the same turn. While one message
+  is still being prepared, the next waits, even for events older than 5
+  minutes.
+- **Retries go first.** An event also waits while another event of the same
+  task has a retry waiting, so that retry delivers it. This wait can last
+  longer than 5 minutes.
+
+### Limits
+
+- **Rate cap.** A task whose events go out together records at most 60 event
+  runs a minute, as a guard against loops. A task whose events each start their
+  own run records at most 10 a minute. That covers a task that gets a fresh
+  sandbox per event, and every task on a server whose executor doesn't deliver
+  groups. Dropped events are recorded as one `skipped` run (`rate_limited`) per
+  minute.
+- **History.** Finished event runs older than a task's newest 500 runs are
+  deleted, a page at a time, as new events are recorded.
+
 ## Timers
 
 For a shorter or repeating wake-up inside one session, agents have two timer

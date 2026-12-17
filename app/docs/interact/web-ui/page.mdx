@@ -918,6 +918,7 @@ composer, the editor, or a terminal is unaffected.
 | Open a new shell                             | ``⌃` `` (``Ctrl+` `` on every platform)        |
 | Toggle voice dictation                       | `⌘⌥V` (`Ctrl+Alt+V`)                           |
 | Approve a pending request                    | `⌘↵` (`Ctrl+Enter`)                            |
+| Interrupt the agent and send now             | `⌘⌥↵` (`Ctrl+Alt+Enter`)                       |
 | Show the shortcuts overlay                   | `⌘/` (`Ctrl+/`)                                |
 
 `⌘⇧O` (`Ctrl+Shift+O` on Windows/Linux) opens a clean, focused new-session
@@ -1663,8 +1664,28 @@ Each queued row has inline actions:
 
 - **Steer** — send the message now, mid-turn, instead of waiting for the queue to
   flush.
+- **Interrupt and send** (zap icon, shown while a turn runs) — stop the running
+  turn and send this message first. See [Interrupt and send](#interrupt-and-send).
 - **Edit** — pull the message back into the composer to revise it.
 - **Delete** — drop the message from the queue.
+
+### Interrupt and send
+
+Steering doesn't stop the agent, and some harnesses, such as Claude Code (SDK),
+only deliver a steered message after the current turn ends. To redirect the
+agent right away, type a message while a turn runs and press `⌘⌥↵`
+(`Ctrl+Alt+Enter`). Or click a queued message's **Interrupt and send** (zap)
+button. The running turn stops, that message is sent first, and the rest of the
+queue follows in order.
+
+- If the stop is refused, the message stays at the head of the queue.
+- If the queue is on hold (waiting for a host or sandbox, waiting out a rate
+  limit, or while the first message is still starting up), or a stop is already
+  pending, the message is only queued and the turn keeps running. The zap button
+  is disabled in these cases.
+- A queued message whose send failed uses its **Retry** instead.
+- With no turn running, `⌘⌥↵` sends the message normally.
+- Side chats don't offer interrupt and send.
 
 ## Inbox
 

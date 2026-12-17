@@ -1,0 +1,239 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Triggers",
+  "Start an agent session for each new item in Jira, Slack, GitHub, Linear, or PagerDuty with an automation trigger.",
+  {
+    eyebrow: "Workflows & Automations",
+    path: "/docs/automate/triggers",
+  },
+);
+
+# Triggers
+
+A trigger makes an [automation](/docs/automate/automations) act on new items in
+another service instead of only running on a schedule. Choose **Jira**,
+**Slack**, **GitHub**, **Linear**, or **PagerDuty** as the automation's trigger
+type, and by default Omnigent starts one session for each matching item.
+
+## Trigger type
+
+When you create an automation, the **Trigger type** field sets what starts it.
+It starts on **Schedule**. Choose **Jira**, **Slack**, **GitHub**, **Linear**, or
+**PagerDuty** to make the automation an integration trigger that acts on matching
+items. An integration trigger shows an event, a scope, optional conditions, and
+the instructions each session receives, in place of the schedule fields.
+
+Switching types keeps a separate draft for each type. The first switch carries
+over the instructions you typed and a custom name. Switching back to a type
+brings back its fields. Drafts last until the dialog closes.
+
+If the server doesn't support integration triggers, those options are greyed out
+and the dialog says **Integration triggers aren't available on this server.**
+**Schedule** always works.
+
+When you edit a scheduled automation, there is no Trigger type field. When you
+edit an integration trigger, the field lists the integrations. Switching it
+replaces the trigger source on save.
+
+## Trigger templates
+
+Trigger templates watch a service and start one session for each newly created
+item that matches. They are offered as **Jira tickets**, **Slack messages**,
+**GitHub**, **Linear issues**, and **PagerDuty incidents** under **Suggested
+Automations**, and as **Trigger type** options in the **New automation** dialog.
+
+Instead of a free-form prompt, the form builds a trigger sentence. It has an
+event, a scope, optional **Add condition** rows (all must match), and a _then_
+row. The _then_ row either posts the session link back to the service or only
+starts the session. You also write the instructions each new session receives,
+up to 2,000 characters. Each run starts at most 10 sessions; remaining matches
+wait for the next run. Posts the sessions make include a `Sent with Omnigent`
+line.
+
+Trigger templates poll. They don't receive webhooks. With automations v2, the
+server decides when a trigger polls. It checks every 2 minutes while the polling
+session is busy, and never past the saved schedule's next occurrence. Where the
+server cannot check the session, such as with custom dispatch hooks, the saved
+interval applies. New templates use the configured interval, 10 minutes by
+default, when automations v2 is enabled and either the server supports sub-hour
+schedules or the interval is 60 minutes or more. Otherwise they poll hourly.
+The operator sets the interval with
+[`automation_trigger_poll_minutes`](/docs/reference/configuration#automation-trigger-polling).
+
+Saving creates an ordinary automation that keeps one session as its manager and
+checks for matches on the polling interval. Use **Preview prompt** to read the
+generated prompt, or **Edit as prompt** to edit it as plain text.
+
+The Jira, GitHub, and Linear templates have these events and scopes:
+
+- **Jira tickets** — the **Ticket created** and **Assignee changed** events. The
+  scope is a project key.
+- **GitHub** — the **Issue opened**, **Pull request opened**, **Issue or pull
+  request opened**, and **Review requested** events. The scope is `owner/repo`.
+- **Linear issues** — the **Issue created** event. The scope is a team key, such
+  as `ENG`.
+
+Each template has its own condition fields, such as label, status, priority, and
+assignee.
+
+The agent needs the service's tools where the task runs: a Jira, Slack, or
+Linear MCP server, or the GitHub CLI or a GitHub MCP server for GitHub. Link-back
+comments post with your account.
+
+### Slack
+
+An automation can watch Slack and start a session for each matching message. Set
+the trigger type to **Slack**, or pick the **Slack messages** template, and then
+choose an event:
+
+- **Message posted in a channel** — top-level messages in the listed channels.
+- **Direct message received** — messages the listed people send you in your
+  one-to-one DM with each of them.
+- **Group DM message received** — top-level messages in the one group DM whose
+  members are exactly you and the listed people.
+
+Channel scopes take a `#` prefix, and person scopes take an `@` prefix. A leading
+`#` or `@` that you paste is removed, so `#eng-support` becomes `eng-support`.
+A person can be listed by handle, display name, or email. A name that matches no
+one, or more than one person, counts as no match, and the agent says so in its
+reply.
+
+A group DM needs at least two people besides you. With fewer, the dialog shows
+_List at least two people. For one person, choose Direct message received._ and
+the task can't be created. A group DM that includes anyone else doesn't match.
+
+**Direct message received** hides the **Author** condition, because the sender is
+already the scope. Other conditions, such as text filters, still apply.
+
+DM triggers need a Slack MCP server that can read direct messages or group DMs.
+If the agent's Slack tools can't read them, the agent says so in its reply.
+
+### PagerDuty
+
+**PagerDuty incidents** use these fields:
+
+- **Event** — fixed to **Incident triggered**.
+- **Scope** — a PagerDuty service name or ID. **equals** matches one service.
+  **contains** matches services whose name includes the text. **in** matches any
+  service in a comma-separated list. A name that matches no service, or more than
+  one, counts as no match.
+- **Conditions** — **Urgency**, **Priority**, **Status**, or **Assignee** (equals
+  or doesn't equal), or **Title** (contains or doesn't contain). An Assignee of
+  `me` is the automation's owner.
+
+Each new session is titled `PagerDuty #<incident number>`.
+
+The agent needs a PagerDuty MCP server where the task runs. Anyone who can
+trigger an incident on a watched service can affect the sessions it starts.
+
+### Change events
+
+Most events fire when an item is created. Items created before the automation's
+first search window are not picked up.
+
+Two events fire when an existing item changes:
+
+- **GitHub — Review requested from _reviewer_.** The reviewer is `me`, a
+  username, or `org/team`, and is required. Link-back is off by default for this
+  event. A link-back choice you set yourself stays when you switch events.
+- **Jira — Assignee changed to _assignee_.** The assignee is `me`, an email, or
+  `unassigned`. Leave it empty to match any assignee. The automation searches for
+  tickets whose assignee changed to that person.
+
+Both change events record a `Watching since:` time on their first run. They don't
+search before that time, so changes made before the automation existed don't
+count.
+
+### One task session for every trigger match
+
+An integration trigger checks for new matching items on its schedule. By default,
+it starts a new session for each match. To send every match to **one task
+session** instead, turn off **Start a new session for each match** under
+**Advanced** when you create the trigger.
+
+With the switch off:
+
+- The polling session starts the task session on the first match. The task
+  session is titled with the automation's name, cut to 200 characters.
+- Later matches arrive in the task session as messages from the polling session.
+- The instructions field is labelled **Instructions for the task session**. The
+  Advanced summary shows **One task session**, and the cadence line reads
+  "Matching items go to the task session automatically."
+- If you archive the task session, the next match starts a new one.
+
+Matches are delivered with peer session messaging. It is on by default, through
+the `peer_session_messaging` release feature and the **Message other sessions**
+switch under **Settings > Sharing**.
+
+**Which items count.** Each run looks for items created since the previous
+run that meet every condition by the time it checks, so a label added half an
+hour after creation still counts. To allow for slow search indexing, the
+search window starts 5 minutes before the previous run's window ended. Items
+created earlier never count, even if they are edited or start matching later.
+
+**How a run works.** The kept session acts as a manager, and its own replies
+hold its state. Each run it:
+
+1. Reads where it left off from the `Checked through:` line of its most recent
+   reply, plus any `Delivery pending:` and `Link-back pending:` lines, and
+   retries pending link-backs.
+2. Searches the service with its own Jira, Slack, or GitHub tools for items
+   created since then, oldest first, through every page of results.
+3. Skips items it already handled: ones named in its earlier replies, or with
+   a worker titled after them among the sessions it created (archived workers
+   included).
+4. Starts one worker per remaining item with `sys_session_create`, **at most
+   10 per run**. On a connected host the workers run beside the manager and
+   share its workspace, so each is told to make its own git worktree before
+   changing files; a `managed_sandbox` automation starts each worker in a new
+   sandbox. A refused or unclear create stops starting sessions for that run,
+   and an unclear one is never retried automatically.
+5. Posts each session link back, if enabled. A failed post is retried on the
+   next run.
+6. Ends its reply with a new `Checked through:` time.
+
+Workers use the automation's agent, model, and effort. A worker started without
+a permission mode runs in the automation's permission mode when its harness
+supports it. Otherwise it starts in the polling session's mode when it runs the
+same harness, and in its agent's default when it doesn't. Each worker's first
+message starts with your instructions and then gives the item's text fenced as
+untrusted data. That lowers prompt-injection risk but is not a security boundary: anyone who can
+write in the watched source can try to steer the sessions, which run with your
+tools, and link-back posts with your account.
+
+Keep in mind:
+
+- The trigger chips appear only when the server supports continuing one
+  session across runs and has session orchestration on
+  (`features.session_orchestration` in `/v1/info`).
+- Link-back uses the manager's own tools unattended. Claude Code's auto mode
+  can block an external write such as `gh issue comment` unless its permission
+  settings allow that command.
+- Editing a saved trigger automation edits the rendered prompt as plain text.
+  Changing its host, model, or effort afterwards doesn't update the worker
+  settings written into the prompt.
+- Starting a new manager session, or switching the session mode, loses the
+  manager's state, so its first run may start sessions again for items created
+  in the last hour.
+- Deleting a worker doesn't make its item start a new session later.
+
+## Worker settings for trigger templates
+
+The Jira, Slack, GitHub, Linear, and PagerDuty templates create an automation
+with a polling session. For each matching item, the polling session starts one
+**worker** session. The prompt contains a `sys_session_create` call that starts
+the worker. Its harness, model, and effort are written into that call. New
+templates use the automation's own agent, model, and effort for workers.
+
+When you edit a saved trigger automation, the dialog shows these controls:
+
+- **Harness for matching sessions** — the agent that new workers run with.
+- **Model** and **Effort** — the worker's model and reasoning effort. **Default**
+  uses the selected harness's configuration.
+
+These controls change the worker settings in that call.
+
+If you changed the prompt so the call can't be recognized, the dialog shows
+**Edit worker instructions** instead. It opens the system prompt, or the full
+Prompt when the two can't be separated, so you can edit the call as text.

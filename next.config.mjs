@@ -43,6 +43,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/docs/build/scheduled-tasks",
+        destination: "/docs/automate/automation-api",
+        permanent: true,
+      },
+      {
         source: "/download/mac",
         destination:
           "https://diksk5m140cfbma7.public.blob.vercel-storage.com/mac/Omnigent-0.26.0-arm64.dmg",

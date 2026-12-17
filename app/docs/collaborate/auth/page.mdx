@@ -276,7 +276,7 @@ other server replicas — so there is no cache to wait out. After removal:
   spending/budget checkpoints are deleted. Sessions that lived in the removed
   user's projects are detached from the project, not deleted.
 - **Scheduled tasks are disabled.** The user's [scheduled
-  tasks](/docs/build/scheduled-tasks) are marked deleted and never fire again.
+  tasks](/docs/automate/automation-api) are marked deleted and never fire again.
 - **Hosts are removed.** Hosts the user registered are torn down as if deleted
   from the host list: bound sessions are detached and launch credentials
   cleared. A managed cloud-sandbox host is kept as a tombstone until its
@@ -342,7 +342,7 @@ out. Two exceptions keep the caller from locking themselves out:
 - An admin resetting their _own_ password keeps the session that performed the
   reset, so they can save the returned password before signing in again.
 
-Unlike removal, the user's [scheduled tasks](/docs/build/scheduled-tasks) and
+Unlike removal, the user's [scheduled tasks](/docs/automate/automation-api) and
 host registrations are kept — but that does not mean they keep running. A host
 that is already connected keeps its connection and still looks online, yet
 launches on it fail, including scheduled runs, until it reconnects:
@@ -444,7 +444,7 @@ also editable at runtime from **Settings > Sharing**, or via
 `default_public_sessions` on `PUT /v1/sharing`.
 
 The default is applied when a session is created, forked, or fired by a
-[scheduled task](/docs/build/scheduled-tasks) (a task whose execution target is
+[scheduled task](/docs/automate/automation-api) (a task whose execution target is
 `managed_sandbox` counts as a sandbox session). It is only the creation default: owners can revoke the
 public grant from the Share dialog at any time, and existing sessions are never
 changed. A few sessions are always left private:

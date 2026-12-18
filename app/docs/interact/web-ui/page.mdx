@@ -197,7 +197,10 @@ project folder's `⋯` menu and choose `Project settings`, then set any of:
 - **Working directory** the agent starts in.
 - **Default agent** for the session.
 - **Default model**, shown only when the default agent is a native coding
-  harness that takes a model choice (Claude Code or Codex). It pins the model
+  harness that takes a model choice (such as Claude Code, Codex, or Cursor).
+  Cursor's choices come from the project host's `cursor-agent models` listing.
+  If the host lists no Cursor models, the field is shown but disabled, and
+  saving stores no default model. It pins the model
   new sessions start on — e.g. "Opus for this repo" — the same way the project
   pins an agent. The pre-filled model is still editable in the composer, and an
   explicit pick you make there wins over the project default.
@@ -351,15 +354,26 @@ global default.
 ### Choose the launch model
 
 Native coding-agent sessions carry a per-session **Model** picker in their
-launch config, next to the harness's other launch knobs. Both Claude Code
-(`claude-native`) and Codex (`codex-native`) surface it: open the agent's config
-in the new-chat composer and pick the underlying LLM the harness launches with.
+launch config, next to the harness's other launch knobs. Claude Code
+(`claude-native`), Codex (`codex-native`), and Cursor (`cursor-native`) surface
+it: open the agent's config in the new-chat composer and pick the underlying LLM
+the harness launches with.
 
 The choices come from the **selected host's resolved model catalog**, so the list
 reflects the providers and credentials configured on that machine. The first
 option is **Default** — labeled `Default (<model-id>)` when the host reports a
 default model — which leaves the harness on its own configured/default model.
 Leaving the picker on **Default** omits the override entirely.
+
+For Cursor, the selected host runs `cursor-agent models` and the picker lists
+those base models next to the **Mode** row (**Edit** → **Models**), so you can
+choose one before the first message. The pick starts the first `cursor-agent`
+process as its `--model`. The host reuses a successful listing for 60 seconds
+and doesn't keep a failed one, so reopening the picker after
+`cursor-agent login` tries again. If the lookup fails, the picker shows the
+reason and the session starts with no model override. For example, the reason
+may be that `cursor-agent` is missing, times out, or is signed out on the host
+(_if Cursor is signed out on this host, run 'cursor-agent login'_).
 
 Your choice is remembered per harness, so a model picked for Codex doesn't change
 the model remembered for Claude Code (and vice versa). When you start the session,

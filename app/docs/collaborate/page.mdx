@@ -270,6 +270,13 @@ unaffected.
 
 In the [web UI](/docs/interact/web-ui), click **Clone session**.
 
+When the fork targets a native coding agent with a model picker, such as Cursor
+(`cursor-native`), the dialog's **Model** row lists the chosen host's models. A
+model you pick is sent as the fork's model override. If you leave the row
+untouched, it sends no override, so a failed or missing catalog can't pin a
+model. For Cursor, the host lists base models, so the row shows the base of the
+model the source launched with, and the fork keeps the source's exact variant.
+
 From the terminal:
 
 ```

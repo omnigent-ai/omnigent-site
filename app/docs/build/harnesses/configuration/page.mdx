@@ -992,9 +992,11 @@ approval prompt would stall them. Native Claude Code (`claude-native`) and Codex
 prompt or auto-mode check. Each one only reads, or changes only the session's
 own work, your own listings, or your own Inbox:
 
-- **Journal, timers, and reminders:** `sys_journal_read`,
+- **Journal, timers, watchers, and reminders:** `sys_journal_read`,
   `sys_journal_write_plan`, `sys_journal_write_status`, `sys_timer_set`,
-  `sys_timer_cancel`, `sys_reminder_set`.
+  `sys_timer_cancel`, `sys_watch_cancel`, `sys_reminder_set`. Setting a
+  watcher with `sys_watch_set` still asks, because it approves a command the
+  runner runs repeatedly.
 - **Workflows:** `sys_workflow_list`, `sys_workflow_load`, `sys_workflow_save`
   (a save never replaces an existing workflow), and `sys_workflow_request_input`.
 - **Reads:** the server limits these to what the session's user may see.

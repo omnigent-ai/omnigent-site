@@ -578,6 +578,7 @@ Codex (`codex-native`) sessions therefore run these Omnigent tools without
 their own permission prompt or auto-mode check:
 
 - `sys_timer_set` and `sys_timer_cancel`
+- `sys_watch_cancel` (`sys_watch_set` still asks; see [Watchers](#watchers))
 - `sys_reminder_set`
 - `sys_journal_read`, `sys_journal_write_plan`, `sys_journal_write_status`, and
   `sys_journal_write_note`
@@ -601,3 +602,66 @@ You can still make these tools ask:
   ```
 
   Omnigent keeps that setting when it writes the session's Codex config.
+
+## Watchers
+
+A timer wakes the session on a clock, even when nothing has changed. A watcher
+wakes it only when something does: the runner runs a check command every
+`interval_seconds`, with no model calls and no messages to the session, until
+the check triggers.
+
+| Tool | What it does |
+| --- | --- |
+| `sys_watch_set` | Attach a watcher to the calling session. Returns a `watch_id`. |
+| `sys_watch_cancel` | Cancel a watcher by its `watch_id`. Returns `status: cancelled`, or `not_found` if the watcher already finished or is unknown. |
+
+A watcher has one of two modes:
+
+- **`on_change`** (default) wakes the session when the command's stdout
+  differs from a baseline. Pass the baseline as `baseline`, or leave it out
+  and the runner runs the command once when you set the watcher. If that first
+  run fails or exits nonzero, no watcher is set and the call returns an error.
+- **`on_exit_zero`** wakes the session when the command exits with status 0.
+
+| Parameter | Default | Description |
+| --- | --- | --- |
+| `command` | required | Shell command run on each check, up to 4,096 characters. For example, `gh pr view 123 --json state,reviewDecision,statusCheckRollup`. |
+| `mode` | `on_change` | `on_change` or `on_exit_zero`. |
+| `interval_seconds` | `60` | Seconds between checks, 5 to 86,400. |
+| `timeout_seconds` | `30` | Time limit for each check, 1 to 300 seconds. |
+| `ttl_seconds` | `86400` (24 hours) | Longest the watcher runs, 10 to 604,800 seconds (7 days). |
+| `repeat` | `false` | Only with `on_change`. After each wake the new output becomes the baseline, and the watcher keeps going until `ttl_seconds` runs out or it is cancelled. Without `repeat`, the watcher stops after its first wake. |
+| `baseline` | none | Starting stdout for `on_change`, up to 65,536 characters. |
+| `max_consecutive_errors` | `5` | How many checks in a row may fail (1 to 50) before the watcher wakes the session with the error and stops. A failure is a check that can't start, times out, or exceeds 1 MiB of output. In `on_change` mode, a nonzero exit also counts. |
+| `notify_on_timeout` | `true` | Wake the session once if `ttl_seconds` runs out before the watcher triggers. |
+| `note` | none | Context, up to 1,024 characters, repeated in the wake message. |
+
+The wake message names the watch, the event (`triggered`, `failed`, or
+`expired`), and the `note`. It doesn't contain the command's output. The output
+(up to 8,192 characters of stdout, or stderr on a failure) goes to the session's
+inbox, marked as untrusted command output, and the agent reads it with
+`sys_read_inbox`.
+
+Requirements and limits:
+
+- **Approval.** `sys_watch_set` asks for your approval before the watcher is
+  set. The prompt shows the exact command, mode, interval, TTL, and `repeat`.
+  It asks in native Claude Code and Codex sessions too. Background checks then
+  run only that approved command. In a
+  [session that doesn't ask a person](#sessions-that-dont-ask-a-person), a
+  valid call runs without a prompt, and a malformed one is refused.
+- **Unsandboxed agents only.** The command runs on the runner's host with no
+  sandbox, so the agent spec must set `os_env.sandbox.type: none` explicitly.
+  Sessions with the default OS sandbox, a container sandbox, or only terminals
+  can't set watchers.
+- **Agent settings.** The watcher tools are available when both `timers` and
+  `async` are on in the agent YAML. Both are on by default.
+- **Working directory.** Checks run in the session's workspace, or in
+  `os_env.cwd` when there is no workspace. Runner credentials are removed from
+  the command's environment.
+- **Up to 16 active watchers per session.** Cancel one with `sys_watch_cancel`
+  to free a slot.
+- **Not durable.** A watcher lives in the runner's memory. The result of
+  `sys_watch_set` reports `durable: false`, and the watcher stops if the runner
+  restarts or exits. It also stops when the session closes. While it runs, it
+  keeps the runner active.

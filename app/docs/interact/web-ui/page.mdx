@@ -647,8 +647,39 @@ server reconnects at a time. The row then shows the refreshed state, or
 **Reconnect failed:** with the agent's reason. Read-only viewers of a shared
 session see the live state but not **Reconnect**.
 
-Live status is available only for `claude-sdk` sessions; other harnesses show
-the server list without it. The panel's **Go to Settings** link opens the
+#### Enable, disable, and reconnect in `claude-native` sessions
+
+In a `claude-native` session whose Claude Code pane is running, the panel shows
+whether each server is on in this session:
+
+- **Enabled** — Claude Code loaded the server. Claude Code doesn't report
+  connection state outside its own `/mcp` menu, so this row shows no
+  connection details.
+- **Disabled** — Claude Code has the server turned off.
+- **Not loaded** — the server is turned off in Omnigent's Settings.
+
+**Enabled** rows offer **Disable** and **Reconnect**. **Disabled** rows offer
+**Enable**. These buttons type Claude Code's own `/mcp disable <name>`,
+`/mcp enable <name>`, or `/mcp reconnect <name>` into the pane and show the
+result. While they run, the buttons read **Disabling…**, **Enabling…**, or
+**Reconnecting…**, and the panel runs only one action at a time. If an action
+fails, the row shows **Enable failed:** or **Disable failed:** with the reason.
+
+As in Claude Code, enabling or disabling a server is saved for the session's
+project folder. In a git repository that's the repository root, and a linked
+worktree uses its main checkout. The panel says so: **Enable and Disable run
+Claude Code's /mcp in this session and are saved for this project folder.**
+
+Omnigent types nothing while Claude Code is working on a turn or waiting for an
+answer. Instead you see **Claude Code is working on a turn or waiting for an
+answer. Try again once the session is idle.** These controls never start a
+stopped pane. If the agent isn't running, the request fails with **This
+session's agent isn't running yet. Send a message to start it, then try
+again.** Read-only viewers of a shared session see the state but not the
+controls.
+
+Live status is available only for `claude-sdk` and `claude-native` sessions;
+other harnesses show the server list without it. The panel's **Go to Settings** link opens the
 harness settings for the session's host and keeps that host selected, even when
 it is a sandbox host that the host picker otherwise hides.
 

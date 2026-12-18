@@ -129,7 +129,9 @@ export BL_API_KEY=your-api-key
 
 **OpenShell:** select a gateway with `openshell gateway select <name>`, or set
 `OPENSHELL_GATEWAY` on the server. The launcher uses that gateway connection and
-does not require a separate API key.
+does not require a separate API key. For the sandbox policy image, the
+Kubernetes-driver `host-openshell` image, and running the server in a cluster, see
+[OpenShell configuration](/docs/reference/configuration/cloud-sandbox#openshell).
 
 **Gensee:** set the API token variable named by `sandbox.gensee.api_token_env`
 (`GENSEE_CONTROLLER_API_TOKEN` by default) on the server. Gensee currently

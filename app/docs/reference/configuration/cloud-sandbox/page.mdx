@@ -494,6 +494,123 @@ unsupported wake action; upgrade with
 `uv pip install --upgrade 'omnigent[openshell]'`. Resume is currently a cold
 restart rather than a warm snapshot restore.
 
+OpenShell runs the agent as the `sandbox` user, so the launcher pins every
+exec's working directory and `$HOME` to `/sandbox`. In the `host` image,
+`/opt/venv` is owned by `sandbox` so the launcher can install wheels into it.
+
+### Sandbox policy image
+
+OpenShell blocks all egress the sandbox policy does not allow. It reads the
+policy from `/etc/openshell/policy.yaml` in the image. The published
+`omnigent-host` image ships no policy because the server URL differs per
+deployment. Bake yours into a derived image and point `image` (or
+`OMNIGENT_OPENSHELL_HOST_IMAGE`) at it:
+
+```dockerfile
+FROM ghcr.io/omnigent-ai/omnigent-host:latest
+COPY policy.yaml /etc/openshell/policy.yaml
+```
+
+A minimal policy:
+
+```yaml
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /lib64, /proc, /dev/urandom, /etc, /var/log]
+  read_write: [/sandbox, /tmp, /dev/null, /dev/pts]
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies:
+  server:
+    endpoints: [{ host: "your-host.example.com", port: 443, tls: skip }]
+```
+
+With the `host` image, also add `/opt/venv` to `read_write`, because the host
+runs from that venv and the launcher installs wheels into it. Add network
+policies for each other host the sandbox must reach, such as your LLM
+provider.
+
+Inside the sandbox, egress goes through OpenShell's policy proxy. The host and
+runner open their WebSocket tunnels to the server through that proxy with HTTP
+`CONNECT`. Only `http://` proxy URLs work. For a SOCKS or `https://` proxy URL,
+the host and runner log a warning and dial the server directly, which the
+sandbox blocks. To pass the proxy settings on to runners, list
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH` in `sandbox.openshell.env` and set it on the
+server, for example
+`https_proxy,http_proxy,HTTPS_PROXY,HTTP_PROXY,NO_PROXY,no_proxy`.
+
+### Kubernetes driver image (`host-openshell`)
+
+With OpenShell's Kubernetes driver, use the `host-openshell` image target
+instead of `host`. That driver runs every sandbox container as UID 10001
+without group 0. Its `workspace-init` container copies the image's `/sandbox`
+into a workspace volume that then mounts over `/sandbox`, and Landlock leaves
+only `/sandbox` and `/tmp` writable. The `host-openshell` target builds its
+venv at `/sandbox/.venv` and lets any user read `/sandbox`, so the copied venv
+still runs and accepts the launcher's wheel installs.
+
+CI does not publish this target. Build it from a checkout, then derive your
+policy image from it as shown above:
+
+```bash
+docker build -f deploy/docker/Dockerfile --target host-openshell \
+  --platform linux/amd64 \
+  -t docker.io/<you>/omnigent-host-openshell:latest .
+```
+
+The `host-openshell` venv is already under `/sandbox`, so the minimal policy
+needs no extra `read_write` entry.
+
+### Running the server on Kubernetes
+
+The `deploy/kubernetes/overlays/openshell` overlay runs the Omnigent server in
+a cluster against an OpenShell gateway. In its `server-config.yaml`, set
+`sandbox.server_url`, and set `sandbox.openshell.image` to your
+`host-openshell` policy image:
+
+```yaml
+sandbox:
+  provider: openshell
+  server_url: https://omnigent.example.com
+  openshell:
+    image: registry.example.com/omnigent-host-openshell:latest
+    env:
+      - ANTHROPIC_API_KEY
+      - OMNIGENT_RUNNER_ENV_PASSTHROUGH
+    cluster: openshell
+```
+
+Create the `openshell-gateway-config` Secret from the gateway's
+`metadata.json`. For an `https` gateway, also add its mTLS files:
+
+```bash
+gw=~/.config/openshell/gateways/<gateway-name>
+kubectl -n omnigent create secret generic openshell-gateway-config \
+  --from-file=metadata.json=$gw/metadata.json \
+  --from-file=ca.crt=$gw/mtls/ca.crt \
+  --from-file=tls.crt=$gw/mtls/tls.crt \
+  --from-file=tls.key=$gw/mtls/tls.key
+```
+
+The deployment mounts the Secret read-only at
+`/root/.config/openshell/gateways/openshell/`, so `cluster` must stay
+`openshell`. Set the gateway's `gateway_endpoint` to an address the server pod
+can reach, such as the gateway Service's cluster DNS name, not a local
+port-forward. Because the mount is read-only, gateways that use OIDC sign-in
+are not supported.
+
+The overlay's NetworkPolicy allows TCP 443 to any address and TCP 8080 to the
+`openshell` namespace. Change the namespace and port to match your gateway pod's
+port, not its Service port. If the gateway delegates to the
+kubernetes-sigs/agent-sandbox controller, the overlay's ClusterRoleBinding
+grants the gateway's ServiceAccount permission to manage `AgentSandbox`
+resources. Edit its subject in `sandbox-clusterrolebinding.yaml` to match your
+gateway install.
+
 ## Microsandbox
 
 The `microsandbox` provider runs each managed session in a micro-VM on the

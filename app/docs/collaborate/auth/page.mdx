@@ -16,7 +16,7 @@ Omnigent supports three ways to authenticate users. Pick the one that fits your 
 | Mode                                          | When to use                                                              |
 | --------------------------------------------- | ------------------------------------------------------------------------ |
 | [Built-in accounts](#built-in-accounts)       | Standalone deploy, no external IdP. Username/password with invite links. |
-| [Single sign-on (OIDC)](#single-sign-on-oidc) | Your own IdP: Google, GitHub, Okta, Microsoft.                           |
+| [Single sign-on (OIDC)](#single-sign-on-oidc) | Your own IdP: Google, GitHub, Okta, Microsoft, Descope.                  |
 | [Header-based auth](#header-based-auth)       | Behind an existing SSO proxy that injects `X-Forwarded-Email`.           |
 
 ## Built-in accounts
@@ -54,7 +54,7 @@ boot, or keep the service private until you've completed setup.
 
 ## Single sign-on (OIDC)
 
-Let your team sign in with Google, GitHub, Okta, or Microsoft. Adding an OIDC issuer flips
+Let your team sign in with Google, GitHub, Okta, Microsoft, or Descope. Adding an OIDC issuer flips
 the mode to SSO. No extra flag needed.
 
 Set the following in `deploy/docker/.env`:
@@ -73,6 +73,25 @@ docker compose up -d    # restart to apply
 The only outside step is creating an app with your provider (e.g. Google Cloud Console, or
 GitHub > Settings > Developer settings) to get the client ID and secret. Set its
 callback URL to `https://<your-domain>/auth/callback`.
+
+### Descope
+
+[Descope](https://www.descope.com) works through the generic-OIDC path. In the
+Descope Console, create an OIDC
+[Federated App](https://docs.descope.com/sso-integrations) for Omnigent and
+copy its client ID and secret. The issuer is your Descope project's issuer:
+
+```
+OMNIGENT_OIDC_ISSUER=https://api.descope.com/<project-id>
+OMNIGENT_DOMAIN=agents.yourcompany.com
+OMNIGENT_OIDC_CLIENT_ID=...
+OMNIGENT_OIDC_CLIENT_SECRET=...
+OMNIGENT_OIDC_REQUIRE_REAUTH=0
+```
+
+If your project uses a
+[custom domain](https://docs.descope.com/how-to-deploy-to-production/custom-domain),
+use it in place of `api.descope.com`.
 
 ### Custom email claim
 

@@ -1216,6 +1216,26 @@ needs the end of the file, so the viewer offers Download instead. Older
 binary `.xls` workbooks and password-protected workbooks aren't supported and
 show a message.
 
+### 3D models
+
+STL (`.stl`), 3MF (`.3mf`), OBJ (`.obj`), glTF (`.gltf`), and GLB (`.glb`)
+files open in the file viewer as an interactive 3D preview that you can drag
+to orbit. A file with an unfamiliar extension also opens this way when the
+server reports one of these formats' MIME types, such as `model/stl`,
+`model/gltf+json`, or `model/gltf-binary`. STL files have no material of their
+own, so they take a surface color that follows your light or dark theme.
+
+- **Large files**: the server sends at most the first 10 MiB of a file. For a
+  bigger model, the viewer downloads the whole file instead and previews models
+  up to 256 MiB. A larger model shows "Model exceeds the 256 MiB preview
+  limit — download it to view."
+- **glTF and GLB**: only self-contained files can be previewed. Every buffer
+  and image must be embedded, either as a `data:` URI or, in a GLB, in the
+  file's binary chunk. A file that points to separate `.bin` or texture files
+  shows a message asking you to download it instead.
+- A model that can't be parsed, or that has nothing to draw, shows "Unable to
+  render 3D model."
+
 ## Open chat commands in a shell
 
 When the agent replies with a fenced shell code block (tagged `bash`, `sh`,

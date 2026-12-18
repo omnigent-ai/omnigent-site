@@ -36,8 +36,10 @@ row follows its SDK extra.
 
 ### Authentication
 
-The `copilot` harness authenticates with a GitHub token that carries Copilot
-access. Omnigent resolves one from the first source that's set, in this order:
+By default, the `copilot` harness talks to GitHub's Copilot backend and
+authenticates with a GitHub token that carries Copilot access (to use your own
+model endpoint instead, see [Model provider](#model-provider)). Omnigent
+resolves the token from the first source that's set, in this order:
 
 1. A `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, or `GITHUB_TOKEN` environment variable.
 2. A token you stored through `omnigent setup` → *configure harnesses* →
@@ -54,6 +56,65 @@ which is absent whenever `gh` keeps the token in an OS keychain (the default on
 macOS). Asking `gh` itself works on every platform.
 
 </div>
+
+### Model provider
+
+Copilot can also send its turns to a LiteLLM proxy, OpenRouter, a local server,
+or another Anthropic- or OpenAI-compatible endpoint. To do this, use a `key`,
+`gateway`, or `local` provider from the `providers:` block in
+`~/.omnigent/config.yaml` (see [Gateway](/docs/build/models#gateway)). Copilot
+then runs in the Copilot SDK's bring-your-own-key mode, and no GitHub token is
+used.
+
+To route a single agent, reference the provider from its spec:
+
+```yaml
+executor:
+  harness: copilot
+  model: <provider-model-id>
+  auth:
+    type: provider
+    name: my-gateway
+```
+
+To make the provider Copilot's default, set the backend in
+`~/.omnigent/config.yaml`:
+
+```yaml
+copilot:
+  backend: provider
+  provider: my-gateway
+
+providers:
+  my-gateway:
+    kind: gateway
+    openai:
+      base_url: https://llm.example.com/v1
+      api_key_ref: env:MY_GATEWAY_KEY
+      wire_api: responses   # or chat
+      models:
+        default: <provider-model-id>
+```
+
+With `backend: provider` set, Copilot is ready only when `copilot.provider`
+names a configured `key`, `gateway`, or `local` provider that has an
+`anthropic` or `openai` endpoint. A stored GitHub token can't stand in for it.
+If the name doesn't resolve, `omnigent setup` shows Copilot as **Provider not
+usable** and launches fail until you fix `copilot.provider`. An `executor.auth`
+in the agent spec still takes precedence over this default.
+
+How the provider is used:
+
+- **Model id.** The model is the provider's own id, not a Copilot catalog id.
+  It comes from the agent's model, or else the family's `models.default`, and
+  a tier name resolves through the family's `models:` map. With no model and
+  no default, the launch fails and asks you to set one.
+- **Endpoint family.** A Claude model uses the provider's `anthropic` endpoint
+  and any other model uses its `openai` endpoint. A provider with only one of
+  the two serves every model through it.
+- **Wire API.** For an `openai` endpoint, the family's `wire_api` picks Chat
+  Completions (`chat`) or Responses (`responses`). If it's unset, Copilot uses
+  the SDK default.
 
 ### GitHub Enterprise host
 

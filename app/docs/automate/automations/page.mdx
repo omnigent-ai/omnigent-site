@@ -1,0 +1,230 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Automations",
+  "Run an agent on a schedule or for each new item in another service, instead of starting each session by hand.",
+  {
+    eyebrow: "Workflows & Automations",
+    path: "/docs/automate/automations",
+  },
+);
+
+# Automations
+
+Run an agent on a schedule, or for each new item in Jira, Slack, GitHub, Linear,
+PagerDuty, or Google Calendar, instead of starting each session by hand. An automation is a saved
+prompt plus a schedule or a [trigger](/docs/automate/triggers): it fires
+automatically, runs the chosen agent, and keeps firing until you pause or delete
+it. The agent tools and the REST API call an automation a _scheduled task_; see
+[Automation Tools & API](/docs/automate/automation-api).
+
+Open **Automations** from the sidebar. The page has these tabs:
+
+- **Your automations** — your existing tasks, with search and an
+  All / Active / Paused filter. Switching tabs keeps your search and filter.
+- **Shared with me** — on a multi-user server, automations other people have
+  shared with you. You can view them but not change them.
+- **Templates** — a gallery of ready-made automations you can customize. The
+  tab can be linked directly at `/tasks?view=templates`; the older
+  `/tasks/templates` URL redirects there.
+
+![The Automations page's Templates tab, with Jira, Slack, GitHub, Linear, PagerDuty, and Google Calendar templates](/images/docs/automations-templates.png)
+
+## Create an automation
+
+1. Click **New automation** on the Automations page.
+2. Enter a **Name**, such as `Nightly triage`. **Trigger type** starts on
+   **Schedule**. To act on new items in a service such as Jira or Slack instead,
+   pick that service. See [Triggers](/docs/automate/triggers).
+3. For a schedule, set how often it runs under **Repeat** and when it stops
+   under **Ends**. See [Schedule options](#schedule-options).
+4. Write the **Instructions**: what the agent does on every run.
+5. Choose where it runs under **Run on** and the **Agent** to run, then click
+   **Create**.
+
+The other settings are optional. See [More settings](#more-settings).
+
+To rerun an existing conversation on a schedule, choose **Create automation**
+from a session's menu in the sidebar or session header. The dialog shows the
+session under **Starts from**, and the prompt becomes optional **Additional
+instructions**. It has no **Trigger type** field. Each run starts from a copy of
+the session's history as of when you save. See [Starting each run from a session](/docs/automate/automation-api#starting-each-run-from-a-session).
+
+## Schedule options
+
+**Repeat** sets how often a scheduled automation runs:
+
+- **Interval** — the number of minutes between runs. The shortest interval is
+  10 minutes for every **Run on** target and session mode. A shorter value
+  blocks saving.
+- **Every hour** — the minute of the hour that each run starts at.
+- **Every day**, **Every weekday**, and **Every week** — a time of day and the
+  timezone the schedule is evaluated in.
+- **Custom schedule** — shows more fields in place: **Repeats**, **Every**,
+  **Month**, and **Start time**. **Repeats** offers **Hourly**, **Daily**,
+  **Weekly**, **Monthly**, and **Yearly**, and **Minutely** on servers with
+  sub-hour support.
+
+**Ends** is **Never**, **On date**, or **After** a number of occurrences.
+
+For a schedule these choices can't express, switch the picker from **Visual**
+to **RRULE** and type one
+[RFC 5545 recurrence rule](/docs/automate/automation-api#recurrence-rules),
+such as hourly from 9 AM to 5 PM on weekdays:
+`FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9,10,11,12,13,14,15,16,17;BYMINUTE=0`.
+See [Typing a rule in the web UI](/docs/automate/automation-api#typing-a-rule-in-the-web-ui)
+for what the field accepts.
+
+## More settings
+
+The dialog opens with **Instructions** focused. Its fields, in order, are
+**Name**, **Trigger type**, **Repeat**, **Ends**, **Instructions**, **Run on**,
+**Agent**, **Start each run in a new session**, and **Advanced**. Beyond the
+steps above:
+
+- **Instructions** — labelled **Your prompt** when the automation comes from a
+  template that has a system prompt. The system prompt then appears in its own
+  field.
+- **Run on** — where the automation runs. Offline hosts are marked **(offline)**.
+  For a new automation on a server with a managed sandbox provider, **Run on**
+  starts on the sandbox option. Otherwise it starts on your first online
+  connected host. Editing keeps the saved target. The sandbox option provisions a
+  new sandbox for each run. Existing sandbox hosts can't be pinned. See
+  [managed sandboxes](/docs/deploy/cloud-sandbox-host).
+- **Agent** — the agent or harness to run. Future runs use the new agent. Past
+  runs keep the agent they ran with.
+- **Start each run in a new session** — a switch. When it is on, each run starts
+  a new session. When it is off, later runs continue in the same session and keep
+  its context. When you edit an automation that continues one session, you can
+  choose **Start a new session on the next run**.
+- **Advanced** — less common settings. The section starts collapsed. If a setting
+  inside it is invalid, the section opens, or the dialog shows **Expand Advanced
+  to fix settings before saving.** Its settings are:
+  - **Workspace (optional)** — for a connected host. Pick a directory to pin it,
+    or leave it unset to use the host's home directory.
+    - **Random worktree** — shown when the workspace is a Git repository. Off by
+      default. When it is on, each new session gets a fresh, randomly named git
+      worktree cut from the repository's current `HEAD`. A task that continues a
+      session reuses that session's worktree. Turn it off when you edit the
+      automation to run in the selected directory again.
+  - **Repository (optional)** — for a sandbox target, in place of the workspace.
+    Pick a repository to clone into each run's sandbox, or leave it on **Provider
+    default**. When you edit, choosing **Provider default** clears a saved
+    repository. Switching between a connected host and a sandbox replaces the workspace or
+    repository value with the new target's value.
+  - **Project (optional)** — pick a project, or leave it on **No project**. New
+    automations default to **Omnigent Automation**.
+  - **Model**, **Effort**, and **Permission mode** — shown when the selected
+    harness supports them. Each one starts at **Default**, which keeps the
+    agent's configuration. For a new automation, Permission mode starts at `auto`
+    for Claude Code and at `approve-for-me` for Codex. Other harnesses start at
+    Default. See [Per-harness settings](#per-harness-settings).
+
+Click **Create** (or **Save changes** when you edit) to save the automation.
+Escape closes the open agent, project, or folder menu.
+
+## Per-harness settings
+
+The dialog shows only the settings the selected harness supports. Model and
+Effort come from the catalog of the selected target: the pinned connected host,
+or the sandbox provider for **New Sandbox**. While a pinned host is offline, the
+dialog shows **Connect your host to load models.** Permission mode lists the
+harness's create-time choices, the same ones the new-chat permissions dropdown
+offers. The saved values are listed under
+[Permission modes](/docs/automate/automation-api#permission-modes).
+
+Modes that skip approval, such as **Bypass permissions** or **Don't ask**,
+appear only when the server advertises `scheduled_task_approval_skipping_modes`.
+Automations run unattended, so a permission mode that asks for approval can pause
+a run until someone responds.
+
+## Starting from a template
+
+The gallery offers **Jira tickets**, **Slack messages**, **GitHub**, **Linear
+issues**, **PagerDuty incidents**, and **Google Calendar events** templates. Each
+card shows what the template watches for and what access it needs (for example,
+_Requires a Jira MCP server._).
+Choosing a card opens the creation dialog with that integration's trigger
+settings filled in and ready to customize. Nothing is saved until you submit the
+dialog. These templates poll the service; they don't receive webhooks from it.
+See [Trigger templates](/docs/automate/triggers#trigger-templates) for how often
+they check.
+
+When you have no automations yet, **Your automations** also shows a **Start
+from a template** preview of the same cards below the empty-state message.
+
+The templates keep one session across runs and start a worker session for each
+match, so they need a server with session continuity and session orchestration
+enabled. On a server without those, the Templates tab says templates aren't
+available, the empty-state preview is hidden, and you can still create an
+automation from scratch.
+
+## Cloning an automation
+
+To copy an automation you own, open its **⋯** menu on the **Automations** page,
+or right-click its card, and choose **Clone**. Omnigent creates a new automation
+named after the original with ` (copy)` appended, with the same settings and
+schedule, and opens the copy's page. The automation's own page has no **Clone**
+action.
+
+- **New ID, no history.** The copy has its own ID and none of the original's
+  runs.
+- **Same schedule days.** The copy keeps the original's schedule phase, so an
+  every-other-day automation's copy runs on the same days. Its first run is the
+  next occurrence after you clone it.
+- **Both can run.** A copy of a paused automation is paused too. Otherwise the
+  original and the copy both run until you pause or delete one. The toast after
+  cloning says which case applies, for example **Automation cloned. Pause or
+  delete the original so they don't both run.**
+- **Continued sessions.** The copy of an automation that continues one session
+  starts its own session on its first run instead of sending to the original's.
+- **Failures.** If the server refuses the clone (for example, because the
+  automation's agent or host can no longer be used), a toast shows the reason
+  and nothing is created.
+
+On an automation shared with you, **Clone** shows disabled with the tooltip
+**Only the automation's owner can clone it.** Cloning needs a server that
+advertises `scheduled_task_clone` in `/v1/info`, which requires automations v2;
+on other servers the menu has no **Clone**. See
+[Cloning a task](/docs/automate/automation-api#cloning-a-task) for the API.
+
+## Failed runs
+
+When a task's latest run failed, its card on the **Automations** page shows a
+red warning icon beside the name (tooltip: **Last run failed**). The warning
+appears on paused tasks too, and it stays until a later run replaces the
+failed one.
+
+A failed run that never started a session (for example, because no connected
+host was online when the task fired) also appears in the **Inbox** as an
+**Automation failed** item. These items appear under **All** and **Unread**,
+but not under **Awaiting response**. Each item shows the task name, when the
+run failed, and the failure reason. Expand it to choose:
+
+- **Open automation** — go to the task.
+- **Mark as read** — dismiss this failure from the Inbox. This does not rerun
+  the task, change its run history, or clear the warning on its card. A later
+  failed run can appear again.
+
+Some things to know about the failure feed:
+
+- **One item per task.** The Inbox shows only a task's latest run, so it isn't a
+  record of every past failure. A newer run replaces the previous item.
+- **Session-linked failures aren't duplicated.** If a failed run already created
+  a session, the failure stays on that session's own Inbox entry, and no
+  separate automation item is added.
+- **Older tasks are checked page by page.** The Inbox checks your tasks 50 at a
+  time, newest-created first. When older tasks haven't been checked yet, the
+  sidebar Inbox badge shows a **+** after the count, and **Check more
+  automations** at the bottom of the Inbox checks the next page. A page can
+  contain no failures and still have more pages after it.
+- **Read state is stored in your browser.** Dismissals are saved per server and
+  user in this browser, and they persist across reloads. The browser keeps the
+  most recent 1,000 dismissals, so very old dismissed failures can come back.
+  Other browsers and devices keep their own read state.
+- **Refresh timing.** Opening the Inbox refreshes the feed. Otherwise the
+  sidebar count refreshes every five minutes.
+
+The failure feed needs a server that reports the `scheduled_task_inbox`
+capability. Against older servers, the Inbox works as before, without
+automation items.

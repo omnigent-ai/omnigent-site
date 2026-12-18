@@ -880,7 +880,7 @@ You can create the same automation in three ways:
 - **Agent tools:** ask an agent to schedule its own follow-up work. See
   [Schedule recurring agent runs](#schedule-recurring-agent-runs).
 - **Web UI:** use the **Automations** page. See
-  [Scheduled tasks in the Web UI](/docs/interact/web-ui#scheduled-tasks).
+  [Scheduled tasks in the Web UI](/docs/automate/automations).
 
 Each automation belongs to the user who created it, and you can see only your
 own. Whichever way you create one, a host must be online when the automation
@@ -890,9 +890,9 @@ needs credentials and tool permissions that work without a person approving
 requests.
 
 Each run sends your prompt followed by a short note that tells the agent no one
-is watching. See [Scheduled Tasks](/docs/build/scheduled-tasks) for the full
+is watching. See [Scheduled Tasks](/docs/automate/automation-api) for the full
 configuration, and
-[How a firing runs](/docs/build/scheduled-tasks#how-a-firing-runs) for the run
+[How a firing runs](/docs/automate/automation-api#how-a-firing-runs) for the run
 sequence.
 
 ### Manage automations with the REST API
@@ -1025,8 +1025,8 @@ The create request requires `name`, `prompt`, `rrule`, and `agent_id`. The
 schedule is an RFC 5545 recurrence rule, evaluated in `timezone`. If you omit
 `timezone`, it is `UTC`. Sending `"timezone": null` uses the owner's recorded
 browser timezone, and falls back to `UTC` if none is recorded. See
-[Default timezone](/docs/build/scheduled-tasks#default-timezone). See
-[Recurrence rules](/docs/build/scheduled-tasks#recurrence-rules) for the minimum
+[Default timezone](/docs/automate/automation-api#default-timezone). See
+[Recurrence rules](/docs/automate/automation-api#recurrence-rules) for the minimum
 interval.
 
 To record a default timezone yourself, send an IANA name to
@@ -1098,16 +1098,16 @@ anything is saved, even when no policies are configured — review the agent,
 prompt, host, and permission settings in the prompt before accepting. Listing
 and deleting tasks do not ask. In a session you started in a mode that skips
 approval, or in Claude Code's `auto` mode, some creates run without the prompt.
-See [Approval for create and update](/docs/build/scheduled-tasks#approval-for-create-and-update).
+See [Approval for create and update](/docs/automate/automation-api#approval-for-create-and-update).
 
-See [Scheduled Tasks](/docs/build/scheduled-tasks) for the full configuration.
+See [Scheduled Tasks](/docs/automate/automation-api) for the full configuration.
 Scripts can also manage tasks through `/v1/scheduled-tasks`; machine
 client-credentials tokens do not grant access to that endpoint.
 
 ### Start a session for each new ticket, message, or issue
 
 Automations created from Jira, Slack, or GitHub
-[trigger templates](/docs/interact/web-ui#trigger-templates) in the Web UI are
+[trigger templates](/docs/automate/triggers#trigger-templates) in the Web UI are
 ordinary scheduled tasks with a generated prompt. You can list, run, pause, and
 delete them with the same endpoints and tools. The templates check for new
 items on a schedule; they don't receive webhooks. To react to events that the
@@ -1171,7 +1171,7 @@ as the session creating it starts in the creator's current permission mode, so
 nested agents can work as unattended as their parent. A creator's mode that
 skips approval carries over only when the new session runs on the creator's own
 host. A session on a different harness starts in its agent's default.
-Sessions an [automation](/docs/build/scheduled-tasks#permission-modes) run
+Sessions an [automation](/docs/automate/automation-api#permission-modes) run
 starts get the automation's mode first.
 
 `sys_session_get_info` reports the session's `permission_mode` in the same

@@ -206,6 +206,12 @@ project folder's `⋯` menu and choose `Project settings`, then set any of:
   direction: turn it on to force worktrees for the project, or off to opt out
   even when the global default is on. Left unset, the project inherits the
   global default.
+- **Default permission mode**, shown when Factory is on and the project's
+  settings name a specific harness. It lists that harness's modes, for example
+  `Manual`, `Plan`, `Accept edits` and `Auto` for Claude Code, or `Read Only`,
+  `Ask for approval` and `Approve for me` for Codex. **Agent / harness default**
+  stores no mode. See
+  [Factory roles and the project permission mode](#factory-roles-and-the-project-permission-mode).
 
 New sessions started in that project pre-fill the composer from these defaults.
 Nothing is locked in: every field is still editable before you send, any default
@@ -233,6 +239,29 @@ filled in from it and a note reading `Filled in from the last session you
 started in <project name>.` Saving the dialog makes those values the project's stored
 defaults and clears the remembered last start, even if you didn't change
 anything.
+
+#### Factory roles and the project permission mode
+
+The project's default permission mode applies to a Factory role session only
+when the role has no agent, harness or permission mode of its own. A role whose
+agent is the project's automatic copy of its default agent still counts as
+having no agent of its own. Any of these settings on the role replaces the
+project's mode:
+
+- **The role's own permission mode** wins.
+- **The role's own agent or harness**: the session uses that agent's or
+  harness's default mode, not the project's.
+
+The mode also isn't applied when the project has no harness set, or its harness
+is `auto`. If a mode was saved before that, `Project settings` shows **Clear
+saved permission mode** instead of the picker so you can remove it.
+
+In a role's settings, the inherited choice in **Permission mode** shows the
+project's mode when it applies to the role, for example **Project default ·
+Plan**. It reads **Agent / harness default** when the project's mode doesn't
+apply. Cursor and Devin roles must normally pick a permission mode before they
+can start. When the project's harness is Cursor or Devin and has a default
+mode, a role with no agent or harness of its own can use it instead.
 
 #### New session with `/new`
 

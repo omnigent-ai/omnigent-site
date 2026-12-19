@@ -312,6 +312,8 @@ metadata like `169.254.169.254`). Set
 `egress_rules` covers HTTP(S) only. To let a sandboxed `git` reach a repository over
 SSH without handing it the private key, use [`git_ssh`](#git-over-ssh) — it isolates
 the sandbox network the same way `egress_rules` does, and the two can be combined.
+For other opaque TCP protocols (databases, SSH, and so on), use
+[`tcp_egress`](#named-tcp-egress).
 
 ### Environment
 
@@ -655,6 +657,71 @@ incompatible with `allow_sandbox_override: true` on a terminal, since an overrid
 
 </div>
 
+### Named TCP egress
+
+`tcp_egress` lets a sandbox open an opaque TCP stream to one named, exact host and
+port without general network access. The trusted parent resolves DNS on each
+connection, checks every returned address against the route's policy, and dials a
+pinned address; the sandbox can't choose the dialed IP or port. The route supplies
+**no credentials** and doesn't verify the server's identity, so configure TLS or
+host-key verification in the client.
+
+```
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: auto                      # linux_bwrap or darwin_seatbelt
+    allow_network: false
+    tcp_egress:
+      - name: analytics_db
+        host: db.internal.example
+        port: 5432
+        allowed_cidrs: [10.42.0.0/16]
+      - name: git_host
+        host: github.com
+        port: 22
+```
+
+- A name that resolves to a private address is denied unless every returned address
+  falls in the route's `allowed_cidrs`. Loopback, link-local, and metadata addresses
+  stay denied.
+- `tcp_egress` can't be combined with `egress_rules` in the same sandbox, and routes
+  on ports 80 and 443 are rejected. It can be combined with `git_ssh`.
+- Clients that support a stdin/stdout proxy can run
+  `omnigent-egress-connect <name>`, for example
+  `ssh -o 'ProxyCommand=omnigent-egress-connect git_host' git@github.com`.
+
+#### Direct connections on Linux
+
+On `linux_bwrap`, hostname routes on unprivileged ports (`>= 1024`) also work for
+clients that connect directly to `host:port`, with no `HTTP(S)_PROXY` or
+`omnigent-egress-connect` wrapper. With the route above, a plain
+`psql -h db.internal.example` reaches `analytics_db`.
+
+- Each distinct hostname gets its own loopback IPv4 address from `127.254.0.0/16`
+  in a read-only `/etc/hosts` overlay, and an in-sandbox TCP relay listens on each
+  granted port. The overlay is a launch-time snapshot that keeps the host's original
+  `/etc/hosts` entries (or just `127.0.0.1 localhost` if `/etc/hosts` is unreadable).
+- Several hostnames can share a port, and several ports on one hostname share its
+  loopback IP. Traffic isn't intercepted, so TLS SNI and server certificate
+  verification work end to end.
+- Inside the sandbox, a redirected hostname resolves to loopback for every port, not
+  only the granted ones. The broker's stream limits still apply.
+- Raw IP routes, privileged ports (`< 1024`), duplicate routes for the same
+  `(host, port)` (skipped with a warning), and `darwin_seatbelt` (macOS) still need
+  `omnigent-egress-connect`.
+
+<div className="note">
+
+`tcp_egress` requires `linux_bwrap` or `darwin_seatbelt`; other backends and native
+Codex workers reject it rather than silently dropping the route. Upgrade the server,
+host, and session runner together before using it, and keep `allow_network: false`
+explicit so an older build that ignores `tcp_egress` still denies direct networking.
+Secretless PostgreSQL credentials need a separate capability.
+
+</div>
+
 ## Sharing a policy
 
 Declare the sandbox once and reuse it with a YAML anchor:
@@ -967,6 +1034,7 @@ Omnigent errors instead of quietly running unsandboxed. The only opt-out is
 | `egress_allow_private_destinations` | bool                 | `false`          | Allow connections to private/metadata IPs                                                                                                                                                          |
 | `credential_proxy`                  | block[]              | none             | Secretless auth entries; requires `egress_rules`                                                                                                                                                   |
 | `git_ssh`                           | block[]              | none             | Repository-scoped [Git-over-SSH](#git-over-ssh) bindings brokered by the parent; requires `linux_bwrap` or `darwin_seatbelt`                                                                       |
+| `tcp_egress`                        | block[]              | none             | [Named TCP routes](#named-tcp-egress) (`name`, `host`, `port`, optional `allowed_cidrs`); can't be combined with `egress_rules`                                                                    |
 
 ### `os_env.sandbox.git_ssh[]`
 

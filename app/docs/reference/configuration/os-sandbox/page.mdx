@@ -32,7 +32,8 @@ The OS sandbox applies to the built-in OS tools (`sys_os_read`, `sys_os_write`,
 **Requirements:** Linux: install bubblewrap (`apt install bubblewrap` or
 `dnf install bubblewrap`). macOS: `sandbox-exec` ships with stock macOS. If you ask for a
 sandbox and the backend isn't available, Omnigent errors rather than running unsandboxed.
-Windows: job objects provide process-tree cleanup for OS-tool helpers; they don't
+For HTTP/2 and gRPC [egress rules](#network), also install `omnigent[linux-bwrap]` or
+`omnigent[darwin-seatbelt]`. Windows: job objects provide process-tree cleanup for OS-tool helpers; they don't
 restrict filesystem or network access, so harness workers reject them (see
 [Harness worker containment](#harness-worker-containment)). For full sandboxing on
 Windows, run Omnigent under WSL or use a [cloud sandbox host](/docs/deploy/cloud-sandbox-host).
@@ -274,6 +275,20 @@ sandbox:
 The proxy inspects HTTP/2 as well as HTTP/1.1. It checks every HTTP/2 stream
 against the rules separately, and each request's `:authority` must match the
 host and port the client connected to.
+
+HTTP/2 inspection needs the `h2` package, which the base `omnigent` install
+doesn't include. Install the extra for your backend (the `all` extra includes it
+too):
+
+```
+pip install 'omnigent[linux-bwrap]'      # Linux
+pip install 'omnigent[darwin-seatbelt]'  # macOS
+```
+
+Without `h2`, the proxy logs a warning and offers only HTTP/1.1. Most clients
+fall back to HTTP/1.1. A client that sends HTTP/2 anyway gets `403 Forbidden`
+naming the extras to install, and the proxy never connects upstream.
+[gRPC rules](#grpc-rules) need HTTP/2, so they need `h2` as well.
 
 #### gRPC rules
 

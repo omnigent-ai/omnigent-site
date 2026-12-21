@@ -697,12 +697,30 @@ for agy are available inside Omnigent sessions without extra setup.
 
 ### Workspace trust
 
-Omnigent doesn't pre-trust the session workspace for agy. The session's
-isolated agy settings start as a copy of your
-`~/.gemini/antigravity-cli/settings.json`, so folders already in your
-`trustedWorkspaces` list stay trusted. Omnigent doesn't add the session
-workspace to that list. For any other folder, agy shows its "Do you trust this
+Omnigent doesn't pre-trust the session workspace for agy. Each session's
+isolated agy settings get the `trustedWorkspaces` entries from your
+`~/.gemini/antigravity-cli/settings.json` (read only, never modified), plus
+the folders you trusted at agy's prompt in earlier Omnigent sessions on this
+host. For any other folder, agy shows its "Do you trust the contents of this
 project?" prompt in the session's terminal.
+
+- **Answering the prompt.** While the trust prompt is up, Omnigent doesn't
+  type into agy's terminal, so its keys can't answer the prompt for you. A
+  message sent from Chat fails with an error naming the folder. Open the
+  session's **Terminal** view, choose **Yes, I trust this folder**, then resend
+  your message.
+- **Remembered folders.** When you answer **Yes**, Omnigent records that
+  folder in `trusted_workspaces.json` under its Antigravity data directory
+  (for example `~/.omnigent/antigravity-native/trusted_workspaces.json`).
+  Later Antigravity sessions on this host start with it trusted. A recorded
+  `/` or home-directory entry is ignored, because it would trust every
+  project below it.
+- **Forgetting them.** Run `omni agy --forget-trusted-folders` to delete
+  Omnigent's record, so new sessions ask again. The command clears the record
+  and exits. It can't be combined with launch options or agy arguments. It
+  doesn't change agy's own settings or sessions already running. Removing a
+  folder from your own `trustedWorkspaces` doesn't remove it from Omnigent's
+  record, so run this command too.
 
 To trust a workspace for one session without editing your own settings, pass a
 `--settings` launch arg with a `trustedWorkspaces` list (absolute paths):
@@ -710,6 +728,19 @@ To trust a workspace for one session without editing your own settings, pass a
 ```
 --settings '{"trustedWorkspaces": ["/path/to/workspace"]}'
 ```
+
+### Messages during a running turn
+
+A message you send while agy is running a turn goes straight into that turn.
+Omnigent submits it with agy's **Alt+M** "send immediately" key. If the draft
+is still in agy's input box after a short wait (an agy build without Alt+M),
+Omnigent presses Enter. agy then queues the message until its current step
+finishes.
+
+Omnigent tells idle from running by reading agy's footer row. So a
+`statusLine` setting from your own agy settings is removed from each session's
+isolated copy, because a custom status line replaces that row. Your real
+settings aren't changed.
 
 ### Permission prompts
 

@@ -1,0 +1,49 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Branch a side chat from any response and send its summary back to the main chat",
+  "Start a side chat from an earlier response, reopen it from a link under that response, and let its agent send a short summary of what you settled back to the main conversation.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/branch-side-chat-send-summary-back",
+  },
+);
+
+export const meta = {
+  title:
+    "Branch a side chat from any response and send its summary back to the main chat",
+  date: "2026-12-22",
+  category: "Web UI",
+  author: "omnigent",
+  heroArt: "/images/blog/branch-side-chat-send-summary-back.png",
+};
+
+<BlogPostHeader slug="branch-side-chat-send-summary-back" />
+
+If you use side chats to think through a question without cluttering the main
+conversation, you can now branch one from any earlier response and hand its
+conclusion back to the main chat when you're done.
+
+Until now a side chat always carried the whole conversation. A question about
+something the agent said ten turns ago came with everything said since. Now you
+can hover a response and choose **Side chat from here**, and the side chat's
+history ends at that response. A **1 side chat** link (or **N side chats**)
+appears under the response, so you can find the branch again later, even after
+a reload. When the side chat lands on an answer, click **Send to main chat**.
+Its agent writes a short summary and posts it to the main conversation, so the
+main agent picks up the decision without you copying anything across.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: hover an earlier response in a coding session, choose Side chat from here, compare two migration options in the side chat, click Send to main chat, then show the summary arriving in the main conversation and the "1 side chat" link under the original response. */}
+
+**Send to main chat** shows up in any side chat once its agent has answered and
+finished its turn. If you keep several side chats open, double-click a tab (or
+choose **Rename** in its tab menu) to give it a name like "migration options"
+instead of "Side chat 2". **Side chat from here** and the response links are a
+preview for now. To try them in your browser, press ⌘K (Ctrl+K), choose
+**Override UI feature flag…**, pick **Side chats from a response**, and turn it
+on. The [side chats guide](/docs/interact/web-ui#side-chats) covers every other
+way to start one.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

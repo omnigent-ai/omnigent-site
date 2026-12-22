@@ -155,6 +155,40 @@ and the OpenAI-agents harness, use the OpenAI-compatible `.../api/v1`.
 
 </div>
 
+#### Local Ollama detection
+
+Omnigent auto-detects a running local Ollama by probing `127.0.0.1:11434` and
+offers it as `http://127.0.0.1:11434`. The probe uses the IPv4 loopback address,
+not `localhost`, so a listener on `[::1]` is never picked up.
+
+A port above 1024 on a shared machine can be bound by any local account, so a
+listener on `127.0.0.1:11434` is used only after Omnigent checks who owns the
+listening socket. It reads `/proc/net/tcp*` on Linux and runs `lsof` on other
+POSIX systems. The `OMNIGENT_OLLAMA_LISTENER_CHECK` environment variable controls
+this check:
+
+| Value | Behavior |
+| --- | --- |
+| `strict` (default) | Use the listener only when it is verified to belong to you, `root`, or the `ollama` service account. Skip it when it belongs to another account or its owner can't be determined. |
+| `foreign` | Skip a listener that belongs to another account, but use one whose owner can't be determined. Listeners owned by a uid with no passwd entry (for example a container user) are also trusted. |
+| `off` | No owner check. Any listener that accepts a connection is used. |
+
+An unset or unrecognized value falls back to `strict`. Omnigent passes the
+variable through to the runners it spawns.
+
+The owner can't be verified in some environments, for example macOS or another
+non-Linux system when Omnigent isn't running as root (a non-root `lsof` hides
+other accounts' sockets), Windows, or a user namespace where the listener
+shows up as the overflow uid. With the `strict` default, Ollama isn't detected
+in those cases. If the Ollama server is yours, set
+`OMNIGENT_OLLAMA_LISTENER_CHECK=foreign`, or add Ollama as a gateway with the
+base URL shown above. Omnigent logs a message when it skips a listener for
+either reason.
+
+Requests to a loopback base URL such as `http://127.0.0.1:11434/v1` go directly
+to the local server, even when `HTTP_PROXY` is set and `NO_PROXY` lists only
+`localhost`. Requests to other hosts still use your proxy environment variables.
+
 #### Cost tracking for self-hosted models
 
 Self-hosted and gateway models (Ollama, vLLM, custom endpoints) often aren't in

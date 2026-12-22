@@ -1,6 +1,12 @@
 import { expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildLlmsFiles } from "../scripts/generate-llms-files.mjs";
@@ -9,6 +15,7 @@ import { getBlogPosts } from "../lib/blog";
 import { getReleases } from "../lib/releases";
 import { productionSiteUrl } from "../lib/site";
 import { answers, answerPath } from "../lib/answers";
+import { docsSections, docsPages } from "../lib/docs-navigation";
 
 const { llmsTxt, llmsFullTxt, pages, warnings } = await buildLlmsFiles();
 
@@ -40,9 +47,43 @@ const docRoutes = discoverPages()
 test("every quickstart and docs page is discovered without a hand-kept list", () => {
   expect(docRoutes.length).toBeGreaterThan(40);
   for (const route of docRoutes) {
-    expect(llmsTxt).toContain(`](${productionSiteUrl}${route})`);
+    expect(llmsTxt).toContain(`](${productionSiteUrl}${route}.md)`);
     expect(llmsFullTxt).toContain(`\n## ${productionSiteUrl}${route}\n`);
   }
+});
+
+// The docs part of llms.txt: everything before the Answers group.
+const docsPart = llmsTxt.slice(0, llmsTxt.indexOf("\n## Answers\n"));
+
+test("llms.txt groups docs pages by sidebar section, in sidebar order", () => {
+  const groups = [...docsPart.matchAll(/^## (.+)$/gm)].map(
+    ([, title]) => title,
+  );
+  expect(groups).toEqual(docsSections.map(({ title }) => title));
+  const linked = [...docsPart.matchAll(/^- \[[^\]]+\]\(([^)]+)\)/gm)].map(
+    ([, url]) => url.slice(productionSiteUrl.length).replace(/\.md$/, ""),
+  );
+  expect(linked).toEqual(docsPages.map(({ href }) => href));
+});
+
+test("each docs line carries the page's section names", () => {
+  const webUi = docsPart
+    .split("\n")
+    .find((line) =>
+      line.includes(`(${productionSiteUrl}/docs/interact/web-ui.md)`),
+    );
+  expect(webUi).toBeDefined();
+  // H2s and H3s, so features documented as a section are findable by name.
+  for (const name of ["Canvas", "Inbox", "Side chats", "Nested agents"]) {
+    expect(webUi).toContain(name);
+  }
+  expect(webUi).toMatch(/ Sections: [^\n]+\.$/);
+});
+
+test("a sidebar page that isn't MDX keeps its HTML link and description", () => {
+  expect(docsPart).toContain(
+    `- [REST API](${productionSiteUrl}/reference): REST API reference for the Omnigent server`,
+  );
 });
 
 test("blog posts and releases are in llms-full.txt, with releases summarized in llms.txt", () => {
@@ -54,8 +95,12 @@ test("blog posts and releases are in llms-full.txt, with releases summarized in 
     expect(llmsTxt).toContain(`](${productionSiteUrl}${release.href})`);
     expect(llmsFullTxt).toContain(`\n## ${productionSiteUrl}${release.href}\n`);
   }
+  const nonMdxSidebarPages = docsPages.filter(
+    ({ href }) => !docRoutes.includes(href),
+  );
   expect(pages.length).toBe(
     docRoutes.length +
+      nonMdxSidebarPages.length +
       answers.length +
       getBlogPosts().length +
       getReleases().length,
@@ -63,7 +108,9 @@ test("blog posts and releases are in llms-full.txt, with releases summarized in 
 });
 
 test("llms.txt stays short while llms-full.txt carries the full text", () => {
-  expect(llmsTxt.length).toBeLessThan(20_000);
+  // Section names make each docs line longer; the index still fits in a
+  // single small fetch.
+  expect(llmsTxt.length).toBeLessThan(40_000);
   expect(llmsFullTxt.length).toBeGreaterThan(llmsTxt.length * 10);
 });
 
@@ -123,6 +170,9 @@ test("component data is expanded from source rather than dropped", () => {
 
 test("output is identical across two runs, including separate processes", () => {
   const dir = mkdtempSync(path.join(tmpdir(), "llms-"));
+  // A .md left by an earlier run for a page that no longer exists.
+  mkdirSync(path.join(dir, "docs", "gone"), { recursive: true });
+  writeFileSync(path.join(dir, "docs", "gone", "page.md"), "stale");
   const probe = `
     import { writeLlmsFiles } from "./scripts/generate-llms-files.mjs";
     await writeLlmsFiles(${JSON.stringify(dir)});
@@ -136,6 +186,32 @@ test("output is identical across two runs, including separate processes", () => 
   expect(readFileSync(path.join(dir, "llms-full.txt"), "utf8")).toBe(
     llmsFullTxt,
   );
+  for (const route of docRoutes) {
+    const md = readFileSync(path.join(dir, `${route}.md`), "utf8");
+    expect(md).toMatch(/^# \S/);
+    expect(md.endsWith("\n")).toBe(true);
+  }
+  expect(existsSync(path.join(dir, "docs", "gone", "page.md"))).toBe(false);
+});
+
+test("a page's .md version is the same Markdown llms-full.txt carries", () => {
+  const dir = mkdtempSync(path.join(tmpdir(), "llms-md-"));
+  const probe = `
+    import { writeLlmsFiles } from "./scripts/generate-llms-files.mjs";
+    await writeLlmsFiles(${JSON.stringify(dir)});
+  `;
+  const result = spawnSync(process.execPath, ["--eval", probe], {
+    cwd: new URL("../", import.meta.url),
+    encoding: "utf8",
+  });
+  expect(result.status, result.stderr).toBe(0);
+  const md = readFileSync(path.join(dir, "docs", "omnibox.md"), "utf8");
+  const entry = llmsFullTxt
+    .split("\n---\n")
+    .find((section) =>
+      section.includes(`## ${productionSiteUrl}/docs/omnibox\n`),
+    );
+  expect(entry).toContain(md.trimEnd());
 });
 
 test("every link is absolute and uses the production site URL", () => {

@@ -28,9 +28,11 @@ jobs:
         with:
           bun-version: latest
 
-      # The link checker has no dependencies (plain Node/Bun stdlib + global
-      # fetch), so no install step is needed — `bun run lint:links` just executes
-      # scripts/check-links.mjs.
+      # Section-link checks parse MDX with the site's own remark toolchain, so
+      # install dependencies; everything else in the checker is stdlib.
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
       - name: Check external links (non-blocking)
         run: bun run lint:links -- --external
         continue-on-error: true

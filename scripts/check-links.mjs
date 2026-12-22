@@ -3,16 +3,20 @@
 /**
  * Site link checker for the Omnigent website (Next.js App Router).
  *
- * Deterministic, dependency-free link auditor that runs under plain Node or Bun
- * (no transpile step). It scans the App Router pages, layouts, and shared
+ * Deterministic link auditor that runs under plain Node or Bun (no transpile
+ * step; section links need `bun install`, everything else is stdlib). It scans the App Router pages, layouts, and shared
  * components — `.js` / `.jsx` / `.ts` / `.tsx` and any `.md` / `.mdx` — and
  * validates four link kinds:
  *
  *   - internal   `/path` links            -> must resolve to a real route or public asset
- *   - anchor     `#frag` / `/path#frag`   -> path is checked; the fragment is reported
- *                                            `skipped` (JSX headings get no static ids)
+ *   - anchor     `#frag` / `/path#frag`   -> path is checked; on an MDX page the
+ *                                            fragment must be one of its heading ids
+ *                                            (lib/heading-ids.mjs, the rule the site
+ *                                            renders with). JSX pages: `skipped`.
  *   - relative   `deploy/README.md`, `./x`-> flagged: resolves in the repo, not the site
- *   - external   `https?://...`           -> network-checked only with --external
+ *   - external   `https?://...`           -> network-checked only with --external;
+ *                                            links to https://omnigent.ai are checked
+ *                                            as internal (path and section)
  *
  * The valid-route set is re-derived from the filesystem using Next.js App Router
  * conventions (`app/**​/page.{js,jsx,ts,tsx,md,mdx}`), with route groups `(group)`,
@@ -30,6 +34,8 @@
  */
 
 import { readFileSync, readdirSync } from "node:fs";
+import { collectHeadings } from "../lib/heading-ids.mjs";
+import { productionSiteUrl } from "../lib/site.js";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -202,7 +208,50 @@ function buildModel() {
     dynamicRoutes,
     publicAssets,
     configSources: configSources(),
+    anchorIds: null, // filled by loadAnchorIds()
   };
+}
+
+/**
+ * Heading ids per MDX page: route -> Set of ids, from the same parser and id
+ * rule the site renders with. The parser is the site's own remark toolchain,
+ * so it needs `bun install`; without it anchors fall back to `skipped` and the
+ * rest of the checker still runs.
+ */
+async function loadAnchorIds(model) {
+  let parser;
+  try {
+    const [
+      { unified },
+      { default: remarkParse },
+      { default: remarkMdx },
+      { default: remarkGfm },
+    ] = await Promise.all([
+      import("unified"),
+      import("remark-parse"),
+      import("remark-mdx"),
+      import("remark-gfm"),
+    ]);
+    parser = unified().use(remarkParse).use(remarkMdx).use(remarkGfm);
+  } catch {
+    return; // dependencies not installed
+  }
+  const appDir = join(ROOT, "app");
+  const anchorIds = new Map();
+  for (const f of walk(appDir)) {
+    const posix = toPosix(f);
+    if (!/\/page\.mdx?$/.test(posix)) continue;
+    const { url, dynamic } = routeFromAppFile(toPosix(relative(appDir, f)));
+    if (url === null || dynamic) continue;
+    let tree;
+    try {
+      tree = parser.parse(readFileSync(f, "utf8"));
+    } catch {
+      continue; // unparseable MDX fails the build; don't double-report it here
+    }
+    anchorIds.set(url, collectHeadings(tree).ids);
+  }
+  model.anchorIds = anchorIds;
 }
 
 /**
@@ -445,7 +494,14 @@ function matchesDynamic(norm, model) {
  * the source file renders as, or null when it cannot be determined.
  */
 function validateTarget(rawTarget, pageUrl, model) {
-  const t = (rawTarget ?? "").trim();
+  let t = (rawTarget ?? "").trim();
+  // Absolute links to this site (release posts and blog posts use them) are
+  // checked like internal ones, section links included.
+  if (t === productionSiteUrl || t.startsWith(`${productionSiteUrl}/`)) {
+    t = t.slice(productionSiteUrl.length) || "/";
+  } else if (t.startsWith(`${productionSiteUrl}#`)) {
+    t = `/${t.slice(productionSiteUrl.length)}`;
+  }
 
   // Empty target / bare "#" (back-to-top, destructuring defaults) — not a link.
   if (t === "" || t === "#") return null;
@@ -488,7 +544,7 @@ function validateTarget(rawTarget, pageUrl, model) {
 
   // Anchor (same page) -------------------------------------------------------
   if (t.startsWith("#")) {
-    return validateFragment(pageUrl, t.slice(1));
+    return validateFragment(pageUrl, t.slice(1), model);
   }
 
   // Internal absolute path ---------------------------------------------------
@@ -506,7 +562,7 @@ function validateTarget(rawTarget, pageUrl, model) {
     }
 
     if (model.validPaths.has(norm) || matchesDynamic(norm, model)) {
-      if (frag) return validateFragment(norm, frag);
+      if (frag) return validateFragment(norm, frag, model);
       return {
         category: "internal",
         status: "ok",
@@ -549,12 +605,12 @@ function validateTarget(rawTarget, pageUrl, model) {
 }
 
 /**
- * App Router pages render JSX/MDX whose headings get no automatically-generated
- * `id`s (there is no rehype-slug step), so anchor fragments cannot be verified
- * statically. The path is validated by the caller; the fragment is reported
- * `skipped` so it is surfaced without ever failing CI.
+ * Checks a fragment against the heading ids of the page it points into. MDX
+ * pages get their ids at build time (lib/heading-ids.mjs), so a fragment that
+ * isn't one of them is a dead section link. JSX pages build their ids at
+ * runtime, so their fragments are reported `skipped` without failing CI.
  */
-function validateFragment(pageUrl, frag) {
+function validateFragment(pageUrl, frag, model) {
   if (frag === "") {
     return {
       category: "anchor",
@@ -563,13 +619,49 @@ function validateFragment(pageUrl, frag) {
       target: { path: pageUrl, fragment: "" },
     };
   }
+  const ids = pageUrl ? model.anchorIds?.get(pageUrl) : undefined;
+  if (!ids) {
+    let reason;
+    if (!model.anchorIds) {
+      reason = "section links need the site's dependencies (run bun install)";
+    } else if (pageUrl) {
+      reason = `anchor into "${pageUrl}" — a JSX page; its ids aren't statically known`;
+    } else {
+      reason = "in-page anchor on a JSX page — its ids aren't statically known";
+    }
+    return {
+      category: "anchor",
+      status: "skipped",
+      reason,
+      target: { path: pageUrl, fragment: frag },
+    };
+  }
+  let id = frag;
+  try {
+    id = decodeURIComponent(frag);
+  } catch {
+    // keep the raw fragment
+  }
+  if (ids.has(id)) {
+    return {
+      category: "anchor",
+      status: "ok",
+      reason: `section "#${id}" on "${pageUrl}"`,
+      target: { path: pageUrl, fragment: frag },
+    };
+  }
+  const sugg = closest([...ids], id);
   return {
     category: "anchor",
-    status: "skipped",
-    reason: pageUrl
-      ? `anchor into "${pageUrl}" — heading ids are not statically verifiable`
-      : "in-page anchor — heading ids are not statically verifiable",
+    status: "broken",
+    reason: `"${pageUrl}" has no heading with id "${id}"`,
     target: { path: pageUrl, fragment: frag },
+    ...(sugg && sugg.confidence !== "low"
+      ? {
+          suggestion: `${pageUrl}#${sugg.value}`,
+          suggestionConfidence: sugg.confidence,
+        }
+      : {}),
   };
 }
 
@@ -777,6 +869,52 @@ async function resolveExternal(findings, opts) {
 }
 
 // ---------------------------------------------------------------------------
+// Known dead links
+// ---------------------------------------------------------------------------
+
+const KNOWN_BROKEN_FILE = "scripts/link-check-known-broken.json";
+
+/**
+ * Dead links listed in scripts/link-check-known-broken.json were on main
+ * before section links were checked. They're downgraded to warnings so CI
+ * catches new dead links without failing on old ones. An entry whose link no
+ * longer fails is reported as a warning too, so the list only shrinks.
+ */
+function applyKnownBroken(findings) {
+  let known = [];
+  try {
+    known = JSON.parse(
+      readFileSync(join(ROOT, KNOWN_BROKEN_FILE), "utf8"),
+    ).links;
+  } catch {
+    return;
+  }
+  for (const entry of known) {
+    const hits = findings.filter(
+      (f) =>
+        f.status === "broken" &&
+        f.file === entry.file &&
+        f.rawLink === entry.link,
+    );
+    for (const f of hits) {
+      f.status = "warning";
+      f.reason += ` (known dead link, listed in ${KNOWN_BROKEN_FILE})`;
+    }
+    if (hits.length === 0) {
+      findings.push({
+        file: KNOWN_BROKEN_FILE,
+        line: 1,
+        column: 1,
+        rawLink: entry.link,
+        category: "baseline",
+        status: "warning",
+        reason: `no longer dead in ${entry.file}; delete this entry`,
+      });
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Reporting
 // ---------------------------------------------------------------------------
 
@@ -850,6 +988,7 @@ function printHuman(findings, summary, opts) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   const model = buildModel();
+  await loadAnchorIds(model);
 
   const scanRoots = ["app", "components"].map((d) => join(ROOT, d));
   const files = scanRoots.flatMap((d) => walk(d));
@@ -869,6 +1008,7 @@ async function main() {
 
   await resolveExternal(findings, opts);
   for (const f of findings) delete f._url; // drop internal bookkeeping before output
+  applyKnownBroken(findings);
 
   const summary = buildSummary(findings, opts, scanned.size);
 
@@ -877,7 +1017,8 @@ async function main() {
   } else {
     printHuman(findings, summary, opts);
   }
-  process.exit(summary.broken > 0 ? 1 : 0);
+  // exitCode, not exit(): exit() can cut off output still buffered for a pipe.
+  process.exitCode = summary.broken > 0 ? 1 : 0;
 }
 
 main().catch((err) => {

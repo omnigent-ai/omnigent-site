@@ -2,15 +2,10 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { slugify } from "@/lib/heading-ids.mjs";
 
-function slugify(text) {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .trim();
-}
+// MDX headings arrive with ids from the server (lib/heading-ids.mjs). The
+// fallback covers headings on JSX pages, using the same slug rule.
 
 // `containerSelector` scopes which article's headings get anchor links.
 // `requireSelector` (optional) gates the whole effect so it stays dormant when

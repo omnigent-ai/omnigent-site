@@ -1,23 +1,35 @@
-// Generates public/llms.txt and public/llms-full.txt.
+// Generates public/llms.txt, public/llms-full.txt, and a Markdown version of
+// every docs page (public/<route>.md, so /docs/omnibox.md sits next to
+// /docs/omnibox).
 //
 // Runs before `next build` (and `next dev`); the outputs are gitignored. See
 // docs in the PR that introduced this for the storage decision.
 //
 // Inclusion rules (nothing here lists individual pages, so a new page.mdx is
 // picked up automatically):
-//   - every app/quickstart/**/page.mdx and app/docs/**/page.mdx
+//   - every page in the docs sidebar (lib/docs-navigation.js), in sidebar
+//     order and grouped by sidebar section, then any app/quickstart/** or
+//     app/docs/** page.mdx the sidebar doesn't list
 //   - every blog post from getBlogPosts() (lib/blog.js)
 //   - every release from getReleases() (lib/releases.js)
 //   - shared-data answers from lib/answers.js and their hub
 //   - plus the homepage and FAQ summaries below (those pages are JSX, not MDX)
-// llms.txt links docs/quickstart in full and keeps blog posts and releases
-// under "Optional"; llms-full.txt contains the full text of everything.
+// llms.txt lists each docs page once, linking its .md version, with its
+// description and its section names (H2 and H3); blog posts and releases are
+// under "Optional". llms-full.txt contains the full text of everything.
 //
 // Output is deterministic: no timestamps, network, or LLM calls, and a stable
 // sort. It fails (non-zero exit) only on real breakage: a missing source file
 // or MDX that does not parse.
 
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { getBlogPosts } from "../lib/blog.js";
@@ -26,26 +38,16 @@ import { discoverPages } from "../lib/routes.js";
 import { productionSiteUrl } from "../lib/site.js";
 import { convertMdx } from "./llms/mdx-to-markdown.mjs";
 import { answers, answerPath, answerMarkdown } from "../lib/answers.js";
+import { docsSections } from "../lib/docs-navigation.js";
 
 const SITE_URL = productionSiteUrl;
 
-// Optional overrides. Everything is derived from the filesystem; this only
-// controls how sections are labelled and ordered. A page whose route matches
-// no rule still appears, in a section named after its first path segments.
-// First matching prefix wins.
-const SECTION_RULES = [
-  { prefix: "/quickstart", title: "Quickstart" },
-  { prefix: "/docs/use", title: "Agent Use Cases" },
-  { prefix: "/docs/build/harnesses", title: "Harnesses" },
-  { prefix: "/docs/build", title: "Build Custom Agents" },
-  { prefix: "/docs/interact", title: "Interfaces" },
-  { prefix: "/docs/collaborate", title: "Collaboration And Deployment" },
-  { prefix: "/docs/deploy", title: "Collaboration And Deployment" },
-  { prefix: "/docs/policies", title: "Policies" },
-  { prefix: "/docs/omnibox", title: "Omnibox" },
-  { prefix: "/docs/programmatic", title: "Programmatic Usage" },
-  { prefix: "/docs/reference", title: "Reference" },
-];
+// Discovered docs pages the sidebar doesn't list go last, under this heading,
+// so llms.txt and llms-full.txt still cover every page.
+const UNLISTED_SECTION = "Other docs pages";
+// Top-level folders whose MDX pages are docs (listed with section names and
+// given a .md version).
+const DOCS_ROOTS = ["/quickstart/", "/docs/"];
 const RELEASES_LISTED_FIRST = 5; // newest releases get a description in llms.txt
 
 const homepageSummary = `# Omnigent
@@ -100,15 +102,41 @@ function titleCase(segment) {
     .join(" ");
 }
 
-function sectionFor(route) {
-  const rule = SECTION_RULES.find(
-    ({ prefix }) => route === prefix || route.startsWith(`${prefix}/`),
-  );
-  if (rule) return { title: rule.title, rank: SECTION_RULES.indexOf(rule) };
-  const [, first, second] = route.split("/");
-  const title =
-    first === "docs" && second ? titleCase(second) : titleCase(first);
-  return { title, rank: SECTION_RULES.length };
+const isDocsRoute = (route) =>
+  route === "/docs" || DOCS_ROOTS.some((root) => route.startsWith(root));
+
+// Sidebar pages in sidebar order: each group's pages, then each subsection's
+// overview page and its pages. Hash links (`/docs/page#section`) point into a
+// page already listed, so they add nothing here.
+function sidebarPages() {
+  const out = [];
+  for (const section of docsSections) {
+    const entries = [
+      ...(section.pages ?? []),
+      ...(section.subsections ?? []).flatMap((sub) => [
+        ...(sub.href ? [{ href: sub.href, label: sub.title }] : []),
+        ...(sub.pages ?? []),
+      ]),
+    ];
+    for (const { href, label } of entries) {
+      if (href.includes("#")) continue;
+      if (out.some((page) => page.href === href)) continue;
+      out.push({ href, label, section: section.title });
+    }
+  }
+  return out;
+}
+
+// Title and description from a JSX page's `export const metadata = {...}`,
+// for sidebar pages that aren't MDX (the REST API reference).
+function jsPageMeta(file) {
+  const source = readFileSync(file, "utf8");
+  const block = source.match(/export const metadata = \{([\s\S]*?)\n\};/);
+  const field = (name) =>
+    block?.[1].match(
+      new RegExp(`\\b${name}:\\s*"((?:[^"\\\\]|\\\\.)*)"`),
+    )?.[1] ?? null;
+  return { title: field("title"), description: field("description") };
 }
 
 function truncate(text, max) {
@@ -135,6 +163,9 @@ async function loadPage({ href, file, fallbackTitle }) {
     title: converted.title ?? converted.h1 ?? fallbackTitle,
     description: converted.description ?? converted.firstParagraph ?? "",
     h1: converted.h1,
+    sections: converted.headings
+      .filter((h) => (h.depth === 2 || h.depth === 3) && !h.inDetails)
+      .map((h) => h.text),
     markdown: converted.markdown,
     warnings: converted.warnings,
   };
@@ -145,26 +176,45 @@ async function loadPage({ href, file, fallbackTitle }) {
  * @returns {Promise<{ llmsTxt: string, llmsFullTxt: string, pages: object[] }>}
  */
 export async function buildLlmsFiles() {
-  // 1. Docs and quickstart: auto-discovered from the filesystem.
+  // 1. Docs and quickstart: the sidebar's pages in sidebar order, then any
+  // docs page.mdx it doesn't list.
+  const files = new Map(
+    discoverPages().map(({ route, file }) => [route, file]),
+  );
+  const entries = sidebarPages();
+  const listed = new Set(entries.map(({ href }) => href));
+  for (const [route, file] of files) {
+    if (file.endsWith(".mdx") && isDocsRoute(route) && !listed.has(route)) {
+      entries.push({ href: route, label: null, section: UNLISTED_SECTION });
+    }
+  }
   const docs = [];
-  for (const { route, file } of discoverPages()) {
-    if (!file.endsWith(".mdx")) continue;
-    if (!(route.startsWith("/quickstart/") || route.startsWith("/docs/"))) {
+  for (const { href, label, section } of entries) {
+    const file = files.get(href);
+    if (!file) throw new Error(`llms: sidebar link ${href} has no page`);
+    if (!file.endsWith(".mdx")) {
+      const meta = jsPageMeta(file);
+      docs.push({
+        href,
+        file,
+        title: label ?? meta.title,
+        description: meta.description ?? "",
+        h1: null,
+        sections: [],
+        markdown: null,
+        warnings: [],
+        kind: "page",
+        section,
+      });
       continue;
     }
     const page = await loadPage({
-      href: route,
+      href,
       file,
-      fallbackTitle: titleCase(route.split("/").at(-1)),
+      fallbackTitle: label ?? titleCase(href.split("/").at(-1)),
     });
-    docs.push({ ...page, kind: "docs", section: sectionFor(route) });
+    docs.push({ ...page, kind: "docs", section });
   }
-  docs.sort(
-    (a, b) =>
-      a.section.rank - b.section.rank ||
-      compare(a.section.title, b.section.title) ||
-      compare(a.href, b.href),
-  );
 
   // 2. Blog posts and releases from their existing discovery helpers.
   const blog = [];
@@ -219,11 +269,25 @@ export async function buildLlmsFiles() {
   };
 }
 
-function link(page, description = page.description) {
+function link(page, description = page.description, href = page.href) {
   const text = description
     ? `: ${description.replace(/\s+/g, " ").trim()}`
     : "";
-  return `- [${page.title}](${absolute(page.href)})${text}`;
+  return `- [${page.title}](${absolute(href)})${text}`;
+}
+
+// The .md URL of a docs page, or the page itself when it has no Markdown
+// version (a JSX page such as the REST API reference).
+const markdownHref = (page) =>
+  page.markdown === null ? page.href : `${page.href}.md`;
+
+// One llms.txt line per docs page: its description, then its section names.
+function docsLine(page) {
+  const parts = [truncate(page.description, 220)];
+  if (page.sections.length) {
+    parts.push(`Sections: ${page.sections.join("; ")}.`);
+  }
+  return link(page, parts.filter(Boolean).join(" "), markdownHref(page));
 }
 
 function buildLlmsTxt({ docs, blog, releases, answerPages }) {
@@ -240,12 +304,12 @@ function buildLlmsTxt({ docs, blog, releases, answerPages }) {
 
   let current = null;
   for (const page of docs) {
-    if (page.section.title !== current) {
+    if (page.section !== current) {
       if (current !== null) lines.push("");
-      current = page.section.title;
+      current = page.section;
       lines.push(`## ${current}`, "");
     }
-    lines.push(link(page, truncate(page.description, 220)));
+    lines.push(docsLine(page));
   }
   lines.push("");
 
@@ -290,6 +354,11 @@ function buildLlmsTxt({ docs, blog, releases, answerPages }) {
   return lines.join("\n");
 }
 
+// The page's own Markdown, with a title when the MDX has no H1 of its own.
+function pageMarkdown(page) {
+  return page.h1 ? page.markdown : `# ${page.title}\n\n${page.markdown}`;
+}
+
 function fullEntry(page) {
   const body = [];
   if (!page.h1) {
@@ -321,7 +390,9 @@ function buildLlmsFullTxt({ docs, blog, releases, answerPages }) {
     homepageSummary,
     "",
   ];
-  for (const page of docs) lines.push(...fullEntry(page));
+  for (const page of docs) {
+    if (page.markdown !== null) lines.push(...fullEntry(page));
+  }
   lines.push("---", "", `## ${absolute("/answers")}`, "", "# Answers", "");
   for (const page of answerPages) lines.push(link(page));
   lines.push("");
@@ -331,19 +402,42 @@ function buildLlmsFullTxt({ docs, blog, releases, answerPages }) {
   return lines.join("\n");
 }
 
+// Removes .md files a previous run wrote, so a deleted or moved page doesn't
+// keep a stale Markdown version. Only the docs roots are touched, and nothing
+// else in public/ is a .md file.
+function removeMarkdownPages(outDir) {
+  for (const root of DOCS_ROOTS) {
+    const dir = path.join(outDir, root);
+    if (!existsSync(dir)) continue;
+    for (const entry of readdirSync(dir, { recursive: true })) {
+      if (entry.endsWith(".md")) rmSync(path.join(dir, entry));
+    }
+  }
+}
+
 export async function writeLlmsFiles(outDir = "public") {
   const { llmsTxt, llmsFullTxt, pages } = await buildLlmsFiles();
   mkdirSync(outDir, { recursive: true });
   writeFileSync(path.join(outDir, "llms.txt"), llmsTxt);
   writeFileSync(path.join(outDir, "llms-full.txt"), llmsFullTxt);
-  return { llmsTxt, llmsFullTxt, pages };
+  removeMarkdownPages(outDir);
+  const markdownPages = pages.filter(
+    (page) => page.kind === "docs" && page.markdown !== null,
+  );
+  for (const page of markdownPages) {
+    const file = path.join(outDir, `${page.href}.md`);
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, `${pageMarkdown(page)}\n`);
+  }
+  return { llmsTxt, llmsFullTxt, pages, markdownPages };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   try {
-    const { llmsTxt, llmsFullTxt, pages } = await writeLlmsFiles();
+    const { llmsTxt, llmsFullTxt, pages, markdownPages } =
+      await writeLlmsFiles();
     console.log(
-      `llms: wrote public/llms.txt (${llmsTxt.length} bytes) and public/llms-full.txt (${llmsFullTxt.length} bytes) from ${pages.length} pages`,
+      `llms: wrote public/llms.txt (${llmsTxt.length} bytes), public/llms-full.txt (${llmsFullTxt.length} bytes) and ${markdownPages.length} .md pages from ${pages.length} pages`,
     );
   } catch (error) {
     console.error(`llms: ${error.message}`);

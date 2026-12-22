@@ -155,6 +155,24 @@ rejected at startup. For the full list of reserved segments, the auth variables
 to pair with it, and how the local managed server remembers the prefix, see
 [Serving under a subpath](/docs/deploy/overview#serving-under-a-subpath).
 
+## Web UI framing
+
+| Setting | Value                                                                        |
+| ------- | ---------------------------------------------------------------------------- |
+| Key     | `OMNIGENT_FRAME_ANCESTORS` environment variable                              |
+| Scope   | Server process only (environment); not a `config.yaml` key                   |
+| Type    | Space- or comma-separated CSP `frame-ancestors` sources, or `*` / `off`      |
+| Default | Unset — `frame-ancestors 'self' vscode-webview: vscode-file:` on web UI HTML |
+
+Controls the `Content-Security-Policy: frame-ancestors` header on web UI HTML
+responses, which decides which pages may embed the UI in a frame. Listed sources
+are added after the defaults. If any entry is `*` or `off`, the server sends no
+header. The server ignores entries that contain `;`, non-printable or non-ASCII
+characters, or a stray single quote, and logs a warning for each one. The value
+is read at server startup, so restart the server after changing it. For examples
+and how the local managed server remembers the value, see
+[Embedding the web UI in a frame](/docs/deploy/overview#embedding-the-web-ui-in-a-frame).
+
 ## Attachment limits
 
 | Setting | Value                                                                                                                                                    |

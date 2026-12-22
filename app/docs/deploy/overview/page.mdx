@@ -422,6 +422,46 @@ an explicitly different value triggers a respawn. Browser links the CLI opens or
 prints for that local server (the auto-opened web UI and `/c/<id>` session
 links) include the prefix; links to a remote `--server` are never rewritten.
 
+### Embedding the web UI in a frame
+
+The server limits which pages can embed the web UI in a frame. Every web UI
+HTML response, including the SPA shell and `304` revalidations, carries this
+header by default:
+
+```
+Content-Security-Policy: frame-ancestors 'self' vscode-webview: vscode-file:
+```
+
+Static assets under `assets/` don't get the header. To let another site embed
+the UI, list its sources in `OMNIGENT_FRAME_ANCESTORS`, separated by spaces or
+commas. They're added after the defaults, and duplicates are skipped:
+
+```
+OMNIGENT_FRAME_ANCESTORS="https://embed.example.com, https://*.example.org" omni server
+# Content-Security-Policy: frame-ancestors 'self' vscode-webview: vscode-file: https://embed.example.com https://*.example.org
+```
+
+- **Turning the restriction off.** If any entry is `*` or `off` (case-insensitive),
+  the server sends no framing header at all. Don't add `*` as a CSP source: a CSP
+  `*` doesn't match `file://` pages or sandboxed iframes, so leaving the header
+  out is the only way to allow those embedders.
+- **Invalid entries.** The server ignores any entry that contains `;`, a
+  character outside printable ASCII, or a single quote that doesn't wrap the
+  whole entry (quoted keywords like `'self'` are fine). It logs one warning per
+  ignored entry. An entry can't add a second CSP directive.
+- **When it applies.** The server reads the variable at startup and logs the
+  result as `Web UI frame-ancestors policy: ...`. Restart the server after you
+  change it.
+
+**Local managed server.** Like the base path, the local background server
+remembers its framing setting. Running a command with `OMNIGENT_FRAME_ANCESTORS`
+set to a different value respawns the server with that value. An explicitly
+empty value counts as a change and restores the default policy. Commands that
+leave the variable unset reuse the running server unchanged. If a host runs as
+a background service, its environment is copied into the service definition
+when the service is installed. To pick up a new value, reinstall the service
+and then restart it.
+
 ## Runner
 
 The **runner** is the per-session process that executes Omnigent loops. It

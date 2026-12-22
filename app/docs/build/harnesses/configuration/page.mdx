@@ -983,6 +983,15 @@ Set `tool_groups.memory: false` in agent YAML to keep native memory instead.
 You can ask the agent to import existing notes with the bundled `import-memory`
 skill; it asks before saving them and leaves the original files intact.
 
+You can also turn off **Use managed memory** under
+[**Settings → Manage memory**](/docs/interact/web-ui#manage-memory). Your saved
+memories are kept. Running sessions can no longer read or write them. New Claude
+Code and Codex sessions keep the harness's own memory settings, including
+`CLAUDE_CODE_DISABLE_AUTO_MEMORY` and `features.memories`. They don't get the
+Omnigent memory tools or the offer to import local notes. If the setting exists
+but can't be read when a session launches, Omnigent turns native memory off for
+that session rather than assume you opted out.
+
 ## Omnigent tools that run without a prompt
 
 Unattended wakes, such as a timer or a workflow step, and routine

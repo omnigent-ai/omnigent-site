@@ -781,6 +781,39 @@ the server you're connected to. Click it to open the profile menu:
 The settings button next to the profile opens Settings. In Settings, the same
 button is labeled **Home**.
 
+### Manage memory
+
+When the server has Omnigent memory available, Settings has a **Manage memory**
+page. Open it from the Settings sidebar, or search Settings for "memory" and
+select **Managed memory**. It lists the memories your sessions saved, 25 per
+page, with **Previous** and **Next** buttons.
+
+- **Find memories.** If the server's memory backend supports search, enter words
+  in **Search memories** to see the top ranked matches, or start with `/` to
+  filter by path prefix. Other backends offer a **Path prefix** field and a
+  **Filter** button.
+- **View a memory.** Select **View** on a row to show its content, and **Hide**
+  to collapse it.
+- **Delete memories.** Check rows, or use **Select all on this page**. Your
+  selection is kept as you move between pages. Select **Delete selected** and
+  confirm. Deletion can't be undone. Any memories that couldn't be deleted stay
+  selected so you can retry.
+- **Import memories.** Use the `/import-memory` skill, or ask Omnigent to import
+  them, in a session on a connected, running host that has your files.
+
+When the server offers it, a **Use managed memory** switch appears at the top of
+the page. It's on until you turn it off, and the choice applies to your account
+across the workspace. Turning it off:
+
+- stops managed-memory reads and writes in your new and ongoing sessions. A
+  memory tool call made after that fails, but the session's chat history is
+  unchanged.
+- makes new sessions use the harness's own memory settings (see
+  [Claude Code and Codex memory](/docs/build/harnesses/configuration#claude-code-and-codex-memory)).
+- keeps your saved memories. You can still view and delete them on this page.
+
+Turn the switch back on to let sessions read and write memories again.
+
 ### Back and Forward
 
 The sidebar header has **Back** and **Forward** buttons. They appear once the app

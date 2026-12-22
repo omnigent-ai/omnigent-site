@@ -14,25 +14,10 @@ so every page and section has to make sense without the sidebar.
 Where a local writing skill (`doc-deslop`, `public-docs-humanizer`) disagrees
 with this rule, this rule wins.
 
-## Pages that AI answers cite
+## Restructure PRs
 
-Don't restyle these pages to match this rule. Keep their URLs, and never
-remove, empty or gut them. Do fix an answer on them that is wrong or out of
-date. If one breaks a style rule, report it on your ticket instead of
-rewriting it.
-
-- `/quickstart/coding-agent`
-- `/docs/use/coding-agents`
-- `/answers/orchestrate-codex-and-claude-code`
-- `/faq`
-- `/answers/set-spending-limits-for-coding-agents`
-- `/releases` (only the targets of its links into the docs may change)
-- `/docs/build/harnesses/supported`
-- `/docs/build/harnesses/configuration` (the exception: per-harness sections
-  move to their harness pages with their text and headings unchanged)
-
-The source of this list is the restructure plan's "Pages that AI answers cite
-today". When that list changes, update this section.
+In restructure PRs, pages that AI answers cite keep their URL and are never
+removed or emptied; the plan lists them.
 
 ## Glossary
 
@@ -61,18 +46,18 @@ product repo (`omnigent-ai/omnigent`, `web/src`) before you add one.
 
 ### Agents and harnesses
 
-| Preferred                | Avoid                                                   | Notes                                                                                                                                               |
-| ------------------------ | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| harness                  | agent harness, CLI agent, agent runtime                 | The runtime that runs an agent, such as Claude Code or Codex. The settings section is **Harnesses**.                                                |
-| coding agent             | coding assistant, AI coding tool                        | Only for the vendor products as people know them (Claude Code, Codex), as on Coding Agents. Inside Omnigent, call them harnesses.                   |
-| agent                    | bot, assistant, AI                                      | What a session runs: a harness with a model, prompt and tools.                                                                                      |
-| custom agent             | Custom Agent (in prose), agent config, YAML agent       | An agent defined in YAML. Settings section: **Custom agents**.                                                                                      |
-| built-in                 | builtin, Builtin (in prose), bundled, out-of-the-box    | Keep `builtin` in code and in URLs such as `/docs/policies/builtin`.                                                                                |
-| Built-in Multi-AI Agents | built-in orchestrators, bundle agents                   | The page and group of Polly and Debby.                                                                                                              |
-| Polly, Debby             | polly, POLLY                                            | Lowercase only as an agent id in code.                                                                                                              |
-| Multi-AI                 | multi-model, multi-vendor, cross-vendor, multi-agent    | Several harnesses or models working together. Capitalized as in the group name. Keep "multi-agent" in existing headings, tutorials and cited pages. |
-| Smart Routing            | smart routing, Smart routing, smart router, auto-router | Always capitalized. "Routing Provider API" is the external router's API.                                                                            |
-| Custom ACP agents        | generic ACP harness, ACP Agent                          | Any agent that speaks ACP, run as a harness.                                                                                                        |
+| Preferred                | Avoid                                                   | Notes                                                                                                                                  |
+| ------------------------ | ------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| harness                  | agent harness, CLI agent, agent runtime                 | The runtime that runs an agent, such as Claude Code or Codex. The settings section is **Harnesses**.                                   |
+| coding agent             | coding assistant, AI coding tool                        | Only for the vendor products as people know them (Claude Code, Codex), as on Coding Agents. Inside Omnigent, call them harnesses.      |
+| agent                    | bot, assistant, AI                                      | What a session runs: a harness with a model, prompt and tools.                                                                         |
+| custom agent             | Custom Agent (in prose), agent config, YAML agent       | An agent defined in YAML. Settings section: **Custom agents**.                                                                         |
+| built-in                 | builtin, Builtin (in prose), bundled, out-of-the-box    | Keep `builtin` in code and in URLs such as `/docs/policies/builtin`.                                                                   |
+| Built-in Multi-AI Agents | built-in orchestrators, bundle agents                   | The page and group of Polly and Debby.                                                                                                 |
+| Polly, Debby             | polly, POLLY                                            | Lowercase only as an agent id in code.                                                                                                 |
+| Multi-AI                 | multi-model, multi-vendor, cross-vendor, multi-agent    | Several harnesses or models working together. Capitalized as in the group name. Keep "multi-agent" in existing headings and tutorials. |
+| Smart Routing            | smart routing, Smart routing, smart router, auto-router | Always capitalized. "Routing Provider API" is the external router's API.                                                               |
+| Custom ACP agents        | generic ACP harness, ACP Agent                          | Any agent that speaks ACP, run as a harness.                                                                                           |
 
 Harness names follow the Harnesses group: Claude Code, Codex, Antigravity,
 Devin, Genie Code, GitHub Copilot, Grok Build, Hermes, Jcode, Kimi Code,

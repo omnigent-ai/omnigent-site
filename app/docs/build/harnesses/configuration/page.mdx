@@ -925,19 +925,53 @@ curl -fsSL https://github.com/databricks/genie-code-cli/releases/latest/download
 genie
 ```
 
-Genie brings **its own auth**, and Omnigent stores no Genie credential. When you
-run bare `genie`, its onboarding asks you to pick a Databricks CLI profile and
-writes the chosen workspace to `$GENIE_HOME/config.toml` (default
-`~/.genie/config.toml`). Omnigent treats Genie as signed in once that config
-names a model provider.
+Genie brings **its own auth**, and Omnigent stores no Genie credential. Genie
+records the Databricks CLI profile it uses in `$GENIE_HOME/config.toml` (default
+`~/.genie/config.toml`), and Omnigent never writes that file itself. Omnigent
+treats Genie as signed in once that config names a model provider.
 
 In the harness list in `omni setup`, Genie comes right after Claude and Codex.
 Its row shows **Not installed**, **Needs upgrade**, **Not signed in**, or
-**Signed in (`<profile>`)**. Select the row to install the CLI or to run
-**Sign in with `genie`**. When Genie's chat screen opens, type `/quit` to return
-to setup. Setup runs sign-in from an empty temporary folder, so Genie doesn't
-ask you to trust the directory where you ran setup. To use another workspace,
-change the profile in `$GENIE_HOME/config.toml`.
+**Signed in (`<profile>`)**. Select the row to install the CLI. If the CLI is
+already installed, selecting the row opens Genie's workspace settings.
+
+#### Genie 0.6.0 and later
+
+The **Genie — select or add a workspace** menu lists the Databricks CLI profiles
+Genie can use. Each row shows the workspace host and profile name, for example
+`my-ws.example.com · profile my-ws`. The profile Genie uses now is marked
+**✓ in use**. Profiles that your Claude, Codex, or Pi provider already uses
+through Databricks come first and are marked `used by <harness>`.
+
+- **Pick a profile** to have Genie use it. Omnigent sends the request through
+  `genie app-server`, and Genie updates its own config. Genie then runs its
+  startup check. Setup shows **✓ Genie uses profile `<name>`**, or a warning
+  if Genie took the profile but the check failed. If the profile needs a fresh
+  sign-in, setup opens Genie's browser sign-in first. New Genie sessions use the
+  new profile.
+- **+ Add a workspace** asks for a workspace URL. `https://` is added if you
+  leave it out, and any path is dropped. If a listed profile already points at
+  that host, setup uses it. Otherwise setup creates a new profile, named after
+  the host the same way `omni setup` names other Databricks workspaces, with a
+  number added if that name is taken. It then signs in with the Databricks CLI
+  bundled with Genie, so you don't need your own Databricks CLI.
+
+The browser sign-in opens on the machine running setup and times out after 10
+minutes. Press Ctrl-C to cancel it. Setup also prints the equivalent
+`databricks auth login --host <url> --profile <name>` command, using Genie's
+bundled CLI, for machines with no browser. With `BROWSER=none`, Genie won't open
+a browser, so run that command yourself and then pick the workspace in the
+menu. If Genie fails to start, the menu shows Genie's error and offers
+**Try again**.
+
+#### Older Genie releases
+
+A Genie release older than 0.6.0 signs in through its own onboarding. Setup
+offers **Sign in with `genie`** and notes that updating to 0.6.0 lets you sign
+in from setup. When Genie's chat screen opens, pick a profile, then type `/quit`
+to return to setup. Setup runs this sign-in from an empty temporary folder, so
+Genie doesn't ask you to trust the directory where you ran setup. To change the
+workspace on these releases, update Genie to 0.6.0.
 
 ### Model and routing
 

@@ -1,0 +1,95 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Factory Approvals",
+  "Require sign-offs on Factory tickets. Match tickets by kind, requester and labels, choose when to ask, and pick who can approve.",
+  {
+    eyebrow: "Collaborate",
+    path: "/docs/collaborate/factory-approvals",
+  },
+);
+
+# Factory Approvals
+
+Factory projects (beta) give a shared project a ticket board, sharing and a
+project Lead. An **approval** is a rule that says which tickets need a sign-off,
+when to ask for it, and who can give it.
+
+Factory is a gated release feature, and it's off by default. An operator turns it
+on by adding `factory` to the server's release features (`OMNIGENT_FEATURES=factory`;
+see [Release features](/docs/deploy/overview#release-features)). A project then
+shows **Config** beside **Board**.
+
+## Edit approvals
+
+Only the project owner can edit approvals. Open **Config → Approvals** and choose
+**Add approval**, or **Edit** on a saved rule. Each rule has:
+
+- **Approval name**
+- **Conditions**: the tickets the rule applies to (see
+  [Conditions](#conditions))
+- **Rule**: when to ask, either **Ask before starting** or **Ask before
+  completing**. New rules start at **Ask before completing**. An existing rule
+  saved as optional shows **Optional** and stays optional until you pick a timing.
+- **Approvers**: who can sign (see [Approvers](#approvers))
+
+**Save** writes the rule as one change and **Cancel** discards it. **Delete** asks
+for confirmation and keeps the rule's history. A saved rule shows its conditions,
+timing and approvers.
+
+## Conditions
+
+A condition group is a set of filters. A ticket matches a group when it meets
+every filter in it, and a rule applies when the ticket matches any one of its
+groups. A rule with no filters applies to all tickets.
+
+Choose **+ Add** in **Conditions** to add a filter to a group:
+
+- **Ticket kind**: one or more kinds. The ticket can have any of the selected
+  kinds. **No kind** matches tickets with no kind, or with a kind that's no longer
+  in the project's list.
+- **Requester**: **Requested by project owner**, **Requested by someone else**, or
+  **External requester**.
+- **Labels**: a label the ticket must have, or with **Do not include**, a label
+  it must not have. Enter the label name to match any value. Add an **Exact value**
+  to match only that value, compared exactly, including case. Suggestions come
+  from the labels on recent tickets.
+
+Choose **+ Add OR group** to add another way for a ticket to match. A rule can
+have up to 8 groups, and a group up to 20 label filters. Each label can appear
+once per group. Label names are up to 64 characters and values up to 256, with no
+leading or trailing spaces.
+
+The system manages some labels, and they can't be used as filters: the
+sign-off labels (`approved`, `owner-ok`, `risk-ok`, `product-ok`, `push-ok`),
+`needs-human` and `waiting`. A `risk` label filter uses the same check as the
+earlier **Risk** option.
+
+On a server that doesn't support label filters, the editor offers **Risk**
+(**Any**, **Include risk** or **Exclude risk**) in place of **Labels**. If saving
+reports "Reload the approval editor to change label filters", reload the page and
+make the change again.
+
+### How labels affect a ticket
+
+Conditions follow the ticket's current labels, so adding or removing a label can
+make a rule start or stop applying. A filter doesn't change who can edit a label.
+When a ticket stops matching a rule, any decision already recorded for that rule
+is kept. It applies again once the ticket matches, unless someone withdraws or
+resets it.
+
+## Approvers
+
+With the server's built-in project sharing, the owner can pick **Approvers** for a
+rule: **Project owner**, **Managers**, **Editors**, or a named Editor or Manager.
+Remove a selection with its ×. Any selected person can sign. A custom approval
+without approvers stays owner-only. Without built-in sharing, saving approvers fails with
+"Approval delegation is unavailable".
+
+## Decisions
+
+A ticket's **Approvals** panel shows the rules that apply to it and the decisions
+recorded so far. The signer or the owner can withdraw a decision. Editing a
+ticket keeps its decisions. Changing a rule's conditions, timing or approvers
+resets that rule's decisions, and a change to project membership resets the
+decisions for every rule with approvers.

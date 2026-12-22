@@ -163,9 +163,15 @@ async function loadPage({ href, file, fallbackTitle }) {
     title: converted.title ?? converted.h1 ?? fallbackTitle,
     description: converted.description ?? converted.firstParagraph ?? "",
     h1: converted.h1,
-    sections: converted.headings
-      .filter((h) => (h.depth === 2 || h.depth === 3) && !h.inDetails)
-      .map((h) => h.text),
+    // H2 and H3 names, each once: a page that repeats a heading (one
+    // "Authentication" per harness) lists it a single time.
+    sections: [
+      ...new Set(
+        converted.headings
+          .filter((h) => (h.depth === 2 || h.depth === 3) && !h.inDetails)
+          .map((h) => h.text),
+      ),
+    ],
     markdown: converted.markdown,
     warnings: converted.warnings,
   };

@@ -78,6 +78,8 @@ test("each docs line carries the page's section names", () => {
     expect(webUi).toContain(name);
   }
   expect(webUi).toMatch(/ Sections: [^\n]+\.$/);
+  const names = webUi.split(" Sections: ")[1].slice(0, -1).split("; ");
+  expect(new Set(names).size).toBe(names.length);
 });
 
 test("a sidebar page that isn't MDX keeps its HTML link and description", () => {

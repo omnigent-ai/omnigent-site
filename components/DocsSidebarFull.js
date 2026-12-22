@@ -8,6 +8,15 @@ import { useDocsSidebar } from "./DocsSidebarContext";
 
 const SCROLL_POSITION_KEY = "docs-sidebar-scroll-top";
 
+function sectionHasPage(section, path) {
+  return (
+    section.pages.some((p) => p.href === path) ||
+    (section.subsections ?? []).some(
+      (sub) => sub.href === path || sub.pages.some((p) => p.href === path),
+    )
+  );
+}
+
 export default function DocsSidebarFull() {
   const path = usePathname();
   const { open: drawerOpen, close: closeDrawer } = useDocsSidebar();
@@ -40,9 +49,11 @@ export default function DocsSidebarFull() {
     closeDrawer();
   }, [path, closeDrawer]);
 
+  // A section marked `collapsed` starts closed, unless it holds the current
+  // page. The route effect below opens it whenever you navigate into it.
   const [sectionOpen, setSectionOpen] = useState(() =>
     docsSections.reduce((acc, s, i) => {
-      acc[i] = true;
+      acc[i] = !s.collapsed || sectionHasPage(s, path);
       return acc;
     }, {}),
   );

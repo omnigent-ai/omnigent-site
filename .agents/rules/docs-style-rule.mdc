@@ -1,0 +1,219 @@
+---
+description: Terminology, brevity and structure rules for every page under app/docs, app/quickstart, app/answers, app/faq and app/reference, and for llms.txt.
+name: docs-style-rule
+alwaysApply: true
+---
+
+# Docs terminology and style
+
+Apply this rule whenever you write or edit docs prose: pages, page titles and
+descriptions, headings, link text, tables and the generated agent output.
+People and agents read these pages. Agents often fetch one section alone,
+so every page and section has to make sense without the sidebar.
+
+Where a local writing skill (`doc-deslop`, `public-docs-humanizer`) disagrees
+with this rule, this rule wins.
+
+## Pages you must not reword
+
+Pages that AI answers cite keep their URL, headings and text. Don't rewrite
+them to match this rule. If one breaks a rule, report it on your ticket.
+
+- `/quickstart/coding-agent`
+- `/docs/use/coding-agents`
+- `/answers/orchestrate-codex-and-claude-code`
+- `/faq`
+- `/answers/set-spending-limits-for-coding-agents`
+- `/releases` (only the targets of its links into the docs may change)
+- `/docs/build/harnesses/supported`
+- `/docs/build/harnesses/configuration` (the exception: per-harness sections
+  move to their harness pages with their text and headings unchanged)
+
+The source of this list is the restructure plan's "Pages that AI answers cite
+today". When that list changes, update this section.
+
+## Glossary
+
+Use the preferred term. Don't use the terms in the "Avoid" column in new or
+edited prose. Code, config keys, CLI flags and quoted UI labels keep their
+exact spelling, for example `builtin`, `subagent_cost_budget`, **Copilot**.
+
+UI labels are in bold and match the product exactly. Check them in the
+product repo (`omnigent-ai/omnigent`, `web/src`) before you add one.
+
+### Product and interfaces
+
+| Preferred                                                           | Avoid                                                           | Notes                                                                                                         |
+| ------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Omnigent                                                            | OmniGent, omnigent (in prose), "your Omnigent"                  | `omnigent` and `omni` are CLI commands. Write them in code format.                                            |
+| Omnigent server, the server                                         | Omnigent Server, backend                                        |                                                                                                               |
+| shared server                                                       | team server, hosted server                                      | "Shared Server" only as the page title.                                                                       |
+| web UI                                                              | Web UI (in prose), web app, webapp                              | "Web UI" only as the page title. Link text in prose stays "web UI".                                                       |
+| desktop app                                                         | Desktop App (in prose), Electron app                            | "Desktop App" only as the page title.                                                                         |
+| mobile app, mobile web UI                                           | Mobile App                                                      | The store labels are **iOS App** and **Android App**.                                                         |
+| terminal                                                            | terminal UI, CLI UI                                             | Omnigent's own terminal interface. A harness's own interface is its native TUI.                               |
+| admin, server admin                                                 | administrator, operator                                         | The person who runs the server. Settings has an **Admin** section.                                            |
+| sign in, sign out                                                   | log in, login (as a verb), log out                              | Keep a vendor's own command, such as `bl login`.                                                              |
+| pull request; PR after the first mention                            | Pull Request (in prose)                                         | The UI tab is **Pull Requests**. For GitLab, write merge request.                                             |
+| Settings → General → Sessions                                       | Settings > General, Settings › General                          | Menu paths are bold, separated by → with a space on each side.                                                |
+
+### Agents and harnesses
+
+| Preferred                    | Avoid                                                  | Notes                                                                                                                                           |
+| ---------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| harness                      | agent harness, CLI agent, agent runtime                | The runtime that runs an agent, such as Claude Code or Codex. The settings section is **Harnesses**.                                            |
+| coding agent                 | coding assistant, AI coding tool                       | Only for the vendor products as people know them (Claude Code, Codex), as on Coding Agents. Inside Omnigent, call them harnesses.               |
+| agent                        | bot, assistant, AI                                     | What a session runs: a harness with a model, prompt and tools.                                                                                  |
+| custom agent                 | Custom Agent (in prose), agent config, YAML agent      | An agent defined in YAML. Settings section: **Custom agents**.                                                                                  |
+| built-in                     | builtin, Builtin (in prose), bundled, out-of-the-box   | Keep `builtin` in code. "Builtin Policies" is the page title.                                                                                   |
+| Built-in Multi-AI Agents     | built-in orchestrators, bundle agents                  | The page and group of Polly and Debby.                                                                                                          |
+| Polly, Debby                 | polly, POLLY                                           | Lowercase only as an agent id in code.                                                                                                          |
+| Multi-AI                     | multi-model, multi-vendor, cross-vendor, multi-agent   | Several harnesses or models working together. Capitalized as in the group name. Keep "multi-agent" in existing headings, tutorials and cited pages.        |
+| Smart Routing                | smart routing, Smart routing, smart router, auto-router | Always capitalized. "Routing Provider API" is the external router's API.                                                                        |
+| Custom ACP agents            | generic ACP harness, ACP Agent                         | Any agent that speaks ACP, run as a harness.                                                                                                    |
+
+Harness names follow the Harnesses group: Claude Code, Codex, Antigravity,
+Devin, Genie Code, GitHub Copilot, Grok Build, Hermes, Jcode, Kimi Code,
+OpenCode, Pi. Use the full name in prose. The picker shows short labels
+(**Claude**, **Genie**, **Copilot**, **Kimi**); use them only when quoting the
+UI. Don't write Claude code, Opencode, Open Code, JCode, Kimi CLI or Grok CLI.
+
+### Sessions and workspace
+
+| Preferred                  | Avoid                                         | Notes                                                                                                   |
+| -------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| session                    | chat, thread, conversation (for the session)  | "Conversation" means a session's message history. "Thread" means a Slack thread or a harness's own thread. |
+| sub-agent                  | subagent, sub agent, child agent              | An agent declared as a tool, so a supervisor agent can delegate to it. Keep `subagent` in code.                                           |
+| nested agent               | child session, sub-session                    | An agent started beside a session from **Add nested agent**. They form a session family. Not a sub-agent.                                 |
+| agent-to-agent session     | A2A session, agent-managed session            | A session another agent creates and instructs through the built-in session tools.                                          |
+| fork, fork a session       | duplicate, branch (a session)                 | The session menu item is **Fork session**. The docs also quote **Clone session**; confirm it in the UI before you use it.                                                                      |
+| side chat                  | side-chat, sidechat, side thread              | No hyphen, also before a noun: "side chat tab". The slash command is `/side`.                           |
+| project                    | workspace (for a project)                     | A Factory project is a project with a ticket board.                                                     |
+| worktree                   | work tree, Worktree (in prose)                |                                                                                                         |
+| composer                   | input box, chat box, prompt box               | Lowercase. The composer has no visible label.                                                           |
+| Inbox, Canvas              | inbox, canvas (for the feature)               | Capitalized: they are named features with their own tab.                                                |
+| queued message, steer      | message queue (as a UI name)                  | UI labels: **Queued messages**, **Send now**, **Always steer**.                                         |
+| goal, background task      | objective, async task                         | Slash command `/goal`.                                                                                  |
+| permission mode            | approval mode, autonomy level                 | Mode names are the harness's own labels, in bold: for Claude Code, **Manual**, **Auto**, **Accept edits**, **Plan**, **Don't ask**, **Bypass permissions**. |
+| Plan mode                  | plan mode, Plan Mode                          | Codex's mode. Claude Code's mode is **Plan**.                                                           |
+| reasoning effort           | thinking budget, effort level                 | The picker label is **Effort**. Pi labels it **Thinking level**.                                        |
+| built-in browser           | embedded browser, in-app browser              | The page is Built-in Browser & Annotation. The setting reads **In-app browser**.                        |
+| file editor, diff          | code editor, changeset                        | The tabs are **Files** and **Changes**.                                                                 |
+
+### Software Factory, policies and sandboxes
+
+| Preferred                         | Avoid                                                   | Notes                                                                                                               |
+| --------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Software Factory                  | software factory, Workflows & Automations              | The docs group for work that runs without a person driving each session. "Workflows & Automations" is its old name. |
+| Factory project, ticket board, ticket | factory board, kanban                               | The UI tab is **Board**.                                                                                            |
+| workflow                          | playbook, recipe, saved plan                            | A saved plan you can run again.                                                                                     |
+| automation                        | scheduled task, cron job, scheduled session             | `scheduled_task` stays in the API reference. The UI page is **Automations**.                                        |
+| trigger                           | hook, watcher, listener                                 | Makes an automation act on new items in Jira, Slack, GitHub and others.                                             |
+| policy, Contextual Policies       | guardrail (as the feature name), context-aware policies, rules | "Contextual Policies" names the feature in titles and headings. "Guardrail" may describe what a policy does.  |
+| built-in policies, custom policies | builtin policies (in prose)                            | The page titles are Builtin Policies and Custom Policies.                                                           |
+| sandbox                           | container, VM (for a sandbox)                           |                                                                                                                     |
+| Omnibox                           | omnibox, OS-level sandbox (as the name)                 | Omnigent's OS sandbox. Its configuration reference is the OS Sandbox page.                                          |
+| cloud sandbox, cloud sandbox host | Cloud Sandbox (in prose), remote sandbox, managed host  | Title case only as page titles.                                                                                     |
+| Kubernetes sandbox                | k8s sandbox                                             |                                                                                                                     |
+| sandbox profile                   | Sandbox Profile (in prose), sandbox preset              | The picker reads **Sandbox profile**.                                                                               |
+| MCP server                        | MCP service, MCPs, MCP integration                      | Write **MCP services** only when quoting the launch picker.                                                         |
+| skill                             | plugin, extension (for a skill)                         | The settings section is **Skills**.                                                                                 |
+| credential store                  | secret store, vault                                     |                                                                                                                     |
+
+### Group and page names
+
+Group and page names come from the restructure plan. Use them exactly in the
+sidebar, page titles and link text to a page. Don't invent new names for them.
+
+Get Started, Software Factory, Multi-AI, Harnesses, Models, Skills & Tools,
+Sessions & Workspace, Interfaces & Collaboration, Contextual Policies,
+Sandboxes, Deploy, Reference.
+
+Page titles are in title case, as in the plan: Working with Sessions, Projects
+& Worktrees, Side Chats, Fork to Another Agent, Agent-to-Agent Sessions. In
+running prose, the feature takes its glossary form: "open a side chat", not
+"open a Side Chat".
+
+Use `&` in group and page names as the plan does. In prose, write "and".
+
+## Brevity
+
+Write the shortest text that is complete and correct.
+
+- Lead with the answer. Don't open with "In this section", "This page explains"
+  or a sentence that restates the title.
+- Say each thing once. If another page already explains it, link to it.
+- Cut filler and hedging: just, simply, easily, basically, actually, really,
+  very, quite, "note that", "it's worth noting", "please", "in order to", "you
+  can also" when "you can" works, "may" when the behavior is certain.
+- Cut marketing words: powerful, seamless, robust, effortless, leverage,
+  supercharge, out of the box.
+- Use the active voice and present tense. Address the reader as "you".
+- Prefer "for example" to "e.g." and "that is" to "i.e.".
+- Keep sentences under about 25 words and paragraphs under about 5 sentences.
+- Format only what needs it:
+  - Bold is for UI labels. Don't bold for emphasis.
+  - Use a list for three or more parallel items, a table for items compared on
+    two or more attributes, and prose for everything else.
+  - Don't nest lists more than one level.
+  - Don't add a callout, a "Note:" or a summary that repeats the section.
+- Don't end a page with a recap. A short "Next steps" list of links is fine.
+
+## Structure
+
+### Every page opens with a lead sentence
+
+The first sentence after the `#` title says what the feature is or does, and
+names it. It makes sense to someone who lands on the page from search, without
+the sidebar.
+
+- Name the feature in the sentence's subject: "A side chat lets you ask
+  the agent something without adding it to the main transcript." Not "This
+  feature lets you…" or "Want to ask a quick question?"
+- Don't point backwards: no "the previous sections", "as above" or "so far".
+- One or two sentences. A second sentence may say when to use it or link to the
+  closest related page.
+- The page's `pageMeta` description says the same thing in at most about 25
+  words. It is what `llms.txt` shows, so it has to stand alone too.
+
+For a page moved in the restructure, write only the title and the lead
+sentence. Keep the moved sections' text and headings as they are.
+
+### Headings work when fetched alone
+
+An agent may fetch one section by its heading id, so a heading must say what
+its section covers without the page around it.
+
+- Name the feature in the heading: "Model and effort in a side chat", not
+  "Model and effort" or "Options".
+- Start task headings with a verb: "Create an automation", "Connect GitHub".
+- Use sentence case for `##` and `###` headings. Page titles use title case.
+- Don't use generic headings such as "Overview", "Details", "Usage" or "More".
+- Don't repeat a heading on one page. Heading ids must be unique.
+- Don't rename a heading that other pages, release notes or redirects link to
+  without updating those links.
+
+### Sections are self-contained
+
+- Spell out the feature name in a section's first sentence; don't start with
+  "It" or "This".
+- Link to a prerequisite instead of assuming the reader saw it earlier.
+- Put anything important in text. Images and videos illustrate; their alt text
+  says what they show.
+
+### Steps are numbered and concrete
+
+- Number the steps of a procedure. Use one action per step.
+- Name the exact control in bold and where it is: "In the sidebar, choose
+  **Automations**, then **New automation**."
+- Use "choose" for menu items and options, "click" for buttons, "turn on" and
+  "turn off" for switches, and "enter" for typed text.
+- Put commands in code blocks the reader can copy as is.
+- State a prerequisite before step 1, not inside a step.
+- If the result isn't obvious, say what the reader sees after the last step.
+
+## Keeping this rule current
+
+When a feature ships or its UI label changes, add or correct its glossary
+row in the same PR. When you find a term this rule doesn't cover and the
+docs use it two ways, add a row and report it on the ticket.

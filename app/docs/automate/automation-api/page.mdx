@@ -1,13 +1,19 @@
 import { pageMeta } from "@/lib/og";
 
-export const metadata = pageMeta("Scheduled Tasks", "Run an agent on a recurring schedule. A scheduled task is a saved prompt that fires an agent session on an RRULE cadence until you delete it.", {
-  eyebrow: "Build",
-  path: "/docs/build/scheduled-tasks",
-});
+export const metadata = pageMeta(
+  "Automation Tools & API",
+  "Let agents create and manage automations with built-in scheduled-task tools, or use the REST API. A scheduled task fires an agent session on an RRULE cadence until you delete it.",
+  {
+    eyebrow: "Workflows & Automations",
+    path: "/docs/automate/automation-api",
+  },
+);
 
-# Scheduled Tasks
+# Automation Tools & API
 
-A scheduled task is a saved prompt that fires an agent session on a recurring
+In the agent tools and the REST API, an
+[automation](/docs/automate/automations) is called a scheduled task. A
+scheduled task is a saved prompt that fires an agent session on a recurring
 schedule. Point it at an agent, a prompt, a recurrence rule, and a place to run,
 and Omnigent launches that agent automatically on every occurrence — no one has
 to be at the keyboard.
@@ -20,12 +26,12 @@ Omnigent server's `/v1/scheduled-tasks` REST endpoints.
 
 ## The built-in tools
 
-| Tool | What it does |
-| --- | --- |
-| `sys_scheduled_task_create` | Create a recurring task. |
-| `sys_scheduled_task_list` | List your scheduled tasks with their schedules and state. |
-| `sys_scheduled_task_update` | Update a task's mutable fields. |
-| `sys_scheduled_task_delete` | Delete a task so it no longer fires. |
+| Tool                        | What it does                                              |
+| --------------------------- | --------------------------------------------------------- |
+| `sys_scheduled_task_create` | Create a recurring task.                                  |
+| `sys_scheduled_task_list`   | List your scheduled tasks with their schedules and state. |
+| `sys_scheduled_task_update` | Update a task's mutable fields.                           |
+| `sys_scheduled_task_delete` | Delete a task so it no longer fires.                      |
 
 Tasks are scoped to the calling user (or the single `local` user when auth is
 disabled). You only see and manage your own tasks; a task owned by someone else
@@ -34,9 +40,10 @@ is not enumerable.
 ## Approval for create and update
 
 Because a scheduled task persists work that will later run unattended, an agent
-cannot save or change one silently. Every call to `sys_scheduled_task_create`
-or `sys_scheduled_task_update` pauses for your interactive approval before the
-task is written:
+cannot save or change one silently. A call to `sys_scheduled_task_create` or
+`sys_scheduled_task_update` pauses for your interactive approval before the
+task is written, except in the cases described in
+[Sessions that don't ask a person](#sessions-that-dont-ask-a-person):
 
 > Approve these scheduled task settings for future unattended runs?
 
@@ -56,8 +63,45 @@ to every session's policy set — including sub-agent sessions — even when no
 [policies](/docs/policies/overview) are declared anywhere, and it cannot be
 removed. See [Always-on approval guards](/docs/policies/builtin#always-on-approval-guards).
 
+### Sessions that don't ask a person
+
+A session whose own permission mode doesn't ask a person already runs its other
+tools without approval. These are the [modes that skip approval](#modes-that-skip-approval)
+(for example Claude Code `bypassPermissions` or `dontAsk`, Codex `full-access`
+or `bypass`) and Claude Code's `auto` mode. In such a session a check runs
+instead of the review: it refuses a malformed call, and some valid creates run
+without a prompt, like the agent's other tools.
+
+This applies only in a session a person started. A sub-agent session, a session
+another session created, and a session an automation started keep the review in
+any mode, because an agent picked that mode. So if an automation's run creates
+or updates another automation, the call still waits for approval and is denied
+if nobody answers before the approval timeout.
+
+Even in a session a person started, a create skips the prompt only when
+Omnigent can tell that its runs skip approval only in a mode a person picked:
+
+- **New session per run**: the create states a `permission_mode` that doesn't
+  skip approval. `null` (the agent default) counts too. Runs in `null`, or in a
+  mode that passes the harness no flags (such as Codex `default`), can still
+  follow the host's own harness settings, which Omnigent can't see.
+- **Continued session**: the create continues the calling session, which runs in
+  that session's own mode.
+
+These calls still ask for approval:
+
+- every `sys_scheduled_task_update`, because an update keeps stored settings that
+  the call doesn't show;
+- a create that leaves `permission_mode` out;
+- a create that selects a mode that skips approval;
+- a create that continues a session other than the calling one.
+
+Omnigent reads the session's mode from its launch settings, where a confirmed
+mode switch is also recorded. If the mode the session reports differs from its
+launch settings, the review stays on.
+
 `sys_scheduled_task_list` and `sys_scheduled_task_delete` do not trigger this
-prompt. Tasks you create or edit directly in the [web UI](/docs/interact/web-ui#scheduled-tasks)
+prompt. Tasks you create or edit directly in the [web UI](/docs/automate/automations)
 or through the `/v1/scheduled-tasks` REST API keep their existing authorization
 rules.
 
@@ -135,20 +179,20 @@ are rather than 9am UTC.
 - Recording a zone never changes the timezone of existing tasks.
 
 To start one session per new Jira ticket, Slack message, or GitHub issue, use a
-[trigger template](/docs/interact/web-ui#trigger-templates) in the web UI. It
+[trigger template](/docs/automate/triggers#trigger-templates) in the web UI. It
 saves an ordinary hourly task whose prompt is generated for you.
 
 ## Permission modes
 
 `permission_mode` uses the selected native harness's vocabulary:
 
-| Harness | Modes |
-| --- | --- |
-| Claude Code | Claude Code's permission modes, for example `acceptEdits` |
-| Codex | `default`, `ask-for-approval`, `approve-for-me`, `full-access`, `read-only`, `bypass` |
-| Cursor | `default`, `auto-review`, `plan`, `ask`, `yolo` |
-| Antigravity | `default`, `skip` |
-| Devin | `normal`, `accept-edits`, `smart`, `dangerous` |
+| Harness     | Modes                                                                                 |
+| ----------- | ------------------------------------------------------------------------------------- |
+| Claude Code | Claude Code's permission modes, for example `acceptEdits`                             |
+| Codex       | `default`, `ask-for-approval`, `approve-for-me`, `full-access`, `read-only`, `bypass` |
+| Cursor      | `default`, `auto-review`, `plan`, `ask`, `yolo`                                       |
+| Antigravity | `default`, `skip`                                                                     |
+| Devin       | `normal`, `accept-edits`, `smart`, `dangerous`                                        |
 
 Without a `permission_mode`, the task uses the agent default. For Codex that is
 Codex's own default, which asks before escalations and Omnigent tool calls.
@@ -202,12 +246,7 @@ FREQ=DAILY;BYHOUR=9;BYMINUTE=0                       # daily at 9am
 FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0 # weekday mornings
 ```
 
-In the Web UI, switch the schedule picker to **RRULE** to type a rule directly.
-There, set the end under **Ends** instead of with `COUNT` or `UNTIL`. See
-[Scheduled tasks in the Web UI](/docs/interact/web-ui#scheduled-tasks).
-
-Rules are validated when you create or update a task. A rule is rejected (HTTP
-400) if it has bad syntax, never fires, fires only once, or fires more often
+Rules are validated when you create or update a task. A rule is rejected (HTTP 400) if it has bad syntax, never fires, fires only once, or fires more often
 than the minimum interval. **A recurring rule must fire at least twice**, and
 consecutive fires must be at least **10 minutes** apart on every execution target
 and session mode, including a `managed_sandbox` task that starts a fresh sandbox
@@ -235,6 +274,38 @@ every task. If it is true but `scheduled_task_subhour_new_sandbox` is absent or
 false, the 60-minute minimum applies only to sandbox tasks that start a new
 session each run. Rules typed as RRULE text or sent by agent tools or the API
 are checked only by the server. Saved schedules are not rewritten.
+
+### Typing a rule in the web UI
+
+In the [automation dialog](/docs/automate/automations#schedule-options), switch
+the schedule picker from **Visual** to **RRULE** to type a rule. The **RRULE
+string** field starts with the current schedule's rule, with the **Timezone**
+picker below it.
+
+- Case, surrounding spaces, and a leading `RRULE:` don't matter. A new
+  rule is saved in upper case without the prefix.
+- Write a single line. Set the timezone with the picker instead of
+  `DTSTART;TZID`, and set the end under **Ends** instead of with `COUNT` or
+  `UNTIL`.
+- The form checks only the rule's shape: `NAME=VALUE` pairs separated by
+  semicolons, each name used once, supported field names, and a `FREQ`.
+  When you save, the server checks whether the rule runs and how often,
+  and reports why it can't run.
+- Below the field, a plain-language summary of the rule appears when one
+  describes it exactly. Otherwise the field shows a hint.
+- Switching back to **Visual** shows the rule in the visual controls when
+  they can express it. Otherwise, the form returns to the visual schedule
+  you had before you switched.
+- The **RRULE** tab is disabled on servers that don't support custom
+  schedules.
+
+When you edit an automation whose saved rule the visual controls can't show,
+such as one an agent wrote, the schedule opens on **RRULE**. A `COUNT` or
+`UNTIL` in the rule appears under **Ends**. If you save without changing the
+schedule, the stored rule is kept exactly as written, so the next run isn't
+rescheduled. Automation summaries show such rules as written instead of in
+plain language. A rule with `COUNT=1` (a single run) still can't be edited in
+the form.
 
 ## Pausing, updating, and deleting
 
@@ -267,7 +338,7 @@ done through `update`.
 `POST /v1/scheduled-tasks/{id}/clone` creates a new automation with the
 original's settings and schedule and returns it the same way a create does. In
 the web UI, choose **Clone** from an automation's menu on the Automations page
-(see [Cloning an automation](/docs/interact/web-ui#cloning-an-automation)).
+(see [Cloning an automation](/docs/automate/automations#cloning-an-automation)).
 There is no built-in agent tool for cloning.
 
 - The copy is named `<name> (copy)`, with the original name shortened so the
@@ -302,6 +373,8 @@ On servers advertising `scheduled_task_workflow_id` in `/v1/info`, pass
 `workflow_id` and optional `workflow_details` to `sys_scheduled_task_create`
 or `POST /v1/scheduled-tasks`. Each run starts a new session with the saved
 workflow's plan, and appears on the workflow's page.
+In the web UI, see
+[Run a workflow automatically](/docs/automate/workflows#run-a-workflow-automatically).
 
 - The workflow must be runnable by you. If it becomes unavailable, the next
   run fails with `workflow_missing` and the task pauses.
@@ -330,7 +403,7 @@ is recorded as a failed run.
 
 A `connected_host` task pinned to a Git repository can start each new session
 in its own fresh git worktree instead of the repository directory itself. Turn
-on **Random worktree** in the [web UI](/docs/interact/web-ui#scheduled-tasks),
+on **Random worktree** in the [web UI](/docs/automate/automations),
 or set `base_branch` to `HEAD` on the task through the `/v1/scheduled-tasks`
 REST API (`null`, the default, runs in the selected `workspace`).
 
@@ -434,7 +507,7 @@ When a task is due, Omnigent:
 
 If the latest run failed, the web UI marks the task with a **Last run failed**
 warning. If that run failed before it created a session, the failure also
-appears in the Inbox. See [Failed runs](/docs/interact/web-ui#failed-runs).
+appears in the Inbox. See [Failed runs](/docs/automate/automations#failed-runs).
 Clients can read the same feed from `GET /v1/scheduled-tasks/inbox`. It returns
 the latest session-less failure for each of your tasks, checks up to `limit`
 tasks per page (default 50, max 100), and pages with the `after` cursor taken
@@ -491,10 +564,10 @@ If the continued session can't take the prompt, the run fails with one of the
 error codes below. Omnigent never silently starts a replacement session for one
 of these:
 
-| Situation | Run | `error_code` |
-| --- | --- | --- |
-| The session is archived | `failed` | `continued_session_archived` |
-| The owner no longer owns the session | `failed` | `continued_session_forbidden` |
+| Situation                                                                                                              | Run      | `error_code`                        |
+| ---------------------------------------------------------------------------------------------------------------------- | -------- | ----------------------------------- |
+| The session is archived                                                                                                | `failed` | `continued_session_archived`        |
+| The owner no longer owns the session                                                                                   | `failed` | `continued_session_forbidden`       |
 | The automation has a budget, and the session already has a cost cap it did not set (for example, another automation's) | `failed` | `continued_session_budget_conflict` |
 
 **A deleted session is replaced.** If the continued session was deleted, the
@@ -516,10 +589,10 @@ agent YAML:
 timers: false
 ```
 
-| Tool | What it does |
-| --- | --- |
-| `sys_timer_set` | Wake the calling session once after `seconds`, or every `seconds` with `repeat: true`. Returns a `timer_id`. |
-| `sys_timer_cancel` | Cancel a timer by its `timer_id`. |
+| Tool               | What it does                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `sys_timer_set`    | Wake the calling session once after `seconds`, or every `seconds` with `repeat: true`. Returns a `timer_id`. |
+| `sys_timer_cancel` | Cancel a timer by its `timer_id`.                                                                            |
 
 - **Saved timers.** A timer of 2 minutes or more in a top-level session is
   saved on the server as a hidden scheduled task, so it survives runner exits,
@@ -531,3 +604,35 @@ timers: false
   one under 2 minutes, one in a sub-agent's session or a side chat, and any
   timer on a server that doesn't save timers. The tool's result then reports
   `durable: false`. The timer is lost if the runner stops before it fires.
+
+### Approval in native Claude Code and Codex sessions
+
+Timer wake-ups and workflow runs often have no one watching, so a default
+approval prompt would stall them. Native Claude Code (`claude-native`) and
+Codex (`codex-native`) sessions therefore run these Omnigent tools without
+their own permission prompt or auto-mode check:
+
+- `sys_timer_set` and `sys_timer_cancel`
+- `sys_reminder_set`
+- `sys_journal_read`, `sys_journal_write_plan`, `sys_journal_write_status`, and
+  `sys_journal_write_note`
+
+Reminders require the server's `one_time_automations` feature, which is off by
+default. When enabled, a valid `sys_reminder_set` call in these sessions also
+skips Omnigent's own reminder approval card, just as their timer and journal
+calls do. A malformed reminder is still refused, and Omnigent's
+[policies](/docs/policies/overview) still apply to all of these tools.
+
+You can still make these tools ask:
+
+- **Claude Code** asks in plan mode, and whenever an ask rule or a `PreToolUse`
+  hook in its settings covers the tool. Explicit deny rules also still apply.
+- **Codex** asks when its launch arguments, your Codex config, or managed
+  config set the tool's `approval_mode` to `prompt`, for example:
+
+  ```toml
+  [mcp_servers.omnigent.tools.sys_timer_set]
+  approval_mode = "prompt"
+  ```
+
+  Omnigent keeps that setting when it writes the session's Codex config.

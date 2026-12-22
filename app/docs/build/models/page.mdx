@@ -37,6 +37,11 @@ For the Pi harness, a gateway provider's `models:` tier map can scope the
 `/model` picker to a curated shortlist — see
 [Pi configuration](/docs/build/harnesses/configuration#pi).
 
+ACP agents (`acp:<slug>` and builtin ACP harnesses) list the deployment's
+curated models when there are any. Otherwise they list the models the agent
+itself offers, available after its first successful turn. See
+[ACP model picker](/docs/build/harnesses/configuration#model-picker).
+
 ## Reasoning effort
 
 Set a default reasoning level for the agent alongside the model:

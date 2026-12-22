@@ -1865,6 +1865,30 @@ figcaption {
 .blog-post-author-link:hover {
   text-decoration: underline;
 }
+.blog-post-byline-profile {
+  align-items: flex-start;
+}
+.blog-post-byline-profile .blog-post-avatar {
+  width: 56px;
+  height: 56px;
+}
+.blog-post-author-title {
+  font-size: 0.85rem;
+  color: var(--fg-soft);
+}
+.blog-post-author-links {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.15rem 0;
+}
+.blog-post-author-links a {
+  display: inline-flex;
+  color: var(--fg-soft);
+}
+.blog-post-author-links a:hover {
+  color: var(--fg);
+}
 .blog-post-meta {
   display: flex;
   align-items: center;

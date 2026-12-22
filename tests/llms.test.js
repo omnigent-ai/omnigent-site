@@ -82,6 +82,25 @@ test("each docs line carries the page's section names", () => {
   expect(new Set(names).size).toBe(names.length);
 });
 
+test("generic headings like Next steps aren't listed as section names", () => {
+  const sectionLists = docsPart
+    .split("\n")
+    .filter((line) => line.includes(" Sections: "))
+    .map((line) => line.split(" Sections: ")[1].slice(0, -1).split("; "));
+  for (const names of sectionLists) {
+    for (const generic of ["Next steps", "What's next", "Related"]) {
+      expect(names).not.toContain(generic);
+    }
+  }
+  const harnesses = docsPart
+    .split("\n")
+    .find((line) =>
+      line.includes(`(${productionSiteUrl}/docs/build/harnesses.md)`),
+    );
+  expect(harnesses).toBeDefined();
+  expect(harnesses).not.toContain("Sections:");
+});
+
 test("a sidebar page that isn't MDX keeps its HTML link and description", () => {
   expect(docsPart).toContain(
     `- [REST API](${productionSiteUrl}/reference): REST API reference for the Omnigent server`,

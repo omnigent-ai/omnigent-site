@@ -126,7 +126,7 @@ declare success until it exits 0, or until every remaining finding is a delibera
   the `dynamic-skipped` count so nobody assumes 100%.
 - **Section links into MDX pages are checked.** MDX headings get their ids at
   build time from `lib/heading-ids.mjs`, and the checker computes the same ids, so
-  `/path#fragment` into an MDX page fails when no heading (or JSX `id="…"`) has
+  `/path#fragment` into an MDX page fails when no heading (or a JSX element with `id="…"`) has
   that id. Fragments into JSX pages are still reported `skipped`, since their ids
   only exist at runtime. Section checks need `bun install`; without it anchors
   are `skipped`.

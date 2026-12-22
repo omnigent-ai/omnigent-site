@@ -44,7 +44,10 @@ const SITE_URL = productionSiteUrl;
 
 // Discovered docs pages the sidebar doesn't list go last, under this heading,
 // so llms.txt and llms-full.txt still cover every page.
-const UNLISTED_SECTION = "Other docs pages";
+const UNLISTED_SECTION = "Other docs";
+// Headings that say nothing about a page's content. They stay on the page and
+// in its .md version but aren't listed as section names in llms.txt.
+const GENERIC_SECTIONS = new Set(["next steps", "what's next", "related"]);
 // Top-level folders whose MDX pages are docs (listed with section names and
 // given a .md version).
 const DOCS_ROOTS = ["/quickstart/", "/docs/"];
@@ -169,7 +172,8 @@ async function loadPage({ href, file, fallbackTitle }) {
       ...new Set(
         converted.headings
           .filter((h) => (h.depth === 2 || h.depth === 3) && !h.inDetails)
-          .map((h) => h.text),
+          .map((h) => h.text)
+          .filter((text) => !GENERIC_SECTIONS.has(text.trim().toLowerCase())),
       ),
     ],
     markdown: converted.markdown,

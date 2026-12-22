@@ -1070,6 +1070,42 @@ trusted, or that file is missing, Pi falls back to the global
 `--append-system-prompt`, or use `replace` mode, Omnigent passes the authored
 instructions as Pi CLI args instead.
 
+### Approvals and `ask` mode
+
+Pi has no tool approval prompts of its own, so by default Pi never stops to ask
+before a tool runs. Your [contextual policies](/docs/policies/overview) still
+apply to its tool calls.
+
+Omnigent's Pi extension adds an `ask` mode, launched with
+`--omnigent-approval=ask`. Factory project roles on Pi, including a project's
+Lead, start in this mode. The web UI labels it **Ask before Pi’s changes** and
+offers it as the only Pi choice in a role's **Permission mode** and in Project
+settings' **Default permission mode**. In `ask` mode, the server shows an
+approval card before:
+
+- Pi's own tools, except the read-only `read`, `grep`, `find`, and `ls` and
+  Omnigent's `manage_todo_list`. This covers `bash`, `edit`, `write`, and any
+  tool another Pi package adds.
+- `sys_terminal_launch` and `sys_terminal_send`.
+- `sys_session_create`. The new session doesn't inherit Pi's mode.
+- Filing a ticket on another project's board with `project_ticket_file`.
+
+Other Omnigent tools follow your Omnigent policies only. A Pi session outside
+`ask` mode counts as a
+[session that doesn't ask a person](/docs/build/scheduled-tasks#sessions-that-dont-ask-a-person),
+so some valid scheduled-task creates and reminders skip their approval card. In
+`ask` mode, Pi keeps the full review for `sys_scheduled_task_create`,
+`sys_scheduled_task_update`, and `sys_reminder_set`.
+
+`ask` mode fails closed. If the server doesn't confirm that it asked before a
+tool, the extension blocks the call. This happens when the server or runner is
+too old to enforce the mode, or when the session isn't linked to a server. The
+error says to update Omnigent. A server reports which native harnesses can run a
+Factory role, and the mode each one starts in, in the `factory_role_modes` map
+of `/v1/harnesses`, for example `{"pi-native": "ask"}`. The web UI offers Pi's
+mode only when the server lists it. An older server lists none, so a Pi role
+can't start there.
+
 ### Curated `/model` shortlist
 
 A gateway provider family can declare a `models:` map of named tiers. When that

@@ -453,7 +453,12 @@ options in the dropdown depend on the selected harness:
 
 - **Claude Code** (`claude-native`) offers its permission modes (for example
   **Accept edits** or **Bypass permissions**). The pick rides along as
-  `--permission-mode`.
+  `--permission-mode`. A session relaunches in **Bypass permissions** or
+  **Don't ask** only when its owner chose that mode; a session saved in one of
+  those modes before Omnigent recorded the owner's choice relaunches in
+  `default` until its owner picks the mode again. A fork you make of your own
+  session, on the same agent, keeps your choice. If Claude Code's mode footer stays unreadable in the
+  terminal, the dropdown shows no current mode instead of a stale one.
 - **Codex** (`codex-native`) offers its approval presets when you start a
   session:
   - **Default** sends no permission flags, so Codex uses its own built-in

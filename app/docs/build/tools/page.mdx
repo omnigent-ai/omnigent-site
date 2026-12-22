@@ -79,6 +79,89 @@ tools:
 
 Omit `tools` to expose everything the server provides.
 
+### Working directory
+
+A stdio server starts in the session workspace by default. Set `cwd` to start
+it somewhere else. The key works inline and in [sidecar files](#sidecar-mcp-files):
+
+```
+tools:
+  notes:
+    type: mcp
+    command: notes-mcp
+    cwd: /opt/notes
+```
+
+`~` is expanded. A relative path is resolved from the workspace. If the path
+isn't a directory, the runner logs a warning and starts the server in its
+default directory. `cwd` applies only to stdio servers. On `url` (HTTP) and
+registry servers it is ignored with a warning, and a value that isn't a
+string is ignored as well.
+
+When [host tool isolation](#host-tool-process-isolation) applies to the agent,
+`cwd` must be stricter, as described below.
+
+### Host tool process isolation
+
+Stdio MCP servers and local Python tools launched with `uv` run on the host,
+outside the agent's [OS sandbox](/docs/reference/configuration/os-sandbox). A
+sandboxed agent can write to its workspace, and launchers such as `uv`, `npx`,
+and `python -m` load code and configuration from their working directory. To
+stop the agent from planting a `server.py` or `pyproject.toml` there, the
+runner can start these processes outside the workspace. Enable the
+`isolate_host_tool_processes` runner feature (off by default) where the host
+runs:
+
+```
+OMNIGENT_FEATURES=isolate_host_tool_processes
+```
+
+See [Release features](/docs/deploy/overview#release-features) for how runner
+features are read. A malformed `OMNIGENT_FEATURES` value stops the runner at
+startup instead of letting it run without isolation.
+
+Isolation applies only to agents whose `os_env` sandbox resolves to
+`linux_bwrap` or `darwin_seatbelt`. An agent without `os_env`, or one using
+`sandbox: none` or `windows_jobobject`, keeps the workspace as before.
+Sub-agents follow their root agent's `os_env`.
+
+For an isolated agent:
+
+- **Stdio MCP servers** without a `cwd` start in a runner-private temporary
+  directory. The runner refuses to spawn a server whose command or arguments
+  name workspace files. That includes relative paths such as
+  `.venv/bin/python` or `server.py`, `-m <module>` for a module in the
+  workspace, and an `npx` / `npm exec` package installed in the workspace's
+  `node_modules`. The refusal shows up as the server's connection error. To
+  fix it, use absolute paths, declare a `cwd` outside the workspace, or pin
+  the `npx` package to a version (for example `tsx@4`) so the registry copy
+  runs.
+- **A declared `cwd`** must be an absolute directory outside the workspace. A
+  relative path, or one inside the workspace, is refused. An absolute path
+  that isn't a directory falls back to the runner-private directory with a
+  warning.
+- **Local Python tools with inline (PEP 723) dependencies** that run through
+  `uv` start `uv` in a runner-private directory with `--no-project`, so it
+  ignores any project, `.venv`, `.python-version`, or `uv.toml` in the
+  workspace. Your user and system `uv` configuration still applies. The tool
+  itself still runs in the workspace, so relative paths and writes behave as
+  before. Tools that run in a container image aren't affected.
+
+If those tools need a uv project, declare one outside the workspace with
+`tools.sandbox.uv_project`:
+
+```
+tools:
+  sandbox:
+    uv_project: /opt/agent-tools
+```
+
+The path must be absolute, or the agent fails to load. A tool call returns an
+error if the path isn't a directory or is inside the workspace. `uv` runs with
+`--project <path>`, and it keeps the project's environment in a runner-owned
+directory under the Omnigent data directory, so the project itself can be
+read-only. `uv_project` takes effect only when isolation applies.
+
 ### Sidecar MCP files
 
 Instead of declaring an MCP server inline under `tools` in `config.yaml`, you

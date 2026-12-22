@@ -65,7 +65,7 @@ product repo (`omnigent-ai/omnigent`, `web/src`) before you add one.
 | coding agent                 | coding assistant, AI coding tool                       | Only for the vendor products as people know them (Claude Code, Codex), as on Coding Agents. Inside Omnigent, call them harnesses.               |
 | agent                        | bot, assistant, AI                                     | What a session runs: a harness with a model, prompt and tools.                                                                                  |
 | custom agent                 | Custom Agent (in prose), agent config, YAML agent      | An agent defined in YAML. Settings section: **Custom agents**.                                                                                  |
-| built-in                     | builtin, Builtin (in prose), bundled, out-of-the-box   | Keep `builtin` in code. "Builtin Policies" is the page title.                                                                                   |
+| built-in                     | builtin, Builtin (in prose), bundled, out-of-the-box   | Keep `builtin` in code and in URLs such as `/docs/policies/builtin`.                                                                                   |
 | Built-in Multi-AI Agents     | built-in orchestrators, bundle agents                  | The page and group of Polly and Debby.                                                                                                          |
 | Polly, Debby                 | polly, POLLY                                           | Lowercase only as an agent id in code.                                                                                                          |
 | Multi-AI                     | multi-model, multi-vendor, cross-vendor, multi-agent   | Several harnesses or models working together. Capitalized as in the group name. Keep "multi-agent" in existing headings, tutorials and cited pages.        |
@@ -110,7 +110,7 @@ UI. Don't write Claude code, Opencode, Open Code, JCode, Kimi CLI or Grok CLI.
 | automation                        | scheduled task, cron job, scheduled session             | `scheduled_task` stays in the API reference. The UI page is **Automations**.                                        |
 | trigger                           | hook, watcher, listener                                 | Makes an automation act on new items in Jira, Slack, GitHub and others.                                             |
 | policy, Contextual Policies       | guardrail (as the feature name), context-aware policies, rules | "Contextual Policies" names the feature in titles and headings. "Guardrail" may describe what a policy does.  |
-| built-in policies, custom policies | builtin policies (in prose)                            | The page titles are Builtin Policies and Custom Policies.                                                           |
+| built-in policies, custom policies | builtin policies (in prose)                            | The page titles are Built-in Policies and Custom Policies.                                                           |
 | sandbox                           | container, VM (for a sandbox)                           |                                                                                                                     |
 | Omnibox                           | omnibox, OS-level sandbox (as the name)                 | Omnigent's OS sandbox. Its configuration reference is the OS Sandbox page.                                          |
 | cloud sandbox, cloud sandbox host | Cloud Sandbox (in prose), remote sandbox, managed host  | Title case only as page titles.                                                                                     |
@@ -128,6 +128,10 @@ sidebar, page titles and link text to a page. Don't invent new names for them.
 Get Started, Software Factory, Multi-AI, Harnesses, Models, Skills & Tools,
 Sessions & Workspace, Interfaces & Collaboration, Contextual Policies,
 Sandboxes, Deploy, Reference.
+
+One page name differs from the plan: the plan's "Builtin Policies" is titled
+"Built-in Policies", to match the product. Elise Gonzales decided this on the
+style rule's ticket (#7). The URL stays `/docs/policies/builtin`.
 
 Page titles are in title case, as in the plan: Working with Sessions, Projects
 & Worktrees, Side Chats, Fork to Another Agent, Agent-to-Agent Sessions. In

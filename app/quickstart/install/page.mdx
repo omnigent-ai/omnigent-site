@@ -76,8 +76,8 @@ browser can't, like notifications and a dock badge.
 {/* eslint-disable-next-line @next/next/no-img-element */}
 
 <img
-  src="/images/docs/desktop-start.png"
-  alt="Omnigent desktop app first-launch setup screen"
+  src="/images/docs/desktop-landing.png"
+  alt="Omnigent desktop app first-launch screen with Get started locally and Join your team options"
   style={{ width: "100%", borderRadius: "8px" }}
 />
 
@@ -109,7 +109,7 @@ For a `uv tool` install, `omni upgrade` reinstalls dependencies as copies
 (`uv tool upgrade --reinstall --link-mode copy omnigent`) rather than hard
 links into uv's cache. The install script and `update_nightly.sh` do the same.
 If a sandboxed session fails to start with a `mutable hard-link alias` error,
-which can happen with installs made by older releases, run:
+run:
 
 ```
 uv tool upgrade --reinstall --link-mode copy omnigent

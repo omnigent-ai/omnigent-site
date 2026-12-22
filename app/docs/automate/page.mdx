@@ -1,0 +1,36 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Workflows & Automations",
+  "Save repeatable work as a workflow, and let automations run agents on a schedule or when new items arrive, without starting each session by hand.",
+  {
+    eyebrow: "Workflows & Automations",
+    path: "/docs/automate",
+  },
+);
+
+# Workflows & Automations
+
+Workflows and automations let agents do repeatable work without you starting
+each session by hand.
+
+- A **workflow** saves multi-step work as a reusable plan, so your agent runs the
+  same steps each time.
+- An **automation** runs an agent for you, triggered based on a schedule or an
+  event from Jira, Slack, GitHub, Linear, PagerDuty, or Google Calendar.
+
+They work together: a workflow says what to do, and an automation says when to
+do it. An automation can run a saved workflow, so every run follows the same
+steps. In the web UI or desktop app, open **Workflows** or **Automations** from
+the sidebar.
+
+## Next steps
+
+- [Workflows](/docs/automate/workflows) covers creating, running, automating,
+  and sharing workflows.
+- [Automations](/docs/automate/automations) covers creating an automation,
+  starting from a template, cloning one, and failed runs.
+- [Triggers](/docs/automate/triggers) explains how to start a session for each
+  new item in Jira, Slack, GitHub, Linear, PagerDuty, or Google Calendar.
+- [Automation Tools & API](/docs/automate/automation-api) covers the built-in
+  tools agents use to manage automations, and the REST API.

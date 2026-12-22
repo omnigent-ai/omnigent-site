@@ -344,6 +344,7 @@ in addition to it:
 | ------------------------ | ------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `claude_osc_status`      | On      | Host / runner            | `claude-native` sessions take their working, blocked, and idle status from Claude Code's OSC 7501 terminal reports, falling back to Claude's session status file and then pane activity. Not listed in `/v1/info`. |
 | `peer_session_messaging` | On      | Server and host / runner | Lets agents use `sys_session_message` to message sessions that aren't their children. Both the server and the runner must leave it on. Not listed in `/v1/info`.                                                   |
+| `isolate_host_tool_processes` | Off | Host / runner | For agents sandboxed with `linux_bwrap` or `darwin_seatbelt`, starts stdio MCP servers and `uv`-launched local Python tools in a runner-private directory instead of the agent-writable workspace. See [Host tool process isolation](/docs/build/tools#host-tool-process-isolation). Not listed in `/v1/info`. |
 
 The OSC path needs Claude Code 2.1.295 or later. Older CLIs use the fallback.
 Setting `CLAUDE_CODE_DISABLE_TERMINAL_TITLE` also suppresses these status

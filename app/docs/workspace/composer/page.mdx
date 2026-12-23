@@ -20,9 +20,12 @@ message, each tag is replaced by a marker the agent can read: `[Attached: <path>
 for a file, or `[Session: "<title>" id=<id> subagent=yes|no]` for a session.
 
 Workspace files and folders show up in the `@` menu only when the session's
-agent can open them. That includes native harnesses and
+agent can open them. That includes native harnesses, Claude Code (SDK) sessions
+(`claude-sdk`), and
 [custom ACP agents](/docs/build/harnesses/custom-acp-agents#workspace-file-mentions)
-with `workspace_file_mentions: true` set in the selected host's config.
+with `workspace_file_mentions: true` set in the selected host's config. Other
+harnesses show no file menu unless the harness catalog (`/v1/harnesses`) declares
+`capabilities.workspace_file_mentions: true` for them.
 
 ### Messages from other sessions
 

@@ -20,6 +20,7 @@ import { getReleases } from "../lib/releases";
 import { productionSiteUrl } from "../lib/site";
 import { answers, answerPath } from "../lib/answers";
 import { docsSections, docsPages } from "../lib/docs-navigation";
+import { DESKTOP_DOWNLOADS } from "../components/links";
 
 const { llmsTxt, llmsFullTxt, pages, warnings } = await buildLlmsFiles();
 
@@ -341,5 +342,24 @@ test("links whose href is a components/links.js constant keep their URL", async 
     'import { GITHUB_URL } from "@/components/links";\n\n<a href={GITHUB_URL + "/issues"}>x</a>',
   ]) {
     await expect(convert(source)).rejects.toThrow(MdxConversionError);
+  }
+});
+
+test("Install and Desktop App offer every desktop build in their Markdown", () => {
+  expect(DESKTOP_DOWNLOADS.map(({ href }) => href)).toEqual([
+    "/download/mac",
+    "/download/mac-x64",
+    "/download/windows",
+    "/download/linux-deb",
+    "/download/linux-appimage",
+  ]);
+  for (const route of ["/quickstart/install", "/docs/interact/desktop"]) {
+    const page = pages.find(({ href }) => href === route);
+    expect(page).toBeDefined();
+    for (const { label, href } of DESKTOP_DOWNLOADS) {
+      expect(page.markdown).toContain(
+        `[Download for ${label}](${productionSiteUrl}${href})`,
+      );
+    }
   }
 });

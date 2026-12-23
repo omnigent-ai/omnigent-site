@@ -153,6 +153,19 @@ test("blog posts and releases are in llms-full.txt, with releases summarized in 
   );
 });
 
+test("release summaries use the shared descriptions, including acceptable fallbacks", () => {
+  for (const release of getReleases()) {
+    const page = pages.find((page) => page.href === release.href);
+    expect(page.description).toBe(release.description);
+  }
+  for (const release of getReleases().slice(0, 5)) {
+    const line = llmsTxt
+      .split("\n")
+      .find((line) => line.includes(`](${productionSiteUrl}${release.href})`));
+    expect(line).toContain(release.description.slice(0, 60));
+  }
+});
+
 test("llms.txt stays short while llms-full.txt carries the full text", () => {
   // Every docs line carries its description and section names, so the index
   // grows with the docs. 80,000 characters (about 20,000 tokens) leaves room

@@ -17,8 +17,8 @@ export const LINUX_APPIMAGE_DOWNLOAD_URL = "/download/linux-appimage";
 // Every desktop build, in the order the docs offer them. The download buttons
 // and the pages' Markdown versions both read this list.
 export const DESKTOP_DOWNLOADS = [
-  { os: "mac", label: "Mac (Apple silicon)", href: MACOS_DOWNLOAD_URL },
-  { os: "mac", label: "Mac (Intel)", href: MACOS_X64_DOWNLOAD_URL },
+  { os: "mac", label: "macOS (Apple silicon)", href: MACOS_DOWNLOAD_URL },
+  { os: "mac", label: "macOS (Intel)", href: MACOS_X64_DOWNLOAD_URL },
   { os: "windows", label: "Windows", href: WINDOWS_DOWNLOAD_URL },
   { os: "linux", label: "Linux (.deb)", href: LINUX_DEB_DOWNLOAD_URL },
   {

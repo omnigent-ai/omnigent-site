@@ -28,13 +28,13 @@ language — no loops, no I/O, no side effects — which makes it the right defa
 custom rules.
 
 The expression receives an `event` object with `type` and `data` fields (the same
-[`PolicyEvent`](#reference-policyevent) every policy sees). It must return a map whose
+[`PolicyEvent`](#reference-policyevent) every policy sees). To decide, it returns a map whose
 `result` is `"DENY"`, `"ASK"` or `"ALLOW"`, for example
-`{"result": "DENY", "reason": "Shell access is blocked."}`. The map can also have a `reason`
+`{'result': 'DENY', 'reason': 'Shell access is blocked.'}`. The map can also have a `reason`
 and a `state_updates` list. When a `DENY` or `ASK` map has no `reason`, the policy's
 `reason` parameter is used.
 
-The policy abstains, so it doesn't block the event, when the expression returns:
+The policy abstains, and doesn't block the event, when the expression returns:
 
 - `null`.
 - A map without `result`, or with a `result` other than `DENY`, `ASK` or `ALLOW`.
@@ -113,7 +113,7 @@ policies:
         event.type == 'tool_call' &&
         has(event.session_state.tool_count) &&
         event.session_state.tool_count >= 50
-          ? {"result": "DENY", "reason": "This session has used its 50 tool calls."}
+          ? {'result': 'DENY', 'reason': 'This session has used its 50 tool calls.'}
           : null
 ```
 

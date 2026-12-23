@@ -4,7 +4,7 @@ import { githubActionsFlow } from "@/lib/github-actions-diagram";
 
 export const metadata = pageMeta(
   "Configure Omnigent in GitHub Actions",
-  "Run Omnigent with Databricks AI Gateway in GitHub Actions for pull request review.",
+  "Run Omnigent with Databricks Unity Gateway in GitHub Actions for pull request review.",
   { eyebrow: "Programmatic Usage", path: "/docs/programmatic/github-actions" },
 );
 
@@ -32,7 +32,7 @@ headlessly, without an interactive chat.
 Triggers, GitHub permissions, context collection, validation, and publication
 are standard GitHub Actions configuration. The Omnigent-specific setup is below.
 Omnigent supports several [harnesses](/docs/build/harnesses). Choose one
-for your task; the complete workflow below uses Databricks AI Gateway.
+for your task; the complete workflow below uses Databricks Unity Gateway.
 
 ## Before you start
 
@@ -62,7 +62,7 @@ See [Installation](/quickstart/install) for other installation methods.
 ### Configure credentials
 
 [Add an Actions secret][github-secrets] named `DATABRICKS_TOKEN` with access to
-your Databricks AI Gateway endpoint. Set [repository variables][github-variables]
+your Databricks Unity Gateway endpoint. Set [repository variables][github-variables]
 `DATABRICKS_HOST` to your workspace URL and `OMNIGENT_REVIEW_MODEL` to the endpoint name.
 Bind them to the agent step:
 
@@ -101,7 +101,7 @@ omnigent run .github/omnigent/reviewer --model "$OMNIGENT_MODEL" \
 ```
 
 `context.txt` contains the task input collected by the workflow. The agent
-definition reads `MODEL_API_KEY` and `LLM_BASE_URL` to connect to Databricks AI Gateway.
+definition reads `MODEL_API_KEY` and `LLM_BASE_URL` to connect to Databricks Unity Gateway.
 
 `--no-session` uses a fresh temporary local session store, keeping one-off CI tasks out of saved conversation history.
 
@@ -132,7 +132,7 @@ publication steps, not the agent step. See GitHub's
 ## Complete PR review workflow
 
 With the credentials above configured, add both files to the PR's base branch.
-Tested with Omnigent 0.20.0 and Databricks AI Gateway.
+Tested with Omnigent 0.20.0 and Databricks Unity Gateway.
 
 Save as `.github/workflows/review.yml`:
 

@@ -258,6 +258,29 @@ the sidebar also has a **Sign out** item. Both `Reset`
 and `Change password` sign the account out everywhere else — see
 [Changing or resetting a password](#changing-or-resetting-a-password).
 
+#### Turn off admin view
+
+Admin view gives admins owner-level access to every session on the server. To
+work with only your normal session access, for example to see what other users
+see, turn off **Settings → General → Administration → Admin view**. The page
+reloads.
+
+The setting applies only to the current browser. It's stored in the
+`omnigent_admin_view` cookie (`off`, kept for a year), and the server checks
+it on every HTTP request and WebSocket connection. While admin view is off:
+
+- You reach only your own sessions and those shared with you, at the access
+  they grant.
+- Admin-only routes, such as members, invites, password resets, sharing
+  settings, and default policies, return `403`.
+- Your account keeps its admin role, and the switch stays visible so you can
+  turn admin view back on. Other browsers and CLI or API clients, which don't
+  send the cookie, keep full admin access.
+
+The switch appears only on servers that require sign-in and track session
+permissions. They report `admin_view: true` in `GET /v1/info`. If the browser
+blocks cookies, the switch shows an error and admin view doesn't change.
+
 ### Removing a member
 
 In built-in accounts mode, `Remove` (`DELETE /auth/users/{id}`) revokes

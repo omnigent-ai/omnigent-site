@@ -1,0 +1,74 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Branding",
+  "Branding replaces the web UI's app name, landing heading, and logos with your own on a deployed Omnigent server, including the sign-in screen.",
+  {
+    eyebrow: "Deploy",
+    path: "/docs/deploy/branding",
+  },
+);
+
+# Branding
+
+Branding replaces the web UI's app name, landing heading, and logos with your
+own on a [deployed Omnigent server](/docs/deploy/overview). The server serves
+it before sign-in, so the sign-in screen carries your branding too.
+
+## Configure branding in the server config
+
+Add a `branding:` block to the server config file
+(`omni server --config config.yaml`, `OMNIGENT_CONFIG`, or
+`<data_dir>/config.yaml`, which is `/data/config.yaml` in the Docker stack).
+Branding takes effect on the next server start.
+
+```yaml
+branding:
+  app_name: "Acme Agent"
+  server_name: "Acme Engineering"
+  heading: "How can I help?"
+  logo:
+    main: logo.png
+    loading: loading.webp
+    favicon: favicon.png
+  powered_by: true
+```
+
+Every field is optional. An unset field keeps its built-in default.
+
+| Field         | Purpose                                                                                                                                            |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `app_name`    | Browser tab title, sidebar wordmark, and sign-in screen. Defaults to `Omnigent`.                                                                   |
+| `server_name` | This server's name in the desktop app's server list. Defaults to the host; it doesn't fall back to `app_name`.                                     |
+| `heading`     | Landing heading. Defaults to `What should we build?`. Set `""` to hide it.                                                                         |
+| `logo`        | A file name sets the `main` logo. A mapping sets any of `main`, `loading` (the working indicator, falls back to `main`), and `favicon` (tab icon). |
+| `powered_by`  | Shows the "Powered by Omnigent" credit under the landing composer. Defaults to `true`. Set `false` to hide it.                                     |
+
+The "Powered by Omnigent" credit appears only once you set some branding, and
+it always shows the Omnigent mascot, not your logo.
+
+The server publishes `server_name` in the unauthenticated
+`GET /.well-known/omnigent.json` manifest, not in `GET /v1/info`. The desktop
+app shows the host next to it, and a name set by
+[device policy](/docs/deploy/managed-device-configuration#display-names) takes
+precedence.
+
+## Add branding logo files
+
+Put logo files in a `branding-assets/` directory beside the config file, for
+example `/data/branding-assets/logo.png`, and reference them by name relative
+to that directory.
+
+The server validates each file at startup by fully decoding it, and ignores
+files that fail with a warning:
+
+- **Formats.** PNG, JPEG, GIF, WebP, and ICO, up to 5 MiB. ICO files must
+  contain only PNG-backed entries. SVG files are ignored.
+- **Size.** At most 4096 pixels per side, 128 frames, 16 megapixels per frame,
+  and 64 megapixels across all frames.
+- **Location.** Files outside `branding-assets/`, symlinks, and malformed or
+  truncated images are ignored.
+
+The branding values and logos are served without sign-in, through
+`GET /v1/info` and `GET /v1/branding/logo/<variant>`, so the sign-in screen can
+show them.

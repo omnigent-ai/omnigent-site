@@ -155,6 +155,45 @@ rejected at startup. For the full list of reserved segments, the auth variables
 to pair with it, and how the local managed server remembers the prefix, see
 [Serving under a subpath](/docs/deploy/overview#serving-under-a-subpath).
 
+## Web UI framing
+
+| Setting | Value                                                                        |
+| ------- | ---------------------------------------------------------------------------- |
+| Key     | `OMNIGENT_FRAME_ANCESTORS` environment variable                              |
+| Scope   | Server process only (environment); not a `config.yaml` key                   |
+| Type    | Space- or comma-separated CSP `frame-ancestors` sources, or `*` / `off`      |
+| Default | Unset — `frame-ancestors 'self' vscode-webview: vscode-file:` on web UI HTML |
+
+Sets the `Content-Security-Policy: frame-ancestors` header on web UI HTML
+responses, which decides which pages may embed the UI in a frame. Listed
+sources are added after the defaults. If any entry is `*` or `off`, the server
+sends no header. Entries that contain `;`, non-printable or non-ASCII
+characters, or a stray single quote are ignored with a warning. The server
+reads the value at startup. For examples and how the local managed server
+remembers the value, see
+[Embedding the web UI in a frame](/docs/deploy/overview#embedding-the-web-ui-in-a-frame).
+
+## Host routing for multiple server replicas
+
+| Setting | Value                                                                                                               |
+| ------- | ------------------------------------------------------------------------------------------------------------------- |
+| Keys    | `OMNIGENT_HOST_SLICE_KEY_ENABLED` environment variable (host); `VITE_OMNIGENT_HOST_ROUTING` build variable (web UI) |
+| Scope   | `omni host` process, passed to the runners it starts; web UI build time. Not a `config.yaml` key                    |
+| Type    | `OMNIGENT_HOST_SLICE_KEY_ENABLED`: `1` or `0`; `VITE_OMNIGENT_HOST_ROUTING`: `true` or `false`                      |
+| Default | Off on a self-hosted server; on for hosts connected to a Databricks workspace                                       |
+
+Host routing makes the host, its runners, and the browser send the host's
+`host_id` as a routing key, so an ingress in front of several server replicas
+can hash it onto the replica that holds that host's tunnels.
+`OMNIGENT_HOST_SLICE_KEY_ENABLED=1` adds the `X-Databricks-Omnigent-Slice-Key`
+header to the host's and runners' requests; any other value leaves a
+self-hosted server unrouted, and `0` turns the header off everywhere.
+`VITE_OMNIGENT_HOST_ROUTING=true` makes the browser send the same key, as the
+header on HTTP and as `?omnigent_slice_key=` on WebSockets. The ingress picks
+the replica; the server needs no setting. See
+[Multiple server replicas](/docs/deploy/overview#multiple-server-replicas) for
+the NGINX example and its limits.
+
 ## Attachment limits
 
 | Setting | Value                                                                                                                                                    |

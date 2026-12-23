@@ -22,7 +22,8 @@ only thing a project requires; the sessions inside it can each use whatever host
 agent, and settings you like.
 
 Create a project from the sidebar at any time, including an empty one with no
-sessions yet, then move sessions into it as the work takes shape.
+sessions yet, then move sessions into it as the work takes shape. You can also
+[create a project from a repository](#create-a-project-from-a-repository).
 
 You can file a session into a project from these places:
 
@@ -51,6 +52,25 @@ You can also ask an agent to do this for you: list and search sessions, file
 them into projects, rename, pin, or archive them, and rename a project or set
 its emoji. See
 [Let an agent organize sessions and projects](/docs/multi-ai/agent-to-agent-sessions#let-an-agent-organize-sessions-and-projects).
+
+### Create a project from a repository
+
+The **New project** dialog has a **Run on** picker for a connected host or a
+sandbox provider. On a host, choose **Folder** or **Repository**:
+
+- **Folder** keeps an optional working directory on the host.
+- **Repository** takes a repository URL and an optional branch. The host
+  clones it into **Clone into** (default `~/<repo>`) before the project is
+  saved, and the dialog stays locked until the clone and save finish. A host
+  too old to clone shows a prompt to update Omnigent on it.
+
+On a sandbox provider, only a repository is offered. The project saves it for
+new sessions and clones nothing until a session starts.
+
+This is the `project_repository_creation`
+[release feature](/docs/deploy/overview#release-features), on by default. Set
+`OMNIGENT_FEATURES=-project_repository_creation` to keep the folder-only
+dialog. Servers that don't offer the feature also show the folder-only dialog.
 
 ### Reordering projects
 

@@ -157,10 +157,11 @@ and the OpenAI-agents harness, use the OpenAI-compatible `.../api/v1`.
 
 #### Local Ollama detection
 
-During `omni setup`, Omnigent checks for a local Ollama server at
-`127.0.0.1:11434`. Before it uses a listener on that port, it checks which
-account owns the listening socket. Set `OMNIGENT_OLLAMA_LISTENER_CHECK` in the
-environment where Omnigent runs to choose the check:
+When Omnigent detects model providers, in `omni setup` and when a session
+starts, it checks for a local Ollama server at `127.0.0.1:11434`. Before it uses
+a listener on that port, it checks which account owns the listening socket. Set
+`OMNIGENT_OLLAMA_LISTENER_CHECK` in the environment where Omnigent runs to
+choose the check:
 
 | Value              | Behavior                                                                                                                                              |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -175,9 +176,9 @@ Windows, or in rootless user namespaces, so it skips Ollama there. If the server
 is yours, set `OMNIGENT_OLLAMA_LISTENER_CHECK=foreign`. You can also add
 Ollama as a gateway instead, with the base URL `http://localhost:11434/v1`.
 
-Omnigent sends requests to a loopback base URL directly, not through
-`HTTP_PROXY`. A proxy doesn't see them, even when `NO_PROXY` lists only
-`localhost`.
+Omnigent sends model requests to a loopback base URL (`localhost`, `127.0.0.1`
+or `::1`) directly, not through `HTTP_PROXY`. A proxy doesn't see them, even
+when `NO_PROXY` lists only `localhost`.
 
 #### Cost tracking for self-hosted models
 

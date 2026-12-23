@@ -1,0 +1,17 @@
+import { pageMeta } from "@/lib/og";
+import FeatureIndex from "@/components/FeatureIndex";
+
+export const metadata = pageMeta(
+  "Feature Index",
+  "Every released Omnigent feature, the release it shipped in, and the docs page or section that explains it.",
+  {
+    eyebrow: "Get Started",
+    path: "/docs/feature-index",
+  },
+);
+
+# Feature Index
+
+Every released Omnigent feature, the release it shipped in, and the docs page or section that explains it. Newest releases come first. A feature marked off by default ships behind a release flag; its docs say how to turn it on. "No docs yet" means the release post is the only description so far.
+
+<FeatureIndex />

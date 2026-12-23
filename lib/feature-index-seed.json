@@ -1,0 +1,1617 @@
+{
+  "releases": [
+    {
+      "version": "0.27.0",
+      "features": [
+        {
+          "title": "Side chat from any response",
+          "docs": "/docs/interact/web-ui#side-chats",
+          "flag": null,
+          "section": "Side chats from any response"
+        },
+        {
+          "title": "Send side chat summary to main chat",
+          "docs": null,
+          "flag": null,
+          "section": "Side chats from any response"
+        },
+        {
+          "title": "Interrupt and send",
+          "docs": null,
+          "flag": null,
+          "section": "Interrupt and send, plus MCP server controls in `/mcp`"
+        },
+        {
+          "title": "MCP server controls in /mcp",
+          "docs": "/docs/interact/web-ui#check-mcp-connections-with-mcp",
+          "flag": "mcp_disabled_servers",
+          "section": "Interrupt and send, plus MCP server controls in `/mcp`"
+        },
+        {
+          "title": "Mac Chrome for agent browser actions",
+          "docs": null,
+          "flag": "chrome_browser_agent_tools",
+          "section": "Mac Chrome for agent browser actions"
+        },
+        {
+          "title": "Managed sandbox sessions from the CLI",
+          "docs": null,
+          "flag": null,
+          "section": "`omnigent session create --host-type managed` and new CLI flags"
+        },
+        {
+          "title": "MCP services on CLI session create",
+          "docs": null,
+          "flag": null,
+          "section": "`omnigent session create --host-type managed` and new CLI flags"
+        },
+        {
+          "title": "Project flag for omnigent claude and codex",
+          "docs": null,
+          "flag": null,
+          "section": "`omnigent session create --host-type managed` and new CLI flags"
+        },
+        {
+          "title": "Session watchers",
+          "docs": null,
+          "flag": null,
+          "section": null
+        }
+      ]
+    },
+    {
+      "version": "0.26.0",
+      "features": [
+        {
+          "title": "Genie Code harness",
+          "docs": "/docs/build/harnesses/configuration#genie-code",
+          "flag": null,
+          "section": "Genie Code CLI Harness"
+        },
+        {
+          "title": "Full-history Claude Code import",
+          "docs": "/docs/use/coding-agents#importing-claude-code-sessions",
+          "flag": null,
+          "section": "Full-History Claude Code Imports with `--full-history`"
+        },
+        {
+          "title": "Set title and project on import",
+          "docs": "/docs/use/coding-agents#import-existing-chats",
+          "flag": null,
+          "section": "Full-History Claude Code Imports with `--full-history`"
+        },
+        {
+          "title": "Custom ACP agent model picker",
+          "docs": "/docs/build/harnesses/configuration#model-picker",
+          "flag": null,
+          "section": "ACP Agent Model Picker and Workspace File Mentions"
+        },
+        {
+          "title": "Workspace file mentions for custom ACP agents",
+          "docs": "/docs/build/harnesses/configuration#workspace-file-mentions",
+          "flag": null,
+          "section": "ACP Agent Model Picker and Workspace File Mentions"
+        },
+        {
+          "title": "React component annotation",
+          "docs": "/docs/interact/desktop#annotate-on-react-pages",
+          "flag": null,
+          "section": "React Component Annotation in the Desktop Browser Pane"
+        },
+        {
+          "title": "On-demand large text attachments",
+          "docs": null,
+          "flag": null,
+          "section": "On-Demand Large Text Attachments in Claude SDK Sessions"
+        },
+        {
+          "title": "Agent-requested compaction",
+          "docs": null,
+          "flag": null,
+          "section": "Agent-Requested Compaction with `sys_session_compact()`"
+        }
+      ]
+    },
+    {
+      "version": "0.25.0",
+      "features": [
+        {
+          "title": "Workflows",
+          "docs": "/docs/automate/workflows",
+          "flag": null,
+          "section": "Workflows and session task lists"
+        },
+        {
+          "title": "Session task lists",
+          "docs": null,
+          "flag": null,
+          "section": "Workflows and session task lists"
+        },
+        {
+          "title": "Automation run retries",
+          "docs": null,
+          "flag": "automation_retries",
+          "section": "Automation reliability and run controls"
+        },
+        {
+          "title": "Automation overlap modes",
+          "docs": null,
+          "flag": "automation_overlap_mode",
+          "section": "Automation reliability and run controls"
+        },
+        {
+          "title": "Automation run history chart",
+          "docs": null,
+          "flag": "automation_run_history_chart",
+          "section": "Automation reliability and run controls"
+        },
+        {
+          "title": "Google Calendar triggers",
+          "docs": null,
+          "flag": null,
+          "section": "Automation reliability and run controls"
+        },
+        {
+          "title": "Muting an automation's sessions",
+          "docs": null,
+          "flag": null,
+          "section": "Automation reliability and run controls"
+        },
+        {
+          "title": "Random default start minute",
+          "docs": null,
+          "flag": null,
+          "section": "Automation reliability and run controls"
+        },
+        {
+          "title": "Context window breakdown",
+          "docs": "/docs/interact/web-ui#see-what-fills-the-context-window",
+          "flag": null,
+          "section": "Context window breakdown in the context ring"
+        },
+        {
+          "title": "Chrome browser tab",
+          "docs": null,
+          "flag": "chrome_browser",
+          "section": "Chrome browser tab with Set up browser and Reset browser"
+        }
+      ]
+    },
+    {
+      "version": "0.24.0",
+      "features": [
+        {
+          "title": "Scheduled workflows",
+          "docs": "/docs/automate/workflows#run-a-workflow-automatically",
+          "flag": null,
+          "section": "Scheduled and Shared Workflows"
+        },
+        {
+          "title": "Shared workflows",
+          "docs": "/docs/automate/workflows#share-a-workflow",
+          "flag": null,
+          "section": "Scheduled and Shared Workflows"
+        },
+        {
+          "title": "Slack replies continue the session",
+          "docs": "/docs/interact/slack#what-you-can-do",
+          "flag": null,
+          "section": "Scheduled and Shared Workflows"
+        },
+        {
+          "title": "Automation run PR summaries",
+          "docs": null,
+          "flag": null,
+          "section": "Scheduled and Shared Workflows"
+        },
+        {
+          "title": "Settings and shortcut search",
+          "docs": null,
+          "flag": null,
+          "section": "Settings and Shortcut Search in the ⌘K Menu"
+        },
+        {
+          "title": "Durable timers",
+          "docs": "/docs/automate/automation-api#timers",
+          "flag": "session_timers",
+          "section": "Durable `sys_timer_set` Timers and `omnigent session create`"
+        },
+        {
+          "title": "Start a session from a script",
+          "docs": "/docs/programmatic#start-a-session",
+          "flag": null,
+          "section": "Durable `sys_timer_set` Timers and `omnigent session create`"
+        },
+        {
+          "title": "GitLab project access policies",
+          "docs": "/docs/policies/builtin#configure-gitlab-access",
+          "flag": null,
+          "section": "GitLab Project Access Policies"
+        },
+        {
+          "title": "Session windows",
+          "docs": "/docs/interact/desktop#why-use-it-over-the-browser",
+          "flag": null,
+          "section": "Session Windows and Browser Pane Annotations"
+        },
+        {
+          "title": "Browser pane annotations",
+          "docs": "/docs/interact/desktop#annotate-and-draw",
+          "flag": null,
+          "section": "Session Windows and Browser Pane Annotations"
+        }
+      ]
+    },
+    {
+      "version": "0.23.0",
+      "features": [
+        {
+          "title": "MCP services for automation runs",
+          "docs": null,
+          "flag": null,
+          "section": "More flexible Automations"
+        },
+        {
+          "title": "Sharing automations",
+          "docs": "/docs/automate/automations",
+          "flag": null,
+          "section": "More flexible Automations"
+        },
+        {
+          "title": "Trigger polling model",
+          "docs": null,
+          "flag": null,
+          "section": "More flexible Automations"
+        },
+        {
+          "title": "Automation instruction length",
+          "docs": null,
+          "flag": null,
+          "section": "More flexible Automations"
+        },
+        {
+          "title": "Session grids",
+          "docs": null,
+          "flag": null,
+          "section": "Session grids and workspace content search"
+        },
+        {
+          "title": "Workspace content search",
+          "docs": null,
+          "flag": null,
+          "section": "Session grids and workspace content search"
+        },
+        {
+          "title": "Rewind in Claude Code chats",
+          "docs": null,
+          "flag": null,
+          "section": "`/rewind` for Claude SDK and Claude Code chats"
+        },
+        {
+          "title": "Inline review comments",
+          "docs": "/docs/interact/web-ui#inline-comments-and-addressing",
+          "flag": null,
+          "section": "Inline review comments and stacked-PR diffs"
+        },
+        {
+          "title": "Stacked-PR diffs",
+          "docs": null,
+          "flag": null,
+          "section": "Inline review comments and stacked-PR diffs"
+        }
+      ]
+    },
+    {
+      "version": "0.22.0",
+      "features": [
+        {
+          "title": "Automation triggers",
+          "docs": "/docs/automate/triggers#trigger-type",
+          "flag": null,
+          "section": "Automation Triggers for Schedule, Jira, Slack, GitHub, Linear, and PagerDuty"
+        },
+        {
+          "title": "Desktop menu and keyboard shortcuts",
+          "docs": "/docs/interact/desktop#keyboard-shortcuts",
+          "flag": null,
+          "section": "Native Desktop Menu and Keyboard Shortcuts"
+        },
+        {
+          "title": "Changes tab review tools",
+          "docs": null,
+          "flag": null,
+          "section": "Pull Request Changes Tab Review Tools"
+        },
+        {
+          "title": "@ mentions",
+          "docs": "/docs/interact/web-ui#mentioning-sessions-and-files",
+          "flag": null,
+          "section": "`@` Mentions and Message Editing in the Composer"
+        },
+        {
+          "title": "Editing sent messages",
+          "docs": null,
+          "flag": null,
+          "section": "`@` Mentions and Message Editing in the Composer"
+        },
+        {
+          "title": "Screenshots in agent replies",
+          "docs": "/docs/interact/web-ui#images-in-agent-replies",
+          "flag": null,
+          "section": "`@` Mentions and Message Editing in the Composer"
+        },
+        {
+          "title": "Nested agents",
+          "docs": "/docs/interact/web-ui#nested-agents",
+          "flag": null,
+          "section": "Nested Agents in the Sidebar"
+        },
+        {
+          "title": "AWS Lambda MicroVMs sandbox",
+          "docs": "/docs/reference/configuration/cloud-sandbox#aws-lambda-microvms",
+          "flag": null,
+          "section": "AWS Lambda MicroVMs Sandbox Provider"
+        },
+        {
+          "title": "Upstream HTTP proxies for sandboxes",
+          "docs": null,
+          "flag": null,
+          "section": "AWS Lambda MicroVMs Sandbox Provider"
+        },
+        {
+          "title": "Forking to any host or sandbox",
+          "docs": "/docs/collaborate#fork-onto-a-cloud-sandbox",
+          "flag": null,
+          "section": "AWS Lambda MicroVMs Sandbox Provider"
+        }
+      ]
+    },
+    {
+      "version": "0.21.0",
+      "features": [
+        {
+          "title": "Compact pull request list",
+          "docs": "/docs/interact/web-ui#tracked-pull-requests",
+          "flag": null,
+          "section": "Compact Pull Requests list with inline GitHub reviews"
+        },
+        {
+          "title": "Inline GitHub review threads",
+          "docs": "/docs/interact/web-ui#review-conversations",
+          "flag": null,
+          "section": "Compact Pull Requests list with inline GitHub reviews"
+        },
+        {
+          "title": "Plain-language tool calls",
+          "docs": null,
+          "flag": null,
+          "section": "Plain-language tool calls and per-file diffs"
+        },
+        {
+          "title": "Per-file diffs in chat",
+          "docs": "/docs/interact/web-ui#code-viewer-and-diffs",
+          "flag": null,
+          "section": "Plain-language tool calls and per-file diffs"
+        },
+        {
+          "title": "SSH sessions from the desktop app",
+          "docs": "/docs/interact/desktop#connect-a-host-over-ssh",
+          "flag": null,
+          "section": "SSH sessions from the desktop app"
+        },
+        {
+          "title": "Localhost previews in the desktop app",
+          "docs": "/docs/interact/desktop#preview-local-dev-servers",
+          "flag": null,
+          "section": "SSH sessions from the desktop app"
+        },
+        {
+          "title": "Open in VS Code or Cursor",
+          "docs": "/docs/interact/web-ui#open-in-vs-code-or-cursor",
+          "flag": null,
+          "section": "SSH sessions from the desktop app"
+        },
+        {
+          "title": "Side chat model and effort",
+          "docs": "/docs/interact/web-ui#model-and-effort-in-a-side-chat",
+          "flag": null,
+          "section": "Model and reasoning-effort controls for side chats"
+        },
+        {
+          "title": "New Chat agents",
+          "docs": "/docs/deploy/overview#trimming-the-packaged-built-in-agents",
+          "flag": null,
+          "section": "Configurable New Chat agents and model picker"
+        },
+        {
+          "title": "Hiding agents and harnesses in pickers",
+          "docs": "/docs/interact/web-ui#choose-which-entries-appear-in-agent-pickers",
+          "flag": null,
+          "section": "Configurable New Chat agents and model picker"
+        },
+        {
+          "title": "Model picker search and grouping",
+          "docs": null,
+          "flag": null,
+          "section": "Configurable New Chat agents and model picker"
+        }
+      ]
+    },
+    {
+      "version": "0.20.0",
+      "features": [
+        {
+          "title": "Pull request actions",
+          "docs": "/docs/interact/web-ui#github",
+          "flag": null,
+          "section": "Pull request actions in the Pull Requests tab"
+        },
+        {
+          "title": "Databricks Sandboxes",
+          "docs": "/docs/reference/configuration/cloud-sandbox#databricks",
+          "flag": null,
+          "section": "Databricks Sandboxes as managed hosts"
+        },
+        {
+          "title": "/mcp command",
+          "docs": "/docs/interact/web-ui#check-mcp-connections-with-mcp",
+          "flag": null,
+          "section": "The `/mcp` command"
+        },
+        {
+          "title": "/clear command",
+          "docs": "/docs/interact/web-ui#clear-the-conversation-with-clear",
+          "flag": null,
+          "section": "Composer shortcuts: `/clear`, Shift+Tab, and `?prompt=` links"
+        },
+        {
+          "title": "Shift+Tab permission modes",
+          "docs": null,
+          "flag": null,
+          "section": "Composer shortcuts: `/clear`, Shift+Tab, and `?prompt=` links"
+        },
+        {
+          "title": "?prompt= links",
+          "docs": null,
+          "flag": null,
+          "section": "Composer shortcuts: `/clear`, Shift+Tab, and `?prompt=` links"
+        },
+        {
+          "title": "Terminal-style shell calls",
+          "docs": null,
+          "flag": null,
+          "section": "Terminal-style shell calls and line-range file links"
+        },
+        {
+          "title": "Line-range file links",
+          "docs": null,
+          "flag": null,
+          "section": "Terminal-style shell calls and line-range file links"
+        }
+      ]
+    },
+    {
+      "version": "0.19.0",
+      "features": [
+        {
+          "title": "MCP registry",
+          "docs": "/docs/interact/web-ui#choose-mcp-services-before-launch",
+          "flag": null,
+          "section": "MCP Registry and Gateway"
+        },
+        {
+          "title": "MCP gateway",
+          "docs": null,
+          "flag": null,
+          "section": "MCP Registry and Gateway"
+        },
+        {
+          "title": "Custom agent editing",
+          "docs": "/docs/use/custom-agents#edit-an-agent-in-the-web-ui",
+          "flag": null,
+          "section": "Custom Agent Editing in Settings"
+        },
+        {
+          "title": "Agent config PATCH API",
+          "docs": "/docs/programmatic#edit-an-installed-agents-configuration",
+          "flag": null,
+          "section": "Custom Agent Editing in Settings"
+        },
+        {
+          "title": "Pull request reviewers",
+          "docs": "/docs/interact/web-ui#summary-tab",
+          "flag": null,
+          "section": "Reviewers and Comments in the Pull Requests Panel"
+        },
+        {
+          "title": "Comments tab",
+          "docs": "/docs/interact/web-ui#comments-tab",
+          "flag": null,
+          "section": "Reviewers and Comments in the Pull Requests Panel"
+        },
+        {
+          "title": "Reasoning effort",
+          "docs": "/docs/interact/web-ui#change-reasoning-effort-mid-session",
+          "flag": null,
+          "section": "Reasoning Effort for Claude SDK and Codex SDK Agents"
+        },
+        {
+          "title": "Git over SSH",
+          "docs": "/docs/reference/configuration/os-sandbox#git-over-ssh",
+          "flag": null,
+          "section": "SSH Git Access for Sandboxed Agents"
+        }
+      ]
+    },
+    {
+      "version": "0.18.0",
+      "features": [
+        {
+          "title": "GitLab merge request review",
+          "docs": "/docs/interact/web-ui#gitlab-merge-requests",
+          "flag": null,
+          "section": "GitLab and Azure DevOps review in the session panel"
+        },
+        {
+          "title": "Azure DevOps pull request review",
+          "docs": null,
+          "flag": null,
+          "section": "GitLab and Azure DevOps review in the session panel"
+        },
+        {
+          "title": "Install custom agents with agent add",
+          "docs": null,
+          "flag": null,
+          "section": "Reusable custom agents with `omnigent agent add`"
+        },
+        {
+          "title": "Harness inspection in Settings",
+          "docs": null,
+          "flag": null,
+          "section": "Harness inspection in Settings → Harnesses"
+        },
+        {
+          "title": "Inbox tabs",
+          "docs": "/docs/interact/web-ui#inbox",
+          "flag": null,
+          "section": "Inbox tabs and sidebar reordering"
+        },
+        {
+          "title": "Reorder pinned sessions",
+          "docs": "/docs/interact/web-ui#sidebar-filter-menu",
+          "flag": null,
+          "section": "Inbox tabs and sidebar reordering"
+        }
+      ]
+    },
+    {
+      "version": "0.17.0",
+      "features": [
+        {
+          "title": "Desktop app OIDC sign-in",
+          "docs": "/docs/collaborate/auth#single-sign-on-oidc",
+          "flag": null,
+          "section": "OIDC sign-in through the system browser in the desktop app"
+        },
+        {
+          "title": "Server names in the desktop app",
+          "docs": "/docs/interact/desktop#display-names",
+          "flag": null,
+          "section": "OIDC sign-in through the system browser in the desktop app"
+        },
+        {
+          "title": "Keyboard shortcuts",
+          "docs": "/docs/interact/web-ui#keyboard-shortcuts",
+          "flag": null,
+          "section": "Keyboard shortcuts and a more scannable sidebar"
+        },
+        {
+          "title": "Sidebar agent hierarchy",
+          "docs": "/docs/interact/web-ui#nested-agents",
+          "flag": null,
+          "section": "Keyboard shortcuts and a more scannable sidebar"
+        },
+        {
+          "title": "Delete worktree when archiving a session",
+          "docs": null,
+          "flag": null,
+          "section": "Keyboard shortcuts and a more scannable sidebar"
+        },
+        {
+          "title": "Period-based cost budgets",
+          "docs": "/docs/policies/builtin#per-user-monthly-or-weekly-quarterly-yearly-budget",
+          "flag": null,
+          "section": "Period-based cost budgets and richer PolicyEvent context"
+        },
+        {
+          "title": "PolicyEvent conversation ID and turn_final",
+          "docs": null,
+          "flag": null,
+          "section": "Period-based cost budgets and richer PolicyEvent context"
+        }
+      ]
+    },
+    {
+      "version": "0.16.0",
+      "features": [
+        {
+          "title": "File change badges in the workspace browser",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Show in Finder for local files",
+          "docs": "/docs/interact/web-ui#open-in-vs-code-or-cursor",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Open chat links in the in-app browser",
+          "docs": "/docs/interact/desktop#open-chat-links-in-the-in-app-browser",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Local network access permission",
+          "docs": "/docs/interact/desktop#local-network-permission",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Disposable copy-on-write writes",
+          "docs": "/docs/reference/configuration/os-sandbox#disposable-copy-on-write-writes-linux",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Shallow and blobless git clones",
+          "docs": "/docs/reference/configuration/cloud-sandbox#git-clone-options",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Default visibility for new sessions",
+          "docs": "/docs/collaborate/auth#default-visibility-for-new-sessions",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Wildcard allowed origins",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Slack setup defaults",
+          "docs": "/docs/interact/slack#operator-set-setup-defaults",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Skip Pi context files",
+          "docs": "/docs/build/prompts#auto-discovery",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Pi system prompt replace mode",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Native images for tool results",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        }
+      ]
+    },
+    {
+      "version": "0.15.0",
+      "features": [
+        {
+          "title": "Devin native harness",
+          "docs": "/docs/build/harnesses/configuration#devin",
+          "flag": null,
+          "section": "Devin as a native harness"
+        },
+        {
+          "title": "Pi model shortlist",
+          "docs": "/docs/build/harnesses/configuration#curated-model-shortlist",
+          "flag": null,
+          "section": "Curated model catalogs for Pi, custom ACP agents, and managed sandboxes"
+        },
+        {
+          "title": "Custom ACP agent model catalog",
+          "docs": "/docs/build/harnesses/configuration#model-picker",
+          "flag": null,
+          "section": "Curated model catalogs for Pi, custom ACP agents, and managed sandboxes"
+        },
+        {
+          "title": "Managed sandbox model catalog",
+          "docs": null,
+          "flag": null,
+          "section": "Curated model catalogs for Pi, custom ACP agents, and managed sandboxes"
+        },
+        {
+          "title": "Composer attachments",
+          "docs": "/docs/interact/web-ui#multi-modal-input",
+          "flag": null,
+          "section": "A richer Composer"
+        },
+        {
+          "title": "Queued messages in the composer",
+          "docs": "/docs/interact/web-ui#message-queue-and-steering",
+          "flag": null,
+          "section": "A richer Composer"
+        },
+        {
+          "title": "Skill slash commands in the composer",
+          "docs": "/docs/build/prompts#skills",
+          "flag": null,
+          "section": "A richer Composer"
+        },
+        {
+          "title": "Side chats",
+          "docs": "/docs/interact/web-ui#side-chats",
+          "flag": null,
+          "section": "Side chats"
+        },
+        {
+          "title": "Export a session",
+          "docs": "/docs/interact/web-ui#export-a-session",
+          "flag": null,
+          "section": "Improved session management"
+        },
+        {
+          "title": "Project ordering",
+          "docs": "/docs/interact/web-ui#reordering-projects",
+          "flag": null,
+          "section": "Improved session management"
+        },
+        {
+          "title": "PR titles in the session PR dropdown",
+          "docs": null,
+          "flag": null,
+          "section": "Improved session management"
+        },
+        {
+          "title": "Reverse-proxy base path",
+          "docs": "/docs/reference/configuration#web-ui-base-path",
+          "flag": null,
+          "section": "Reverse-proxy subpath deployment with `--base-path`"
+        }
+      ]
+    },
+    {
+      "version": "0.14.0",
+      "features": [
+        {
+          "title": "Track multiple pull requests",
+          "docs": "/docs/interact/web-ui#tracked-pull-requests",
+          "flag": null,
+          "section": "Work across repositories"
+        },
+        {
+          "title": "Link and unlink pull requests",
+          "docs": "/docs/interact/web-ui#link-or-unlink-a-pr",
+          "flag": null,
+          "section": "Work across repositories"
+        },
+        {
+          "title": "Multiple repositories in a sandbox",
+          "docs": "/docs/deploy/cloud-sandbox-host#4-launch-from-the-web-ui",
+          "flag": null,
+          "section": "Work across repositories"
+        },
+        {
+          "title": "Model picker keyboard shortcut",
+          "docs": "/docs/interact/web-ui#keyboard-shortcuts",
+          "flag": null,
+          "section": "A smoother chat interface"
+        },
+        {
+          "title": "Find a session by name",
+          "docs": "/docs/interact/web-ui#find-a-session-by-name",
+          "flag": null,
+          "section": "A smoother chat interface"
+        },
+        {
+          "title": "Context usage",
+          "docs": "/docs/interact/web-ui#see-what-fills-the-context-window",
+          "flag": null,
+          "section": "A smoother chat interface"
+        },
+        {
+          "title": "Gensee managed sandboxes",
+          "docs": "/docs/reference/configuration/cloud-sandbox#gensee",
+          "flag": null,
+          "section": "Expanded sandbox and database support"
+        },
+        {
+          "title": "Kubernetes sandbox tolerations",
+          "docs": "/docs/reference/configuration/kubernetes#scheduling-onto-a-tainted-nodepool-tolerations",
+          "flag": null,
+          "section": "Expanded sandbox and database support"
+        },
+        {
+          "title": "CockroachDB as the application database",
+          "docs": "/docs/deploy/database#cockroachdb",
+          "flag": null,
+          "section": "Expanded sandbox and database support"
+        }
+      ]
+    },
+    {
+      "version": "0.13.0",
+      "features": [
+        {
+          "title": "GitHub panel",
+          "docs": "/docs/interact/web-ui#github",
+          "flag": null,
+          "section": "GitHub PR panel in the session workspace"
+        },
+        {
+          "title": "Canvas",
+          "docs": "/docs/interact/web-ui#canvas",
+          "flag": "canvas",
+          "section": "Canvas as a built-in page"
+        },
+        {
+          "title": "Microsandbox provider",
+          "docs": "/docs/reference/configuration/cloud-sandbox#microsandbox",
+          "flag": null,
+          "section": "New managed-sandbox providers"
+        },
+        {
+          "title": "Kubernetes agent-sandbox provider",
+          "docs": "/docs/deploy/cloud-sandbox-host#how-long-a-sandbox-stays-warm",
+          "flag": null,
+          "section": "New managed-sandbox providers"
+        },
+        {
+          "title": "Reap stale sandboxes",
+          "docs": "/docs/deploy/cloud-sandbox-host#reap-stale-sandboxes-optional",
+          "flag": null,
+          "section": "New managed-sandbox providers"
+        },
+        {
+          "title": "Instant session switching",
+          "docs": null,
+          "flag": null,
+          "section": "Instant session switching"
+        },
+        {
+          "title": "Jcode harness",
+          "docs": "/docs/build/harnesses/configuration#jcode",
+          "flag": null,
+          "section": "More harnesses and enterprise CLIs"
+        },
+        {
+          "title": "Extra harness CLIs in the host image",
+          "docs": null,
+          "flag": null,
+          "section": "More harnesses and enterprise CLIs"
+        },
+        {
+          "title": "Client credentials for machine access",
+          "docs": "/docs/programmatic#before-you-start",
+          "flag": null,
+          "section": "More harnesses and enterprise CLIs"
+        },
+        {
+          "title": "HashiCorp Vault Transit credential store",
+          "docs": "/docs/deploy/credential-store#hashicorp-vault-transit",
+          "flag": null,
+          "section": "More harnesses and enterprise CLIs"
+        }
+      ]
+    },
+    {
+      "version": "0.12.0",
+      "features": [
+        {
+          "title": "Import local CLI sessions",
+          "docs": "/docs/use/coding-agents#import-existing-chats",
+          "flag": null,
+          "section": "Import your existing local CLI sessions"
+        },
+        {
+          "title": "Project defaults for new sessions",
+          "docs": "/docs/interact/web-ui#project-settings-and-defaults",
+          "flag": null,
+          "section": "Projects that drive new sessions"
+        },
+        {
+          "title": "Mobile layout",
+          "docs": "/docs/interact/mobile#mobile-web-ui",
+          "flag": null,
+          "section": "Refreshed mobile and wide-screen UI"
+        },
+        {
+          "title": "Wide-screen layout",
+          "docs": null,
+          "flag": null,
+          "section": "Refreshed mobile and wide-screen UI"
+        },
+        {
+          "title": "Code font settings",
+          "docs": "/docs/interact/web-ui#appearance-settings",
+          "flag": null,
+          "section": "Refreshed mobile and wide-screen UI"
+        },
+        {
+          "title": "omni agy shortcut for Antigravity",
+          "docs": "/docs/build/harnesses/configuration#antigravity",
+          "flag": null,
+          "section": "More harnesses and finer model control"
+        },
+        {
+          "title": "Pi own login",
+          "docs": null,
+          "flag": null,
+          "section": "More harnesses and finer model control"
+        },
+        {
+          "title": "Pi reasoning effort",
+          "docs": "/docs/interact/web-ui#change-reasoning-effort-mid-session",
+          "flag": null,
+          "section": "More harnesses and finer model control"
+        },
+        {
+          "title": "Devin in the New Chat picker",
+          "docs": "/docs/build/harnesses/configuration#devin",
+          "flag": null,
+          "section": "More harnesses and finer model control"
+        },
+        {
+          "title": "Grok Build in the New Chat picker",
+          "docs": "/docs/build/harnesses/configuration#grok-build",
+          "flag": null,
+          "section": "More harnesses and finer model control"
+        },
+        {
+          "title": "Host as a background service",
+          "docs": null,
+          "flag": null,
+          "section": "Run your host as a service"
+        },
+        {
+          "title": "Custom pricing for self-hosted models",
+          "docs": "/docs/build/models#cost-tracking-for-self-hosted-models",
+          "flag": null,
+          "section": "More harnesses and finer model control"
+        },
+        {
+          "title": "Fork with its own model and approval mode",
+          "docs": null,
+          "flag": null,
+          "section": "More harnesses and finer model control"
+        }
+      ]
+    },
+    {
+      "version": "0.10.0",
+      "features": [
+        {
+          "title": "Multiple sandbox providers",
+          "docs": "/docs/reference/configuration/cloud-sandbox#common-settings",
+          "flag": null,
+          "section": "Multiple sandbox providers, Blaxel, and self-healing Kubernetes runners"
+        },
+        {
+          "title": "Blaxel sandbox provider",
+          "docs": "/docs/reference/configuration/cloud-sandbox#blaxel",
+          "flag": null,
+          "section": "Multiple sandbox providers, Blaxel, and self-healing Kubernetes runners"
+        },
+        {
+          "title": "Self-healing Kubernetes runners",
+          "docs": null,
+          "flag": null,
+          "section": "Multiple sandbox providers, Blaxel, and self-healing Kubernetes runners"
+        },
+        {
+          "title": "Devin built-in harness",
+          "docs": "/docs/build/harnesses/configuration#devin",
+          "flag": null,
+          "section": "Devin as a built-in harness, plus easier ACP and Copilot setup"
+        },
+        {
+          "title": "ACP agents in setup and New Chat",
+          "docs": "/docs/build/harnesses/configuration#custom-acp-agents",
+          "flag": null,
+          "section": "Devin as a built-in harness, plus easier ACP and Copilot setup"
+        },
+        {
+          "title": "GitHub Copilot authentication",
+          "docs": "/docs/build/harnesses/configuration#authentication",
+          "flag": null,
+          "section": "Devin as a built-in harness, plus easier ACP and Copilot setup"
+        },
+        {
+          "title": "Usage page",
+          "docs": null,
+          "flag": "usage_page",
+          "section": "Usage page for cost and spend tracking"
+        },
+        {
+          "title": "Session management",
+          "docs": "/docs/interact/web-ui#session-management",
+          "flag": null,
+          "section": "Manage sessions from the web UI"
+        },
+        {
+          "title": "Instant session and terminal switching",
+          "docs": null,
+          "flag": null,
+          "section": "Instant conversation and terminal switching"
+        }
+      ]
+    },
+    {
+      "version": "0.9.0",
+      "features": [
+        {
+          "title": "Smart Routing",
+          "docs": "/docs/build/routing#smart-routing",
+          "flag": null,
+          "section": "Smart Routing"
+        },
+        {
+          "title": "Redesigned web UI",
+          "docs": "/docs/interact/web-ui#web-ui",
+          "flag": null,
+          "section": "Refreshed web UI"
+        },
+        {
+          "title": "Session filters",
+          "docs": "/docs/interact/web-ui#sidebar-filter-menu",
+          "flag": null,
+          "section": "Refreshed web UI"
+        },
+        {
+          "title": "Automatic sandbox type",
+          "docs": "/docs/reference/configuration/os-sandbox#choosing-or-disabling-the-backend",
+          "flag": null,
+          "section": "More sandbox and deployment control"
+        },
+        {
+          "title": "Boxlite disk size",
+          "docs": "/docs/reference/configuration/cloud-sandbox#boxlite",
+          "flag": null,
+          "section": "More sandbox and deployment control"
+        },
+        {
+          "title": "Runner Pod labels",
+          "docs": null,
+          "flag": null,
+          "section": "More sandbox and deployment control"
+        },
+        {
+          "title": "Project default base branch",
+          "docs": "/docs/interact/web-ui#worktree-branches",
+          "flag": null,
+          "section": "More sandbox and deployment control"
+        },
+        {
+          "title": "Headless login with a profile",
+          "docs": null,
+          "flag": null,
+          "section": "More sandbox and deployment control"
+        },
+        {
+          "title": "Grok Build harness",
+          "docs": "/docs/build/harnesses/configuration#grok-build",
+          "flag": null,
+          "section": "New harnesses and example agents"
+        },
+        {
+          "title": "Example agents (research, repro, resolve)",
+          "docs": null,
+          "flag": null,
+          "section": "New harnesses and example agents"
+        }
+      ]
+    },
+    {
+      "version": "0.8.0",
+      "features": [
+        {
+          "title": "Live model discovery",
+          "docs": "/docs/interact/web-ui#choose-the-launch-model",
+          "flag": null,
+          "section": "Live model discovery"
+        },
+        {
+          "title": "Workspace tabs",
+          "docs": "/docs/interact/web-ui#pin-workspace-tabs",
+          "flag": null,
+          "section": "Reworked web workspace and sidebar"
+        },
+        {
+          "title": "Mermaid diagrams in Markdown previews",
+          "docs": null,
+          "flag": null,
+          "section": "Reworked web workspace and sidebar"
+        },
+        {
+          "title": "Sub-agent graph",
+          "docs": "/docs/interact/web-ui#open-sub-agents-in-the-workspace-panel",
+          "flag": null,
+          "section": "Reworked web workspace and sidebar"
+        },
+        {
+          "title": "Google sign-in for Antigravity",
+          "docs": "/docs/build/harnesses/configuration#antigravity",
+          "flag": null,
+          "section": "More agents and sign-ins"
+        },
+        {
+          "title": "Antigravity as a Polly sub-agent",
+          "docs": "/docs/use/builtin-agents/polly#how-it-works",
+          "flag": null,
+          "section": "More agents and sign-ins"
+        },
+        {
+          "title": "Import agents from OpenClaw",
+          "docs": "/docs/build/harnesses/configuration#import-agents-from-openclaw",
+          "flag": null,
+          "section": "More agents and sign-ins"
+        },
+        {
+          "title": "Goal mode",
+          "docs": "/docs/use/builtin-agents/polly#goal-mode",
+          "flag": null,
+          "section": "More agents and sign-ins"
+        },
+        {
+          "title": "Thrashing detection",
+          "docs": "/docs/policies/builtin#catch-a-stuck-agent",
+          "flag": null,
+          "section": "New guardrail policies"
+        },
+        {
+          "title": "Loop detection",
+          "docs": "/docs/policies/builtin#safety",
+          "flag": null,
+          "section": "New guardrail policies"
+        },
+        {
+          "title": "GitHub destructive-delete guard",
+          "docs": "/docs/policies/builtin#safety",
+          "flag": null,
+          "section": "New guardrail policies"
+        },
+        {
+          "title": "omni upgrade options",
+          "docs": "/quickstart/install#upgrade-the-cli",
+          "flag": null,
+          "section": "Sharper CLI"
+        },
+        {
+          "title": "Nightly builds",
+          "docs": "/quickstart/install#nightly-builds",
+          "flag": null,
+          "section": "Sharper CLI"
+        },
+        {
+          "title": "omnigent diagnose",
+          "docs": null,
+          "flag": null,
+          "section": "Sharper CLI"
+        }
+      ]
+    },
+    {
+      "version": "0.7.0",
+      "features": [
+        {
+          "title": "Automations",
+          "docs": "/docs/automate/automations",
+          "flag": null,
+          "section": "Automations (Scheduled Tasks)"
+        },
+        {
+          "title": "First-class Projects",
+          "docs": "/docs/interact/web-ui#projects",
+          "flag": null,
+          "section": "First-class Projects"
+        },
+        {
+          "title": "Voice dictation",
+          "docs": "/docs/interact/desktop#voice-dictation",
+          "flag": null,
+          "section": "Voice dictation in the composer"
+        },
+        {
+          "title": "Model routing",
+          "docs": "/docs/build/routing",
+          "flag": null,
+          "section": "Smarter routing"
+        }
+      ]
+    },
+    {
+      "version": "0.6.0",
+      "features": [
+        {
+          "title": "File viewer and diffs",
+          "docs": "/docs/interact/web-ui#code-viewer-and-diffs",
+          "flag": null,
+          "section": "Richer file viewing"
+        },
+        {
+          "title": "Custom themes",
+          "docs": "/docs/interact/web-ui#appearance",
+          "flag": null,
+          "section": "Custom themes"
+        },
+        {
+          "title": "Import Claude Code and Codex chats",
+          "docs": "/docs/use/coding-agents#import-existing-chats",
+          "flag": null,
+          "section": "Bring your existing work in"
+        },
+        {
+          "title": "Automatic session titles",
+          "docs": "/docs/interact/web-ui#session-titles",
+          "flag": null,
+          "section": "Bring your existing work in"
+        },
+        {
+          "title": "Transcript navigation bar",
+          "docs": null,
+          "flag": null,
+          "section": "Navigation bar in transcript"
+        },
+        {
+          "title": "Slack integration",
+          "docs": "/docs/interact/slack",
+          "flag": null,
+          "section": "Slack integration"
+        },
+        {
+          "title": "Desktop app on Windows and Linux",
+          "docs": "/docs/interact/desktop#install",
+          "flag": null,
+          "section": "Omnigent desktop app on Windows and Linux"
+        }
+      ]
+    },
+    {
+      "version": "0.5.0",
+      "features": [
+        {
+          "title": "iOS app",
+          "docs": "/docs/interact/mobile#ios-app",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Generic ACP harness",
+          "docs": "/docs/build/harnesses/configuration#custom-acp-agents",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Command palette",
+          "docs": "/docs/interact/web-ui#other-global-shortcuts",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Appearance settings",
+          "docs": "/docs/interact/web-ui#appearance",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Message queue and steering",
+          "docs": "/docs/interact/web-ui#message-queue-and-steering",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Kubernetes deployment",
+          "docs": "/docs/deploy/overview#kubernetes",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Git worktrees",
+          "docs": "/docs/interact/web-ui#worktree-branches",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Built-in browser",
+          "docs": "/docs/interact/desktop#embedded-browser",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Web terminal transport",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        }
+      ]
+    },
+    {
+      "version": "0.4.0",
+      "features": [
+        {
+          "title": "Polly",
+          "docs": "/docs/use/builtin-agents/polly",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Harness plugin SDK",
+          "docs": "/docs/build/harnesses/community#build-a-plugin",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Native harness maturity",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "VS Code extension",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Decline cancels the turn",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Intent gate",
+          "docs": "/docs/policies/builtin#safety",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Sub-agent cost budgets",
+          "docs": "/docs/policies/builtin#cost-control",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Unread state sync",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Shell passthrough with !",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Install as an app",
+          "docs": "/docs/interact/web-ui#install-as-an-app",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Web search",
+          "docs": "/docs/build/tools#websearch",
+          "flag": null,
+          "section": "Major new features"
+        }
+      ]
+    },
+    {
+      "version": "0.3.0",
+      "features": [
+        {
+          "title": "Hermes",
+          "docs": "/docs/build/harnesses/configuration#hermes",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "GitHub Copilot",
+          "docs": "/docs/build/harnesses/configuration#github-copilot",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "OpenCode",
+          "docs": "/docs/build/harnesses/configuration#opencode",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Kimi Code",
+          "docs": "/docs/build/harnesses/configuration#kimi-code",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Goose",
+          "docs": "/docs/build/harnesses/supported#harnesses-supported-via-acp",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Qwen Code",
+          "docs": "/docs/build/harnesses/supported#harnesses",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Kiro",
+          "docs": "/docs/build/harnesses/supported#harnesses",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Native harness parity",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Managed server in the desktop app",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Projects",
+          "docs": "/docs/interact/web-ui#projects",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Kubernetes runner Pods",
+          "docs": "/docs/reference/configuration/kubernetes",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Boxlite sandbox",
+          "docs": "/docs/reference/configuration/cloud-sandbox#boxlite",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Databricks Apps and Lakebase",
+          "docs": "/docs/deploy/overview#databricks",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "AWS Bedrock provider",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Native Windows support",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Custom agent creation UI",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "In-app MCP management",
+          "docs": "/docs/build/tools#mcp-servers",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Agent session sharing",
+          "docs": "/docs/programmatic#share-a-session",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Context usage meter",
+          "docs": "/docs/interact/web-ui#see-what-fills-the-context-window",
+          "flag": null,
+          "section": "Bug fixes & hardening"
+        }
+      ]
+    },
+    {
+      "version": "0.2.0",
+      "features": [
+        {
+          "title": "Antigravity harness",
+          "docs": "/docs/build/harnesses/configuration#antigravity",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Cursor",
+          "docs": "/docs/build/harnesses/supported#harnesses",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Codex /compact",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Pi login in setup",
+          "docs": "/docs/build/harnesses/configuration#pi",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "OpenShell sandbox",
+          "docs": "/docs/reference/configuration/cloud-sandbox#openshell",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "E2B sandbox",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "CoreWeave sandbox",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Podman sandbox",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Cloudflare Containers deploy",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "UBI9 image",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "omni upgrade",
+          "docs": "/quickstart/install#upgrade-the-cli",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "Secretless proxy",
+          "docs": "/docs/reference/configuration/os-sandbox#credentials-secretless-proxy",
+          "flag": null,
+          "section": "Major new features"
+        },
+        {
+          "title": "MLflow run tracing",
+          "docs": null,
+          "flag": null,
+          "section": "Major new features"
+        }
+      ]
+    }
+  ]
+}

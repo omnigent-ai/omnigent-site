@@ -103,7 +103,8 @@ changing anything.
 `omni upgrade` also takes these options:
 
 - `--dry-run` prints the detected installer, extras and upgrade command, then
-  exits without stopping sessions.
+  exits without stopping sessions. With `--extra`, its extras line lists only
+  the extras you pass, though the upgrade command keeps the existing ones.
 - `--target-version <version>` upgrades to that version instead of the latest.
   It can't be combined with `--nightly`.
 - `--pre` also considers pre-releases.

@@ -65,6 +65,7 @@ test("the footer follows sidebar order through nested pages and sections", () =>
     ],
     [
       "/docs/build/tools",
+      "/docs/build/builtin-tools",
       "/docs/workspace/working-with-sessions",
       "/docs/workspace/projects-and-worktrees",
       "/docs/workspace/composer",

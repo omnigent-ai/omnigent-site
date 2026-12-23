@@ -378,6 +378,33 @@ opt in. A server embedded by calling `create_app` directly must also pass
 `host_session_recovery=True`, or a callable that returns `True`. Without it,
 recovery stays off.
 
+## Host launch timeout
+
+| Setting | Value                                                              |
+| ------- | ------------------------------------------------------------------ |
+| Key     | `OMNIGENT_HOST_LAUNCH_TIMEOUT_S` environment variable              |
+| Scope   | Server process environment; not a `config.yaml` key                |
+| Type    | Number of seconds, `1` to `3600`; fractions such as `2.5` are fine |
+| Default | `30`                                                               |
+
+Sets how long the server waits for a host to answer a launch request before it fails
+the launch. The default covers a launch that only starts a runner process.
+Raise it for a host that creates a container, pulls an image, or first starts an
+app for the agent to test:
+
+```bash
+OMNIGENT_HOST_LAUNCH_TIMEOUT_S=300 omni server
+```
+
+The value applies to both ways a host launch starts. When a session is created
+on a host, the server logs `host launch timed out after <N>s`. The session is
+still created, but no runner starts. The dedicated host launch route returns
+HTTP 504 and clears the session's host binding. Both messages name this
+variable. An unset, blank, or invalid value (not a number, outside `1` to
+`3600`, or `nan` or `inf`) falls back to `30` and logs a warning. The server
+reads the value at its first host launch and keeps it until restart, so restart
+the server after a change.
+
 ## Read-only code hosts
 
 Set `read_only_code_hosts` in the server config (`omni server --config`) to

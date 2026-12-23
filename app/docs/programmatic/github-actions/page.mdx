@@ -105,6 +105,11 @@ definition reads `MODEL_API_KEY` and `LLM_BASE_URL` to connect to Databricks Uni
 
 `--no-session` uses a fresh temporary local session store, keeping one-off CI tasks out of saved conversation history.
 
+A `-p` run waits up to 30 minutes by default. To change that, set
+`OMNIGENT_HEADLESS_TIMEOUT_S` in the step's `env`, and keep it within the job's
+`timeout-minutes`. The workflow example below sets `timeout-minutes: 15`, so
+GitHub ends its job before the 30-minute default applies.
+
 Omnigent starts a local server and runner automatically. **No hosted or remote
 Omnigent server is required.** Common options:
 

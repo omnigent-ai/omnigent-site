@@ -1,0 +1,65 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Let agents and scripts start new agent sessions on any of your machines",
+  "Agents can now start a session on any connected host you own, in a fresh Git worktree and filed in a project, and omnigent session create does the same from a plain script.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/agents-start-sessions-on-any-host",
+  },
+);
+
+export const meta = {
+  title:
+    "Let agents and scripts start new agent sessions on any of your machines",
+  date: "2026-12-01",
+  category: "Multi-agent",
+  author: "omnigent",
+  heroArt: "",
+};
+
+<BlogPostHeader slug="agents-start-sessions-on-any-host" />
+
+If you split work across several agents, an agent or a shell script can now
+start the next session for you on whichever of your machines should run it.
+For example, an orchestrating agent on your laptop can start a reviewer on your
+build box, in its own Git worktree of the repo, filed in the right project.
+
+Before, a session that started more agents could only put them where it was
+already running, and starting one from a script meant opening a terminal. Now an
+agent can pick any connected host you own, a workspace on it, an optional new
+branch, and a project, and then link or unlink the pull requests that session
+produces. Every new session is created as you, so the same host, workspace, and
+permission checks apply as when you start one in the web UI. Agents started by
+another session also inherit its permission mode, so the agents in a workflow
+run keep working without stopping for approval. This is on by default and works
+with any agent you run in Omnigent.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: run omnigent session create with --host-id against a second machine, then show the new session appearing in the web UI sidebar under its project and picking up the queued first message. */}
+
+From a script, `omnigent session create` starts a session with no terminal,
+queues its first message, prints the session id, and exits. It runs on this
+machine (starting the local host if needed) in the current directory, or on
+another host you own when you give it that host's id and an absolute path there.
+Pass a project and its saved agent and workspace are used.
+
+```bash
+# Start Claude here and queue its first message
+omnigent session create --agent claude --title "Fix flaky test" -m "Fix tests/test_x.py"
+
+# File a Codex session in a project and read the task from a file
+omnigent session create --agent codex --project-id proj_123 --message-file task.md
+
+# Run on another machine you own and capture the session id
+id=$(omnigent session create --agent claude --host-id host_abc123 \
+  --workspace /srv/repos/app --message-file - < task.md)
+```
+
+Open the session in the web UI to follow it, or ask for JSON output to get its
+id, URL, and whether the message was queued. See
+[Let an agent manage other sessions](/docs/programmatic#let-an-agent-manage-other-sessions)
+for the agent side.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

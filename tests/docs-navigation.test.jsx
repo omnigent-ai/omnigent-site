@@ -48,7 +48,6 @@ test("the footer follows sidebar order through nested pages and sections", () =>
     ],
     [
       "/docs/build/harnesses/supported",
-      "/docs/build/harnesses/configuration",
       "/docs/build/harnesses/claude-code",
       "/docs/build/harnesses/codex",
       "/docs/build/harnesses/antigravity",
@@ -61,6 +60,7 @@ test("the footer follows sidebar order through nested pages and sections", () =>
       "/docs/build/harnesses/kimi-code",
       "/docs/build/harnesses/opencode",
       "/docs/build/harnesses/pi",
+      "/docs/build/harnesses/configuration",
       "/docs/build/harnesses/custom-acp-agents",
       "/docs/build/harnesses/community",
     ],
@@ -150,22 +150,32 @@ test("collapsed groups start closed unless they hold the current page", () => {
   expect(open).not.toContain('href="/docs/reference/routing-api"');
 });
 
-test("the harness guides are a set in place, closed until visited", () => {
+test("harness pages nest under Supported Harnesses, closed until visited", () => {
   const harnesses = docsSections.find((s) => s.title === "Agents & Harnesses");
-  const rows = harnesses.pages.map((entry) => entry.href ?? entry.title);
-  expect(rows).toEqual([
+  expect(harnesses.pages.map((entry) => entry.href)).toEqual([
     "/docs/use/custom-agents",
     "/docs/build/harnesses",
     "/docs/build/harnesses/supported",
     "/docs/build/harnesses/configuration",
-    "Harness Guides",
     "/docs/build/harnesses/custom-acp-agents",
     "/docs/build/harnesses/community",
   ]);
-  const guides = harnesses.pages.find((entry) => !entry.href);
-  expect(guides.collapsed).toBe(true);
-  expect(guides.pages[0].href).toBe("/docs/build/harnesses/claude-code");
-  expect(guides.pages.at(-1).href).toBe("/docs/build/harnesses/pi");
+  const supported = harnesses.pages[2];
+  expect(supported.collapsed).toBe(true);
+  expect(supported.pages.map((p) => p.label)).toEqual([
+    "Claude Code",
+    "Codex",
+    "Antigravity",
+    "Devin",
+    "Genie Code",
+    "GitHub Copilot",
+    "Grok Build",
+    "Hermes",
+    "Jcode",
+    "Kimi Code",
+    "OpenCode",
+    "Pi",
+  ]);
 
   const sidebarAt = (path) =>
     renderAt(
@@ -174,21 +184,31 @@ test("the harness guides are a set in place, closed until visited", () => {
         <DocsSidebarFull />
       </DocsSidebarProvider>,
     );
+  // Closed: the parent is a link with a chevron, and its children are hidden.
   const closed = sidebarAt("/docs/build/harnesses");
-  expect(closed).toContain("Harness Guides");
+  expect(closed).not.toContain("Harness Guides");
+  expect(closed).toContain('href="/docs/build/harnesses/supported"');
+  expect(closed).toContain('aria-expanded="false"');
   expect(closed).not.toContain('href="/docs/build/harnesses/codex"');
-  const order = [
-    'href="/docs/build/harnesses/configuration"',
-    "Harness Guides",
-    'href="/docs/build/harnesses/custom-acp-agents"',
-  ].map((needle) => closed.indexOf(needle));
-  expect(order).toEqual([...order].sort((a, b) => a - b));
 
-  const open = sidebarAt("/docs/build/harnesses/codex");
-  expect(open).toContain('href="/docs/build/harnesses/claude-code"');
-  expect(open.indexOf('href="/docs/build/harnesses/pi"')).toBeLessThan(
-    open.indexOf('href="/docs/build/harnesses/custom-acp-agents"'),
-  );
+  // Open on the parent page and on a child page, with the children between
+  // Supported Harnesses and Configuration.
+  for (const path of [
+    "/docs/build/harnesses/supported",
+    "/docs/build/harnesses/codex",
+  ]) {
+    const open = sidebarAt(path);
+    expect(open).toContain('aria-expanded="true"');
+    const order = [
+      'href="/docs/build/harnesses/supported"',
+      'href="/docs/build/harnesses/claude-code"',
+      'href="/docs/build/harnesses/pi"',
+      'href="/docs/build/harnesses/configuration"',
+      'href="/docs/build/harnesses/custom-acp-agents"',
+    ].map((needle) => open.indexOf(needle));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  }
 });
 
 test("sidebar rows are pages, not links to sections", () => {

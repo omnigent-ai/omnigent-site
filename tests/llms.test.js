@@ -154,9 +154,11 @@ test("blog posts and releases are in llms-full.txt, with releases summarized in 
 });
 
 test("llms.txt stays short while llms-full.txt carries the full text", () => {
-  // Section names make each docs line longer; the index still fits in a
-  // single small fetch.
-  expect(llmsTxt.length).toBeLessThan(40_000);
+  // Every docs line carries its description and section names, so the index
+  // grows with the docs. 80,000 characters (about 20,000 tokens) leaves room
+  // for several releases; past that, split llms.txt by section instead of
+  // trimming descriptions or section names.
+  expect(llmsTxt.length).toBeLessThan(80_000);
   expect(llmsFullTxt.length).toBeGreaterThan(llmsTxt.length * 10);
 });
 

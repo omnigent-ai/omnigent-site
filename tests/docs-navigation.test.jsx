@@ -6,7 +6,7 @@ import ReferenceLayout from "../app/reference/layout";
 import PrevNextNav from "../components/PrevNextNav";
 import DocsSidebarFull from "../components/DocsSidebarFull";
 import { DocsSidebarProvider } from "../components/DocsSidebarContext";
-import { docsPages, docsSections } from "../lib/docs-navigation";
+import { docsPages, docsSections, sectionPages } from "../lib/docs-navigation";
 import { discoverPages } from "../lib/routes";
 
 function renderAt(path, children) {
@@ -43,11 +43,11 @@ test("the footer follows sidebar order through nested pages and sections", () =>
       "/docs/multi-ai/agent-to-agent-sessions",
       "/docs/multi-ai/fork-to-another-agent",
       "/docs/build/routing",
+      "/docs/use/custom-agents",
       "/docs/build/harnesses",
     ],
     [
       "/docs/build/harnesses/supported",
-      "/docs/build/harnesses/configuration",
       "/docs/build/harnesses/claude-code",
       "/docs/build/harnesses/codex",
       "/docs/build/harnesses/antigravity",
@@ -60,6 +60,7 @@ test("the footer follows sidebar order through nested pages and sections", () =>
       "/docs/build/harnesses/kimi-code",
       "/docs/build/harnesses/opencode",
       "/docs/build/harnesses/pi",
+      "/docs/build/harnesses/configuration",
       "/docs/build/harnesses/custom-acp-agents",
       "/docs/build/harnesses/community",
     ],
@@ -150,14 +151,69 @@ test("collapsed groups start closed unless they hold the current page", () => {
   expect(open).not.toContain('href="/docs/reference/routing-api"');
 });
 
-test("sidebar rows are pages, not links to sections", () => {
-  const hrefs = docsSections.flatMap((s) => [
-    ...s.pages.map((p) => p.href),
-    ...(s.subsections ?? []).flatMap((sub) => [
-      ...(sub.href ? [sub.href] : []),
-      ...sub.pages.map((p) => p.href),
-    ]),
+test("harness pages nest under Supported Harnesses, closed until visited", () => {
+  const harnesses = docsSections.find((s) => s.title === "Agents & Harnesses");
+  expect(harnesses.pages.map((entry) => entry.href)).toEqual([
+    "/docs/use/custom-agents",
+    "/docs/build/harnesses",
+    "/docs/build/harnesses/supported",
+    "/docs/build/harnesses/configuration",
+    "/docs/build/harnesses/custom-acp-agents",
+    "/docs/build/harnesses/community",
   ]);
+  const supported = harnesses.pages[2];
+  expect(supported.collapsed).toBe(true);
+  expect(supported.pages.map((p) => p.label)).toEqual([
+    "Claude Code",
+    "Codex",
+    "Antigravity",
+    "Devin",
+    "Genie Code",
+    "GitHub Copilot",
+    "Grok Build",
+    "Hermes",
+    "Jcode",
+    "Kimi Code",
+    "OpenCode",
+    "Pi",
+  ]);
+
+  const sidebarAt = (path) =>
+    renderAt(
+      path,
+      <DocsSidebarProvider>
+        <DocsSidebarFull />
+      </DocsSidebarProvider>,
+    );
+  // Closed: the parent is a link with a chevron, and its children are hidden.
+  const closed = sidebarAt("/docs/build/harnesses");
+  expect(closed).not.toContain("Harness Guides");
+  expect(closed).toContain('href="/docs/build/harnesses/supported"');
+  expect(closed).toContain('aria-expanded="false"');
+  expect(closed).not.toContain('href="/docs/build/harnesses/codex"');
+
+  // Open on the parent page and on a child page, with the children between
+  // Supported Harnesses and Configuration.
+  for (const path of [
+    "/docs/build/harnesses/supported",
+    "/docs/build/harnesses/codex",
+  ]) {
+    const open = sidebarAt(path);
+    expect(open).toContain('aria-expanded="true"');
+    const order = [
+      'href="/docs/build/harnesses/supported"',
+      'href="/docs/build/harnesses/claude-code"',
+      'href="/docs/build/harnesses/pi"',
+      'href="/docs/build/harnesses/configuration"',
+      'href="/docs/build/harnesses/custom-acp-agents"',
+    ].map((needle) => open.indexOf(needle));
+    expect(order.every((i) => i >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  }
+});
+
+test("sidebar rows are pages, not links to sections", () => {
+  const hrefs = docsSections.flatMap((s) => sectionPages(s).map((p) => p.href));
   expect(hrefs.filter((href) => href.includes("#"))).toEqual([]);
 });
 

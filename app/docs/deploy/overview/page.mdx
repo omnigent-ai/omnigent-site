@@ -278,7 +278,7 @@ kubectl apply -k deploy/kubernetes/overlays/sandbox-runners
 # then create the omnigent-creds harness Secret (see the overlay README)
 ```
 
-See the [Kubernetes sandbox configuration reference](/docs/reference/configuration/kubernetes)
+See [Kubernetes Sandbox Settings](/docs/reference/configuration/kubernetes)
 for Pod-start timeouts, persistent storage, rotation-friendly Secret mounts,
 and — for the `agent_sandbox` provider — opt-in
 [native warm pools](/docs/reference/configuration/kubernetes#native-warm-pools-for-agentsandbox-warmpool)
@@ -576,7 +576,7 @@ We currently support the
 [Databricks](https://docs.databricks.com/aws/en/compute/serverless/sandbox),
 [Modal](https://modal.com), [Daytona](https://www.daytona.io), and
 [Blaxel](https://blaxel.ai) platforms, with more integrations on the way. Check out the
-[Cloud Sandbox Host](/docs/deploy/cloud-sandbox-host) page for more detailed setup instructions.
+[Cloud Sandboxes](/docs/deploy/cloud-sandbox-host) page for more detailed setup instructions.
 
 ## UI
 
@@ -589,8 +589,7 @@ to the runner directly. This means:
 
 ## Collaboration
 
-Once the server is cloud-hosted, Omnigent is multi-user: share a live session with a link,
-let a teammate co-drive your Omnigent, or fork a conversation so someone can continue
-independently. This has moved to its own page — see
-[Pair Programming](/docs/collaborate) for co-drive, sharing as a Viewer or
-Editor, and forking.
+Once the server is cloud-hosted, Omnigent is multi-user: you can
+[share a session](/docs/collaborate) with a link as a Viewer or Editor, let a
+teammate co-drive your Omnigent, or fork a conversation so someone can continue
+independently.

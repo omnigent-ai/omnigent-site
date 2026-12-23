@@ -132,8 +132,7 @@ workspace sidebar and search the text of every file in the session's
 workspace. Type in **Search file contents** and press `Enter`. Turn on
 **Match case**, **Whole word** or **Regular expression** to narrow the search.
 To limit which files are searched, open **Filter files** and enter
-comma-separated globs under **Include** and **Exclude**; exclude takes
-precedence.
+comma-separated globs under **Include** and **Exclude**; **Exclude** takes precedence.
 
 Results are grouped by file, for example **12 matching lines in 3 files for
 “retry”.** Click a line to open the file at that line. On mobile,
@@ -174,7 +173,7 @@ An agent can open a workspace file in your view of the session with the
 takes a path relative to the workspace. It refuses absolute paths, `~`, `..`,
 `\` and `:`. It doesn't change the file or switch you to another session.
 
-The file opens only in the web UIs viewing the session at that moment. The
+The file opens only for people viewing the session at that moment, in the web UI or the desktop app. The
 request isn't replayed later, so someone who opens the session afterward
 doesn't see it. A successful result means the request was delivered, not that
 the file was displayed. Errors reading the file, and the prompt about unsaved

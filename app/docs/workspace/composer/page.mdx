@@ -237,8 +237,7 @@ Rewinding never rolls back files on disk. Changes the agent made after that
 prompt stay in the workspace.
 
 `/rewind` is available only to the session's owner, and only in a top-level
-session (not a sub-agent or a side chat). It takes no arguments (**/rewind
-does not accept arguments**). It's refused while a turn is running or a
+session (not a sub-agent or a side chat). It takes no arguments: with one, the composer shows **/rewind does not accept arguments**. It's refused while a turn is running or a
 message is still reaching the runner, and while a `/clear` or another `/rewind`
 of the session is in progress. Omnigent's terminal doesn't offer `/rewind`.
 

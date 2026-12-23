@@ -1,0 +1,44 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "See every agent in a project at a glance on a kanban board",
+  "Click a project in the sidebar to open a board of its sessions sorted by status, so you can see which agents are working, which need you, and which have finished.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/project-kanban-board-for-agents",
+  },
+);
+
+export const meta = {
+  title: "See every agent in a project at a glance on a kanban board",
+  date: "2026-12-01",
+  category: "Web UI",
+  author: "omnigent",
+  heroArt: "",
+};
+
+<BlogPostHeader slug="project-kanban-board-for-agents" />
+
+If you keep several agents running inside one project, you can now see all of
+them on a single board and spot the one that needs you without opening each
+session in turn.
+
+Clicking a project name in the sidebar opens that project's home page. Its
+sessions sit in status columns: Draft, Needs attention, Working, Unread, and
+Done. Instead of scanning a long list for the agent that stopped to ask a
+question, you look at one column. When a turn finishes, its card moves over to
+Unread. Drag a card between Unread and Done to mark it read or unread.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: click a project name in the sidebar to open its board with several agents across the status columns, watch a card move from Working to Unread as a turn finishes, then drag it to Done. */}
+
+Boards are on by default, so there is nothing to set up. Click any project name
+in the sidebar to open its board. The chevron next to the name still collapses
+the project. To start more work from the board, use the New session button in
+the page header, and the composer opens over the bottom of the board. If you
+prefer the old behavior, turn off Kanban board views in Settings. See the
+[Web UI guide](/docs/interact/web-ui#projects) for how projects work in the
+sidebar.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

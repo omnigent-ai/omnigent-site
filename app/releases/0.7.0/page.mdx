@@ -34,7 +34,7 @@ Some work should just happen on a cadence — a morning digest, a nightly cleanu
 
 A new `/tasks` page lets you create, edit, and run recurring agent tasks, complete with model and reasoning-effort selectors and a "Run now" action for when you don't want to wait for the next firing. You get live relative next-run times so you always know what's coming up, plus terminal run tracking with full history available at `GET /v1/scheduled-tasks/{id}/runs`. For chat-only work, tasks no longer require a workspace or a pinned host, so you can automate a conversation as easily as a code job.
 
-_Learn more in the [Scheduled Tasks](/docs/automate/automation-api)._
+_Learn more in the [Automations](/docs/automate/automations)._
 
 ## 2. First-class Projects
 
@@ -86,7 +86,7 @@ Choosing the right harness and model for each task is friction you shouldn't hav
 
 Smart routing now activates automatically from your `llm:`/`routing:` config — there's no `OMNIGENT_SMART_ROUTING` env var to set anymore. And when you want to steer things yourself, a composer gear modal lets you tune the model, reasoning effort, and routing mid-chat without leaving the conversation.
 
-_Learn more in the [Harnesses](/docs/build/harnesses)._
+_Learn more in the [Smart Routing](/docs/build/routing)._
 
 Full Changelog: https://github.com/omnigent-ai/omnigent/blob/main/CHANGELOG.md
 

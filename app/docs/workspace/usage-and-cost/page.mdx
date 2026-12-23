@@ -26,14 +26,14 @@ deployment:
 3. Reload the web UI.
 
 People can't turn it on for themselves. With the feature off, the sidebar has
-no **Usage** entry, and the
+no **Usage** entry, but the
 [`omnigent usage`](#see-usage-from-the-terminal-with-omnigent-usage) command
 still works.
 
 ## Open the Usage page
 
-Click **Usage** in the sidebar, or open the command palette (`⌘K`, `Ctrl+K`)
-and choose **Go to Usage**. The page shows only your own sessions. A session's
+Click **Usage** in the sidebar, or press `⌘K` (`Ctrl+K`) to open the command
+palette and choose **Go to Usage**. The page shows only your own sessions. A session's
 cost includes the cost of its sub-agents.
 
 Pick the time range at the top: **7 days**, **30 days** (the default),
@@ -51,9 +51,9 @@ Days are calendar days in UTC.
   **Cost** and **Last active** time. Click a column header to sort by it. A
   session with no title shows as **Untitled**.
 
-The charts and the table count each session active in the range at its full
-cost, so they can include spend from before the range. The **Daily cost**
-chart counts only what was spent inside it.
+Apart from **Daily cost**, the charts and the table count each session active
+in the range at its full cost, so they can include spend from before the
+range. **Daily cost** counts only what was spent inside the range.
 
 Per-model costs may not add up to a session's total. A native harness reports
 one running total for the session and attributes it to the model in use, so a

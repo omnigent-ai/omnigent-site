@@ -40,6 +40,9 @@ test("only a moved section on its old page redirects", () => {
     "/docs/multi-ai/fork-to-another-agent",
   );
   expect(sectionRedirectTarget("/docs/collaborate", "#co-drive")).toBeNull();
+  expect(
+    sectionRedirectTarget("/docs/automate/automations", "#more-settings"),
+  ).toBe("/docs/automate/automations#settings-in-the-automation-dialog");
   expect(sectionRedirectTarget("/docs/collaborate", "")).toBeNull();
   expect(sectionRedirectTarget("/docs/build/routing", "#fork")).toBeNull();
   expect(sectionRedirectTarget("/docs/interact/web-ui", "#inbox")).toBe(

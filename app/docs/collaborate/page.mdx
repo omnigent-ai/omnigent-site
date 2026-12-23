@@ -240,26 +240,3 @@ expose MCP editing here, regardless of who is looking.
 
 When auth is disabled or the server runs in local single-user mode there is no
 ownership model, and the MCP controls are always available for editable agents.
-
-### Who said what
-
-When more than one authenticated person participates in a session, Omnigent
-labels each model-visible user message with the author's account, prefixed as
-`[account]:` (for example `[alice@example.com]: ...`), so the agent can tell
-collaborators apart mid-conversation. Labels appear only once two or more
-distinct authors have contributed; a solo session is left unlabeled.
-
-The label is **informational only**. It does not change stored message authors,
-UI avatars, session ownership, or who may approve or run privileged actions —
-authorization is unaffected.
-
-To hide the labels from the model, set the environment variable before starting
-the server:
-
-```
-OMNIGENT_SHARED_MESSAGE_ATTRIBUTION_ENABLED=0 omni server start
-```
-
-The switch is on by default; any of `0`, `false`, `no`, or `off` disables it.
-Disabling it removes the prompt labels only — internal authorship metadata is
-still stripped from what the model sees, and persisted authors are unchanged.

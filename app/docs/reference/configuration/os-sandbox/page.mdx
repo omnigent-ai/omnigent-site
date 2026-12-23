@@ -138,7 +138,8 @@ there, so the launch is rejected with "Sandbox write grant `<path>` exposes the
 host launcher directory. Grant a dedicated scratch directory instead of the
 host temporary root." Sandboxed harness CLIs don't get a write grant to the
 host's `/tmp` either. A sandboxed Pi, for example, creates its session scratch
-directory under `~/.pi`.
+directory under the Omnigent data directory (`~/.omnigent/pi-native/` by
+default).
 
 ### Disposable copy-on-write writes (Linux)
 

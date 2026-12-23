@@ -134,6 +134,17 @@ Clone settings carry no credentials. Initial clones keep using the owner-bound
 host's existing credential helper. Deepening a private repo or lazily fetching
 blobs requires continued access to the remote.
 
+Omnigent's own background Git reads of a workspace, such as listing tracked
+files and reading the `HEAD` baseline for diffs, never fetch. In a blobless
+clone, a file whose `HEAD` content isn't held locally reports its baseline as
+unavailable rather than showing the whole file as added, and a rename whose old
+content is missing is listed as a delete and an add. To let these reads fetch
+missing objects again, set `OMNIGENT_GIT_READS_ALLOW_FETCH=1` in the host's
+environment. Git failure details name the command and exit code, or a known
+problem such as a locked index or another user owning the repository; set
+`OMNIGENT_GIT_READS_VERBOSE_ERRORS=1` to include Git's own error line too. Both
+variables are forwarded to the runners the host starts.
+
 ### Getting more history later
 
 Inside a shallow checkout:

@@ -1,0 +1,204 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Custom ACP Agents",
+  "Custom ACP agents are agents that speak the Agent Client Protocol (ACP). Omnigent runs them through the generic acp harness.",
+  {
+    eyebrow: "Harnesses",
+    path: "/docs/build/harnesses/custom-acp-agents",
+  },
+);
+
+# Custom ACP Agents
+
+Custom ACP agents are agents that speak the Agent Client Protocol (ACP). Omnigent runs them through the generic `acp` harness.
+
+Beyond the built-in harnesses, the generic `acp` harness drives *any* agent that
+speaks the [Agent Client Protocol](https://agentclientprotocol.com) — the open,
+editor-agnostic protocol used by Gemini CLI, Qwen Code, Goose, and in-house
+agents. You point Omnigent at a launch command and it
+speaks ACP against whatever that command starts.
+
+Each ACP agent brings **its own auth** — Omnigent stores no credential, so log
+into the agent through its own CLI first. Register agents with `omnigent setup`
+→ *configure harnesses* → **Custom ACP agent** → *Add*, providing a name, a
+launch command, and an optional model. (To pull agents in from an existing
+OpenClaw/acpx registry instead of typing each one, see
+[Import agents from OpenClaw](#import-agents-from-openclaw) below.) Some
+paste-ready commands:
+
+| Agent | Command |
+| --- | --- |
+| Gemini CLI | `gemini --experimental-acp` |
+| Qwen Code | `qwen --acp` |
+| Goose | `goose acp` |
+
+Each registered agent is stored in a top-level `acp:` block of
+`~/.omnigent/config.yaml` and gets a stable slug derived from its name. It then
+surfaces as its own harness id, `acp:<slug>`, in the web picker and in agent
+YAML:
+
+```yaml
+acp:
+  agents:
+    - { name: Gemini CLI, command: gemini --experimental-acp }
+    - { name: Goose, command: goose acp, model: gpt-5.3 }
+```
+
+```yaml
+executor:
+  harness: acp:gemini-cli
+```
+
+The agent runs its own agent loop, tools, and context window; Omnigent renders
+its streaming output, reasoning, and tool cards, routes its permission requests
+through your [contextual policies](/docs/policies/overview) as web elicitation
+cards, and honors interrupts. Omnigent also exposes its own builtin tools
+(session, sub-agent, skill, and policy tools) to the agent alongside the agent's
+native tools; set `OMNIGENT_ACP_MCP=0` to disable that bridge for a session.
+
+To disable that MCP relay permanently for a specific agent, set
+`omnigent_mcp: false` on its `acp:` entry. The agent keeps its own native tools;
+Omnigent simply stops lending its builtin tools to that agent in `session/new`
+(the field is still sent as an empty list, which ACP requires). This is required
+for agents whose ACP server rejects per-session MCP servers — such as the
+OpenClaw Gateway bridge described below. The value must be a boolean;
+`omnigent setup` reports an error if it isn't.
+
+```yaml
+acp:
+  agents:
+    - name: OpenClaw
+      command: openclaw acp --url <gateway-url> --token-file <token-file>
+      omnigent_mcp: false
+```
+
+## Workspace file mentions
+
+By default, the web UI doesn't offer `@` file and folder mentions or the
+**Attach to agent** button for a custom ACP agent, because Omnigent can't tell
+whether an arbitrary agent will open the paths it is sent. If your agent reads
+workspace-relative `[Attached: <path>]` markers in user messages with its own
+file tools, set `workspace_file_mentions: true` on its `acp:` entry to turn on
+both features for sessions with that agent (see
+[Mentioning sessions and files](/docs/interact/web-ui#mentioning-sessions-and-files)).
+Only a literal `true` enables it; anything else leaves it off.
+
+```yaml
+acp:
+  agents:
+    - name: My Agent
+      command: my-agent acp
+      workspace_file_mentions: true
+```
+
+The setting is per host: each host reads it from its own
+`~/.omnigent/config.yaml` and reports it to the server, keyed by harness id
+(`acp:<slug>`), when it connects. Restart the host after changing it so the new
+value is picked up.
+
+<div className="note">
+
+**Note:** The generic ACP harness has no fixed binary — each agent owns its own
+install and login, so a missing binary is a hint, not a hard gate. A sandboxed
+generic ACP agent gets read access to its binary directory, the cwd, and write
+access to `/tmp`; an agent that must write its own config directory needs
+`sandbox: none` (the default) for now.
+
+</div>
+
+## Model picker
+
+ACP sessions get a model picker in the composer. This covers `acp:<slug>`
+agents and the builtin ACP harnesses Grok Build and Jcode. The picker lists:
+
+- **The deployment's curated models**, when the agent's provider configuration
+  declares a `models:` shortlist. A curated list always wins. If it names only
+  one model, no picker appears, even if the agent offers more models.
+- **Otherwise, the models the agent itself offers.** Omnigent reads the agent's
+  own model list from the ACP session (its `availableModels`, or the options of
+  a `model` session config option) and shows it after the agent's first
+  successful turn. The picker shows each model's display name when the agent
+  provides one.
+
+The picker only appears when there are at least two models to choose between.
+Resetting the pick returns the session to the agent's configured model, or, if
+none is configured, to the model the agent started on.
+
+## Import agents from OpenClaw
+
+If you already keep an agent registry for OpenClaw or the `acpx` CLI, Omnigent
+can import those agents into its `acp:` block instead of re-adding each one by
+hand. Run `omnigent setup` → *configure harnesses* → **Import from OpenClaw**.
+The row shows how many agents were detected automatically. Omnigent looks in two
+default locations:
+
+| Source | Path |
+| --- | --- |
+| acpx | `~/.acpx/config.json` |
+| OpenClaw | `~/.openclaw/openclaw.json` |
+
+Both files are read as JSON5, and you can pick *Choose another file…* to point
+at a config elsewhere. Omnigent lists the agents it found, derives a stable slug
+from each name, and — after you confirm — appends them to the `acp:` block of
+`~/.omnigent/config.yaml`. From then on they behave exactly like manually added
+ACP agents.
+
+Import stores **only the launch command, not credentials** — each agent still
+authenticates through its own CLI. Re-running the import is safe: agents already
+present are skipped, and a new agent whose name collides with an existing slug
+gets a numbered suffix (e.g. `gemini-cli-2`) so nothing is overwritten. An agent
+whose binary isn't on your `PATH` is flagged as a hint, not blocked.
+
+To launch a single OpenClaw/acpx agent once **without** saving it to your config,
+use `--from-openclaw` on `omni run`:
+
+```
+omni run --from-openclaw "Gemini CLI" -p "review the last commit"
+```
+
+Match the agent by its display name (case-insensitive) or derived slug. This
+runs the agent through the `acp` harness for that one session; it can't be
+combined with an `AGENT` path or with `--harness`.
+
+This path drives the selected coding agent directly. It does **not** bring
+OpenClaw's Gateway session, routing, memory, or channels into the conversation —
+for that, register the Gateway bridge (below).
+
+## Drive the OpenClaw Gateway
+
+Beyond importing individual coding agents, the `openclaw acp` command exposes a
+live OpenClaw Gateway session as an ACP server over stdio, giving Omnigent
+access to OpenClaw's own routing, memory, and channels. Register it as an `acp:`
+agent, disabling Omnigent's MCP relay because the Gateway bridge rejects
+per-session MCP servers:
+
+```yaml
+acp:
+  agents:
+    - name: OpenClaw
+      command: openclaw acp --url <gateway-url> --token-file <token-file>
+      omnigent_mcp: false
+```
+
+Replace `<gateway-url>` and `<token-file>` with your running Gateway's
+connection details, then launch it:
+
+```
+omni run --harness acp:openclaw
+```
+
+<div className="note">
+
+**Caution:** Prefer `--token-file` so the Gateway token isn't stored in the
+launch command. Don't commit or share `~/.omnigent/config.yaml`, and use a token
+with the narrowest permissions OpenClaw supports.
+
+</div>
+
+Omnigent owns the outer conversation and transcript; OpenClaw owns the
+Gateway-backed session. OpenClaw's Control UI is a separate Gateway client, so
+messages entered there while Omnigent is offline are **not** imported into the
+Omnigent conversation — use Omnigent as the canonical conversation when you need
+its transcript and resume behavior. Bidirectional sync with the Control UI and
+per-session Omnigent MCP are not supported by this integration.

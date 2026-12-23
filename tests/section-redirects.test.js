@@ -1,5 +1,10 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import remarkMdx from "remark-mdx";
+import remarkGfm from "remark-gfm";
+import { collectHeadings } from "../lib/heading-ids.mjs";
 import { discoverPages } from "../lib/routes";
 import {
   sectionRedirects,
@@ -8,27 +13,13 @@ import {
 
 const pages = new Map(discoverPages().map(({ route, file }) => [route, file]));
 
-// Heading ids as the site assigns them: lower-case words joined by hyphens.
-function headingIds(route) {
-  const ids = new Set();
-  let fence = false;
-  for (const line of readFileSync(pages.get(route), "utf8").split("\n")) {
-    if (line.startsWith("```")) fence = !fence;
-    const match = !fence && line.match(/^#{1,6} (.+)$/);
-    if (match) {
-      ids.add(
-        match[1]
-          .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
-          .toLowerCase()
-          .replace(/[^a-z0-9\s-]/g, "")
-          .trim()
-          .replace(/\s+/g, "-")
-          .replace(/-+/g, "-"),
-      );
-    }
-  }
-  return ids;
-}
+const parser = unified().use(remarkParse).use(remarkMdx).use(remarkGfm);
+
+// Heading ids as the site assigns them, repeated headings' -1 suffixes included.
+const headingIds = (route) =>
+  new Set(
+    collectHeadings(parser.parse(readFileSync(pages.get(route), "utf8"))).ids,
+  );
 
 const entries = Object.entries(sectionRedirects).flatMap(([from, ids]) =>
   Object.entries(ids).map(([id, to]) => ({ from, id, to })),
@@ -51,4 +42,10 @@ test("only a moved section on its old page redirects", () => {
   expect(sectionRedirectTarget("/docs/collaborate", "#co-drive")).toBeNull();
   expect(sectionRedirectTarget("/docs/collaborate", "")).toBeNull();
   expect(sectionRedirectTarget("/docs/build/routing", "#fork")).toBeNull();
+  expect(
+    sectionRedirectTarget(
+      "/docs/build/harnesses/configuration",
+      "#authentication-1",
+    ),
+  ).toBe("/docs/build/harnesses/opencode#authentication");
 });

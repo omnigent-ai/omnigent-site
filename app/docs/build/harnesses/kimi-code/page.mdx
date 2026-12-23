@@ -1,0 +1,69 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Kimi Code",
+  "Kimi Code runs in Omnigent as the kimi harness and signs in with its own CLI, so Omnigent stores no credential.",
+  {
+    eyebrow: "Harnesses",
+    path: "/docs/build/harnesses/kimi-code",
+  },
+);
+
+# Kimi Code
+
+Kimi Code runs in Omnigent as the `kimi` harness and signs in with its own CLI, so Omnigent stores no credential.
+
+Kimi Code (`kimi`, alias `kimi-code`) brings **its own auth** — Omnigent stores
+no credential. Kimi ships via a curl installer (no npm package), so install the
+CLI and sign in through it first:
+
+```
+curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash
+kimi login   # Moonshot OAuth, or paste a Moonshot API key
+```
+
+`kimi login` writes its credential to `~/.kimi-code/credentials/kimi-code.json`.
+`omni setup` detects that file and shows Kimi as **Signed in** once a login has
+completed; while the CLI is installed but no credential is present it shows
+**Not configured** with a "Sign in with `kimi login`" hint.
+
+Kimi has **no** `kimi logout` subcommand, so `omni setup` offers no sign-out
+row. To sign out, delete the credential file:
+
+```
+rm ~/.kimi-code/credentials/kimi-code.json
+```
+
+## Tool-call policies
+
+`kimi -p` approves every native tool on its own, so headless Kimi turns need
+**Kimi Code 2.6.0 or newer** for [policies](/docs/policies/overview) to apply
+to tool calls. With that version, a turn that has policies to apply runs
+through `kimi acp` instead of `kimi -p`. Kimi then asks before each native tool
+call (shell, file read and edit, web fetch), and the call goes through the
+`tool_call` policy and approval cards before it runs. If policy evaluation
+fails, the call is denied. Each tool output is also checked against
+`tool_result` policies before it reaches the transcript. If a result is blocked
+or rewritten, the Kimi process is stopped, so nothing derived from the original
+output is surfaced.
+
+On those turns:
+
+- Sub-agent tools (`Agent`, `AgentSwarm`) are not available.
+- User-level MCP servers and Kimi hooks are not loaded. The turn starts from a
+  private Kimi home that keeps only the model and provider settings from your
+  `config.toml`. Your Kimi credentials stay shared, so token refreshes persist.
+- Skills come from `HARNESS_KIMI_SKILLS_DIRS`, not from your Kimi home.
+- `HARNESS_KIMI_CONTINUE_LAST` is ignored.
+- Under a `linux_bwrap` or `darwin_seatbelt` sandbox, `rg` (ripgrep) must be on
+  `PATH`.
+- If the `kimi` binary is inside your Kimi home (the default install) or a
+  sandbox write root, Omnigent runs a hash-pinned copy of it. If that binary is
+  a script launcher, it can't be pinned and the turn fails. Install Kimi Code
+  somewhere else and point `OMNIGENT_KIMI_PATH` at it. A Node script launcher
+  also needs `node` on `PATH`.
+
+On Kimi older than 2.6.0, or when `kimi --version` can't be read, a turn with
+policies to apply runs `kimi -p` **without** them and logs one warning per
+session. Upgrade with `kimi upgrade`. Setting `KIMI_UNSUPPORTED_POLICY_MODE` to
+`"refuse"` in `omnigent/inner/kimi_executor.py` fails those turns instead.

@@ -22,7 +22,7 @@
           "section": "Interrupt and send, plus MCP server controls in `/mcp`"
         },
         {
-          "title": "MCP server controls in /mcp",
+          "title": "MCP server controls in `/mcp`",
           "docs": "/docs/interact/web-ui#check-mcp-connections-with-mcp",
           "flag": "mcp_disabled_servers",
           "section": "Interrupt and send, plus MCP server controls in `/mcp`"
@@ -40,13 +40,13 @@
           "section": "`omnigent session create --host-type managed` and new CLI flags"
         },
         {
-          "title": "MCP services on CLI session create",
+          "title": "`--mcp-service` on `omnigent session create`",
           "docs": null,
           "flag": null,
           "section": "`omnigent session create --host-type managed` and new CLI flags"
         },
         {
-          "title": "Project flag for omnigent claude and codex",
+          "title": "`--project` for `omnigent claude` and `omnigent codex`",
           "docs": null,
           "flag": null,
           "section": "`omnigent session create --host-type managed` and new CLI flags"
@@ -75,7 +75,7 @@
           "section": "Full-History Claude Code Imports with `--full-history`"
         },
         {
-          "title": "Set title and project on import",
+          "title": "Title and project on import",
           "docs": "/docs/use/coding-agents#import-existing-chats",
           "flag": null,
           "section": "Full-History Claude Code Imports with `--full-history`"
@@ -152,7 +152,7 @@
           "section": "Automation reliability and run controls"
         },
         {
-          "title": "Muting an automation's sessions",
+          "title": "Muted automation sessions",
           "docs": null,
           "flag": null,
           "section": "Automation reliability and run controls"
@@ -217,7 +217,7 @@
           "section": "Durable `sys_timer_set` Timers and `omnigent session create`"
         },
         {
-          "title": "Start a session from a script",
+          "title": "Scripted sessions with `omnigent session create`",
           "docs": "/docs/programmatic#start-a-session",
           "flag": null,
           "section": "Durable `sys_timer_set` Timers and `omnigent session create`"
@@ -246,7 +246,7 @@
       "version": "0.23.0",
       "features": [
         {
-          "title": "MCP services for automation runs",
+          "title": "MCP servers for automation runs",
           "docs": null,
           "flag": null,
           "section": "More flexible Automations"
@@ -323,13 +323,13 @@
           "section": "Pull Request Changes Tab Review Tools"
         },
         {
-          "title": "@ mentions",
+          "title": "`@` mentions",
           "docs": "/docs/interact/web-ui#mentioning-sessions-and-files",
           "flag": null,
           "section": "`@` Mentions and Message Editing in the Composer"
         },
         {
-          "title": "Editing sent messages",
+          "title": "Message editing",
           "docs": null,
           "flag": null,
           "section": "`@` Mentions and Message Editing in the Composer"
@@ -347,7 +347,7 @@
           "section": "Nested Agents in the Sidebar"
         },
         {
-          "title": "AWS Lambda MicroVMs sandbox",
+          "title": "AWS Lambda MicroVMs sandbox provider",
           "docs": "/docs/reference/configuration/cloud-sandbox#aws-lambda-microvms",
           "flag": null,
           "section": "AWS Lambda MicroVMs Sandbox Provider"
@@ -359,7 +359,7 @@
           "section": "AWS Lambda MicroVMs Sandbox Provider"
         },
         {
-          "title": "Forking to any host or sandbox",
+          "title": "Forks to any host or sandbox",
           "docs": "/docs/collaborate#fork-onto-a-cloud-sandbox",
           "flag": null,
           "section": "AWS Lambda MicroVMs Sandbox Provider"
@@ -424,7 +424,7 @@
           "section": "Configurable New Chat agents and model picker"
         },
         {
-          "title": "Hiding agents and harnesses in pickers",
+          "title": "Hidden agents and harnesses in pickers",
           "docs": "/docs/interact/web-ui#choose-which-entries-appear-in-agent-pickers",
           "flag": null,
           "section": "Configurable New Chat agents and model picker"
@@ -453,13 +453,13 @@
           "section": "Databricks Sandboxes as managed hosts"
         },
         {
-          "title": "/mcp command",
+          "title": "`/mcp` command",
           "docs": "/docs/interact/web-ui#check-mcp-connections-with-mcp",
           "flag": null,
           "section": "The `/mcp` command"
         },
         {
-          "title": "/clear command",
+          "title": "`/clear` command",
           "docs": "/docs/interact/web-ui#clear-the-conversation-with-clear",
           "flag": null,
           "section": "Composer shortcuts: `/clear`, Shift+Tab, and `?prompt=` links"
@@ -471,7 +471,7 @@
           "section": "Composer shortcuts: `/clear`, Shift+Tab, and `?prompt=` links"
         },
         {
-          "title": "?prompt= links",
+          "title": "`?prompt=` links",
           "docs": null,
           "flag": null,
           "section": "Composer shortcuts: `/clear`, Shift+Tab, and `?prompt=` links"
@@ -559,7 +559,7 @@
           "section": "GitLab and Azure DevOps review in the session panel"
         },
         {
-          "title": "Install custom agents with agent add",
+          "title": "Reusable custom agents with `omnigent agent add`",
           "docs": null,
           "flag": null,
           "section": "Reusable custom agents with `omnigent agent add`"
@@ -612,7 +612,7 @@
           "section": "Keyboard shortcuts and a more scannable sidebar"
         },
         {
-          "title": "Delete worktree when archiving a session",
+          "title": "Worktree deletion when archiving a session",
           "docs": null,
           "flag": null,
           "section": "Keyboard shortcuts and a more scannable sidebar"
@@ -624,7 +624,7 @@
           "section": "Period-based cost budgets and richer PolicyEvent context"
         },
         {
-          "title": "PolicyEvent conversation ID and turn_final",
+          "title": "PolicyEvent conversation ID and `turn_final`",
           "docs": null,
           "flag": null,
           "section": "Period-based cost budgets and richer PolicyEvent context"
@@ -647,7 +647,7 @@
           "section": "Major new features"
         },
         {
-          "title": "Open chat links in the in-app browser",
+          "title": "Chat links in the in-app browser",
           "docs": "/docs/interact/desktop#open-chat-links-in-the-in-app-browser",
           "flag": null,
           "section": "Major new features"
@@ -689,7 +689,7 @@
           "section": "Major new features"
         },
         {
-          "title": "Skip Pi context files",
+          "title": "Option to skip Pi context files",
           "docs": "/docs/build/prompts#auto-discovery",
           "flag": null,
           "section": "Major new features"
@@ -712,7 +712,7 @@
       "version": "0.15.0",
       "features": [
         {
-          "title": "Devin native harness",
+          "title": "Devin as a native harness",
           "docs": "/docs/build/harnesses/configuration#devin",
           "flag": null,
           "section": "Devin as a native harness"
@@ -760,7 +760,7 @@
           "section": "Side chats"
         },
         {
-          "title": "Export a session",
+          "title": "Session export",
           "docs": "/docs/interact/web-ui#export-a-session",
           "flag": null,
           "section": "Improved session management"
@@ -789,13 +789,13 @@
       "version": "0.14.0",
       "features": [
         {
-          "title": "Track multiple pull requests",
+          "title": "Multiple tracked pull requests",
           "docs": "/docs/interact/web-ui#tracked-pull-requests",
           "flag": null,
           "section": "Work across repositories"
         },
         {
-          "title": "Link and unlink pull requests",
+          "title": "Pull request linking and unlinking",
           "docs": "/docs/interact/web-ui#link-or-unlink-a-pr",
           "flag": null,
           "section": "Work across repositories"
@@ -813,19 +813,19 @@
           "section": "A smoother chat interface"
         },
         {
-          "title": "Find a session by name",
+          "title": "Session search by name",
           "docs": "/docs/interact/web-ui#find-a-session-by-name",
           "flag": null,
           "section": "A smoother chat interface"
         },
         {
-          "title": "Context usage",
+          "title": "Context-window usage in Claude SDK sessions",
           "docs": "/docs/interact/web-ui#see-what-fills-the-context-window",
           "flag": null,
           "section": "A smoother chat interface"
         },
         {
-          "title": "Gensee managed sandboxes",
+          "title": "Gensee sandbox provider",
           "docs": "/docs/reference/configuration/cloud-sandbox#gensee",
           "flag": null,
           "section": "Expanded sandbox and database support"
@@ -848,7 +848,7 @@
       "version": "0.13.0",
       "features": [
         {
-          "title": "GitHub panel",
+          "title": "GitHub PR panel",
           "docs": "/docs/interact/web-ui#github",
           "flag": null,
           "section": "GitHub PR panel in the session workspace"
@@ -872,7 +872,7 @@
           "section": "New managed-sandbox providers"
         },
         {
-          "title": "Reap stale sandboxes",
+          "title": "Stale sandbox reaping",
           "docs": "/docs/deploy/cloud-sandbox-host#reap-stale-sandboxes-optional",
           "flag": null,
           "section": "New managed-sandbox providers"
@@ -913,7 +913,7 @@
       "version": "0.12.0",
       "features": [
         {
-          "title": "Import local CLI sessions",
+          "title": "Local CLI session import",
           "docs": "/docs/use/coding-agents#import-existing-chats",
           "flag": null,
           "section": "Import your existing local CLI sessions"
@@ -943,13 +943,13 @@
           "section": "Refreshed mobile and wide-screen UI"
         },
         {
-          "title": "omni agy shortcut for Antigravity",
+          "title": "`omni agy` shortcut for Antigravity",
           "docs": "/docs/build/harnesses/configuration#antigravity",
           "flag": null,
           "section": "More harnesses and finer model control"
         },
         {
-          "title": "Pi own login",
+          "title": "Pi \"use own login\" option in setup",
           "docs": null,
           "flag": null,
           "section": "More harnesses and finer model control"
@@ -985,7 +985,7 @@
           "section": "More harnesses and finer model control"
         },
         {
-          "title": "Fork with its own model and approval mode",
+          "title": "Model and approval mode for forks",
           "docs": null,
           "flag": null,
           "section": "More harnesses and finer model control"
@@ -1014,7 +1014,7 @@
           "section": "Multiple sandbox providers, Blaxel, and self-healing Kubernetes runners"
         },
         {
-          "title": "Devin built-in harness",
+          "title": "Devin as a built-in harness",
           "docs": "/docs/build/harnesses/configuration#devin",
           "flag": null,
           "section": "Devin as a built-in harness, plus easier ACP and Copilot setup"
@@ -1038,7 +1038,7 @@
           "section": "Usage page for cost and spend tracking"
         },
         {
-          "title": "Session management",
+          "title": "Session management in the web UI",
           "docs": "/docs/interact/web-ui#session-management",
           "flag": null,
           "section": "Manage sessions from the web UI"
@@ -1061,7 +1061,7 @@
           "section": "Smart Routing"
         },
         {
-          "title": "Redesigned web UI",
+          "title": "Refreshed web UI",
           "docs": "/docs/interact/web-ui#web-ui",
           "flag": null,
           "section": "Refreshed web UI"
@@ -1097,7 +1097,7 @@
           "section": "More sandbox and deployment control"
         },
         {
-          "title": "Headless login with a profile",
+          "title": "Headless sign-in with `omnigent run --profile`",
           "docs": null,
           "flag": null,
           "section": "More sandbox and deployment control"
@@ -1156,7 +1156,7 @@
           "section": "More agents and sign-ins"
         },
         {
-          "title": "Import agents from OpenClaw",
+          "title": "OpenClaw agent import",
           "docs": "/docs/build/harnesses/configuration#import-agents-from-openclaw",
           "flag": null,
           "section": "More agents and sign-ins"
@@ -1186,7 +1186,7 @@
           "section": "New guardrail policies"
         },
         {
-          "title": "omni upgrade options",
+          "title": "`omni upgrade` options",
           "docs": "/quickstart/install#upgrade-the-cli",
           "flag": null,
           "section": "Sharper CLI"
@@ -1198,7 +1198,7 @@
           "section": "Sharper CLI"
         },
         {
-          "title": "omnigent diagnose",
+          "title": "`omnigent diagnose`",
           "docs": null,
           "flag": null,
           "section": "Sharper CLI"
@@ -1215,7 +1215,7 @@
           "section": "Automations (Scheduled Tasks)"
         },
         {
-          "title": "First-class Projects",
+          "title": "First-class projects",
           "docs": "/docs/interact/web-ui#projects",
           "flag": null,
           "section": "First-class Projects"
@@ -1227,7 +1227,7 @@
           "section": "Voice dictation in the composer"
         },
         {
-          "title": "Model routing",
+          "title": "Auto · smart routing harness option",
           "docs": "/docs/build/routing",
           "flag": null,
           "section": "Smarter routing"
@@ -1250,7 +1250,7 @@
           "section": "Custom themes"
         },
         {
-          "title": "Import Claude Code and Codex chats",
+          "title": "Claude Code and Codex session import",
           "docs": "/docs/use/coding-agents#import-existing-chats",
           "flag": null,
           "section": "Bring your existing work in"
@@ -1333,7 +1333,7 @@
           "section": "Major new features"
         },
         {
-          "title": "Web terminal transport",
+          "title": "tmux control mode for the web terminal",
           "docs": null,
           "flag": null,
           "section": "Major new features"
@@ -1368,13 +1368,13 @@
           "section": "Major new features"
         },
         {
-          "title": "Decline cancels the turn",
+          "title": "Turn cancel on Decline",
           "docs": null,
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Intent gate",
+          "title": "`intent_gate` policy",
           "docs": "/docs/policies/builtin#safety",
           "flag": null,
           "section": "Major new features"
@@ -1392,13 +1392,13 @@
           "section": "Major new features"
         },
         {
-          "title": "Shell passthrough with !",
+          "title": "Shell passthrough with `!`",
           "docs": null,
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Install as an app",
+          "title": "Installable offline web app (PWA)",
           "docs": "/docs/interact/web-ui#install-as-an-app",
           "flag": null,
           "section": "Major new features"
@@ -1415,43 +1415,43 @@
       "version": "0.3.0",
       "features": [
         {
-          "title": "Hermes",
+          "title": "Hermes harness",
           "docs": "/docs/build/harnesses/configuration#hermes",
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "GitHub Copilot",
+          "title": "GitHub Copilot harness",
           "docs": "/docs/build/harnesses/configuration#github-copilot",
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "OpenCode",
+          "title": "OpenCode harness",
           "docs": "/docs/build/harnesses/configuration#opencode",
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Kimi Code",
+          "title": "Kimi Code harness",
           "docs": "/docs/build/harnesses/configuration#kimi-code",
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Goose",
+          "title": "Goose harness",
           "docs": "/docs/build/harnesses/supported#harnesses-supported-via-acp",
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Qwen Code",
+          "title": "Qwen Code harness",
           "docs": "/docs/build/harnesses/supported#harnesses",
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Kiro",
+          "title": "Kiro harness",
           "docs": "/docs/build/harnesses/supported#harnesses",
           "flag": null,
           "section": "Major new features"
@@ -1481,7 +1481,7 @@
           "section": "Major new features"
         },
         {
-          "title": "Boxlite sandbox",
+          "title": "Boxlite sandbox provider",
           "docs": "/docs/reference/configuration/cloud-sandbox#boxlite",
           "flag": null,
           "section": "Major new features"
@@ -1523,7 +1523,7 @@
           "section": "Major new features"
         },
         {
-          "title": "Context usage meter",
+          "title": "`/context` meter",
           "docs": "/docs/interact/web-ui#see-what-fills-the-context-window",
           "flag": null,
           "section": "Bug fixes & hardening"
@@ -1540,13 +1540,13 @@
           "section": "Major new features"
         },
         {
-          "title": "Cursor",
+          "title": "Cursor harness",
           "docs": "/docs/build/harnesses/supported#harnesses",
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Codex /compact",
+          "title": "Codex `/compact`",
           "docs": null,
           "flag": null,
           "section": "Major new features"
@@ -1558,49 +1558,49 @@
           "section": "Major new features"
         },
         {
-          "title": "OpenShell sandbox",
+          "title": "OpenShell sandbox provider",
           "docs": "/docs/reference/configuration/cloud-sandbox#openshell",
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "E2B sandbox",
+          "title": "E2B sandbox provider",
           "docs": null,
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "CoreWeave sandbox",
+          "title": "CoreWeave sandbox provider",
           "docs": null,
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Podman sandbox",
+          "title": "Podman sandbox provider",
           "docs": null,
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Cloudflare Containers deploy",
+          "title": "Cloudflare Containers deployment",
           "docs": null,
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "UBI9 image",
+          "title": "UBI9 image for RHEL and OpenShift",
           "docs": null,
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "omni upgrade",
+          "title": "`omni upgrade`",
           "docs": "/quickstart/install#upgrade-the-cli",
           "flag": null,
           "section": "Major new features"
         },
         {
-          "title": "Secretless proxy",
+          "title": "Secretless sandbox egress",
           "docs": "/docs/reference/configuration/os-sandbox#credentials-secretless-proxy",
           "flag": null,
           "section": "Major new features"

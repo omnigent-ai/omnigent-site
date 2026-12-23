@@ -4,7 +4,7 @@ export const metadata = pageMeta(
   "Custom ACP Agents",
   "Custom ACP agents are agents that speak the Agent Client Protocol (ACP). Omnigent runs them through the generic acp harness.",
   {
-    eyebrow: "Harnesses",
+    eyebrow: "Agents & Harnesses",
     path: "/docs/build/harnesses/custom-acp-agents",
   },
 );
@@ -20,9 +20,9 @@ agents. You point Omnigent at a launch command and it
 speaks ACP against whatever that command starts.
 
 Each ACP agent brings **its own auth** — Omnigent stores no credential, so sign
-in to the agent through its own CLI first. Register agents with `omnigent setup`
-→ *configure harnesses* → **Custom ACP agent** → *Add*, providing a name, a
-launch command, and an optional model. (To pull agents in from an existing
+in to the agent through its own CLI first. Register agents with `omni setup`
+→ **Custom ACP agent** (**Add custom ACP agent** once one exists), providing a
+name, a launch command, and an optional model. (To pull agents in from an existing
 OpenClaw/acpx registry instead of typing each one, see
 [Import agents from OpenClaw](#import-agents-from-openclaw) below.) Some
 paste-ready commands:
@@ -69,7 +69,7 @@ Omnigent simply stops lending its built-in tools to that agent in `session/new`
 (the field is still sent as an empty list, which ACP requires). This is required
 for agents whose ACP server rejects per-session MCP servers — such as the
 OpenClaw Gateway bridge described below. The value must be a boolean;
-`omnigent setup` reports an error if it isn't.
+`omni setup` reports an error if it isn't.
 
 ```yaml
 acp:
@@ -136,7 +136,7 @@ none is configured, to the model the agent started on.
 
 If you already keep an agent registry for OpenClaw or the `acpx` CLI, Omnigent
 can import those agents into its `acp:` block instead of re-adding each one by
-hand. Run `omnigent setup` → *configure harnesses* → **Import from OpenClaw**.
+hand. Run `omni setup` → **Import from OpenClaw**.
 The row shows how many agents were detected automatically. Omnigent looks in two
 default locations:
 

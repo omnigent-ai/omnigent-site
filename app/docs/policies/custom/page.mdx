@@ -28,8 +28,22 @@ language — no loops, no I/O, no side effects — which makes it the right defa
 custom rules.
 
 The expression receives an `event` object with `type` and `data` fields (the same
-[`PolicyEvent`](#reference-policyevent) every policy sees). Return `true` to deny the
-action.
+[`PolicyEvent`](#reference-policyevent) every policy sees). It must return a map whose
+`result` is `"DENY"`, `"ASK"` or `"ALLOW"`, for example
+`{"result": "DENY", "reason": "Shell access is blocked."}`. The map can also have a `reason`
+and a `state_updates` list. When a `DENY` or `ASK` map has no `reason`, the policy's
+`reason` parameter is used.
+
+The policy abstains, so it doesn't block the event, when the expression returns:
+
+- `null`.
+- A map without `result`, or with a `result` other than `DENY`, `ASK` or `ALLOW`.
+- Anything that isn't a map, including a bare `true` or `false`.
+
+Other policies still apply to an event that `cel_policy` abstains on. For a value that
+isn't a map, or an unknown `result`, Omnigent also logs a warning. An expression that fails
+to evaluate denies the event instead; see
+[Guard type-specific fields](#guard-type-specific-fields).
 
 ### Examples
 
@@ -39,9 +53,11 @@ action.
 policies:
   no_dangerous_tool:
     type: function
-    handler: omnigent.policies.builtins.safety.cel_policy
+    handler: omnigent.policies.builtins.cel.cel_policy
     factory_params:
-      expression: "event.type == 'tool_call' && event.data.name == 'dangerous_tool'"
+      expression: >
+        event.type == 'tool_call' && event.data.name == 'dangerous_tool'
+          ? {'result': 'DENY'} : null
       reason: "dangerous_tool is not allowed in this session."
 ```
 
@@ -51,12 +67,13 @@ policies:
 policies:
   confine_writes:
     type: function
-    handler: omnigent.policies.builtins.safety.cel_policy
+    handler: omnigent.policies.builtins.cel.cel_policy
     factory_params:
       expression: >
         event.type == 'tool_call' &&
         event.data.name in ['sys_os_write', 'sys_os_edit'] &&
         !event.data.arguments.path.startsWith('/home/user/project/')
+          ? {'result': 'DENY'} : null
       reason: "Writes are only allowed inside /home/user/project/."
 ```
 
@@ -70,7 +87,7 @@ via `event.session_state`.
 policies:
   track_tool_calls:
     type: function
-    handler: omnigent.policies.builtins.safety.cel_policy
+    handler: omnigent.policies.builtins.cel.cel_policy
     factory_params:
       expression: >
         event.type == 'tool_call'
@@ -83,7 +100,26 @@ policies:
 ```
 
 State persists across the whole session. A companion policy can read
-`event.session_state.tool_count` to gate on the accumulated total.
+`event.session_state.tool_count` to gate on the accumulated total. The key doesn't exist
+until the first increment, so check it with `has()` before you read it:
+
+```yaml
+policies:
+  cap_tool_calls:
+    type: function
+    handler: omnigent.policies.builtins.cel.cel_policy
+    factory_params:
+      expression: >
+        event.type == 'tool_call' &&
+        has(event.session_state.tool_count) &&
+        event.session_state.tool_count >= 50
+          ? {"result": "DENY", "reason": "This session has used its 50 tool calls."}
+          : null
+```
+
+Without `has()`, the expression fails to evaluate while the key is missing, which denies
+every tool call. The server also rejects it when you create the policy through the API or
+upload it in a bundle.
 
 <span id="guard-type-specific-fields" />
 
@@ -111,7 +147,7 @@ with HTTP 400. Expressions are limited to 16,384 characters and bounded nesting
 and evaluation work. Validation is not a proof for every possible input; keep
 optional-field checks in the expression.
 
-Use `cel_policy` whenever your rule can be expressed as a boolean over the event fields. You
+Use `cel_policy` whenever your rule can be written as a condition on the event fields. You
 get the same policy lifecycle (ALLOW / ASK / DENY) without writing or deploying any code.
 
 ### Validation when you upload a bundle

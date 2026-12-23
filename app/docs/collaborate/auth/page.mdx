@@ -45,7 +45,7 @@ OMNIGENT_AUTH_ENABLED=1 omni server start
 
 **Security note for public deployments.** While no password-bearing account
 exists, the Create-admin endpoint (`POST /auth/setup`) is intentionally
-unauthenticated, so an instance exposed on a public URL before its operator
+unauthenticated, so an instance exposed on a public URL before its admin
 reaches the form can be claimed by the first visitor. Pre-seed
 `OMNIGENT_ACCOUNTS_INIT_ADMIN_PASSWORD` so the admin is created directly at
 boot, or keep the service private until you've completed setup.
@@ -71,14 +71,14 @@ docker compose up -d    # restart to apply
 ```
 
 The only outside step is creating an app with your provider (e.g. Google Cloud Console, or
-GitHub > Settings > Developer settings) to get the client ID and secret. Set its
+**GitHub → Settings → Developer settings**) to get the client ID and secret. Set its
 callback URL to `https://<your-domain>/auth/callback`.
 
 ### Custom email claim
 
 Omnigent reads the user's identity from the `email` claim of the IdP's
 `id_token` by default. Some providers omit that claim — Microsoft Entra ID
-commonly issues only `preferred_username` (the UPN) — which fails login with
+commonly issues only `preferred_username` (the UPN) — which fails sign-in with
 `Could not determine user email`. Point Omnigent at the claim that carries the
 identity instead:
 
@@ -88,13 +88,13 @@ OMNIGENT_OIDC_SKIP_EMAIL_VERIFICATION=1
 ```
 
 `email_verified` describes the `email` claim only, so a custom claim carries no
-verified marker. Logins are rejected unless you also set
+verified marker. Sign-ins are rejected unless you also set
 `OMNIGENT_OIDC_SKIP_EMAIL_VERIFICATION=1` to waive that gate — only enable this
 for an IdP you trust to vouch for the claim. When set, the claim value is
 trimmed and normalized like an email address. This applies to the generic-OIDC
 path only; GitHub always requires a verified primary email.
 
-Login fails with a different error when the problem is the token, not the
+Sign-in fails with a different error when the problem is the token, not the
 claim: `IdP returned no id_token` when the token response has no `id_token`
 (check that the `openid` scope is requested), and `IdP id_token failed
 validation` when the token's signature or claims don't check out. The server
@@ -102,7 +102,7 @@ log explains why validation failed.
 
 ### Forced re-authentication window
 
-A CLI, host, or device login makes the IdP re-authenticate the user instead
+A CLI, host, or device sign-in makes the IdP re-authenticate the user instead
 of reusing its existing session. Omnigent sends `prompt=login` with a
 `max_age` of 300 seconds. The server enforces freshness itself: the
 `id_token`'s `auth_time` must be at or after the moment it asked for
@@ -125,13 +125,13 @@ consent when asked for `max_age=0`.
 
 If your IdP can't return a fresh `auth_time` (for example, Cloudflare Access),
 you can opt out of the check with `OMNIGENT_OIDC_REQUIRE_REAUTH=0`. GitHub
-login never forces re-authentication, so neither setting affects it.
+sign-in never forces re-authentication, so neither setting affects it.
 
 ### Public PKCE clients and explicit endpoints
 
 The generic-OIDC path (Okta, Auth0, Keycloak, Entra ID, and any other IdP that
 publishes `/.well-known/openid-configuration`) accepts two further
-operator-level options. Both configure **Omnigent login** only — not upstream
+admin-level options. Both configure **Omnigent login** only — not upstream
 MCP credentials or shared-session credential ownership — and neither relaxes
 the signature, expiration, email-verification, admission, or reauthentication
 checks that run on every sign-in.
@@ -157,7 +157,7 @@ This is an explicit opt-in. The default, `client_secret_post`, continues to
 require `OMNIGENT_OIDC_CLIENT_SECRET` — a missing secret never silently
 switches you to public-client mode. The server refuses to start if you set
 `none` together with a client secret, if you set any other value, or if you
-combine `none` with GitHub login (GitHub always needs the secret). If you are
+combine `none` with GitHub sign-in (GitHub always needs the secret). If you are
 migrating from a custom integration that inferred public-client mode from an
 absent secret, add `OMNIGENT_OIDC_TOKEN_ENDPOINT_AUTH_METHOD=none` explicitly.
 
@@ -182,7 +182,7 @@ OMNIGENT_OIDC_COOKIE_SECRET=<64-hex-chars>
   endpoint sources; leave all three unset to keep using discovery.
 - Overrides work with confidential clients too, and public-client mode works
   with discovery — the two options are independent.
-- Overrides are not supported for GitHub login, which keeps its fixed
+- Overrides are not supported for GitHub sign-in, which keeps its fixed
   endpoints.
 - Endpoint hosts may differ from the issuer, but the ID token's `iss` must
   still match `OMNIGENT_OIDC_ISSUER` exactly and its `aud` must match the
@@ -192,7 +192,7 @@ OMNIGENT_OIDC_COOKIE_SECRET=<64-hex-chars>
 
 <div className="note">
 
-**Only trusted operators should set these addresses.** The token endpoint
+**Only trusted admins should set these addresses.** The token endpoint
 receives authorization codes and, for confidential clients, the client secret;
 the JWKS endpoint decides which signing keys are trusted. Each override must be
 an absolute HTTPS URL with no embedded credentials or fragment. Plain HTTP is
@@ -213,7 +213,7 @@ Both should identify the same expected account.
 
 If your enterprise directory omits `email_verified`, the separate
 `OMNIGENT_OIDC_SKIP_EMAIL_VERIFICATION=1` setting (see
-[Custom email claim](#custom-email-claim)) remains an explicit operator
+[Custom email claim](#custom-email-claim)) remains an explicit admin
 choice — the options above never enable it for you.
 
 ## Header-based auth
@@ -268,7 +268,7 @@ other server replicas — so there is no cache to wait out. After removal:
 - **Sign-in stops immediately.** Existing browser cookies and JWTs are
   rejected, and the account's device/refresh grants (`omni login`, mobile and
   desktop sign-ins) are revoked, so token refresh fails with `invalid_grant`.
-  Outstanding invite and magic-login links created for or by the user are
+  Outstanding invite and magic sign-in links created for or by the user are
   deleted.
 - **Saved authority is removed.** Session-sharing grants, saved provider
   connections ([GitHub](/docs/deploy/github-connect),
@@ -299,7 +299,7 @@ still fail.
 Sharing a session with a username that has never registered creates a
 passwordless entry for that person. To let them sign in, use `Reset` on that
 row in **Settings → Members**: the first reset provisions their credentials
-while preserving the sessions already shared with them, and they can log in
+while preserving the sessions already shared with them, and they can sign in
 with the returned password. A later reset rotates the password and
 [signs them out everywhere](#changing-or-resetting-a-password).
 
@@ -319,7 +319,7 @@ unsafe.
    connection handshake that began before the upgrade.
 
 Existing refresh grants (CLI, mobile, desktop sign-ins) keep working and renew
-into upgraded tokens; ordinary cookies and JWTs require a fresh login. Do not
+into upgraded tokens; ordinary cookies and JWTs require a fresh sign-in. Do not
 roll back to the old version against the upgraded schema.
 
 ### Changing or resetting a password
@@ -330,7 +330,7 @@ sooner, change the password (**Settings → Account → Change password**,
 `POST /auth/users/me/password`) or have an admin reset it
 (**Settings → Members → Reset**, `POST /auth/users/{id}/reset`). Either one
 invalidates everything issued to that user so far: browser sessions, CLI
-logins (`omni login`), refresh tokens, and unused magic sign-in links. A
+sign-ins (`omni login`), refresh tokens, and unused magic sign-in links. A
 device sign-in approved before the change (a mobile, desktop, or Slack
 connection, for example) can no longer be completed afterwards. As with
 [removal](#removing-a-member), every authenticated request re-checks the
@@ -338,7 +338,7 @@ stored account state on every server replica, so there is no cache to wait
 out. Two exceptions keep the caller from locking themselves out:
 
 - A self-serve password change keeps the browser that made it signed in. A
-  caller that changed the password with a bearer token must log in again.
+  caller that changed the password with a bearer token must sign in again.
 - An admin resetting their _own_ password keeps the session that performed the
   reset, so they can save the returned password before signing in again.
 
@@ -351,7 +351,7 @@ launches on it fail, including scheduled runs, until it reconnects:
   cannot reconnect with them. Run `omni login` again, then restart the host.
 - A managed [cloud sandbox host](/docs/deploy/cloud-sandbox-host), which the
   server starts in a sandbox, connects with its own launch token rather than
-  the user's credentials. It needs no login: once it reconnects with that
+  the user's credentials. It needs no sign-in: once it reconnects with that
   token, before the token expires, launches work again.
 
 CLIs need `omni login` again too.
@@ -367,7 +367,7 @@ while such instances were still serving.
 #### Signing everyone out
 
 Rotating `OMNIGENT_ACCOUNTS_COOKIE_SECRET` signs out every user at once: it
-invalidates all session tokens, CLI logins, and refresh tokens. Unused sign-in
+invalidates all session tokens, CLI sign-ins, and refresh tokens. Unused sign-in
 and invite links are looked up by value, not signed with the secret, so they
 keep working until they expire — sign-in links after
 `OMNIGENT_ACCOUNTS_MAGIC_TTL_MINUTES` (default 10), invites after
@@ -428,7 +428,7 @@ By default every session starts private and its owner shares it explicitly. A
 third setting, **Default visibility for new sessions**, lets an admin make new
 sessions start with public read access instead. It has three options:
 
-| Value     | Settings > Sharing label      | Behavior                                                                                                                                           |
+| Value     | **Settings → Sharing** label  | Behavior                                                                                                                                           |
 | --------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `off`     | Private                       | New sessions start private. Owners share them explicitly. This is the default.                                                                     |
 | `sandbox` | Cloud sandbox sessions public | Sessions running in a server-managed [cloud sandbox](/docs/deploy/cloud-sandbox-host) start public; sessions on a user's own machine stay private. |

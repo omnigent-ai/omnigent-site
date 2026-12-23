@@ -19,8 +19,8 @@ editor-agnostic protocol used by Gemini CLI, Qwen Code, Goose, and in-house
 agents. You point Omnigent at a launch command and it
 speaks ACP against whatever that command starts.
 
-Each ACP agent brings **its own auth** — Omnigent stores no credential, so log
-into the agent through its own CLI first. Register agents with `omnigent setup`
+Each ACP agent brings **its own auth** — Omnigent stores no credential, so sign
+in to the agent through its own CLI first. Register agents with `omnigent setup`
 → *configure harnesses* → **Custom ACP agent** → *Add*, providing a name, a
 launch command, and an optional model. (To pull agents in from an existing
 OpenClaw/acpx registry instead of typing each one, see
@@ -53,13 +53,13 @@ executor:
 The agent runs its own agent loop, tools, and context window; Omnigent renders
 its streaming output, reasoning, and tool cards, routes its permission requests
 through your [contextual policies](/docs/policies/overview) as web elicitation
-cards, and honors interrupts. Omnigent also exposes its own builtin tools
+cards, and honors interrupts. Omnigent also exposes its own built-in tools
 (session, sub-agent, skill, and policy tools) to the agent alongside the agent's
 native tools; set `OMNIGENT_ACP_MCP=0` to disable that bridge for a session.
 
 To disable that MCP relay permanently for a specific agent, set
 `omnigent_mcp: false` on its `acp:` entry. The agent keeps its own native tools;
-Omnigent simply stops lending its builtin tools to that agent in `session/new`
+Omnigent simply stops lending its built-in tools to that agent in `session/new`
 (the field is still sent as an empty list, which ACP requires). This is required
 for agents whose ACP server rejects per-session MCP servers — such as the
 OpenClaw Gateway bridge described below. The value must be a boolean;
@@ -99,9 +99,9 @@ value is picked up.
 
 <div className="note">
 
-**Note:** The generic ACP harness has no fixed binary — each agent owns its own
+**Note:** The `acp` harness has no fixed binary — each agent owns its own
 install and login, so a missing binary is a hint, not a hard gate. A sandboxed
-generic ACP agent gets read access to its binary directory, the cwd, and write
+custom ACP agent gets read access to its binary directory, the cwd, and write
 access to `/tmp`; an agent that must write its own config directory needs
 `sandbox: none` (the default) for now.
 
@@ -110,7 +110,7 @@ access to `/tmp`; an agent that must write its own config directory needs
 ## Model picker
 
 ACP sessions get a model picker in the composer. This covers `acp:<slug>`
-agents and the builtin ACP harnesses Grok Build and Jcode. The picker lists:
+agents and the built-in ACP harnesses Grok Build and Jcode. The picker lists:
 
 - **The deployment's curated models**, when the agent's provider configuration
   declares a `models:` shortlist. A curated list always wins. If it names only
@@ -161,13 +161,13 @@ Match the agent by its display name (case-insensitive) or derived slug. This
 runs the agent through the `acp` harness for that one session; it can't be
 combined with an `AGENT` path or with `--harness`.
 
-This path drives the selected coding agent directly. It does **not** bring
+This path drives the selected agent directly. It does **not** bring
 OpenClaw's Gateway session, routing, memory, or channels into the conversation —
 for that, register the Gateway bridge (below).
 
 ## Drive the OpenClaw Gateway
 
-Beyond importing individual coding agents, the `openclaw acp` command exposes a
+Beyond importing individual agents, the `openclaw acp` command exposes a
 live OpenClaw Gateway session as an ACP server over stdio, giving Omnigent
 access to OpenClaw's own routing, memory, and channels. Register it as an `acp:`
 agent, disabling Omnigent's MCP relay because the Gateway bridge rejects

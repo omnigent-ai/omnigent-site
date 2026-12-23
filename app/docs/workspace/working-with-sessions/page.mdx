@@ -14,8 +14,8 @@ export const metadata = pageMeta(
 Sessions are where you work with an agent. In the web UI you can find, rename, export and mute them, and pin the links you use in each one.
 
 See all your sessions in one place. Resume any previous conversation, start new ones, switch
-between them. To continue a conversation on a different agent, use **Clone session** to fork
-it and pick the new agent for the fork; a session's bound agent can't be changed in place.
+between them. To continue a conversation on a different agent, fork it with **Fork session**
+and pick the new agent for the fork; a session's bound agent can't be changed in place.
 
 Sessions persist across browser refreshes and server restarts.
 
@@ -78,7 +78,7 @@ unread.** instead, and its Kanban card can't be dragged into **Unread**.
 Approval requests and questions from a muted session still appear under
 **Awaiting response**.
 
-When a muted session belongs to a [scheduled task](/docs/automate/automations), its failed
+When a muted session belongs to an [automation](/docs/automate/automations), its failed
 output stays out of **Unread** too. The failure still shows on the automation's
 card and in its run history. A failed run that never created a session still gets
 its own Inbox card.

@@ -22,7 +22,7 @@ from the web UI's **Agent info** panel — but only by the session's owner. Edit
 collaborators see the list read-only. See
 [Only the owner can change the agent](/docs/collaborate#owner-only-agent-changes).
 
-On a server that publishes an administrator-managed MCP registry, you can also
+On a server that publishes an admin-managed MCP registry, you can also
 turn on server-configured services for a single session from the new-chat
 composer's **MCPs** control, without declaring them in the agent YAML; credentials
 stay on the server. See
@@ -365,7 +365,7 @@ auto-generates the schema from the function's type annotations and signature.
 
 
 Python function tools run in the server process, so they only work for agents
-the server operator registers. Agent bundles uploaded over HTTP cannot use them —
+the server admin registers. Agent bundles uploaded over HTTP cannot use them —
 see [Uploaded agents](#uploaded-agents).
 
 ### Uploaded agents
@@ -382,14 +382,14 @@ before any of their code is imported. An uploaded bundle cannot declare:
 - Absolute working directories, or working directories that escape the workspace.
 
 An uploaded bundle also cannot declare absolute, `~`, or `..` entries in
-`os_env.sandbox` `read_paths`, `write_paths`, or `write_files`. Host operators
+`os_env.sandbox` `read_paths`, `write_paths`, or `write_files`. Host admins
 can grant outside paths through
 [`runner.sandbox_grants`](/docs/reference/configuration/os-sandbox#host-sandbox-grants).
 
 These checks also apply to terminals and nested agents in the bundle. They run
 on multi-user servers and, starting in 0.19.0, on local single-user servers
 too, including bundles that `omnigent run` uploads. Loopback requests can come
-from agents as well as the operator, so a local server doesn't treat them as
+from agents as well as the admin, so a local server doesn't treat them as
 trusted.
 
 An invalid upload is rejected with HTTP 400. Existing uploaded agents that use
@@ -417,8 +417,8 @@ To migrate an existing uploaded agent:
 4. Make later MCP configuration changes on the migrated agent. Removing an MCP
    server from an old agent does not get it past validation.
 
-For trusted in-process tools, register the agent as the operator instead of
-uploading it:
+For trusted in-process tools, the server admin registers the agent at startup
+instead of uploading it:
 
 ```
 omnigent server --agent ./my-agent           # operator-registered agent
@@ -506,8 +506,8 @@ tools:
 
 ## Choose MCP services before launch
 
-On a server whose administrator publishes an MCP registry, the new-chat composer
-lets you pick server-configured MCP services for the session before you launch
+On a server whose admin publishes an MCP registry, the new-chat composer
+lets you pick server-configured MCP servers for the session before you launch
 it. Open **MCPs** (the plug icon) in the workspace bar above the composer — the
 same bar as the working-directory and worktree chips — and the **Tools for this
 session** panel lists the catalog. Turn a service on or off with its switch; the

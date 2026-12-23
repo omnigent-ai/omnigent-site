@@ -28,7 +28,7 @@ Start one from any of these places:
 - Open the composer's **`+`** tray and choose **Start a new side chat** (under
   **Session**).
 - Open the Workspace rail's **`+`** (`Open new`) menu and choose **Side chat**.
-  This opens an empty side-chat tab first; the side chat itself is created when
+  This opens an empty side chat tab first; the side chat itself is created when
   you send its first message there.
 - Select text in a reply and choose **Ask in side chat** — the quoted selection
   and your question are sent to the side chat instead of the main conversation.
@@ -45,8 +45,8 @@ agent has the parent conversation's full context.
 
 ## Model and effort in a side chat
 
-The side-chat composer has its own model/effort pill beside the microphone, in
-both the desktop Workspace panel and the mobile side-chat drawer. Open it, open
+The side chat composer has its own model/effort pill beside the microphone, in
+both the desktop Workspace panel and the mobile side chat drawer. Open it, open
 the harness configuration row, and pick from the **Models** and **Effort**
 sections. The choices follow the same catalog and harness capability rules as
 the main composer; if the session hasn't reported its own model list yet, the
@@ -72,7 +72,7 @@ settings, and native Codex (`codex-native`) side chats don't offer the picker.
 
 ## Slash commands in a side chat
 
-The side-chat composer opens the same `/` menu as the main composer, with a
+The side chat composer opens the same `/` menu as the main composer, with a
 narrower set of entries: **`/help`** plus the **session's skills**. Skills are
 discovered against the parent session's host and workspace, so the list matches
 what the main composer offers. Built-ins that act on the main session (`/model`,
@@ -98,13 +98,13 @@ The menu and local routing apply only to in-process harnesses. In a **native
 terminal** side chat (`claude-native`, `codex-native`) no menu opens and slash
 text is sent as-is to the vendor TUI, which reads it itself. A message carrying
 a quote or an attachment is always sent as an ordinary message, and the menu
-stays closed on an empty side-chat tab that hasn't created its session yet.
+stays closed on an empty side chat tab that hasn't created its session yet.
 
 ## How a side chat is created
 
 - **Codex** (`codex-native`) forks in-process using its native ephemeral `/side`
   fork, so the fork stays warm on Codex's prompt cache. Because that fork lives
-  with the parent's runner process, a Codex side-chat tab restored after an app
+  with the parent's runner process, a Codex side chat tab restored after an app
   restart points at a thread that no longer exists: it opens read-only, showing
   its transcript with the notice **This side chat has ended and can't be
   continued.**
@@ -122,9 +122,9 @@ A side chat is otherwise a normal session with its own runner and transcript,
 but it is stamped with the `omnigent.side_chat` label and hidden from the left
 sidebar's session list — it surfaces only as a rail tab.
 
-## Side-chat tabs
+## Side chat tabs
 
-Side-chat tabs survive reloads and restarts, and they follow you to your other
+Side chat tabs survive reloads and restarts, and they follow you to your other
 devices. When you open the same parent conversation on another device, its saved
 side chats appear on their own in the Workspace rail's tab strip (or the mobile
 **Side chats** drawer). There's nothing to browse or pick. Discovery loads up to
@@ -134,7 +134,7 @@ Side chats created before server discovery was added stay local to the browser
 where they were created.
 
 Which tab is selected, and which tabs are closed, is tracked per device.
-Switching to another conversation shows that conversation's own side-chat tabs.
+Switching to another conversation shows that conversation's own side chat tabs.
 Close a tab with its `✕` (or a middle-click) to stop the side chat's runner and
 drop the tab. A tab you close stays closed on that device after a reload, while
 your other devices keep theirs.
@@ -149,7 +149,7 @@ default and stored in your browser, so it applies only on this device.
 With the setting on, a plain click on a sub-agent — its link in the transcript,
 the composer's sub-agent indicator, a row in the [**Agents**](/docs/workspace/appearance#pin-workspace-tabs)
 tab, or a node in the agents graph — opens it as a tab in the right
-**Workspace** rail, in the same strip as side-chat tabs, and reveals the rail if
+**Workspace** rail, in the same strip as side chat tabs, and reveals the rail if
 it's hidden. Sub-agent tabs are marked with a bot icon and show the sub-agent's
 full conversation, with a composer so you can chat with it there. Things that
 still open full screen:
@@ -164,7 +164,7 @@ still open full screen:
 A sub-agent tab is read-only wherever its full-screen chat would be — for
 example a Claude Code sub-agent or a closed sub-agent, or when you don't have
 edit access — and it shows no composer until the sub-agent's session has
-loaded. Unlike a side-chat tab, closing a sub-agent tab only hides it; the
+loaded. Unlike a side chat tab, closing a sub-agent tab only hides it; the
 sub-agent keeps running.
 
 Side chats are distinct from Claude Code's `/btw` overlay (below), which answers
@@ -185,7 +185,7 @@ There are three ways to start one:
   offers `/side` on every session.
 - Pick **Start a new side chat** from the composer's `+` tray.
 - In the rail, click **Open new** (`+`) and choose **Side chat**, then type your
-  question in the side-chat pane.
+  question in the side chat pane.
 
 The side chat runs in the parent's **current working directory** — it shares
 the parent's workspace rather than cutting its own git worktree, and a branch
@@ -206,6 +206,6 @@ the parent's host nor its runner is reachable, the side chat isn't created and
 the composer shows **This session is disconnected. Reconnect it before starting
 a side chat.**
 
-Closing a side-chat tab stops the forked session only; the parent keeps
+Closing a side chat tab stops the forked session only; the parent keeps
 working and you can continue chatting in it. Codex native sessions handle `/side`
 natively (an in-process fork) instead of using this generic flow.

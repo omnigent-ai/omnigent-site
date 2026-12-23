@@ -19,7 +19,7 @@ By default the new-chat picker lists every harness and badges the ones that
 aren't set up on the selected host (for example, a harness that still needs a
 CLI install or sign-in) so you can discover and configure them. If you'd rather
 see only the harnesses that can launch right now, turn on
-**Settings › Appearance › Hide unconfigured harnesses**. With it on, harnesses
+**Settings → Appearance → Hide unconfigured harnesses**. With it on, harnesses
 the selected host reports as unconfigured are hidden from the picker instead of
 badged — including the brain-harness override submenu of a bundle agent (though
 the currently selected brain always stays visible).
@@ -32,7 +32,7 @@ is hidden.
 ## Choose which entries appear in agent pickers
 
 To declutter the agent pickers, hide individual harnesses and agents you don't
-use. Open **Settings › Appearance › Show in agent pickers**. A summary line
+use. Open **Settings → Appearance → Show in agent pickers**. A summary line
 reports what the pickers show, such as **Showing all 17.** or
 **Showing 15 of 17. Hidden: Debby and Codex.**
 
@@ -55,7 +55,7 @@ entries you choose.
 
 ## Choose the launch model
 
-Native coding-agent sessions carry a per-session **Model** picker in their
+Native harness sessions carry a per-session **Model** picker in their
 launch config, next to the harness's other launch knobs. Claude Code
 (`claude-native`), Codex (`codex-native`), and Cursor (`cursor-native`) surface
 it: open the agent's config in the new-chat composer and pick the underlying LLM
@@ -116,7 +116,7 @@ the model, the turn fails with an error asking you to select an explicit effort
 or start a new session.
 
 This is the in-session dial, distinct from the effort choice in the new-chat
-composer. It appears only on top-level sessions (a sub-agent child takes no
+composer. It appears only on top-level sessions (a sub-agent takes no
 input of its own, so it gets no dial; side chats have their own picker — see
 [Model and effort in a side chat](/docs/workspace/side-chats#model-and-effort-in-a-side-chat)) and only
 for harnesses that declare an effort ladder — `antigravity` declares none, so its sessions show no dial.
@@ -125,7 +125,7 @@ controls.
 
 ## Set what the agent can do without asking
 
-Native coding-agent sessions choose their permission or approval mode from the
+Native harness sessions choose their permission mode from the
 composer's **permissions dropdown** — the hand icon next to the input — not from
 the picker's **Edit** menu. The Edit menu keeps the model and effort choices;
 **Advanced settings** now appears only for agents that have a configurable

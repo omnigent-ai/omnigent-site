@@ -24,7 +24,7 @@ Omnigent has three components: the server, the runner, and the UI.
   {/* eslint-disable-next-line @next/next/no-img-element */}
   <img
     src="/images/architecture.svg"
-    alt="Omnigent architecture: CLI agents and custom agents run through a runner (on your machine, Modal, or Daytona), then a server that adds policies and history, reachable from a terminal, the web, native and mobile apps, and a REST API."
+    alt="Omnigent architecture: harnesses and custom agents run through a runner (on your machine, Modal, or Daytona), then a server that adds policies and history, reachable from a terminal, the web, native and mobile apps, and a REST API."
     width={1541}
     height={700}
   />
@@ -385,7 +385,7 @@ prefix, so one value covers both kinds of proxy:
   `location` block without a rewrite) forward the full `/proxy/6767/v1/...` —
   the server strips the configured prefix before routing.
 
-Server-issued redirects stay under the prefix too: login and logout, magic-link
+Server-issued redirects stay under the prefix too: sign-in and sign-out, magic-link
 sign-in, the device-code consent page used by `omni login`, and the GitHub /
 Databricks connection callbacks all return to the prefixed app instead of the
 origin root.
@@ -407,7 +407,7 @@ start with a value that:
 
 **Auth behind a subpath.** For built-in accounts, also set
 `OMNIGENT_ACCOUNTS_BASE_URL` to the full public URL including the prefix (e.g.
-`https://<host>/proxy/6767`) so login and invite redirects and cookies resolve
+`https://<host>/proxy/6767`) so sign-in and invite redirects and cookies resolve
 correctly. For [OIDC](/docs/collaborate/auth#single-sign-on-oidc), set
 `OMNIGENT_OIDC_REDIRECT_URI` to the full public callback URL including the
 prefix (e.g. `https://<host>/proxy/6767/auth/callback`).
@@ -456,7 +456,7 @@ We currently support the
 
 ## UI
 
-The [web UI](/docs/interact/web-ui), [terminal UI](/docs/interact/terminal), and
+The [web UI](/docs/interact/web-ui), [terminal](/docs/interact/terminal), and
 [mobile UI](/docs/interact/mobile) all talk to the server. They never talk
 to the runner directly. This means:
 

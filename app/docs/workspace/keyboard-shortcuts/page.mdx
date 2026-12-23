@@ -93,7 +93,7 @@ Once the tab strip has focus, press a plain digit to jump to one of the
 **GitHub**, and **Agents** in the order they appear in the strip. Your
 [Default Workspace tab](/docs/workspace/appearance#default-workspace-tab) comes first when it's
 available, and tabs that aren't available in the session (GitHub outside
-coding-agent sessions, Files/Changes without an on-disk workspace) or that
+harness sessions, Files/Changes without an on-disk workspace) or that
 you've unpinned are skipped so the numbers stay contiguous. Hover a tab to see its number in the tooltip.
 The digits only act while the tab strip is focused, so typing numbers in the
 composer, the editor, or a terminal is unaffected.
@@ -130,7 +130,7 @@ The [desktop app](#desktop-app-shortcuts) uses `⌘N`
 page, the shortcut only fires while focus is inside the Omnigent app, so the
 host page keeps its own keys. `⌘⌥,` jumps straight to **Settings** from anywhere in the app. `⌘T` (the
 desktop menu's **New Browser Tab**) is available only in the
-[desktop app](#desktop-app-shortcuts), where the embedded
+[desktop app](#desktop-app-shortcuts), where the built-in
 browser lives; the shortcuts overlay and the Workspace rail's **+ → Browser**
 row list it only there.
 
@@ -181,7 +181,7 @@ each with its agent name. While holding Control:
 
 The highlight starts on the session just after the one you're viewing, so a
 quick `Ctrl+Tab`-and-release jumps back to the session you used before this
-one. Archived sessions aren't listed. The gesture also works while an embedded
+one. Archived sessions aren't listed. The gesture also works while a built-in
 [Browser](/docs/workspace/built-in-browser-and-annotation) page has keyboard focus — the app forwards it to
 the switcher instead of letting the page handle it.
 
@@ -192,7 +192,7 @@ open a new **Browser** soft tab in the Workspace rail. It's the same action as
 **+ → Browser** in the rail's menu, which shows the keycaps next to the Browser
 row. If the rail is collapsed or hidden behind the Terminal panel, it's
 revealed with the new tab selected. The shortcut is only available where the
-embedded browser is. Older desktop builds without the **New Browser Tab** menu
+built-in browser is. Older desktop builds without the **New Browser Tab** menu
 command have no browser-tab shortcut; use **+ → Browser** instead.
 
 Starting a new session is `⌘N` (`Ctrl+N`). This differs from the browser web UI, which uses `⌘⇧O`
@@ -203,11 +203,11 @@ button show the chord for whichever app you're in.
 
 `⌘W` (`Ctrl+W` on Windows/Linux), the **File → Close** menu item, closes the
 selected tab in the Workspace rail. The shortcut closes a tab only when focus is
-in the Workspace rail or in the embedded Browser page. With focus elsewhere in the
+in the Workspace rail or in the built-in browser. With focus elsewhere in the
 conversation, `⌘W` leaves the conversation.
 
 - **File tabs** ask you to confirm before discarding unsaved edits.
-- **Side-chat tabs** close only that side chat. The parent and sibling chats keep
+- **Side chat tabs** close only that side chat. The parent and sibling chats keep
   running.
 
 If the rail has focus and no closable tab is selected, `⌘W` hides the rail when

@@ -4,7 +4,9 @@ import { AppRouterContext } from "next/dist/shared/lib/app-router-context.shared
 import { PathnameContext } from "next/dist/shared/lib/hooks-client-context.shared-runtime";
 import ReferenceLayout from "../app/reference/layout";
 import PrevNextNav from "../components/PrevNextNav";
-import { docsPages } from "../lib/docs-navigation";
+import DocsSidebarFull from "../components/DocsSidebarFull";
+import { DocsSidebarProvider } from "../components/DocsSidebarContext";
+import { docsPages, docsSections } from "../lib/docs-navigation";
 import { discoverPages } from "../lib/routes";
 
 function renderAt(path, children) {
@@ -34,26 +36,30 @@ test("each pagination entry points to a distinct page", () => {
 test("the footer follows sidebar order through nested pages and sections", () => {
   const sequences = [
     [
+      "/docs/programmatic/github-actions",
       "/docs/use/builtin-agents",
       "/docs/use/builtin-agents/polly",
       "/docs/use/builtin-agents/debby",
-      "/docs/use/custom-agents",
-      "/docs/build/models",
+      "/docs/build/routing",
+      "/docs/build/harnesses",
     ],
     [
-      "/docs/deploy/credential-store",
-      "/docs/deploy/github-connect",
-      "/docs/deploy/databricks-connect",
-      "/docs/deploy/cloud-sandbox-host",
-      "/docs/deploy/community-sandbox-providers",
-      "/docs/deploy/sandbox-profiles",
-      "/docs/policies/overview",
-      "/docs/policies/builtin",
       "/docs/policies/custom",
       "/docs/omnibox",
+      "/docs/reference/configuration/os-sandbox",
+      "/docs/deploy/cloud-sandbox-host",
+      "/docs/reference/configuration/cloud-sandbox",
+      "/docs/reference/configuration/kubernetes",
+      "/docs/deploy/sandbox-profiles",
+      "/docs/deploy/community-sandbox-providers",
+      "/docs/deploy/overview",
+      "/docs/collaborate/auth",
+    ],
+    [
+      "/docs/deploy/databricks-connect",
+      "/docs/deploy/telemetry",
       "/docs/programmatic",
-      "/docs/programmatic/github-actions",
-      "/docs/reference/configuration",
+      "/reference",
     ],
   ];
   for (const paths of sequences) {
@@ -69,10 +75,48 @@ test("the footer follows sidebar order through nested pages and sections", () =>
 test("the first and last docs pages expose only their actual neighbor", () => {
   expect(
     neighborLinks(renderAt("/quickstart/install", <PrevNextNav />)),
-  ).toEqual({ previous: undefined, next: "/quickstart/coding-agent" });
+  ).toEqual({ previous: undefined, next: "/docs/use/coding-agents" });
   expect(
-    neighborLinks(renderAt("/docs/deploy/telemetry", <PrevNextNav />)),
-  ).toEqual({ previous: "/docs/reference/routing-api", next: undefined });
+    neighborLinks(
+      renderAt("/docs/reference/configuration/routing", <PrevNextNav />),
+    ),
+  ).toEqual({ previous: "/docs/reference/configuration", next: undefined });
+});
+
+test("collapsed groups start closed unless they hold the current page", () => {
+  const collapsed = docsSections.filter((s) => s.collapsed);
+  expect(collapsed.map((s) => s.title)).toEqual(["Deploy", "Reference"]);
+
+  const closed = renderAt(
+    "/docs/build/tools",
+    <DocsSidebarProvider>
+      <DocsSidebarFull />
+    </DocsSidebarProvider>,
+  );
+  expect(closed).toContain("Deploy");
+  expect(closed).not.toContain('href="/docs/deploy/database"');
+  expect(closed).not.toContain('href="/docs/reference/routing-api"');
+  expect(closed).toContain('href="/docs/policies/custom"');
+
+  const open = renderAt(
+    "/docs/deploy/database",
+    <DocsSidebarProvider>
+      <DocsSidebarFull />
+    </DocsSidebarProvider>,
+  );
+  expect(open).toContain('href="/docs/deploy/database"');
+  expect(open).not.toContain('href="/docs/reference/routing-api"');
+});
+
+test("sidebar rows are pages, not links to sections", () => {
+  const hrefs = docsSections.flatMap((s) => [
+    ...s.pages.map((p) => p.href),
+    ...(s.subsections ?? []).flatMap((sub) => [
+      ...(sub.href ? [sub.href] : []),
+      ...sub.pages.map((p) => p.href),
+    ]),
+  ]);
+  expect(hrefs.filter((href) => href.includes("#"))).toEqual([]);
 });
 
 test("the REST API layout lets readers continue in both directions", () => {
@@ -81,7 +125,7 @@ test("the REST API layout lets readers continue in both directions", () => {
     <ReferenceLayout>REST API content</ReferenceLayout>,
   );
   expect(neighborLinks(html)).toEqual({
-    previous: "/docs/reference/configuration/routing",
+    previous: "/docs/programmatic",
     next: "/docs/reference/routing-api",
   });
 });

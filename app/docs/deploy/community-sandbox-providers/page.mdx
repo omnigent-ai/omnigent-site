@@ -408,6 +408,17 @@ The reaper can reuse one launcher per workspace and provider. Override
 requires workspace-scoped credentials. Termination must still succeed when the
 sandbox has already disappeared.
 
+To support [`stop_on_archive`](/docs/deploy/cloud-sandbox-host#stop-sandboxes-of-archived-sessions-optional),
+declare `resume_stopped` and implement `stop(sandbox_id)`, which stops compute
+without deleting the sandbox. `stop()` must treat an already stopped sandbox as
+success. If it raises `SandboxCapabilityError`, the sandbox keeps running. Before
+stopping, the server calls `stop_when_archived(*, owner, configured)`, where
+`owner` is the session creator and `configured` is the `stop_on_archive`
+setting. It returns `configured` by default. Override it to decide per owner,
+for example from a feature flag, without a server restart. It runs in a worker
+thread after the archive request returns, and an exception leaves the sandbox
+running.
+
 ### Adding CLI bootstrap
 
 CLI support requires an `ExecModelHostLauncher` subclass with

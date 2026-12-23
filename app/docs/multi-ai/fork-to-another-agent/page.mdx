@@ -47,8 +47,8 @@ compute afterwards the same way you would when resuming a session. If your serve
 configured with a [cloud sandbox provider](/docs/deploy/cloud-sandbox-host), you can instead
 have the fork land directly on a fresh server-provisioned sandbox host.
 
-In the web UI **Clone session** dialog, pick a **New Sandbox** target instead of an existing
-host. The server provisions the sandbox, starts the runner, and connects it back
+In the web UI **Clone session** dialog, pick a sandbox target, such as **Modal Sandbox**,
+instead of an existing host. The server provisions the sandbox, starts the runner, and connects it back
 automatically — the same background launch a new sandbox session uses, so the clone appears
 before the sandbox has finished coming up. The sandbox is registered to you, the forking user,
 so it resolves your credentials rather than the source session owner's.
@@ -89,3 +89,13 @@ source's selection, and requires a server that reports `session_fork_workspaces:
 `GET /v1/sessions/{session_id}/resources/repository-branches`. It returns each managed
 repository's `url`, current `branch`, and `pushed` status. Here, `pushed` means the branch
 exists on the remote, not that every local commit has been pushed.
+
+To keep a single session but move it off its machine, see
+[Move an existing session into a sandbox](/docs/deploy/cloud-sandbox-host#move-an-existing-session-into-a-sandbox).
+
+## Promote a sub-agent to a top-level session
+
+Fork a [sub-agent](/docs/multi-ai/sub-agents) session to give it a session of
+its own. The fork is a new top-level session with its own owner, so it appears
+in the sidebar and outlives the parent. The sub-agent keeps running under its
+parent, and the fork doesn't take over the sub-agent's own sub-agents.

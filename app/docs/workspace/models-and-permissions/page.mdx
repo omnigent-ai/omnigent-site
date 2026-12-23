@@ -80,8 +80,10 @@ may be that `cursor-agent` is missing, times out, or is signed out on the host
 Your choice is remembered per harness, so a model picked for Codex doesn't change
 the model remembered for Claude Code (and vice versa). When you start the session,
 the selected model rides along as the launch override and the runner uses it at
-launch. Under a sandbox launch, where no host catalog is resolved, the picker is
-empty and the harness default is used.
+launch. A new sandbox has no host catalog yet, so the picker stays on the
+harness default unless the server sets up
+[model discovery for new sandboxes](/docs/reference/configuration/cloud-sandbox#model-discovery-for-new-sandboxes).
+Then it lists the gateway's models plus **Default**.
 
 A project's stored **Default model** (see
 [Project settings and defaults](/docs/workspace/projects-and-worktrees#project-settings-and-defaults)) outranks the

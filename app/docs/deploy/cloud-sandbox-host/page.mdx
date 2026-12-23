@@ -129,7 +129,9 @@ export BL_API_KEY=your-api-key
 
 **OpenShell:** select a gateway with `openshell gateway select <name>`, or set
 `OPENSHELL_GATEWAY` on the server. The launcher uses that gateway connection and
-does not require a separate API key.
+does not require a separate API key. For the sandbox policy image, the
+Kubernetes driver image, and running the server in a cluster, see
+[OpenShell settings](/docs/reference/configuration/cloud-sandbox#openshell).
 
 **Gensee:** set the API token variable named by `sandbox.gensee.api_token_env`
 (`GENSEE_CONTROLLER_API_TOKEN` by default) on the server. Gensee currently
@@ -160,7 +162,9 @@ sandbox. Web users sign in to Omnigent, not the sandbox provider.
 ### 3. Configure a provider
 
 Add a `sandbox` section to your server config YAML (`~/.omnigent/config.yaml` on a laptop,
-`/data/config.yaml` in Docker). A typical Modal configuration looks like this:
+`/data/config.yaml` in Docker, or the file `OMNIGENT_CONFIG` names in a
+[self-managed Databricks app](/docs/deploy/overview#databricks)). A typical
+Modal configuration looks like this:
 
 ```yaml
 sandbox:
@@ -175,11 +179,14 @@ See [common settings](/docs/reference/configuration/cloud-sandbox#common-setting
 for the top-level fields, [Modal settings](/docs/reference/configuration/cloud-sandbox#modal)
 for the provider block, and [host configuration](/docs/reference/configuration/cloud-sandbox#host-configuration)
 for `host_config`. The [Cloud Sandbox Settings](/docs/reference/configuration/cloud-sandbox) page
-also covers the other providers and lifecycle settings.
+also covers the other providers and lifecycle settings. To offer more than one
+provider, see [Offer several sandbox providers](/docs/reference/configuration/cloud-sandbox#offer-several-sandbox-providers).
 
 ### 4. Launch from the web UI
 
-Start a new session and select **New Sandbox** in the host picker. The server
+Start a new session and select the sandbox in the host picker. The row is named
+for its provider, such as **Modal Sandbox**. With several providers configured,
+the picker shows one row each and reopens on the one you used last. The server
 provisions the cloud host, starts the runner, and connects it back automatically.
 
 Optionally point the sandbox at a git repository to clone. Use the composer's
@@ -211,6 +218,59 @@ requires a managed session (`host_type: "managed"`), and it takes at most 10
 repositories. The Python SDK's `client.sessions.create_from_agent_id` accepts
 `host_type="managed"`, a single repository URL in `workspace`, and an optional
 `sandbox_provider`; see [Programmatic Usage](/docs/programmatic#start-a-session).
+`omni session create --host-type managed` takes the same options from the
+command line; see [Start a sandbox session from the CLI](#start-a-sandbox-session-from-the-cli).
+
+`sandbox_provider` takes one of the names that `GET /v1/info` lists in
+`sandbox_providers`. Omit it to use the server's default provider. A name the
+server doesn't offer is rejected with the list of available providers.
+
+#### Start a sandbox session from the CLI
+
+Pass `--host-type managed` to `omni session create` to run the session in a
+sandbox instead of on a connected host:
+
+```bash
+omni session create --agent claude --host-type managed \
+  --workspace "https://github.com/example/repo#main" -m "Fix tests/test_example.py"
+```
+
+- `--workspace` is a git repository URL to clone, optionally with `#<branch>`.
+  Without it, the sandbox starts empty.
+- `--sandbox-provider` picks the provider, such as `modal`. It defaults to the
+  server's default provider and works only with `--host-type managed`.
+- `--host-id` optionally sets an unused ID (32 lowercase hex characters) for the
+  new sandbox host. If the server doesn't accept a chosen ID, the command fails.
+- This machine's host isn't started. If no server is configured or passed with
+  `--server`, Omnigent starts a local one.
+
+See [Programmatic Usage](/docs/programmatic#start-a-session) for the command's
+other options.
+
+#### Move an existing session into a sandbox
+
+A session running on one of your connected machines can continue in a new
+sandbox. In the composer's host menu, choose **Switch host…**. The picker lists
+a sandbox for each provider above your machines. Pick one, optionally enter a
+**Repository** URL and **Branch** to clone, and click **Switch host**. The
+reconnect dialog's **Switch host** opens the same picker, so a session whose
+machine is offline can move too.
+
+The conversation moves, but files don't: anything uncommitted stays on the old
+machine. A message you send while the sandbox starts waits until it's ready.
+
+Sub-agents, side chats, and sessions already in a sandbox can't move. Providers
+that manage [sandbox profiles](/docs/deploy/sandbox-profiles) don't accept moved
+sessions. Only the session's owner can move it.
+
+Over the [REST API](/reference), release the runner with
+`PATCH /v1/sessions/{session_id}` and `{"runner_id": ""}`, then call
+`POST /v1/sessions/{session_id}/managed-host`. The optional `sandbox_provider`,
+`host_id`, and `workspace` fields work as they do on a managed create. The call
+returns `202 Accepted` with `sandbox_status` reporting the launch. Servers that
+support moves report `move_to_managed_sandbox` on `GET /v1/info`, and each
+provider that accepts them reports `accepts_session_move` in
+`sandbox_provider_capabilities`.
 
 #### Start a session with no host in a sandbox
 
@@ -237,6 +297,12 @@ resolves the provider's default profile, but if the session already has a saved
 profile, the request must use that profile's provider. The server returns 409
 while a sandbox is already starting for the session.
 
+#### Sandbox sessions can't switch hosts
+
+A session that runs in a sandbox can't move to another host yet. If you can edit
+the session, the host menu shows **Switch host…** disabled with the reason. The
+reconnect dialog's **Switch host** is disabled the same way.
+
 #### How long a sandbox stays warm
 
 While a managed sandbox's runner is connected, the server renews the sandbox
@@ -258,6 +324,30 @@ Kubernetes `agent_sandbox` provider, `sandbox.keep_warm_s` sets the runner idle
 timeout. The Pod suspends a few minutes after renewal stops, and its storage is
 kept. Runners from older builds don't report work, so their sandboxes are renewed
 for as long as the runner stays connected.
+
+#### Stop sandboxes of archived sessions (optional)
+
+Archiving a session stops its runner but leaves its sandbox running. To stop
+the sandbox too, set `stop_on_archive`:
+
+```yaml
+sandbox:
+  provider: modal
+  server_url: https://your-server.example.com
+  stop_on_archive: true # default: false
+```
+
+- The sandbox is stopped, not deleted. When you unarchive the session and send
+  a message, the same sandbox resumes.
+- It applies only to providers that can resume a stopped sandbox.
+- In a `providers` list, a top-level value is the default for every entry, and
+  an entry can override it.
+- The sandbox keeps running if another session uses its host, or if the
+  session has a side chat or sub-agent, even an archived one.
+- An automation run's sandbox keeps running.
+
+Deleting the session still terminates its sandbox, and the
+[reaper](#reap-stale-sandboxes-optional) can terminate a stopped one.
 
 ### 5. Run automations in sandboxes (optional)
 

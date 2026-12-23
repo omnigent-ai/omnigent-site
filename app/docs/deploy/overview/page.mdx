@@ -259,6 +259,15 @@ API-only and ignore the Canvas opt-in. To ship additional extensions, pass
 repeatable `--extension-wheel` arguments; every extension wheel must also fit
 under the 10 MB Databricks Apps source-file cap.
 
+To offer cloud sandbox hosts from a self-managed app, point the optional
+`OMNIGENT_CONFIG` environment variable at a server config YAML (the same file
+the branding and title keys come from) and add a
+[`sandbox:` section](/docs/deploy/cloud-sandbox-host#3-configure-a-provider)
+to it. The app parses the section exactly as `omnigent server` does, so the
+[cloud sandbox configuration reference](/docs/reference/configuration/cloud-sandbox)
+applies unchanged. Without a `sandbox:` section, cloud sandbox hosts stay off. A
+malformed section stops the app at startup.
+
 ### Kubernetes
 
 Deploy the Omnigent server to a Kubernetes cluster with the kustomize manifests

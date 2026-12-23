@@ -73,6 +73,17 @@ host. A session on a different harness starts in its agent's default.
 Sessions an [automation](/docs/automate/automation-api#permission-modes) run
 starts get the automation's mode first.
 
+A few more rules apply to `permission_mode`:
+
+- It needs `agent_id`. Don't combine it with `config_path`, because a new
+  agent's own config sets its permission mode.
+- The mode must belong to the new session's harness. An unknown mode fails with
+  the list of allowed modes. For a harness with no modes, omit the argument.
+- The server must advertise `session_create_permission_modes: true` in
+  `GET /v1/info`. Without it, the call fails and creates no session.
+- On `POST /v1/sessions`, `permission_mode` takes 1 to 64 characters and can't
+  be combined with `terminal_launch_args` or `sub_agent_name`.
+
 `sys_session_get_info` reports the session's `permission_mode` in the same
 vocabulary `sys_session_create` takes, including a switch made while the session
 runs. It is `null` when the harness has no permission modes or the mode can't

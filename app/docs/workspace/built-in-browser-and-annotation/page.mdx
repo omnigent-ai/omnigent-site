@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Built-in Browser & Annotation",
-  "The desktop app's built-in browser, which your agent can drive, and the Chrome browser tab, which shows the host's Chrome in any browser.",
+  "The desktop app's built-in browser is a pane your agent can drive, where you can also preview dev servers and annotate pages for the agent.",
   {
     eyebrow: "Sessions & Workspace",
     path: "/docs/workspace/built-in-browser-and-annotation",
@@ -11,7 +11,7 @@ export const metadata = pageMeta(
 
 # Built-in Browser & Annotation
 
-The built-in browser is a pane in the desktop app that your agent can drive, where you can also preview dev servers and annotate pages for the agent. The Chrome browser tab, off by default, shows a Chrome running on the session's host and works in any browser, not only the desktop app.
+The built-in browser is a pane in the desktop app that your agent can drive, where you can also preview dev servers and annotate pages for the agent. The [Chrome browser tab](/docs/workspace/chrome-browser-tab), off by default, shows a Chrome running on the session's host and works in any browser, not only the desktop app.
 
 The desktop app includes a built-in browser pane your agent can drive directly.
 Five framework-owned tools are always available to every agent — you don't declare
@@ -303,54 +303,3 @@ on this permission, and approving it doesn't bypass CORS, TLS certificate
 validation, or the agent's navigation policy. A local helper that rejects the
 site through its own CORS policy must itself be configured to allow it; the pane
 doesn't rewrite those headers.
-
-## Chrome browser tab
-
-The Chrome browser tab shows a Chrome running on the session's host as a live
-picture in the workspace. It works in a plain browser tab and in the desktop
-app, and is separate from the desktop app's built-in **Browser** tab. It's off by
-default: a server admin turns it on by adding `chrome_browser` to
-`OMNIGENT_FEATURES` (see [Release features](/docs/deploy/overview#release-features)).
-With it on, open it from the Workspace rail's **+** → **Chrome browser**.
-
-### Import sign-ins from your Chrome
-
-If you're already signed in to sites in your everyday Google Chrome on the host,
-the tab's Chrome can use those sign-ins so you don't have to sign in again.
-Choose **Import** in the tab's toolbar, or **⋯** → **Add sign-ins…** →
-**Import from Chrome**. This works on macOS hosts only for now, and in the
-desktop app's own Chrome on your Mac.
-
-- **All sites** (the default) imports every unexpired cookie from the Chrome
-  profile you used last. A host running an older Omnigent imports only the
-  sites you choose, and says so.
-- **Only the sites I choose** imports the listed sites. The list starts from
-  the deployment's profile setup setting, and you can add or remove sites for
-  this import. A site such as `app.example.com` includes its subdomains and its
-  parent domains' domain cookies. Top-level domains and shared suffixes such as
-  `co.uk` or `github.io` aren't accepted.
-
-macOS then asks whether Omnigent may use "Chrome Safe Storage" in the Keychain.
-Choose **Allow**, not **Always Allow**, which would let Omnigent read the key
-again without asking. When the import finishes, the tab says "Imported your
-sign-ins for N sites". It also names any listed site your Chrome had no
-cookies for, any site with a cookie the tab's Chrome didn't accept, and how
-many cookies couldn't be read.
-
-### Okta Verify and managed Chrome profiles
-
-Some sign-ins can't finish inside the tab's picture:
-
-- **Okta Verify.** While the tab shows an `https` page on okta.com or one of
-  its subdomains, the host's Chrome lets that page reach the host's loopback,
-  so Okta's device check (FastPass) can find Okta Verify there. Other pages
-  still can't reach it. When a page opens Okta Verify through its app link
-  (`com-okta-authenticator:`), the tab passes that link on, at most once every
-  5 seconds; links to other apps are never passed on. The desktop app opens
-  Okta Verify when the session's host is this Mac. Otherwise, for example on a
-  remote host, the tab offers **Sign in** to finish in a Chrome window instead.
-- **Managed Chrome profile.** When an Okta page says "You must be on a Managed
-  Chrome Profile", the tab offers **Sign in**, which opens the sign-in window at
-  Chrome's account sign-in. Sign in with your work account and accept when
-  Chrome asks to make it a work profile. Importing sign-ins doesn't make a
-  profile managed.

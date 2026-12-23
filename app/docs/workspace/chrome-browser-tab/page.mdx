@@ -1,0 +1,177 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Chrome Browser Tab",
+  "The Chrome browser tab shows a real Chrome, on the session's host or your Mac, that you can sign in to your accounts and, on a Mac, let your agent use.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/chrome-browser-tab",
+  },
+);
+
+# Chrome Browser Tab
+
+The Chrome browser tab gives each session a real Chrome that you can watch,
+sign in to your accounts and, on a Mac, let your agent use.
+
+The tab shows a Chrome running on the session's host, or on your Mac, as a
+live picture in the workspace. It works in a plain browser tab and in the desktop
+app, and is separate from the desktop app's built-in **Browser** tab. Only the
+session's owner sees it: people a session is shared with get no Chrome browser
+entry.
+
+## Turn on the Chrome browser tab
+
+The tab is off by default and needs the server and the host:
+
+1. A server admin adds `chrome_browser` to `OMNIGENT_FEATURES` (see
+   [Release features](/docs/deploy/overview#release-features)).
+2. The host's owner lets the host run Chrome. In **Settings** → **General** →
+   **Chrome browser**, pick the host under **Machine** and turn on **Run a
+   Chrome browser on this host**. Or add `chrome_browser: host` under `host:`
+   in the host's `~/.omnigent/config.yaml`, which also covers background hosts
+   and hosts the desktop app starts, or pass `--chrome-browser` to a foreground
+   `omnigent host`.
+
+Then open a session on that host and choose **+** → **Chrome browser** in the
+Workspace rail. In the desktop app on a Mac, if the host has no Chrome, the tab runs the
+Google Chrome in `/Applications`, which needs only step 1.
+
+The host runs headless Chrome with a profile of its own in
+`~/.omnigent/chrome-browser/profile`, never your everyday Chrome profile. It
+looks for `google-chrome`, `chromium` and the usual macOS install locations;
+set `OMNIGENT_CHROME_BROWSER_BINARY` to use another binary.
+
+## Chrome tabs per session
+
+The host runs one Chrome for all its sessions, and each session works in its
+own tabs. The Workspace rail lists, opens and closes only the session's own
+tabs, and a pop-up belongs to the session whose tab opened it. Tabs aren't
+restored: after the session stops or Chrome restarts, the session starts again
+with one blank tab.
+
+## Sign the browser in with Set up browser
+
+When a page needs a signed-in Chrome profile, the tab says "This browser needs
+to be signed in to open this page." with **Set up browser** and **Not now**.
+This message appears on pages the deployment's profile setup setting lists. On any page,
+**⋯** → **Add sign-ins…** → **Sign in in a Chrome window** starts the same
+sign-in on a host with a screen.
+
+**Set up browser** closes the host's headless Chrome and opens a visible Chrome
+window on the host, on the same profile. Sign in to your work account there
+and accept when Chrome asks to make it a work profile. **Cancel** in the tab
+brings Chrome back as it was. Setup finishes when the deployment's done page
+loads, or when you close the window with an account signed in. The
+host then restarts headless Chrome signed in and reopens each session's pages.
+
+Each host runs one setup at a time, and at most 3 in 10 minutes.
+
+## What a signed-in browser shares
+
+Cookies, sign-ins, site storage and permissions are shared by every session on
+the host: signing in once signs every session in.
+Chrome's debugging port has no password, so any program or user on the host
+computer can read its cookies, imported ones included. Sign the browser in, or
+import sign-ins, only on a host whose sessions and users you trust with those
+accounts.
+
+## Reset browser
+
+To sign the browser out, choose **⋯** → **Reset browser…** and confirm "Sign
+this browser out and delete its profile?". The host deletes the profile,
+restarts Chrome signed out and closes every session's pages. With the host
+stopped, `omnigent host --reset-chrome-browser` does the same.
+
+## Import sign-ins from your Chrome
+
+If you're already signed in to sites in your everyday Google Chrome on the host,
+the tab's Chrome can use those sign-ins so you don't have to sign in again.
+Choose **Import** in the tab's toolbar, or **⋯** → **Add sign-ins…** →
+**Import from Chrome**. This works on macOS hosts only for now, and in the
+desktop app's own Chrome on your Mac.
+
+- **All sites** (the default) imports every unexpired cookie from the Chrome
+  profile you used last. A host running an older Omnigent imports only the
+  sites you choose, and says so.
+- **Only the sites I choose** imports the listed sites. The list starts from
+  the profile setup setting's sites to copy: the server's, or else the host's own
+  from **Settings** → **General** → **Chrome browser** → **Advanced: profile
+  setup**. You can add or remove sites for
+  this import. A site such as `app.example.com` includes its subdomains and its
+  parent domains' domain cookies. Top-level domains and shared suffixes such as
+  `co.uk` or `github.io` aren't accepted.
+
+macOS then asks whether a program may use "Chrome Safe Storage" in the
+Keychain. On a host, it names the program running the host, usually `python3`,
+not Omnigent; in the desktop app's own Chrome, it names Omnigent. Choose
+**Allow**, not **Always Allow**: on a host, that would let any script Python
+runs, agents included, read the key, which decrypts all your Chrome's cookies
+and saved passwords. When the import finishes, the tab says "Imported your
+sign-ins for N sites". It also names any listed site your Chrome had no
+cookies for, any site with a cookie the tab's Chrome didn't accept, and how
+many cookies couldn't be read.
+
+## Okta Verify and managed Chrome profiles
+
+Some sign-ins can't finish inside the tab's picture:
+
+- **Okta Verify.** The host's Chrome lets every page it shows reach the host's
+  loopback, not only Okta's pages, so Okta's device check (FastPass) can find
+  Okta Verify there. Any page you or an agent opens in it can reach services on
+  the host's loopback that don't check who's calling. Other private addresses
+  stay blocked. When a page opens Okta Verify through its app link
+  (`com-okta-authenticator:`), the tab passes that link on, at most once every
+  5 seconds; links to other apps are never passed on. The desktop app opens
+  Okta Verify when the session's host is this Mac. Otherwise, for example on a
+  remote host, the tab offers **Sign in** to finish in a Chrome window instead.
+- **Managed Chrome profile.** When an Okta page says "You must be on a Managed
+  Chrome Profile", the tab offers **Sign in**, which opens the sign-in window at
+  Chrome's account sign-in. Sign in with your work account and accept when
+  Chrome asks to make it a work profile. Importing sign-ins doesn't make a
+  profile managed.
+
+## Let agents use your Mac's Chrome
+
+In the desktop app on a Mac, an agent's browser actions can run in the Mac's
+Google Chrome, signed in as you, instead of the desktop app's built-in
+**Browser** tab. This needs only `chrome_browser` on the server (step 1 of
+[Turn on the Chrome browser tab](#turn-on-the-chrome-browser-tab)), plus the
+desktop app and Google Chrome in `/Applications`.
+
+- **Allow it per session.** On the agent's first browser action, the desktop
+  app asks "Let this session's agent use your Mac's Chrome?". Choose
+  **Allow**. The Mac remembers the answer for that session.
+- **Watch it work.** While the agent acts, the session's Chrome browser tab
+  shows the Mac's Chrome.
+- **Take it back.** Choose **⋯** → **Stop this session's agent using this
+  Chrome**. The agent's browser actions are refused until you choose **⋯** →
+  **Let this session's agent use this Chrome…**.
+- **Where agents can go.** Agents open `http` and `https` pages on public
+  addresses, and this Mac's own loopback (`localhost`, `127.0.0.0/8`, `[::1]`
+  and `*.localhost`), whichever host the session runs on, so sign-in checks
+  such as Okta FastPass work. They never open other private or cloud metadata
+  addresses. Once the agent has used a tab, the same rule applies to your own
+  browsing in it, and the tab says when it blocked a page.
+- **One profile.** All your sessions on a server share one Chrome profile on
+  the Mac, so a sign-in serves them all. Each session has its own tabs.
+
+Agents whose sandbox limits the network, `pi-native` sessions and sessions you
+share with others always use the desktop app's built-in browser. On another
+device, the tab says "This session's Chrome runs in the Omnigent desktop app on
+your Mac. Open the desktop app there to see it."
+
+## Open chat links in the Chrome browser tab
+
+With the tab turned on, **Settings** → **General** → **Links** → **Default
+browser** offers **System browser**, **In-app browser** (desktop app only) and
+**Chrome browser**, saved per device. A link the Chrome browser tab can't open
+goes to the in-app browser, or else your system browser.
+
+## Chrome browser tab limits
+
+- The address bar opens `http` and `https` addresses only.
+- Chrome's own dialogs can't show in the picture. Alerts are accepted and
+  confirm dialogs dismissed, and the tab says which happened.
+- A host's Chrome is relayed through the server, so expect more delay than in
+  a local browser. Your Mac's Chrome goes straight to the desktop app.

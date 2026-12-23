@@ -3,17 +3,21 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
-import { docsSections } from "@/lib/docs-navigation";
+import { docsSections, sectionPages } from "@/lib/docs-navigation";
 import { useDocsSidebar } from "./DocsSidebarContext";
 
 const SCROLL_POSITION_KEY = "docs-sidebar-scroll-top";
 
 function sectionHasPage(section, path) {
-  return (
-    section.pages.some((p) => p.href === path) ||
-    (section.subsections ?? []).some(
-      (sub) => sub.href === path || sub.pages.some((p) => p.href === path),
-    )
+  return sectionPages(section).some((p) => p.href === path);
+}
+
+// Each collapsible set of pages inside a group, keyed by group and row index.
+function pageSets() {
+  return docsSections.flatMap((section, si) =>
+    section.pages.flatMap((entry, pi) =>
+      entry.href ? [] : [{ key: `${si}-${pi}`, set: entry }],
+    ),
   );
 }
 
@@ -58,44 +62,92 @@ export default function DocsSidebarFull() {
     }, {}),
   );
 
-  const [subOpen, setSubOpen] = useState(() => {
-    const state = {};
-    docsSections.forEach((s, si) => {
-      if (s.subsections) {
-        s.subsections.forEach((sub, ci) => {
-          const key = `${si}-${ci}`;
-          const hasActivePage =
-            sub.pages.some((p) => p.href === path) || sub.href === path;
-          state[key] = !sub.collapsed || hasActivePage;
-        });
-      }
-    });
-    return state;
-  });
+  const [setOpen, setSetOpen] = useState(() =>
+    pageSets().reduce((acc, { key, set }) => {
+      acc[key] = !set.collapsed || set.pages.some((p) => p.href === path);
+      return acc;
+    }, {}),
+  );
 
-  // Expand the section + subsection containing the active page on every route
-  // change. The sidebar persists across client-side navigation (it lives in the
-  // layout and never remounts), so the useState initializers above only run on
-  // first mount. Without this, navigating into a collapsed subsection — via a
-  // search result, an in-content link, or prev/next nav — leaves it closed and
-  // hides where you are. Only force-opens the matching entries, never collapses.
+  // Open the group and set holding the active page on every route change. The
+  // sidebar lives in the layout and never remounts, so the useState
+  // initializers above only run on first mount. Without this, navigating into a
+  // collapsed set (from a search result, an in-content link or prev/next)
+  // leaves it closed and hides where you are. It only opens, never collapses.
   useEffect(() => {
     docsSections.forEach((s, si) => {
-      const inSectionPages = s.pages.some((p) => p.href === path);
-      if (inSectionPages) {
+      if (sectionHasPage(s, path)) {
         setSectionOpen((o) => (o[si] ? o : { ...o, [si]: true }));
       }
-      s.subsections?.forEach((sub, ci) => {
-        const isActive =
-          sub.href === path || sub.pages.some((p) => p.href === path);
-        if (isActive) {
-          setSectionOpen((o) => (o[si] ? o : { ...o, [si]: true }));
-          const key = `${si}-${ci}`;
-          setSubOpen((o) => (o[key] ? o : { ...o, [key]: true }));
-        }
-      });
+    });
+    pageSets().forEach(({ key, set }) => {
+      if (set.pages.some((p) => p.href === path)) {
+        setSetOpen((o) => (o[key] ? o : { ...o, [key]: true }));
+      }
     });
   }, [path]);
+
+  function pageLink(p, style) {
+    return (
+      <li key={p.href}>
+        <Link
+          href={p.href}
+          className={path === p.href ? "active" : ""}
+          style={style}
+        >
+          {p.label}
+        </Link>
+      </li>
+    );
+  }
+
+  function pageSet(set, key) {
+    const isOpen = setOpen[key];
+    const toggle = () => setSetOpen((o) => ({ ...o, [key]: !o[key] }));
+    return (
+      <li key={key} style={{ listStyle: "none" }}>
+        <span
+          onClick={toggle}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              toggle();
+            }
+          }}
+          role="button"
+          tabIndex={0}
+          aria-expanded={isOpen}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            cursor: "pointer",
+            padding: "0.25rem 0.6rem",
+            borderRadius: "7px",
+            fontSize: "0.9rem",
+            color: "var(--fg-soft)",
+          }}
+        >
+          {set.title}
+          <span
+            style={{
+              fontSize: "0.5rem",
+              opacity: 0.4,
+              transition: "transform 0.15s",
+              transform: isOpen ? "rotate(90deg)" : "rotate(0deg)",
+            }}
+          >
+            ▶
+          </span>
+        </span>
+        {isOpen && (
+          <ul style={{ paddingLeft: "0.6rem", marginBottom: "0.3rem" }}>
+            {set.pages.map((p) => pageLink(p, { paddingLeft: "0.9rem" }))}
+          </ul>
+        )}
+      </li>
+    );
+  }
 
   return (
     <>
@@ -137,130 +189,11 @@ export default function DocsSidebarFull() {
 
               {isOpen && (
                 <ul>
-                  {section.pages.map((p) => (
-                    <li key={p.href}>
-                      <Link
-                        href={p.href}
-                        className={path === p.href ? "active" : ""}
-                      >
-                        {p.label}
-                      </Link>
-                    </li>
-                  ))}
-
-                  {section.subsections &&
-                    section.subsections.map((sub, ci) => {
-                      const subKey = `${si}-${ci}`;
-                      const subIsOpen = subOpen[subKey];
-                      const subIsActive = sub.href === path;
-
-                      return (
-                        <li key={sub.title} style={{ listStyle: "none" }}>
-                          {sub.href ? (
-                            <span
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                gap: 0,
-                              }}
-                            >
-                              <Link
-                                href={sub.href}
-                                className={subIsActive ? "active" : ""}
-                                style={{
-                                  flex: 1,
-                                  display: "block",
-                                  padding: "0.25rem 0.6rem 0.25rem 1.2rem",
-                                  borderRadius: "7px",
-                                  fontSize: "0.9rem",
-                                }}
-                              >
-                                {sub.title}
-                              </Link>
-                              {sub.pages.length > 0 && (
-                                <span
-                                  onClick={() =>
-                                    setSubOpen((o) => ({
-                                      ...o,
-                                      [subKey]: !o[subKey],
-                                    }))
-                                  }
-                                  role="button"
-                                  tabIndex={0}
-                                  style={{
-                                    cursor: "pointer",
-                                    padding: "0.25rem 0.5rem",
-                                    fontSize: "0.5rem",
-                                    opacity: 0.4,
-                                    transition: "transform 0.15s",
-                                    transform: subIsOpen
-                                      ? "rotate(90deg)"
-                                      : "rotate(0deg)",
-                                  }}
-                                >
-                                  ▶
-                                </span>
-                              )}
-                            </span>
-                          ) : (
-                            <span
-                              onClick={() =>
-                                setSubOpen((o) => ({
-                                  ...o,
-                                  [subKey]: !o[subKey],
-                                }))
-                              }
-                              role="button"
-                              tabIndex={0}
-                              style={{
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                cursor: "pointer",
-                                padding: "0.25rem 0.6rem",
-                                borderRadius: "7px",
-                                fontSize: "0.9rem",
-                                color: "var(--fg-soft)",
-                              }}
-                            >
-                              {sub.title}
-                              <span
-                                style={{
-                                  fontSize: "0.5rem",
-                                  opacity: 0.4,
-                                  transition: "transform 0.15s",
-                                  transform: subIsOpen
-                                    ? "rotate(90deg)"
-                                    : "rotate(0deg)",
-                                }}
-                              >
-                                ▶
-                              </span>
-                            </span>
-                          )}
-                          {subIsOpen && sub.pages.length > 0 && (
-                            <ul
-                              style={{
-                                paddingLeft: "0.6rem",
-                                marginBottom: "0.3rem",
-                              }}
-                            >
-                              {sub.pages.map((p) => (
-                                <li key={p.href}>
-                                  <Link
-                                    href={p.href}
-                                    className={path === p.href ? "active" : ""}
-                                    style={{ paddingLeft: "0.9rem" }}
-                                  >
-                                    {p.label}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          )}
-                        </li>
-                      );
-                    })}
+                  {section.pages.map((entry, pi) =>
+                    entry.href
+                      ? pageLink(entry)
+                      : pageSet(entry, `${si}-${pi}`),
+                  )}
                 </ul>
               )}
             </div>

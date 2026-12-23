@@ -6,7 +6,7 @@ import ReferenceLayout from "../app/reference/layout";
 import PrevNextNav from "../components/PrevNextNav";
 import DocsSidebarFull from "../components/DocsSidebarFull";
 import { DocsSidebarProvider } from "../components/DocsSidebarContext";
-import { docsPages, docsSections } from "../lib/docs-navigation";
+import { docsPages, docsSections, sectionPages } from "../lib/docs-navigation";
 import { discoverPages } from "../lib/routes";
 
 function renderAt(path, children) {
@@ -43,6 +43,7 @@ test("the footer follows sidebar order through nested pages and sections", () =>
       "/docs/multi-ai/agent-to-agent-sessions",
       "/docs/multi-ai/fork-to-another-agent",
       "/docs/build/routing",
+      "/docs/use/custom-agents",
       "/docs/build/harnesses",
     ],
     [
@@ -149,14 +150,49 @@ test("collapsed groups start closed unless they hold the current page", () => {
   expect(open).not.toContain('href="/docs/reference/routing-api"');
 });
 
-test("sidebar rows are pages, not links to sections", () => {
-  const hrefs = docsSections.flatMap((s) => [
-    ...s.pages.map((p) => p.href),
-    ...(s.subsections ?? []).flatMap((sub) => [
-      ...(sub.href ? [sub.href] : []),
-      ...sub.pages.map((p) => p.href),
-    ]),
+test("the harness guides are a set in place, closed until visited", () => {
+  const harnesses = docsSections.find((s) => s.title === "Agents & Harnesses");
+  const rows = harnesses.pages.map((entry) => entry.href ?? entry.title);
+  expect(rows).toEqual([
+    "/docs/use/custom-agents",
+    "/docs/build/harnesses",
+    "/docs/build/harnesses/supported",
+    "/docs/build/harnesses/configuration",
+    "Harness Guides",
+    "/docs/build/harnesses/custom-acp-agents",
+    "/docs/build/harnesses/community",
   ]);
+  const guides = harnesses.pages.find((entry) => !entry.href);
+  expect(guides.collapsed).toBe(true);
+  expect(guides.pages[0].href).toBe("/docs/build/harnesses/claude-code");
+  expect(guides.pages.at(-1).href).toBe("/docs/build/harnesses/pi");
+
+  const sidebarAt = (path) =>
+    renderAt(
+      path,
+      <DocsSidebarProvider>
+        <DocsSidebarFull />
+      </DocsSidebarProvider>,
+    );
+  const closed = sidebarAt("/docs/build/harnesses");
+  expect(closed).toContain("Harness Guides");
+  expect(closed).not.toContain('href="/docs/build/harnesses/codex"');
+  const order = [
+    'href="/docs/build/harnesses/configuration"',
+    "Harness Guides",
+    'href="/docs/build/harnesses/custom-acp-agents"',
+  ].map((needle) => closed.indexOf(needle));
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+
+  const open = sidebarAt("/docs/build/harnesses/codex");
+  expect(open).toContain('href="/docs/build/harnesses/claude-code"');
+  expect(open.indexOf('href="/docs/build/harnesses/pi"')).toBeLessThan(
+    open.indexOf('href="/docs/build/harnesses/custom-acp-agents"'),
+  );
+});
+
+test("sidebar rows are pages, not links to sections", () => {
+  const hrefs = docsSections.flatMap((s) => sectionPages(s).map((p) => p.href));
   expect(hrefs.filter((href) => href.includes("#"))).toEqual([]);
 });
 

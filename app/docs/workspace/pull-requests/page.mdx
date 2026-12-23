@@ -130,10 +130,10 @@ exact time.
 If part of the commit or force-push history is unavailable, the tab shows
 `Some commit and push history is unavailable.` with a link to the pull request.
 
-## Changes tab
+## Changes tab in a pull request
 
-The **Changes** tab lists the files a pull request changes and shows each file's
-diff. Its toolbar narrows the diff, tracks which files you've reviewed, and
+In the **Pull Requests** tab, a pull request's **Changes** tab lists the files it
+changes and shows each file's diff. Its toolbar narrows the diff, tracks which files you've reviewed, and
 switches to the pull request's commits.
 
 ### Changes since a commit
@@ -149,12 +149,13 @@ request's commits. It starts at **Since PR base**, which shows every change.
 
 A commit that is also the head of another pull request, such as a stacked
 parent, is labeled **Head of #N**. Choose it to see only this PR's changes. The
-menu lists up to 250 commits and needs a host that reports commit history. The
-range view has no **Viewed** checkboxes and no per-line comment controls.
+menu lists up to 250 commits and needs a host that reports commit history. While a
+commit is chosen, the diff has no **Viewed** checkboxes and no per-line comment
+controls.
 
 ### Filter and mark files
 
-- **Filter files…** narrows the file list by path. Press `Escape` to clear it.
+- **Filter files…** narrows the file list by path. Press `Esc` to clear it.
   When the file list is hidden, **Show file filter** opens the field above the
   list.
 - Each file header has a **Viewed** checkbox. If a file changes after you mark

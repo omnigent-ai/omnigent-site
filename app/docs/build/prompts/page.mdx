@@ -136,6 +136,8 @@ your bundled and discovered skills:
 - **Standalone Codex skills** in the Codex home's `skills/` directory. These are
   listed by **directory name** (the name Codex registers the slash command
   under), not by the `name` in their frontmatter.
+- **Shared skills in `~/.agents/skills/`.** Both Codex harnesses read this
+  directory, whichever Codex home they use.
 - **Skills from installed Codex plugins.** Omnigent runs `codex plugin list --json`
   against the session's Codex home and loads skills from every plugin that is
   installed **and enabled**, reading the exact version the inventory reports
@@ -158,6 +160,9 @@ A few practical notes:
 
 - `codex-native` sessions use the session's Codex home; the in-process `codex`
   (SDK) harness uses `~/.codex`.
+- If two sources have a skill with the same name, the first one wins, in this
+  order: the agent's bundled `skills/`, the Codex home's `skills/`, then
+  `~/.agents/skills/`.
 - Plugin discovery needs the Codex CLI on the machine running the agent. If the
   CLI is missing, times out (5 seconds), or returns something unparseable,
   plugin skills are simply omitted — standalone Codex skills and everything

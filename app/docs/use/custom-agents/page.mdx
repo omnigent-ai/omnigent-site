@@ -157,6 +157,63 @@ policies:
       limit: 50
 ```
 
+## Install a custom agent on a server
+
+`omni agent add` installs a custom agent on your server, so it appears in the
+new-session picker on every host you use.
+
+```
+omni agent add ./orion                                    # agent directory
+omni agent add ./orion.tar.gz --server https://myserver.com
+```
+
+`SOURCE` can be an agent directory, a YAML file, a `.tar.gz` bundle, or a
+GitHub repo. Re-adding an agent with the same name replaces your copy in
+place. Workers, skills, guardrails, and supporting files in the directory are
+kept. For a directory, `${VAR}` references are resolved from your shell, as
+`omni run` does. A YAML file or `.tar.gz` bundle is uploaded without expanding
+them.
+
+Each install prints the agent's name, version, and ID. If the install replaces
+an agent with a new version, sessions using it pick up the new version on their
+next turn. Terminal sessions pick it up when they relaunch.
+
+To list your installed agents, run `omni agent list`. To remove one, run
+`omni agent remove` with its name or ID. If sessions use it, you're asked to
+confirm first.
+
+### Install from GitHub
+
+Pass `owner/repo`, a `github:owner/repo` form, or a `https://github.com/owner/repo`
+URL to install agents straight from a repository:
+
+```
+omni agent add acme/agents --list                          # see what's there
+omni agent add acme/agents@orion                           # one agent by name
+omni agent add https://github.com/acme/agents/tree/main/orion
+```
+
+Omnigent shallow-clones the repo and lists every agent in it. An agent is a
+directory with a `config.yaml`, and agents nested in another agent are its
+workers. Installation starts after you confirm. Narrow the source with:
+
+- `/path`: look only under that directory of the repo.
+- `@agent`: install just the agent with that name, regardless of case. The name
+  comes from `name` in its `config.yaml`, or from the directory name.
+- `/tree/<ref>`: clone a branch or tag. The ref can't contain `/`, and commit
+  SHAs aren't supported.
+- `--list`: print the agents found and install none. Only works with a GitHub
+  source.
+- `--yes` or `-y`: skip the confirmation prompt.
+
+Only install agents from repos you trust. GitHub agents get stricter handling
+than local ones. `${VAR}` references aren't resolved from your shell, symlinks
+and Git LFS pointers are refused, and `.git` is skipped. Two agents in one
+source with the same name is an error. If one agent fails to install, for
+example because its name conflicts with a built-in, the others still install,
+and the command exits with an error. Installing from GitHub needs `git` on your
+`PATH`.
+
 ## Putting it all together
 
 ```

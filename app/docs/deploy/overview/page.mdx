@@ -411,13 +411,12 @@ refuse these requests. The feature isn't listed under `features` in
 whether it's on.
 
 These features are on by default: `sidebar_grouping_ui`, `workflows`,
-`claude_osc_status`, `peer_session_messaging`,
+`claude_osc_status`, `peer_session_messaging`, `automations`,
 [`user_inbox`](/docs/workspace/inbox#inbox-items-your-agents-post), and
 [`project_repository_creation`](/docs/workspace/projects-and-worktrees#create-a-project-from-a-repository).
 Turn one off with `-feature_name`.
 
-`automations` is a server feature that is **on** by default. Set
-`OMNIGENT_FEATURES=-automations` to turn automations off; saved automations and
+Set `OMNIGENT_FEATURES=-automations` to turn automations off; saved automations and
 their run history are kept. See
 [Turn off automations on a server](/docs/automate/automations#turn-off-automations-on-a-server).
 

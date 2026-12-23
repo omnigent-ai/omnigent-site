@@ -94,8 +94,8 @@ include it:
 
 - **Uses _service_ MCP** — every run, and each session it starts, uses that MCP
   server.
-- **Add _service_ MCP** — adds it. A service that needs sign-in opens it, and one
-  that takes a pasted token opens **Settings → MCP**.
+- **Add _service_ MCP** — adds it. For a service that needs sign-in it starts the sign-in; for one that takes a
+  pasted token it opens **Settings → MCP**.
 - **MCP required** — the server offers no such MCP server, so the agent needs the
   service's tools another way.
 
@@ -186,7 +186,7 @@ doesn't equal), **Attendees** (include or don't include), **External attendees**
 (are invited or aren't invited), and **Event** (is about a topic). External
 attendees are guests outside your email domain.
 
-Link-back is off by default for both events. Turned on, it adds the session link
+Link-back is off by default for both events. When it's on, it adds the session link
 to the end of the event description without notifying guests. On an event you
 organize, every guest can see that description.
 
@@ -217,7 +217,7 @@ it starts a new session for each match. To send every match to **one task
 session** instead, set **Session continuity** under **Advanced settings** to
 **One task session for all matches** when you create the trigger.
 
-With one task session:
+One task session works like this:
 
 - The polling session starts the task session on the first match. The task
   session is titled with the automation's name, cut to 200 characters.
@@ -241,8 +241,9 @@ hold its state. Each run it:
 1. Reads where it left off from the `Checked through:` line of its most recent
    reply, plus any `Delivery pending:` and `Link-back pending:` lines, and
    retries pending link-backs.
-2. Searches the service with its own tools for that service, such as a Jira MCP
-   server or the GitHub CLI, for items created since then, oldest first, through every page of results.
+2. Searches the service for items created since then, oldest first, through every
+   page of results. It uses its own tools for the service, such as a Jira MCP server
+   or the GitHub CLI.
 3. Skips items it already handled: ones named in its earlier replies, or with
    a worker titled after them among the sessions it created (archived workers
    included).
@@ -258,16 +259,15 @@ hold its state. Each run it:
 6. Ends its reply with a new `Checked through:` time.
 
 Workers use the matching-session model, effort, and permission mode, which can
-differ from the polling session's (see
-[Polling and matching session settings for triggers](#polling-and-matching-session-settings-for-triggers)).
-A worker started without a permission mode runs in the automation's permission
-mode when its harness supports it. Otherwise it starts in the polling session's
-mode when it runs the same harness, and in its agent's default when it doesn't.
-Each worker's first
-message starts with your instructions and then gives the item's text fenced as
-untrusted data. That lowers prompt-injection risk but is not a security boundary: anyone who can
-write in the watched source can try to steer the sessions, which run with your
-tools, and link-back posts with your account.
+differ from the polling session's (see [Polling and matching session settings
+for triggers](#polling-and-matching-session-settings-for-triggers)). A worker
+started without a permission mode runs in the automation's permission mode when
+its harness supports it. Otherwise it starts in the polling session's mode when
+it runs the same harness, and in its agent's default when it doesn't. Each
+worker's first message starts with your instructions and then gives the item's
+text fenced as untrusted data. That lowers prompt-injection risk but is not a
+security boundary: anyone who can write in the watched source can try to steer
+the sessions, which run with your tools, and link-back posts with your account.
 
 Keep in mind:
 
@@ -296,8 +296,7 @@ session starts one **worker** session. The prompt contains a
 `sys_session_create` call that starts the worker, and the worker's harness,
 model, effort, and permission mode are written into that call.
 
-When you edit a saved trigger automation, the matching-sessions group under
-**Advanced settings** shows these controls:
+When you edit a saved trigger automation, the **Matching sessions** group under **Advanced settings** shows these controls:
 
 - **Harness for matching sessions** — the agent that new workers run with.
 - **Model**, **Effort**, and **Permissions** — the worker's model, reasoning
@@ -311,9 +310,8 @@ from its template to configure matching sessions.
 
 ### Polling and matching session settings for triggers
 
-A trigger has two sets of settings: the **polling session**, the kept manager
-session that checks for new matches, and the **matching sessions** it starts for
-each item. They are separate, so the frequent polling checks can run on a
+A trigger has two sets of settings: one for the **polling session** (the manager session that checks for new matches)
+and one for the **matching sessions** it starts for each item. They are separate, so the frequent polling checks can run on a
 lighter, cheaper model than the sessions that do the work.
 
 - **When you create a trigger**, the agent, model, effort, and permissions
@@ -324,7 +322,7 @@ lighter, cheaper model than the sessions that do the work.
   until you change them. Choosing another agent or **Run on** target resets
   them.
 - **When you edit a trigger**, **Advanced settings** shows a **Polling session**
-  group above the matching-sessions group. The polling settings stay locked while
+  group above the **Matching sessions** group. The polling settings stay locked while
   the current polling session is reused. To change them, choose **Start a new
   session on the next run** under **Session continuity**; the next run then starts
   a new polling session with them. Changing matching-session settings never

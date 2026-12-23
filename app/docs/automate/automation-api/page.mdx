@@ -101,12 +101,12 @@ These creates still ask for approval:
 - a create that continues a session other than the calling one, unless it meets
   the conditions for continuing another session;
 - a create with `session_mode: continue` and no `session_id`, which starts its
-  own session on its first run, except in the sessions that allow routine
-  updates.
+  own session on its first run, except in the
+  [sessions that allow routine updates](#routine-updates-without-a-prompt).
 
 #### Routine updates without a prompt
 
-These sessions also allow routine updates without a separate approval card:
+Sessions in these modes allow routine updates without a separate approval card:
 
 | Harness                    | Modes                                     |
 | -------------------------- | ----------------------------------------- |
@@ -123,8 +123,7 @@ In these sessions, a `sys_scheduled_task_update` to a task you own runs without
 a prompt when it changes only routine settings: the name, prompt, schedule,
 timezone, state, reasoning effort, model, session mode and session, or workflow.
 Omnigent compares the update with the saved task, including settings the call
-leaves out, when it decides whether to ask and again under the task lock when
-it saves.
+leaves out, both when it decides whether to ask and when it saves.
 
 - **Pausing or renaming** a task with unchanged instructions and permissions
   runs without a prompt.
@@ -145,7 +144,7 @@ the full review.
 
 #### Continuing another session without a prompt
 
-In the sessions that allow routine updates, a create or update can continue
+In the [sessions that allow routine updates](#routine-updates-without-a-prompt), a create or update can continue
 another session without a prompt when all of these hold:
 
 - you own both sessions, and neither is a sub-agent session;
@@ -460,12 +459,11 @@ you, directly or through a group. It takes `limit` (1 to 100, default 50) and th
 A viewer's `/runs` has each run's times, status, `error_code`, and
 `conversation_id`, but `error_detail`, the session fields, and
 `session_cost_usd` are `null` and `conversation_pending_approvals` is `0`.
-`/run-steps` and `/run-pull-requests` return empty lists. Servers that support
-this advertise `scheduled_task_shared_with_me` in `/v1/info`. Agents can't call
-it.
+`/run-steps` and `/run-pull-requests` return empty lists. Servers that support shared automations advertise `scheduled_task_shared_with_me` in `/v1/info`. Agents have no tool for these routes.
 
-The owner shares an automation with `GET`, `PUT`, and `DELETE` on
-`/v1/scheduled-tasks/{id}/permissions`, at Read only. See
+The owner manages sharing with `GET` and `PUT` on
+`/v1/scheduled-tasks/{id}/permissions` and `DELETE` on
+`/v1/scheduled-tasks/{id}/permissions/{user_id}`. Every grant is Viewer. See
 [Share an automation](/docs/automate/automations#share-an-automation).
 
 ## Running a saved workflow
@@ -571,9 +569,8 @@ the same name for its own server, or its host or runner doesn't support them.
 
 ## Cost limit per run
 
-`max_cost_usd` sets a cost limit in USD for each run of a task. Each run gets a
-fresh budget, also when it continues an existing session: the session's recorded
-spend at the start of the run plus the limit. Reaching it blocks further model
+`max_cost_usd` sets a cost limit in USD for each run of a task. Each run gets its own budget, even when it continues an existing session: the
+run can spend up to the limit beyond the session's recorded spend at its start. Reaching it blocks further model
 requests and tool calls, so the run can be left incomplete. A response already
 in progress can go over the limit. Omit `max_cost_usd` for no limit.
 
@@ -662,7 +659,7 @@ run created or worked on, for the web UI's
 [run history summaries](/docs/automate/automations#pull-requests-in-run-history).
 It pages through runs like `/runs`, with `limit` (1 to 50, default 20) and the
 `after` cursor from `next_cursor`. It lists only runs that have pull requests,
-as `{"run_id", "pull_requests": [...]}`, and a top-level `refresh_pending` that
+as `{"run_id": "…", "pull_requests": [...]}`, and a top-level `refresh_pending` that
 is `true` while stale PR states are being refreshed. People the task is shared
 with get an empty list. Servers that support it advertise
 `scheduled_task_run_pull_requests` in `/v1/info`.

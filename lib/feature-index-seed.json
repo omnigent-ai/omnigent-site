@@ -5,7 +5,7 @@
       "features": [
         {
           "title": "Side chat from any response",
-          "docs": "/docs/interact/web-ui#side-chats",
+          "docs": "/docs/workspace/side-chats",
           "flag": null,
           "section": "Side chats from any response"
         },
@@ -17,13 +17,13 @@
         },
         {
           "title": "Interrupt and send",
-          "docs": null,
+          "docs": "/docs/workspace/composer#interrupt-and-send",
           "flag": null,
           "section": "Interrupt and send, plus MCP server controls in `/mcp`"
         },
         {
           "title": "MCP server controls in `/mcp`",
-          "docs": "/docs/interact/web-ui#check-mcp-connections-with-mcp",
+          "docs": "/docs/build/tools#check-mcp-connections-with-mcp",
           "flag": "mcp_disabled_servers",
           "section": "Interrupt and send, plus MCP server controls in `/mcp`"
         },
@@ -47,13 +47,13 @@
         },
         {
           "title": "`--project` for `omnigent claude` and `omnigent codex`",
-          "docs": null,
+          "docs": "/docs/use/coding-agents#start-a-session-in-a-project",
           "flag": null,
           "section": "`omnigent session create --host-type managed` and new CLI flags"
         },
         {
           "title": "Session watchers",
-          "docs": null,
+          "docs": "/docs/automate/automation-api#watchers",
           "flag": null,
           "section": null
         }
@@ -64,7 +64,7 @@
       "features": [
         {
           "title": "Genie Code harness",
-          "docs": "/docs/build/harnesses/configuration#genie-code",
+          "docs": "/docs/build/harnesses/genie-code",
           "flag": null,
           "section": "Genie Code CLI Harness"
         },
@@ -82,19 +82,19 @@
         },
         {
           "title": "Custom ACP agent model picker",
-          "docs": "/docs/build/harnesses/configuration#model-picker",
+          "docs": "/docs/build/harnesses/custom-acp-agents#model-picker",
           "flag": null,
           "section": "ACP Agent Model Picker and Workspace File Mentions"
         },
         {
           "title": "Workspace file mentions for custom ACP agents",
-          "docs": "/docs/build/harnesses/configuration#workspace-file-mentions",
+          "docs": "/docs/build/harnesses/custom-acp-agents#workspace-file-mentions",
           "flag": null,
           "section": "ACP Agent Model Picker and Workspace File Mentions"
         },
         {
           "title": "React component annotation",
-          "docs": "/docs/interact/desktop#annotate-on-react-pages",
+          "docs": "/docs/workspace/built-in-browser-and-annotation#annotate-on-react-pages",
           "flag": null,
           "section": "React Component Annotation in the Desktop Browser Pane"
         },
@@ -165,13 +165,13 @@
         },
         {
           "title": "Context window breakdown",
-          "docs": "/docs/interact/web-ui#see-what-fills-the-context-window",
+          "docs": "/docs/workspace/composer#see-what-fills-the-context-window",
           "flag": null,
           "section": "Context window breakdown in the context ring"
         },
         {
           "title": "Chrome browser tab",
-          "docs": null,
+          "docs": "/docs/workspace/built-in-browser-and-annotation#chrome-browser-tab",
           "flag": "chrome_browser",
           "section": "Chrome browser tab with Set up browser and Reset browser"
         }
@@ -236,7 +236,7 @@
         },
         {
           "title": "Browser pane annotations",
-          "docs": "/docs/interact/desktop#annotate-and-draw",
+          "docs": "/docs/workspace/built-in-browser-and-annotation#annotate-and-draw",
           "flag": null,
           "section": "Session Windows and Browser Pane Annotations"
         }
@@ -289,7 +289,7 @@
         },
         {
           "title": "Inline review comments",
-          "docs": "/docs/interact/web-ui#inline-comments-and-addressing",
+          "docs": "/docs/workspace/files-and-diffs#inline-comments-and-addressing",
           "flag": null,
           "section": "Inline review comments and stacked-PR diffs"
         },
@@ -312,7 +312,7 @@
         },
         {
           "title": "Desktop menu and keyboard shortcuts",
-          "docs": "/docs/interact/desktop#keyboard-shortcuts",
+          "docs": "/docs/workspace/keyboard-shortcuts#desktop-app-shortcuts",
           "flag": null,
           "section": "Native Desktop Menu and Keyboard Shortcuts"
         },
@@ -324,7 +324,7 @@
         },
         {
           "title": "`@` mentions",
-          "docs": "/docs/interact/web-ui#mentioning-sessions-and-files",
+          "docs": "/docs/workspace/composer#mentioning-sessions-and-files",
           "flag": null,
           "section": "`@` Mentions and Message Editing in the Composer"
         },
@@ -336,13 +336,13 @@
         },
         {
           "title": "Screenshots in agent replies",
-          "docs": "/docs/interact/web-ui#images-in-agent-replies",
+          "docs": "/docs/workspace/composer#images-in-agent-replies",
           "flag": null,
           "section": "`@` Mentions and Message Editing in the Composer"
         },
         {
           "title": "Nested agents",
-          "docs": "/docs/interact/web-ui#nested-agents",
+          "docs": "/docs/multi-ai/nested-agents",
           "flag": null,
           "section": "Nested Agents in the Sidebar"
         },
@@ -360,7 +360,7 @@
         },
         {
           "title": "Forks to any host or sandbox",
-          "docs": "/docs/collaborate#fork-onto-a-cloud-sandbox",
+          "docs": "/docs/multi-ai/fork-to-another-agent#fork-onto-a-cloud-sandbox",
           "flag": null,
           "section": "AWS Lambda MicroVMs Sandbox Provider"
         }
@@ -371,13 +371,13 @@
       "features": [
         {
           "title": "Compact pull request list",
-          "docs": "/docs/interact/web-ui#tracked-pull-requests",
+          "docs": "/docs/workspace/pull-requests#tracked-pull-requests",
           "flag": null,
           "section": "Compact Pull Requests list with inline GitHub reviews"
         },
         {
           "title": "Inline GitHub review threads",
-          "docs": "/docs/interact/web-ui#review-conversations",
+          "docs": "/docs/workspace/pull-requests#review-conversations",
           "flag": null,
           "section": "Compact Pull Requests list with inline GitHub reviews"
         },
@@ -389,7 +389,7 @@
         },
         {
           "title": "Per-file diffs in chat",
-          "docs": "/docs/interact/web-ui#code-viewer-and-diffs",
+          "docs": "/docs/workspace/files-and-diffs#code-viewer-and-diffs",
           "flag": null,
           "section": "Plain-language tool calls and per-file diffs"
         },
@@ -401,19 +401,19 @@
         },
         {
           "title": "Localhost previews in the desktop app",
-          "docs": "/docs/interact/desktop#preview-local-dev-servers",
+          "docs": "/docs/workspace/built-in-browser-and-annotation#preview-local-dev-servers",
           "flag": null,
           "section": "SSH sessions from the desktop app"
         },
         {
           "title": "Open in VS Code or Cursor",
-          "docs": "/docs/interact/web-ui#open-in-vs-code-or-cursor",
+          "docs": "/docs/workspace/files-and-diffs#open-in-vs-code-or-cursor",
           "flag": null,
           "section": "SSH sessions from the desktop app"
         },
         {
           "title": "Side chat model and effort",
-          "docs": "/docs/interact/web-ui#model-and-effort-in-a-side-chat",
+          "docs": "/docs/workspace/side-chats#model-and-effort-in-a-side-chat",
           "flag": null,
           "section": "Model and reasoning-effort controls for side chats"
         },
@@ -425,7 +425,7 @@
         },
         {
           "title": "Hidden agents and harnesses in pickers",
-          "docs": "/docs/interact/web-ui#choose-which-entries-appear-in-agent-pickers",
+          "docs": "/docs/workspace/models-and-permissions#choose-which-entries-appear-in-agent-pickers",
           "flag": null,
           "section": "Configurable New Chat agents and model picker"
         },
@@ -442,7 +442,7 @@
       "features": [
         {
           "title": "Pull request actions",
-          "docs": "/docs/interact/web-ui#github",
+          "docs": "/docs/workspace/pull-requests",
           "flag": null,
           "section": "Pull request actions in the Pull Requests tab"
         },
@@ -454,13 +454,13 @@
         },
         {
           "title": "`/mcp` command",
-          "docs": "/docs/interact/web-ui#check-mcp-connections-with-mcp",
+          "docs": "/docs/build/tools#check-mcp-connections-with-mcp",
           "flag": null,
           "section": "The `/mcp` command"
         },
         {
           "title": "`/clear` command",
-          "docs": "/docs/interact/web-ui#clear-the-conversation-with-clear",
+          "docs": "/docs/workspace/composer#clear-the-conversation-with-clear",
           "flag": null,
           "section": "Composer shortcuts: `/clear`, Shift+Tab, and `?prompt=` links"
         },
@@ -495,7 +495,7 @@
       "features": [
         {
           "title": "MCP registry",
-          "docs": "/docs/interact/web-ui#choose-mcp-services-before-launch",
+          "docs": "/docs/build/tools#choose-mcp-services-before-launch",
           "flag": null,
           "section": "MCP Registry and Gateway"
         },
@@ -519,19 +519,19 @@
         },
         {
           "title": "Pull request reviewers",
-          "docs": "/docs/interact/web-ui#summary-tab",
+          "docs": "/docs/workspace/pull-requests#summary-tab",
           "flag": null,
           "section": "Reviewers and Comments in the Pull Requests Panel"
         },
         {
           "title": "Comments tab",
-          "docs": "/docs/interact/web-ui#comments-tab",
+          "docs": "/docs/workspace/pull-requests#comments-tab",
           "flag": null,
           "section": "Reviewers and Comments in the Pull Requests Panel"
         },
         {
           "title": "Reasoning effort",
-          "docs": "/docs/interact/web-ui#change-reasoning-effort-mid-session",
+          "docs": "/docs/workspace/models-and-permissions#change-reasoning-effort-mid-session",
           "flag": null,
           "section": "Reasoning Effort for Claude SDK and Codex SDK Agents"
         },
@@ -548,7 +548,7 @@
       "features": [
         {
           "title": "GitLab merge request review",
-          "docs": "/docs/interact/web-ui#gitlab-merge-requests",
+          "docs": "/docs/workspace/pull-requests#gitlab-merge-requests",
           "flag": null,
           "section": "GitLab and Azure DevOps review in the session panel"
         },
@@ -572,13 +572,13 @@
         },
         {
           "title": "Inbox tabs",
-          "docs": "/docs/interact/web-ui#inbox",
+          "docs": "/docs/workspace/inbox",
           "flag": null,
           "section": "Inbox tabs and sidebar reordering"
         },
         {
           "title": "Reorder pinned sessions",
-          "docs": "/docs/interact/web-ui#sidebar-filter-menu",
+          "docs": "/docs/workspace/working-with-sessions#sidebar-filter-menu",
           "flag": null,
           "section": "Inbox tabs and sidebar reordering"
         }
@@ -595,19 +595,19 @@
         },
         {
           "title": "Server names in the desktop app",
-          "docs": "/docs/interact/desktop#display-names",
+          "docs": "/docs/deploy/managed-device-configuration#display-names",
           "flag": null,
           "section": "OIDC sign-in through the system browser in the desktop app"
         },
         {
           "title": "Keyboard shortcuts",
-          "docs": "/docs/interact/web-ui#keyboard-shortcuts",
+          "docs": "/docs/workspace/keyboard-shortcuts",
           "flag": null,
           "section": "Keyboard shortcuts and a more scannable sidebar"
         },
         {
           "title": "Sidebar agent hierarchy",
-          "docs": "/docs/interact/web-ui#nested-agents",
+          "docs": "/docs/multi-ai/nested-agents",
           "flag": null,
           "section": "Keyboard shortcuts and a more scannable sidebar"
         },
@@ -642,19 +642,19 @@
         },
         {
           "title": "Show in Finder for local files",
-          "docs": "/docs/interact/web-ui#open-in-vs-code-or-cursor",
+          "docs": "/docs/workspace/files-and-diffs#open-in-vs-code-or-cursor",
           "flag": null,
           "section": "Major new features"
         },
         {
           "title": "Chat links in the in-app browser",
-          "docs": "/docs/interact/desktop#open-chat-links-in-the-in-app-browser",
+          "docs": "/docs/workspace/built-in-browser-and-annotation#open-chat-links-in-the-in-app-browser",
           "flag": null,
           "section": "Major new features"
         },
         {
           "title": "Local network access permission",
-          "docs": "/docs/interact/desktop#local-network-permission",
+          "docs": "/docs/workspace/built-in-browser-and-annotation#local-network-permission",
           "flag": null,
           "section": "Major new features"
         },
@@ -713,19 +713,19 @@
       "features": [
         {
           "title": "Devin as a native harness",
-          "docs": "/docs/build/harnesses/configuration#devin",
+          "docs": "/docs/build/harnesses/devin",
           "flag": null,
           "section": "Devin as a native harness"
         },
         {
           "title": "Pi model shortlist",
-          "docs": "/docs/build/harnesses/configuration#curated-model-shortlist",
+          "docs": "/docs/build/harnesses/pi#curated-model-shortlist",
           "flag": null,
           "section": "Curated model catalogs for Pi, custom ACP agents, and managed sandboxes"
         },
         {
           "title": "Custom ACP agent model catalog",
-          "docs": "/docs/build/harnesses/configuration#model-picker",
+          "docs": "/docs/build/harnesses/custom-acp-agents#model-picker",
           "flag": null,
           "section": "Curated model catalogs for Pi, custom ACP agents, and managed sandboxes"
         },
@@ -737,13 +737,13 @@
         },
         {
           "title": "Composer attachments",
-          "docs": "/docs/interact/web-ui#multi-modal-input",
+          "docs": "/docs/workspace/composer#multi-modal-input",
           "flag": null,
           "section": "A richer Composer"
         },
         {
           "title": "Queued messages in the composer",
-          "docs": "/docs/interact/web-ui#message-queue-and-steering",
+          "docs": "/docs/workspace/composer#message-queue-and-steering",
           "flag": null,
           "section": "A richer Composer"
         },
@@ -755,25 +755,25 @@
         },
         {
           "title": "Side chats",
-          "docs": "/docs/interact/web-ui#side-chats",
+          "docs": "/docs/workspace/side-chats",
           "flag": null,
           "section": "Side chats"
         },
         {
           "title": "Session export",
-          "docs": "/docs/interact/web-ui#export-a-session",
+          "docs": "/docs/workspace/working-with-sessions#export-a-session",
           "flag": null,
           "section": "Improved session management"
         },
         {
           "title": "Project ordering",
-          "docs": "/docs/interact/web-ui#reordering-projects",
+          "docs": "/docs/workspace/projects-and-worktrees#reordering-projects",
           "flag": null,
           "section": "Improved session management"
         },
         {
           "title": "PR titles in the session PR dropdown",
-          "docs": null,
+          "docs": "/docs/workspace/pull-requests#tracked-pull-requests",
           "flag": null,
           "section": "Improved session management"
         },
@@ -790,13 +790,13 @@
       "features": [
         {
           "title": "Multiple tracked pull requests",
-          "docs": "/docs/interact/web-ui#tracked-pull-requests",
+          "docs": "/docs/workspace/pull-requests#tracked-pull-requests",
           "flag": null,
           "section": "Work across repositories"
         },
         {
           "title": "Pull request linking and unlinking",
-          "docs": "/docs/interact/web-ui#link-or-unlink-a-pr",
+          "docs": "/docs/workspace/pull-requests#link-or-unlink-a-pr",
           "flag": null,
           "section": "Work across repositories"
         },
@@ -808,19 +808,19 @@
         },
         {
           "title": "Model picker keyboard shortcut",
-          "docs": "/docs/interact/web-ui#keyboard-shortcuts",
+          "docs": "/docs/workspace/keyboard-shortcuts#other-global-shortcuts",
           "flag": null,
           "section": "A smoother chat interface"
         },
         {
           "title": "Session search by name",
-          "docs": "/docs/interact/web-ui#find-a-session-by-name",
+          "docs": "/docs/workspace/keyboard-shortcuts#find-a-session-by-name",
           "flag": null,
           "section": "A smoother chat interface"
         },
         {
           "title": "Context-window usage in Claude SDK sessions",
-          "docs": "/docs/interact/web-ui#see-what-fills-the-context-window",
+          "docs": "/docs/workspace/composer#see-what-fills-the-context-window",
           "flag": null,
           "section": "A smoother chat interface"
         },
@@ -849,13 +849,13 @@
       "features": [
         {
           "title": "GitHub PR panel",
-          "docs": "/docs/interact/web-ui#github",
+          "docs": "/docs/workspace/pull-requests",
           "flag": null,
           "section": "GitHub PR panel in the session workspace"
         },
         {
           "title": "Canvas",
-          "docs": "/docs/interact/web-ui#canvas",
+          "docs": "/docs/workspace/projects-and-worktrees#canvas",
           "flag": "canvas",
           "section": "Canvas as a built-in page"
         },
@@ -885,7 +885,7 @@
         },
         {
           "title": "Jcode harness",
-          "docs": "/docs/build/harnesses/configuration#jcode",
+          "docs": "/docs/build/harnesses/jcode",
           "flag": null,
           "section": "More harnesses and enterprise CLIs"
         },
@@ -920,7 +920,7 @@
         },
         {
           "title": "Project defaults for new sessions",
-          "docs": "/docs/interact/web-ui#project-settings-and-defaults",
+          "docs": "/docs/workspace/projects-and-worktrees#project-settings-and-defaults",
           "flag": null,
           "section": "Projects that drive new sessions"
         },
@@ -938,13 +938,13 @@
         },
         {
           "title": "Code font settings",
-          "docs": "/docs/interact/web-ui#appearance-settings",
+          "docs": "/docs/workspace/appearance#appearance-settings",
           "flag": null,
           "section": "Refreshed mobile and wide-screen UI"
         },
         {
           "title": "`omni agy` shortcut for Antigravity",
-          "docs": "/docs/build/harnesses/configuration#antigravity",
+          "docs": "/docs/build/harnesses/antigravity",
           "flag": null,
           "section": "More harnesses and finer model control"
         },
@@ -956,19 +956,19 @@
         },
         {
           "title": "Pi reasoning effort",
-          "docs": "/docs/interact/web-ui#change-reasoning-effort-mid-session",
+          "docs": "/docs/workspace/models-and-permissions#change-reasoning-effort-mid-session",
           "flag": null,
           "section": "More harnesses and finer model control"
         },
         {
           "title": "Devin in the New Chat picker",
-          "docs": "/docs/build/harnesses/configuration#devin",
+          "docs": "/docs/build/harnesses/devin",
           "flag": null,
           "section": "More harnesses and finer model control"
         },
         {
           "title": "Grok Build in the New Chat picker",
-          "docs": "/docs/build/harnesses/configuration#grok-build",
+          "docs": "/docs/build/harnesses/grok-build",
           "flag": null,
           "section": "More harnesses and finer model control"
         },
@@ -1015,19 +1015,19 @@
         },
         {
           "title": "Devin as a built-in harness",
-          "docs": "/docs/build/harnesses/configuration#devin",
+          "docs": "/docs/build/harnesses/devin",
           "flag": null,
           "section": "Devin as a built-in harness, plus easier ACP and Copilot setup"
         },
         {
           "title": "ACP agents in setup and New Chat",
-          "docs": "/docs/build/harnesses/configuration#custom-acp-agents",
+          "docs": "/docs/build/harnesses/custom-acp-agents",
           "flag": null,
           "section": "Devin as a built-in harness, plus easier ACP and Copilot setup"
         },
         {
           "title": "GitHub Copilot authentication",
-          "docs": "/docs/build/harnesses/configuration#authentication",
+          "docs": "/docs/build/harnesses/github-copilot#authentication",
           "flag": null,
           "section": "Devin as a built-in harness, plus easier ACP and Copilot setup"
         },
@@ -1039,7 +1039,7 @@
         },
         {
           "title": "Session management in the web UI",
-          "docs": "/docs/interact/web-ui#session-management",
+          "docs": "/docs/workspace/working-with-sessions",
           "flag": null,
           "section": "Manage sessions from the web UI"
         },
@@ -1068,7 +1068,7 @@
         },
         {
           "title": "Session filters",
-          "docs": "/docs/interact/web-ui#sidebar-filter-menu",
+          "docs": "/docs/workspace/working-with-sessions#sidebar-filter-menu",
           "flag": null,
           "section": "Refreshed web UI"
         },
@@ -1092,7 +1092,7 @@
         },
         {
           "title": "Project default base branch",
-          "docs": "/docs/interact/web-ui#worktree-branches",
+          "docs": "/docs/workspace/projects-and-worktrees#worktree-branches",
           "flag": null,
           "section": "More sandbox and deployment control"
         },
@@ -1104,7 +1104,7 @@
         },
         {
           "title": "Grok Build harness",
-          "docs": "/docs/build/harnesses/configuration#grok-build",
+          "docs": "/docs/build/harnesses/grok-build",
           "flag": null,
           "section": "New harnesses and example agents"
         },
@@ -1121,13 +1121,13 @@
       "features": [
         {
           "title": "Live model discovery",
-          "docs": "/docs/interact/web-ui#choose-the-launch-model",
+          "docs": "/docs/workspace/models-and-permissions#choose-the-launch-model",
           "flag": null,
           "section": "Live model discovery"
         },
         {
           "title": "Workspace tabs",
-          "docs": "/docs/interact/web-ui#pin-workspace-tabs",
+          "docs": "/docs/workspace/appearance#pin-workspace-tabs",
           "flag": null,
           "section": "Reworked web workspace and sidebar"
         },
@@ -1139,31 +1139,31 @@
         },
         {
           "title": "Sub-agent graph",
-          "docs": "/docs/interact/web-ui#open-sub-agents-in-the-workspace-panel",
+          "docs": "/docs/workspace/side-chats#open-sub-agents-in-the-workspace-panel",
           "flag": null,
           "section": "Reworked web workspace and sidebar"
         },
         {
           "title": "Google sign-in for Antigravity",
-          "docs": "/docs/build/harnesses/configuration#antigravity",
+          "docs": "/docs/build/harnesses/antigravity",
           "flag": null,
           "section": "More agents and sign-ins"
         },
         {
           "title": "Antigravity as a Polly sub-agent",
-          "docs": "/docs/use/builtin-agents/polly#how-it-works",
+          "docs": "/docs/use/builtin-agents#how-polly-works",
           "flag": null,
           "section": "More agents and sign-ins"
         },
         {
           "title": "OpenClaw agent import",
-          "docs": "/docs/build/harnesses/configuration#import-agents-from-openclaw",
+          "docs": "/docs/build/harnesses/custom-acp-agents#import-agents-from-openclaw",
           "flag": null,
           "section": "More agents and sign-ins"
         },
         {
           "title": "Goal mode",
-          "docs": "/docs/use/builtin-agents/polly#goal-mode",
+          "docs": "/docs/use/builtin-agents#goal-mode",
           "flag": null,
           "section": "More agents and sign-ins"
         },
@@ -1216,13 +1216,13 @@
         },
         {
           "title": "First-class projects",
-          "docs": "/docs/interact/web-ui#projects",
+          "docs": "/docs/workspace/projects-and-worktrees#projects",
           "flag": null,
           "section": "First-class Projects"
         },
         {
           "title": "Voice dictation",
-          "docs": "/docs/interact/desktop#voice-dictation",
+          "docs": "/docs/workspace/composer#voice-dictation",
           "flag": null,
           "section": "Voice dictation in the composer"
         },
@@ -1239,13 +1239,13 @@
       "features": [
         {
           "title": "File viewer and diffs",
-          "docs": "/docs/interact/web-ui#code-viewer-and-diffs",
+          "docs": "/docs/workspace/files-and-diffs#code-viewer-and-diffs",
           "flag": null,
           "section": "Richer file viewing"
         },
         {
           "title": "Custom themes",
-          "docs": "/docs/interact/web-ui#appearance",
+          "docs": "/docs/workspace/appearance",
           "flag": null,
           "section": "Custom themes"
         },
@@ -1257,7 +1257,7 @@
         },
         {
           "title": "Automatic session titles",
-          "docs": "/docs/interact/web-ui#session-titles",
+          "docs": "/docs/workspace/working-with-sessions#session-titles",
           "flag": null,
           "section": "Bring your existing work in"
         },
@@ -1292,25 +1292,25 @@
         },
         {
           "title": "Generic ACP harness",
-          "docs": "/docs/build/harnesses/configuration#custom-acp-agents",
+          "docs": "/docs/build/harnesses/custom-acp-agents",
           "flag": null,
           "section": "Major new features"
         },
         {
           "title": "Command palette",
-          "docs": "/docs/interact/web-ui#other-global-shortcuts",
+          "docs": "/docs/workspace/keyboard-shortcuts#other-global-shortcuts",
           "flag": null,
           "section": "Major new features"
         },
         {
           "title": "Appearance settings",
-          "docs": "/docs/interact/web-ui#appearance",
+          "docs": "/docs/workspace/appearance",
           "flag": null,
           "section": "Major new features"
         },
         {
           "title": "Message queue and steering",
-          "docs": "/docs/interact/web-ui#message-queue-and-steering",
+          "docs": "/docs/workspace/composer#message-queue-and-steering",
           "flag": null,
           "section": "Major new features"
         },
@@ -1322,13 +1322,13 @@
         },
         {
           "title": "Git worktrees",
-          "docs": "/docs/interact/web-ui#worktree-branches",
+          "docs": "/docs/workspace/projects-and-worktrees#worktree-branches",
           "flag": null,
           "section": "Major new features"
         },
         {
           "title": "Built-in browser",
-          "docs": "/docs/interact/desktop#embedded-browser",
+          "docs": "/docs/workspace/built-in-browser-and-annotation",
           "flag": null,
           "section": "Major new features"
         },
@@ -1345,7 +1345,7 @@
       "features": [
         {
           "title": "Polly",
-          "docs": "/docs/use/builtin-agents/polly",
+          "docs": "/docs/use/builtin-agents#polly",
           "flag": null,
           "section": "Major new features"
         },
@@ -1416,25 +1416,25 @@
       "features": [
         {
           "title": "Hermes harness",
-          "docs": "/docs/build/harnesses/configuration#hermes",
+          "docs": "/docs/build/harnesses/hermes",
           "flag": null,
           "section": "Major new features"
         },
         {
           "title": "GitHub Copilot harness",
-          "docs": "/docs/build/harnesses/configuration#github-copilot",
+          "docs": "/docs/build/harnesses/github-copilot",
           "flag": null,
           "section": "Major new features"
         },
         {
           "title": "OpenCode harness",
-          "docs": "/docs/build/harnesses/configuration#opencode",
+          "docs": "/docs/build/harnesses/opencode",
           "flag": null,
           "section": "Major new features"
         },
         {
           "title": "Kimi Code harness",
-          "docs": "/docs/build/harnesses/configuration#kimi-code",
+          "docs": "/docs/build/harnesses/kimi-code",
           "flag": null,
           "section": "Major new features"
         },
@@ -1470,7 +1470,7 @@
         },
         {
           "title": "Projects",
-          "docs": "/docs/interact/web-ui#projects",
+          "docs": "/docs/workspace/projects-and-worktrees#projects",
           "flag": null,
           "section": "Major new features"
         },
@@ -1524,7 +1524,7 @@
         },
         {
           "title": "`/context` meter",
-          "docs": "/docs/interact/web-ui#see-what-fills-the-context-window",
+          "docs": "/docs/workspace/composer#see-what-fills-the-context-window",
           "flag": null,
           "section": "Bug fixes & hardening"
         }
@@ -1535,7 +1535,7 @@
       "features": [
         {
           "title": "Antigravity harness",
-          "docs": "/docs/build/harnesses/configuration#antigravity",
+          "docs": "/docs/build/harnesses/antigravity",
           "flag": null,
           "section": "Major new features"
         },
@@ -1553,7 +1553,7 @@
         },
         {
           "title": "Pi login in setup",
-          "docs": "/docs/build/harnesses/configuration#pi",
+          "docs": "/docs/build/harnesses/pi",
           "flag": null,
           "section": "Major new features"
         },

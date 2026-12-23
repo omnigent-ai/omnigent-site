@@ -125,6 +125,19 @@ own, so they take a surface color that follows your light or dark theme.
 - A model that can't be parsed, or that has nothing to draw, shows "Unable to
   render 3D model."
 
+## Changed-file badges
+
+Files the session has changed show a status badge in the workspace browser, both
+in the folder tree and in the changed-files list. The badge is a letter, and the
+file's tooltip spells out the status.
+
+- **A** (green) is **Added**, a new file.
+- **M** (amber) is **Modified**.
+- **D** (red) is **Deleted**. The row is dimmed, and it can't be opened.
+
+A folder shows a colored dot (●) instead of a letter. The dot takes the strongest
+status of any changed file inside it, in the order Added, Modified, Deleted.
+
 ## Search workspace contents
 
 Press `⌘⇧F` (`Ctrl+Shift+F`) to open the **Content search** tab in the
@@ -211,6 +224,21 @@ agent declares at least one `bash`, `sh`, `zsh`, `fish`, or `shell` terminal.
 It isn't shown in the multi-session grid view. It's disabled while the message
 is still streaming, while the code block isn't closed yet, when the block is
 empty, or when a shell can't be launched right now.
+
+## Mermaid diagrams
+
+A fenced code block tagged `mermaid` draws as a diagram in these places:
+
+- **Chat messages**, including an agent's reasoning blocks.
+- **Preview** of a Markdown file, the read-only rendered view.
+- **Edit** of a Markdown file, the rich text editor. A large Markdown file opens
+  its Edit mode as raw source instead, so its diagrams show as code.
+- **Rendered Markdown diffs**, where a Markdown file's diff is shown as rendered
+  text. Past a per-diff limit, further diagrams show as code.
+
+A diagram that Mermaid can't draw shows an error card in its place. Diagrams
+can't hold a review comment. See
+[Commenting in Markdown Preview](#commenting-in-markdown-preview).
 
 ## Inline comments and addressing
 

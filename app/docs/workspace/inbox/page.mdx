@@ -58,6 +58,10 @@ Agent-posted items are the `user_inbox`
 turn them off for the whole server, set `OMNIGENT_FEATURES=-user_inbox`.
 Sessions then don't get the tools, whatever their agent's config says.
 
+## Reject an approval request
+
+Click **Reject** on an approval card to decline it. Rejecting stops the session's current turn, so the agent doesn't continue past the refused step. In a session's chat, `Esc` also rejects the pending approval. Rejecting a Codex question that doesn't hold up the turn only closes its card.
+
 ## Interrupted runs
 
 If a host or runner disconnect stops a session's turn before the agent

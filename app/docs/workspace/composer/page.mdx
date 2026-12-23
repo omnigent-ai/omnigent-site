@@ -156,7 +156,8 @@ Each queued row has inline actions:
   flush.
 - **Interrupt and send** (zap icon, shown while a turn runs) — stop the running
   turn and send this message first. See [Interrupt and send](#interrupt-and-send).
-- **Edit** — pull the message back into the composer to revise it.
+- **Edit** — pull the queued message back into the composer. To change a
+  message you already sent, see [Edit a sent message](#edit-a-sent-message).
 - **Delete** — drop the message from the queue.
 
 ### Interrupt and send
@@ -176,6 +177,14 @@ queue follows in order.
 - A queued message whose send failed uses its **Retry** instead.
 - With no turn running, `⌘⌥↵` sends the message normally.
 - Side chats don't offer interrupt and send.
+
+## Edit a sent message
+
+Click **Edit and resend** on a sent message. The text moves into the composer; the original stays. Send it as a new message.
+
+## Run a shell command from the composer
+
+In Claude Code (`claude-native`) and Codex (`codex-native`) sessions, a message starting with `!` runs as a shell command, with its output in the transcript. In Codex, only the owner can run one, and `!!` is sent as ordinary text.
 
 ## Clear the conversation with `/clear`
 
@@ -264,6 +273,10 @@ it shows `/clear`, `/compact`, `/effort`, and `/model`. Claude Code tracks the
 goal itself, so the composer shows no goal indicator. Progress appears as
 ordinary agent work in the conversation. For Polly's Goal mode, see
 [Polly → Goal mode](/docs/use/builtin-agents#goal-mode).
+
+## Set a goal in a Codex session
+
+In a Codex (`codex-native`) session, choose **Goal** from the **+** menu or type `/goal`. Use **Set goal**, **Pause**, **Resume** or **Delete goal**.
 
 ## Move a running task to the background
 

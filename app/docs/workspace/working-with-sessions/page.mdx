@@ -19,6 +19,18 @@ and pick the new agent for the fork; a session's bound agent can't be changed in
 
 Sessions persist across browser refreshes and server restarts.
 
+## Start a session from a link
+
+Open the web UI's home page with a `prompt` query parameter to start a new session
+with that text in the composer. For example:
+
+```
+https://your-server/?prompt=Summarize%20the%20open%20pull%20requests
+```
+
+The prompt only fills the composer. It isn't sent, so review it and send it yourself.
+The parameter is removed from the address bar once the prompt is filled in.
+
 ## Session titles
 
 New sessions get an automatic title based on the first message. Rename a
@@ -174,7 +186,8 @@ menu has four submenus and an **Archived** switch:
   sections. The other groupings replace `Projects`, `Shared with me`, and
   `Sessions` with titled groups.
   - **Status** sorts sessions into **Needs attention**, **Unread**, **Working**,
-    **Draft**, and **Done**.
+    **Draft**, and **Done**. Read state is saved to your account on the server, so
+    unread and read marks sync across your browsers and devices.
   - **Harness** groups sessions under each harness name. Sessions with no harness
     go under **Unknown harness**.
 - **Owner**: **Me** and **Others** checkboxes. **Owner** defaults to **Me**.
@@ -252,6 +265,8 @@ Sessions you've opened stay connected in the background, up to a limit, so
 switching back to one shows it at once, without reloading the conversation. Press `⌘⌥\`
 (`Ctrl+Alt+\`) to switch between a session's chat and terminal views; the
 terminal is kept ready while the chat is shown, so it opens at once too.
+The terminal view runs tmux in control mode, so text you copy in tmux, including a
+selection, goes to your browser's clipboard.
 
 Omnigent keeps up to 30 live connections across all its tabs in a browser
 over HTTP/2 or HTTP/3. Over HTTP/1.1 it keeps 4 with session grids on, else 3.
@@ -305,3 +320,22 @@ exit code.
 The expanded view has buttons to turn word wrap on or off, **Copy command**,
 **Copy output** and **Raw**, which shows the call's **Input** and **Result**
 as the tool sent them.
+
+## Tool calls in the transcript
+
+Each tool call the agent makes shows as a row in the transcript. Expand a row to see
+its **Input** and **Result** as labeled fields instead of raw JSON. Field names read as
+words, so `file_path` shows as **File path**, and a list of records shows one row per
+item with its title, detail and status. Select **Raw** to see the exact JSON the tool
+sent and received. Shell commands have their own view; see
+[Shell commands in the transcript](#shell-commands-in-the-transcript).
+
+## Tasks tab
+
+The **Tasks** tab in the workspace rail lists the session's plan, with one row per step
+and each step's status, such as **Not started**, **Running**, **Waiting for you**,
+**Done** or **Failed**. If the session has no plan, the tab lists the agent's own task
+list. On a phone, the tab opens as a drawer.
+
+The tab appears when the session already has a task list. Otherwise it appears only
+when the server has workflows turned on, which is the default.

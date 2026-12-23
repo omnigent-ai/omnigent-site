@@ -312,7 +312,10 @@ filter which events you care about:
 
 Return `None` for event types you don't handle.
 
-At launch, `tool_call` policies also see one synthetic call named `sys_agent_start`, so a transform policy such as `enforce_sandbox` can change the sandbox. A `DENY` or `ASK` on that call is logged and ignored. See [Force a sandbox at agent start](/docs/policies/builtin#force-a-sandbox-at-agent-start).
+At launch, `tool_call` policies also see one synthetic call named
+`sys_agent_start`, so a transform policy such as `enforce_sandbox` can change the
+sandbox. A `DENY` or `ASK` on that call is logged and ignored. See
+[Force a sandbox at agent start](/docs/policies/builtin#force-a-sandbox-at-agent-start).
 
 For `request` events, text/code attachments (e.g. a CSV) carry their decoded
 content in `text`. Archives, Office documents, databases, and MP4 videos

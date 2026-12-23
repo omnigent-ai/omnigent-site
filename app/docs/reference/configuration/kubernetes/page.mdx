@@ -223,7 +223,7 @@ init container), so a Secret volume has no `read_only` knob. Entries are
 validated at server startup: `secret_name` must be a DNS-1123 subdomain and
 `mount_path` an absolute, normalized path that isn't reserved and doesn't
 duplicate, nest with, or overlap another `secret_mounts` or `pvc_mounts` path —
-an operator typo fails startup, not the first launch. A missing Secret keeps
+a typo fails startup, not the first launch. A missing Secret keeps
 the Pod from starting.
 
 ## Native warm pools for `agent_sandbox` (`warm_pool`)

@@ -46,7 +46,6 @@ for (const override of [
       expect(byPath.has(source)).toBe(false);
     }
     expect([...byPath.keys()].some((p) => p.startsWith("/og"))).toBe(false);
-    expect(byPath.has("/docs")).toBe(false);
     expect(byPath.has("/quickstart")).toBe(false);
 
     for (const p of [
@@ -110,8 +109,9 @@ test("no page redirects with next/navigation", () => {
   expect(offenders).toEqual([]);
 });
 
-test("section roots redirect from next.config.mjs", () => {
-  for (const source of ["/docs", "/quickstart"]) {
+test("/quickstart redirects from next.config.mjs, and /docs is a page", () => {
+  expect(redirects.find((r) => r.source === "/docs")).toBeUndefined();
+  for (const source of ["/quickstart"]) {
     const rule = redirects.find((r) => r.source === source);
     expect(rule).toMatchObject({
       destination: "/quickstart/install",

@@ -19,7 +19,7 @@ up as interactive **Approve / Deny** cards you can answer in place.
 The core model is simple: **one Slack thread ↔ one Omnigent session**. Replying
 in a thread continues the same session; a new mention starts a new one.
 
-The bot connects to a **single Omnigent server chosen by the operator** — users
+The bot connects to a **single Omnigent server chosen by the server admin** — users
 never enter a server URL. Each user still authenticates as their **own Omnigent
 identity**, so sessions run with per-user permissions and no shared credential
 ever passes through Slack.
@@ -163,7 +163,7 @@ already holds the socket (stop it first).
 The first time someone interacts with the bot without having configured it, the
 bot DMs them a **Set up Omnigent** button. The button opens a modal that:
 
-1. Validates connectivity to the operator's server, and — if the server has
+1. Validates connectivity to the bot's Omnigent server, and — if the server has
    authentication enabled — walks the user through login (see below).
 2. Lets them pick an **agent** and **host** (both required, populated from the
    server) and a **workspace path** — the absolute directory on the host where
@@ -179,7 +179,7 @@ configured workspace.
 ### Operator-set setup defaults
 
 If your team has standardized on one agent — or on the managed sandbox — the
-operator can pre-select those choices in step 2 for everyone, so a new user
+server admin can pre-select those choices in step 2 for everyone, so a new user
 just submits the modal instead of making two decisions they have no opinion on:
 
 | Variable                           | Effect                                                                                                                          |
@@ -329,7 +329,7 @@ the conversation.
 
 - **`header`/proxy auth mode outside Databricks Apps** — auto-detect can't drive a per-user login; use `accounts`/`oidc` mode or place the bot behind the same identity proxy.
 - **Free-form typed input in Slack** — handled via a web-UI link instead of an in-thread form.
-- **Multiple servers** — the bot bridges to exactly one server, fixed by the operator.
+- **Multiple servers** — the bot bridges to exactly one server, fixed by the server admin.
 - **Multi-user threads** — a session belongs to the user who started the thread.
 - **Queueing messages mid-turn from Slack** — send again when the reply finishes, or continue in the web UI.
 

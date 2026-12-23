@@ -58,7 +58,7 @@ server cannot check the session, such as with custom dispatch hooks, the saved
 interval applies. New templates use the configured interval, 10 minutes by
 default, when automations v2 is enabled and either the server supports sub-hour
 schedules or the interval is 60 minutes or more. Otherwise they poll hourly.
-The operator sets the interval with
+A server admin sets the interval with
 [`automation_trigger_poll_minutes`](/docs/reference/configuration#automation-trigger-polling).
 
 Saving creates an ordinary automation that keeps one session as its manager and

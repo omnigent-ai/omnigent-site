@@ -81,6 +81,12 @@ const nextConfig = {
         permanent: true,
       },
       {
+        // Every platform's desktop download is listed there.
+        source: "/download",
+        destination: "/docs/interact/desktop#install",
+        permanent: false,
+      },
+      {
         source: "/download/mac",
         destination:
           "https://diksk5m140cfbma7.public.blob.vercel-storage.com/mac/Omnigent-0.26.0-arm64.dmg",

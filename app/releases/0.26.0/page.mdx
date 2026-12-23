@@ -42,11 +42,15 @@ A large text attachment shouldn't take up space in every prompt for the rest of 
 
 This happens when the session's workspace and tools support it. You attach files the same way you always have, and your context window stays free for the work.
 
+_Learn more in the [Large text files saved to the workspace](/docs/workspace/composer#large-text-files-saved-to-the-workspace) section of Composer._
+
 ## 6. Agent-Requested Compaction with `sys_session_compact()`
 
 Agents often know before you do that a session is getting crowded. They can now request compaction of their own session by calling `sys_session_compact()`.
 
 The compaction doesn't interrupt work in progress. It runs after the current turn finishes, so the agent can keep a long session tidy without you stepping in.
+
+_Learn more in the [Let an agent compact its own session](/docs/workspace/composer#let-an-agent-compact-its-own-session) section of Composer._
 
 Full Changelog: https://github.com/omnigent-ai/omnigent/blob/main/CHANGELOG.md
 

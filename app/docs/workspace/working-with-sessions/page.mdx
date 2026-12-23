@@ -184,3 +184,76 @@ has in-app history. Each one is disabled when there is no page in its direction.
 Hovering a button shows its chord: `⌘[` / `⌘]` (`Ctrl+[` / `Ctrl+]`). The buttons
 are hidden on small screens. In the [desktop app](/docs/workspace/keyboard-shortcuts#go-back-and-forward),
 the same chords work.
+
+## Move through a long transcript with the navigation rail
+
+Once a session has two or more turns, a navigation rail runs down the left edge
+of the transcript, with one tick per turn. Hover a tick to preview that turn:
+your message and the start of the agent's reply. Click it to scroll the
+transcript to your message. The rail marks the turn in the middle of the view,
+fades at the top when there's more above, and loads older history as you
+scroll it up. It isn't shown on mobile.
+
+From the keyboard, press `⌘⌥↑` (`Ctrl+Alt+↑`) to go to the previous message and
+`⌘⌥↓` (`Ctrl+Alt+↓`) to go to the next one.
+
+## Switch between sessions without reconnecting
+
+Sessions you've opened stay connected in the background, so switching back to
+one shows it at once, without reloading the conversation. Press `⌘⌥\`
+(`Ctrl+Alt+\`) to switch between a session's chat and terminal views; the
+terminal is kept ready while the chat is shown, so it opens at once too.
+
+Each browser shares a limit on live connections across all its Omnigent tabs:
+30 over HTTP/2 or HTTP/3, and 3 or 4 over HTTP/1.1. When other tabs hold them
+all, a tab shows **You have Omnigent open across a lot of browser tabs. If you
+experience any slowness, please close a few tabs.**, and its live updates can
+lag. Close some tabs to free connections, or dismiss the banner.
+
+## View up to four sessions in a grid
+
+A session grid shows up to four live sessions side by side, in at most two rows
+and two columns. To build one, drag a session from the sidebar onto the left,
+right, top or bottom edge of the open session. Or open a session row's menu,
+choose **Open in grid**, and pick where it goes, for example **Session · split
+right**. Grids are available on desktop only.
+
+In a grid:
+
+- Drag a pane by its handle (**Drag to another cell to swap positions**) to
+  swap it with another pane.
+- Use a pane's buttons to open its session full screen or remove it from the
+  grid.
+- Press `⌘⌥⇧[` (`Ctrl+Alt+Shift+[`) or `⌘⌥⇧]` (`Ctrl+Alt+Shift+]`) to focus
+  the previous or next pane.
+
+Grids are saved on this device and listed in the sidebar's **Grids** section.
+Open a grid's menu there to **Rename** it or choose **Delete grid**.
+
+Session grids are a [release feature](/docs/deploy/overview#release-features),
+`grid_sessions_display_ui`, which is on by default. Set
+`-grid_sessions_display_ui` in `OMNIGENT_FEATURES` to turn them off on the
+server. To turn them off in one browser, open the command palette (`⌘K`),
+choose **Override UI feature flag…**, pick **Session grids** and choose
+**Off**.
+
+## Shell commands in the transcript
+
+A shell command the agent runs, such as Claude Code's `Bash` or Omnigent's
+`sys_os_shell`, shows in the transcript like a terminal. The collapsed row
+shows the command's first line, with any leading environment variables dimmed
+and a **+N lines** count for a longer script. Expand it to see:
+
+- the working directory, when the tool reports one;
+- the command after a `$` prompt (copying the command leaves the prompt out);
+- the output, with its ANSI colors;
+- a status line: **exit N**, **timed out**, **failed**, **cancelled**,
+  **running** or **no output recorded**.
+
+The exit code shows only when the tool reports it: always for `sys_os_shell`,
+and for Codex's `shell` when the command failed. Other shell tools show no
+exit code.
+
+The expanded view has buttons to turn word wrap on or off, **Copy command**,
+**Copy output** and **Raw**, which shows the call's **Input** and **Result**
+as the tool sent them.

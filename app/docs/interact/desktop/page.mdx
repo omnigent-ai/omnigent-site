@@ -197,19 +197,19 @@ dropped. A Databricks workspace URL keeps its `?o=<organization>` query so the
 right workspace is selected.
 
 On the Windows and Linux setup screen, a plain `http://` URL for a remote server
-shows a warning under the URL field first. To connect anyway, choose **Connect**
+shows a warning under the URL field. To connect anyway, choose **Connect**
 again.
 
 ### Setup flow on macOS
 
-On macOS, this setup flow is the default for new and existing profiles. Windows
-and Linux use the setup screen in [Get started](#get-started). A saved server
-still reconnects on launch. To go back to that setup screen, choose **Switch to
-legacy selector experience**. The app remembers your choice.
+The macOS app has its own setup flow, which is the default for new and existing
+profiles. Windows and Linux use the setup screen in [Get started](#get-started).
+A saved server still reconnects on launch. To go back to that setup screen,
+choose **Switch to legacy selector experience**. The app remembers your choice.
 
-#### Main button on the setup screen
+#### Main button in the macOS setup flow
 
-The main button on the setup screen depends on the server you pick:
+The main button depends on the server you pick:
 
 - **Open Omnigent** opens a remote server, or a local one that's already
   running. The app doesn't install the CLI for a remote server.
@@ -220,7 +220,7 @@ The main button on the setup screen depends on the server you pick:
 
 If you connect to a remote server over plain `http://`, the app asks you to
 confirm first, because anyone on the network path can act as that server. If
-you choose **Cancel** while the app connects or installs the CLI, it shows
+you decline while the app connects or installs the CLI, it shows
 **Connection cancelled.** so you can pick another server or retry. The same
 confirmation appears before this machine registers as a runner on an
 unencrypted server. Loopback servers (`http://localhost`, `http://127.0.0.1`,

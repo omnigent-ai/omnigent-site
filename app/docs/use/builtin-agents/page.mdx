@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Built-in Multi-AI Agents",
-  "Omnigent ships with multi-agent orchestrators that combine different AI agents into a single workflow, ready to run out of the box.",
+  "Polly and Debby, Omnigent's built-in Multi-AI agents, combine different AI agents on one task and are ready to run.",
   {
     eyebrow: "Multi-AI",
     path: "/docs/use/builtin-agents",
@@ -11,8 +11,8 @@ export const metadata = pageMeta(
 
 # Built-in Multi-AI Agents
 
-Omnigent ships with multi-agent orchestrators that combine different AI agents
-in a single workflow. Both are ready to run out of the box, with more coming.
+Polly and Debby, Omnigent's built-in Multi-AI agents, combine different AI agents
+on one task. Both are ready to run, with more coming.
 
 ## Multi-AI patterns
 
@@ -28,9 +28,9 @@ Five ways to combine agents in Omnigent, and the page for each:
 
 ## Polly
 
-Multi-agent coding orchestrator. Breaks tasks into sub-tasks, delegates to
+Multi-AI coding orchestrator. Breaks tasks into sub-tasks, delegates to
 Claude Code, Codex, OpenCode, Cursor, Hermes, Antigravity, and Pi sub-agents in separate
-git worktrees, and enforces cross-vendor review. Run `omni polly` — the same
+git worktrees, and enforces review by a different vendor's model. Run `omni polly` — the same
 default agent `omni run` launches when a Claude credential is configured.
 
 ```
@@ -38,7 +38,7 @@ omni polly
 omni run      # launches Polly, the default agent, when a Claude credential is configured
 ```
 
-### How it works
+### How Polly works
 
 Polly is a supervisor that never writes code itself. It decomposes your goal
 into sub-tasks and delegates each one to a sub-agent running on its own harness
@@ -57,9 +57,9 @@ implementer opens its own PR. Polly never merges. The human decides.
 
 `claude_code`, `codex`, `opencode`, `cursor`, `hermes`, and `agy` are the primary
 implementers, each running as a real CLI coding harness in its own terminal you
-can open in the UI's Subagents panel to watch or take over. `pi` runs headless
+can open in the UI to watch or take over. `pi` runs headless
 as the review/explore specialist. Seven distinct vendors means any implementer's
-diff can be reviewed by a different one — the cross-vendor check is the point.
+diff can be reviewed by a different one — that check across vendors is the point.
 
 `agy` is Gemini-native: it authenticates through its own Google account (via
 `~/.gemini`) or a Gemini credential configured in `omni setup` (a Google API
@@ -126,7 +126,7 @@ new Polly session from the web UI and pick the Codex harness.
   unachievable.
 - In read-only (shared, view-only) sessions the button is disabled.
 
-### When to use
+### When to use Polly
 
 - Large refactors that benefit from parallel work.
 - Cross-vendor code review where one agent writes and another reviews.
@@ -143,7 +143,7 @@ with a `/debate` skill for multi-round critique. Run `omni debby`.
 omni debby
 ```
 
-### How it works
+### How Debby works
 
 Ask a question and both models respond independently. You see both perspectives
 side by side. Then use the `/debate` skill to start a multi-round critique where
@@ -162,7 +162,7 @@ Each model reviews the other's answer, points out weaknesses, and improves its
 own. The debate converges toward a stronger synthesis than either model would
 produce alone.
 
-### When to use
+### When to use Debby
 
 - Architectural decisions where you want genuinely independent perspectives.
 - Comparing approaches before committing to one.
@@ -173,6 +173,6 @@ produce alone.
 
 ---
 
-Polly and Debby are just YAML configs. You can build your own multi-agent
-orchestrator the same way. See [Custom Agents](/docs/use/custom-agents) to
+Polly and Debby are just YAML configs. You can build your own Multi-AI
+agent the same way. See [Custom Agents](/docs/use/custom-agents) to
 learn how.

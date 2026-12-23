@@ -138,6 +138,10 @@ your bundled and discovered skills:
   under), not by the `name` in their frontmatter.
 - **Shared skills in `~/.agents/skills/`.** Both Codex harnesses read this
   directory, whichever Codex home they use.
+  A session that uses Codex's
+  [brokered gateway configuration](/docs/reference/configuration/os-sandbox#codex-model-gateway)
+  reads neither this directory nor the Codex home's `skills/`. It uses only the
+  agent's bundled skills.
 - **Skills from installed Codex plugins.** Omnigent runs `codex plugin list --json`
   against the session's Codex home and loads skills from every plugin that is
   installed **and enabled**, reading the exact version the inventory reports

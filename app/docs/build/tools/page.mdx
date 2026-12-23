@@ -250,8 +250,8 @@ when a backend fails or is rate-limited. Install the optional extra first:
 pip install 'omnigent[webrouter]'
 ```
 
-With no credentials, WebRouter uses these keyless backends in turn: Nimble,
-Tavily, You.com, Exa, Parallel, and Keenable. To try one keyed backend first, set
+With no credentials, WebRouter tries its keyless backends in turn. In webrouter
+0.17, they are Nimble, Tavily, You.com, Exa, Parallel, and Keenable. To try one keyed backend first, set
 `webrouter_backend` and `api_key` together. The chain still falls back to the
 keyless backends. WebRouter ignores backend keys in the environment, so only the
 `api_key` in the spec counts.

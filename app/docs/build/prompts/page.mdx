@@ -64,8 +64,8 @@ my-agent/
 ```
 
 Skills in the agent's `skills/` directory are always available. The agent can
-invoke each skill by its slash command, such as `/code-review`, or load it with
-`load_skill`.
+invoke each skill by its slash command, such as `/code-review` for the
+`skills/code-review/` folder, or load it with `load_skill`.
 
 **2. Project and user skills**, discovered from the filesystem:
 
@@ -241,11 +241,45 @@ description: >-
 
 | Field | Description |
 | --- | --- |
-| `name` | Unique skill identifier. Used in slash commands (`/code-review`) and `load_skill` calls. |
+| `name` | Human-facing label for the skill. The slash command comes from the folder name (see below). |
 | `description` | One-line description. Shown to the agent so it knows when to use the skill. |
 
 The markdown body after the frontmatter is the full instruction set. It can be as long and
 detailed as needed.
+
+### Skill names and display names
+
+A skill's folder name is its slash command (`skills/code-review/` becomes
+`/code-review`) and the name you pass to `load_skill`. Bundled folder names must
+match `[a-z0-9-]+`. Otherwise validation fails with `skill directory name must
+match [a-z0-9-]+`.
+
+The frontmatter `name` is a display name. It can contain spaces, so a short folder
+can carry a descriptive label:
+
+```
+skills/
+  asd-ste100/
+    SKILL.md      # name: Simplified Technical English (ASD-STE100)
+```
+
+This skill is typed as `/asd-ste100`. When the display name differs from the
+folder name, the `/` menu in the web UI and the terminal shows it before the
+description. Typing part of the display name also matches the skill, ranked after
+matches on the command itself.
+
+The display name is also an alias for the folder name. A `skills:` list in your
+agent YAML and a `load_skill` call accept either one. So a `skills/review/` folder
+with `name: code-review` still answers to `code-review`, which keeps agents written
+before folder-name invocation working. A name that more than one skill answers to
+is not resolved.
+
+A bundled skill whose folder name is not a valid identifier, but whose frontmatter
+`name` is, still loads under the frontmatter name. For example, `skills/Code_Review/`
+with `name: code-review` loads as `code-review`.
+
+Codex plugin skills and Antigravity skills still use the frontmatter name as their
+key. See [Existing Codex skills and plugins](#existing-codex-skills-and-plugins).
 
 ### Resource files
 
@@ -307,6 +341,10 @@ This only affects discovered skills (from `.agents/skills/` and `.claude/skills/
 on the Codex harnesses, standalone Codex skills and Codex plugin skills, and on
 the Pi harnesses, Pi host skills).
 Bundled skills in the agent's own `skills/` directory are always available regardless.
+
+A list entry names a skill by its folder name. The skill's frontmatter `name` also
+works as an alias, so `code-review` selects a `review/` folder labelled
+`name: code-review`.
 
 On the Pi harnesses, any filter other than `all` turns off Pi host skills
 entirely. A named list doesn't select individual Pi host skills.

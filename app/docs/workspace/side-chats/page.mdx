@@ -30,8 +30,9 @@ Start one from any of these places:
 - Open the Workspace rail's **`+`** (`Open new`) menu and choose **Side chat**.
   This opens an empty side chat tab first; the side chat itself is created when
   you send its first message there.
-- Select text in a reply and choose **Ask in side chat** — the quoted selection
-  and your question are sent to the side chat instead of the main conversation.
+- Select text in a reply and choose **Ask in side chat**. The selection is added
+  as a quote to the side chat's composer, and nothing is sent until you type a
+  question and send it. See [Quoting into a side chat](#quoting-into-a-side-chat).
 
 Only the session's owner can start side chats. On a
 [shared session](/docs/collaborate/auth), the server rejects a side chat from
@@ -109,18 +110,20 @@ stays closed on an empty side chat tab that hasn't created its session yet.
   its transcript with the notice **This side chat has ended and can't be
   continued.**
 - **Every other harness** forks the conversation server-side (a
-  `POST /v1/sessions/{id}/fork` with `"side_chat": true`) and launches a runner
-  for the fork on the **same host as the source session** — local or managed,
-  with no new sandbox. When the source session is on a git branch, the fork runs
-  in its own worktree on a `side-chat/<id>` branch cut from the source branch,
-  so it never touches the parent's working tree; otherwise it runs in the
-  source's workspace. If the session has no host or workspace to launch on, or
-  the fork fails, a toast reads **Couldn't start a side chat for this session.**
-  and your typed question stays in the composer so you can retry.
+  `POST /v1/sessions/{id}/fork` with `"side_chat": true`) and binds the fork to
+  the **parent's live runner**. No new runner, sandbox or worktree is launched,
+  and the side chat works in the parent's current workspace. If the parent is
+  hosted and its runner has stopped, starting a side chat relaunches the parent
+  first, and the side chat then shares that replacement runner. If the parent's
+  runner can't be reached, or the fork fails, a toast reads **Couldn't start a
+  side chat for this session.** and your typed question stays in the composer so
+  you can retry.
 
-A side chat is otherwise a normal session with its own runner and transcript,
-but it is stamped with the `omnigent.side_chat` label and hidden from the left
-sidebar's session list — it surfaces only as a rail tab.
+A side chat keeps its own transcript but shares its parent's runner. It is
+stamped with the `omnigent.side_chat` label and hidden from the left sidebar's
+session list, so it surfaces only as a rail tab. Because the runner is shared,
+**Stop session** on a hosted parent also stops its side chats. See
+[Stop a session](/docs/workspace/working-with-sessions#stop-a-session).
 
 ## Side chat tabs
 
@@ -135,9 +138,30 @@ where they were created.
 
 Which tab is selected, and which tabs are closed, is tracked per device.
 Switching to another conversation shows that conversation's own side chat tabs.
-Close a tab with its `✕` (or a middle-click) to stop the side chat's runner and
-drop the tab. A tab you close stays closed on that device after a reload, while
+Close a tab with its `✕` (or a middle-click) to stop that side chat and drop the
+tab. The parent and any other side chats on the same runner keep running, and the
+closed chat's history is kept. If the stop fails, for example because the runner
+is unreachable, the tab stays open and a toast reads **Couldn't close side chat.
+Try again.** A tab you close stays closed on that device after a reload, while
 your other devices keep theirs.
+
+## Quoting into a side chat
+
+Select text in a reply to show **Reply** and **Ask in side chat**. Neither one
+sends anything. Each adds the selection as a quote card in a composer, and you
+type your question there and send it.
+
+- **Ask in side chat** adds the quote to the side chat tab that is open for
+  writing, including an unsent tab. A second selection stacks below the first in
+  the same draft. If no tab can take it, Omnigent opens a new unsent tab with the
+  quote.
+- **Reply** inside a side chat quotes that chat's own transcript. Ended side
+  chats are read-only, and a side chat that is still starting doesn't show the
+  selection popup.
+- Click **Remove quote** on a card to remove it before you send.
+
+The quote is sent as a `>` block. A quote stays in its side chat and never
+appears in the parent's transcript.
 
 ## Open sub-agents in the Workspace panel
 
@@ -187,25 +211,26 @@ There are three ways to start one:
 - In the rail, click **Open new** (`+`) and choose **Side chat**, then type your
   question in the side chat pane.
 
-The side chat runs in the parent's **current working directory** — it shares
-the parent's workspace rather than cutting its own git worktree, and a branch
-saved on the parent (for example, from a worktree created on another machine)
-is neither required nor reused. Where it runs depends on how the parent is
-placed:
+The side chat runs in the parent's **current working directory**. It shares the
+parent's workspace rather than cutting its own git worktree, and a branch saved on
+the parent (for example, from a worktree created on another machine) is neither
+required nor reused. Where it runs depends on how the parent is placed:
 
-- **Hosted sessions** (bound to a host and workspace) launch a separate runner
-  for the fork on the parent's host, in the parent's workspace.
-- **CLI sessions** with an online runner but no host reuse the parent's
-  existing runner.
+- **Sessions with a live runner**, hosted or CLI-launched, reuse the parent's
+  existing runner. No separate runner is launched for the fork.
 - **In-process sessions** with neither a host nor a runner use normal server
   dispatch.
 
-If the parent is on a dormant resumable managed host, starting a side chat
-wakes the host first and then launches on the refreshed placement. If neither
-the parent's host nor its runner is reachable, the side chat isn't created and
-the composer shows **This session is disconnected. Reconnect it before starting
-a side chat.**
+If the parent is hosted and its runner has stopped, starting a side chat
+relaunches the parent first and then shares its replacement runner. If the
+parent is on a dormant resumable managed host, the host wakes first. If the
+parent's runner is offline and can't be relaunched, the side chat isn't created
+and the composer shows **This session is disconnected. Reconnect it before
+starting a side chat.**
 
-Closing a side chat tab stops the forked session only; the parent keeps
-working and you can continue chatting in it. Codex native sessions handle `/side`
-natively (an in-process fork) instead of using this generic flow.
+Closing a side chat tab stops that side chat only. The parent and any sibling
+side chats keep working. Stopping a hosted parent (see
+[Stop a session](/docs/workspace/working-with-sessions#stop-a-session)) stops
+every side chat on its runner, and all their histories are kept. Codex native
+sessions handle `/side` natively (an in-process fork) instead of using this
+generic flow.

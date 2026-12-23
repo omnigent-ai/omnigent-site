@@ -30,7 +30,7 @@ add or remove labels, request or withdraw reviewers, post comments, and merge
 or disable auto-merge. These actions need edit access to the session and run as
 the host's active `gh` account, or the account saved for that repository (in
 a sandbox, the sandbox's GitHub identity).
-GitLab merge requests and Azure DevOps pull requests stay read-only.
+GitLab merge requests and [Azure DevOps](#azure-devops) pull requests stay read-only.
 
 Server admins can make specific code hosts read-only with
 [`read_only_code_hosts`](/docs/reference/configuration#read-only-code-hosts).
@@ -40,7 +40,8 @@ Pull requests still load, but server-side changes are refused.
 
 Omnigent discovers a session's pull requests automatically by observing the
 agent's completed GitHub work — `gh` CLI commands and GitHub MCP tool calls that
-create, edit, review, merge, or comment on a PR. Each association is tagged with
+create, edit, review, merge, or comment on a PR. For Azure DevOps, it watches the
+`az repos pr` commands instead (see [Azure DevOps](#azure-devops)). Each association is tagged with
 how it was found:
 
 - **created** — the session opened the PR.
@@ -167,6 +168,29 @@ not a browser reload. Reading threads requires the same file-sharing permission
 as the diff; posting requires edit permission on the session. Resolving or
 reopening conversations isn't supported yet.
 
+## Comment for the agent in Changes
+
+In a pull request's **Changes** tab, select a line or a range on one side of the
+diff and start a comment. The **Comment destination** toggle sends it to GitHub,
+as a review comment on the pull request, or to **Agent**, as a comment for your
+agent in this session. Agent comments are saved with the session and are never
+posted to GitHub.
+
+The toggle needs edit access to the session and a server that supports
+`comment_anchor_metadata`. GitHub comments aren't available for GitLab merge
+requests or Azure DevOps pull requests. New comments use the destination you
+picked last in this browser. Press `⌘Enter` (`Ctrl+Enter`) to submit.
+
+A submitted agent comment becomes a chip in the composer. Hover a chip to preview
+it, click it to jump to the comment in **Changes**, or click its **X** to delete
+it. The agent receives the chips still in the composer when you send your message.
+The sent message shows the file and line, and an expandable **Comment reference**
+with the comment's ID and revisions.
+
+Comments stay pinned to the revisions they were written on. Earlier local comments
+and outdated GitHub threads are hidden by default. To show them, choose
+**Show earlier comments** from a file's overflow menu.
+
 ## Link or unlink a PR
 
 Use the **+** (`Link a PR`) button to attach a pull request by URL — paste a
@@ -254,3 +278,66 @@ suggests running `glab auth login --hostname <host>` (GitLab) or
 `gh auth login --hostname <host>` (GitHub Enterprise) on the execution host. For
 a GitHub SSH alias, it suggests `git config --local omnigent.gitprovider github`
 in the checkout.
+
+## Azure DevOps
+
+The same tab shows pull requests from Azure DevOps Services repositories. The
+workspace's git remote selects the provider. Azure pull requests are labeled with
+`!`, for example `!42`, in the panel and the composer status line.
+
+The panel recognizes these remote forms, with or without a `.git` suffix:
+
+- `https://dev.azure.com/{org}/{project}/_git/{repo}`, including the
+  `https://{org}@dev.azure.com/...` form from the clone dialog
+- `https://dev.azure.com/{org}/_git/{repo}`, for a project's default repository
+- `https://{org}.visualstudio.com/[DefaultCollection/]{project}/_git/{repo}`
+- `git@ssh.dev.azure.com:v3/{org}/{project}/{repo}`,
+  `ssh://git@ssh.dev.azure.com/v3/{org}/{project}/{repo}`, and the same SSH forms
+  on `vs-ssh.visualstudio.com`
+
+When a workspace has more than one Azure DevOps remote, the panel uses the first
+one, with `origin` checked first.
+
+### Azure DevOps sign-in on the host
+
+The panel calls the Azure DevOps REST API with the execution host's own
+credential. It uses the first of these it finds:
+
+1. `AZURE_DEVOPS_EXT_PAT`, a personal access token with **Code (Read)** scope.
+   It's the variable the `az devops` CLI extension reads, and it works without
+   the Azure CLI installed.
+2. An `az login` session. Omnigent runs `az account get-access-token` for Azure
+   DevOps and reuses the token until five minutes before it expires. It looks for
+   `az` on `PATH`, then at `/opt/homebrew/bin/az` and `/usr/local/bin/az`. When
+   nobody is signed in, it retries after a minute.
+
+REST requests and the `az` call time out after 15 seconds. To change the limit,
+set `OMNIGENT_AZURE_DEVOPS_TIMEOUT_SECONDS`. The panel contacts only
+`https://dev.azure.com`, and it never looks up users by name or email.
+
+### Link an Azure DevOps pull request by URL
+
+Use **Link a PR** and paste the pull request's web URL, for example
+`https://dev.azure.com/{org}/{project}/_git/{repo}/pullrequest/{id}`. The
+`visualstudio.com` form works too. Omnigent drops any query string or fragment,
+uses `dev.azure.com` as the host, and stores the organization, project and
+repository in lowercase.
+
+Omnigent also tracks the Azure DevOps pull requests the agent creates or changes.
+It reads them from the JSON that `az repos pr create` and `az repos pr update`
+print, and from pull request URLs in tool output. Read commands such as `show`
+and `list` don't add an association.
+
+### Azure DevOps limits
+
+- The panel gives each request an eight-second budget and shows what loaded within
+  it. A failed lookup shows a warning. Comments show the first 100, with a `+`
+  count when more exist.
+- A managed sandbox has no Azure DevOps credential, so the panel works only on a
+  host where you signed in yourself.
+- The host's one credential reads every pull request. There's no account or
+  remote selector.
+- The whole-PR diff comes from local git, so it shows only for a pull request in
+  one of the workspace's remotes. Azure DevOps doesn't return line counts for
+  changed files.
+- Azure DevOps Server (on-premises) isn't supported.

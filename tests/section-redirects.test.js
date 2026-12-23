@@ -54,4 +54,18 @@ test("only a moved section on its old page redirects", () => {
       "#authentication-1",
     ),
   ).toBe("/docs/build/harnesses/opencode#authentication");
+  expect(
+    sectionRedirectTarget(
+      "/docs/interact/mobile",
+      "#managed-configuration-org-preset-servers",
+    ),
+  ).toBe(
+    "/docs/deploy/managed-device-configuration#managed-configuration-org-preset-servers",
+  );
+  expect(sectionRedirectTarget("/docs/interact/desktop", "#keys")).toBe(
+    "/docs/deploy/managed-device-configuration#keys",
+  );
+  expect(
+    sectionRedirectTarget("/docs/interact/mobile", "#deep-links"),
+  ).toBeNull();
 });

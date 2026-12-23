@@ -92,6 +92,7 @@ test("the footer follows sidebar order through nested pages and sections", () =>
     ],
     [
       "/docs/deploy/databricks-connect",
+      "/docs/deploy/managed-device-configuration",
       "/docs/deploy/telemetry",
       "/docs/programmatic",
       "/reference",

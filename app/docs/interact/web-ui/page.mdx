@@ -234,6 +234,37 @@ started in <project name>.` Saving the dialog makes those values the project's s
 defaults and clears the remembered last start, even if you didn't change
 anything.
 
+#### Project memory
+
+A project's home page has a **Memory** tool that shows the memories saved for
+that project. Open it from the **Memory** tab. Close it with **Close memory**
+or `Esc`. Each memory is stored at an absolute path such as `/project/notes`.
+The panel lists memories sorted by path, 50 per page, with a short snippet under
+each one. Use **Previous** and **Next** to move between pages.
+
+- **Search** — type in **Search memories** to search the text of the project's
+  memories (up to 512 characters). Results are paged the same way as the list.
+- **Filter by path** — start the query with `/`, for example
+  `/identities/reviewer`, to list only memories under that path prefix.
+- **Read** — click **View** on a row to expand the memory's full text, and
+  **Hide** to collapse it.
+
+Anyone who can open the project can browse, search and read its memory. If you
+can edit the project's board, you can also change it:
+
+- **New memory** opens a dialog for a path and its text. Click **Save memory**
+  to save it. If a memory already exists at that path, nothing is saved and the
+  dialog reads **A memory already exists at this path. Open it and choose Edit
+  to change it.**
+- **Edit** on a row opens that memory's current text for editing. You can't
+  change the path. Click **Save memory** to save your changes. If the save
+  fails, your edits stay in the dialog so you can try again.
+- **Delete** — tick memories' checkboxes, or use **Select all on this page**.
+  Your selection is kept as you change pages. Click **Delete selected**, then
+  confirm **Delete memories**. Deleting can't be undone. If some memories can't
+  be deleted, the dialog stays open with a count of what was removed, and the
+  failed ones stay selected so you can retry.
+
 #### New session with `/new`
 
 When you're already in a conversation and want a fresh one alongside it, type

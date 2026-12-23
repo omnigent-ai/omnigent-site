@@ -176,6 +176,54 @@ prompt. Users can add their own requirements on top; see
 
 </div>
 
+## Diagnose an install
+
+`omni diagnose` prints a snapshot of your install to include when you report a
+problem. It prints no keys, tokens or config values:
+
+- `cli` and `server`: the CLI and server versions. `server` shows
+  `(pass --server to report)` when no server URL is known, and `(unreachable)`
+  when the server doesn't answer.
+- `url`: the server URL, without user name, password, query or fragment.
+- `auth`: the server's auth mode (`accounts`, `single_user`, `oidc`, `header` or
+  `unknown`), and whether the server reported it (`server`) or it came from this
+  machine's environment (`local-env`).
+- `os` and `python`: the operating system and Python version.
+
+Add `--json` for JSON output. Without `--server`, it uses the `server` in your
+config or a local server that's already running. `--server <url>` asks that
+server's `/v1/info` and can send your stored credentials, so use it only with a
+server you trust.
+
+## Run the host as a background service
+
+On macOS or Linux, `omni host enable` installs your host as a per-user service
+that starts with your login session, and `omni host disable` stops and removes
+it:
+
+```
+omni host enable --server <server-url>
+```
+
+Without `--server`, it uses the `server` in your config, or runs a local host.
+If a host for that server is already running, `omni host enable` waits for its
+running sessions to finish, then replaces it; `--force` replaces it at once.
+If the server uses Databricks sign-in and you aren't signed in, it opens the
+browser sign-in first. With `--non-interactive`, or with no terminal, it stops
+with an error that says to run `omnigent login <server>` instead.
+
+On success it prints `Enabled the Omnigent host user service for <server>.` and
+the service definition's path:
+
+- **macOS:** `~/Library/LaunchAgents/ai.omnigent.host.plist`, logging to
+  `~/.omnigent/logs/host/service.log`.
+- **Linux:** `~/.config/systemd/user/omnigent-host.service` (under
+  `$XDG_CONFIG_HOME` when set). Its output goes to the systemd journal:
+  `journalctl --user -u omnigent-host.service`.
+
+Other operating systems get the error
+`Host services are supported on macOS and Linux, not <OS>.`
+
 ## When to use the terminal
 
 The terminal shines when you want to stay close to the command line:

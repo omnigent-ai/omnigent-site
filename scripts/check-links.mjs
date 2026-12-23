@@ -18,6 +18,11 @@
  *                                            links to https://omnigent.ai are checked
  *                                            as internal (path and section)
  *
+ * The Feature Index's data is checked too: the `docs` link of every entry in
+ * lib/feature-index-seed.json and app/releases/<x.y.z>/features.json (see
+ * lib/feature-index.mjs), so a moved page or section fails here, not on the
+ * live page.
+ *
  * The valid-route set is re-derived from the filesystem using Next.js App Router
  * conventions (`app/**​/page.{js,jsx,ts,tsx,md,mdx}`), with route groups `(group)`,
  * parallel slots `@slot`, and private `_folders` handled the way Next does, plus
@@ -738,6 +743,22 @@ function scanCodeFile(absPath, model, opts, findings) {
   }
 }
 
+// Feature Index data (lib/feature-index.mjs): each entry's `"docs": "…"` link.
+const FEATURE_INDEX_SEED = "lib/feature-index-seed.json";
+const FEATURES_JSON_RE = /\/app\/releases\/[^/]+\/features\.json$/;
+
+function scanFeatureIndexJson(absPath, model, findings) {
+  const text = readFileSync(absPath, "utf8");
+  const file = repoRel(absPath);
+  const lineStarts = computeLineStarts(text);
+  const DOCS_RE = /"docs"\s*:\s*"((?:[^"\\]|\\.)*)"/g;
+  for (let m; (m = DOCS_RE.exec(text)); ) {
+    const offset = m.index + m[0].lastIndexOf(m[1]);
+    const res = validateTarget(m[1], null, model);
+    pushFinding(findings, file, lineStarts, offset, m[1], res);
+  }
+}
+
 function collectBareUrls(source, lineStarts, file, model, findings) {
   for (let m; (m = BARE_URL_RE.exec(source)); ) {
     const raw = m[0].replace(TRAILING_PUNCT_RE, "");
@@ -1003,8 +1024,14 @@ async function main() {
     } else if (/\.(jsx?|tsx?)$/.test(p) && !p.endsWith(".d.ts")) {
       scanCodeFile(abs, model, opts, findings);
       scanned.add(p);
+    } else if (FEATURES_JSON_RE.test(p)) {
+      scanFeatureIndexJson(abs, model, findings);
+      scanned.add(p);
     }
   }
+  const seed = join(ROOT, FEATURE_INDEX_SEED);
+  scanFeatureIndexJson(seed, model, findings);
+  scanned.add(toPosix(seed));
 
   await resolveExternal(findings, opts);
   for (const f of findings) delete f._url; // drop internal bookkeeping before output

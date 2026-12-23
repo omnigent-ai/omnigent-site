@@ -25,6 +25,7 @@ import {
 } from "../../lib/docs-component-data.js";
 import { DESKTOP_DOWNLOADS } from "../../components/links.js";
 import { collectHeadings } from "../../lib/heading-ids.mjs";
+import { featureIndexRows } from "../../lib/feature-index.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_TYPES = new Set([
@@ -452,6 +453,19 @@ export async function convertMdx({ source, file, siteUrl }) {
         return gfmTable(
           ["Provider", "Key source"],
           providerKeys.map((p) => [`**${p.name}**`, `[${p.label}](${p.url})`]),
+        );
+      case "FeatureIndex":
+        return gfmTable(
+          ["Feature", "Release", "Docs"],
+          featureIndexRows(ROOT).map((r) => [
+            escapeCell(
+              r.flag ? `${r.title} (off by default: \`${r.flag}\`)` : r.title,
+            ),
+            `[${r.version}](${abs(r.post)})`,
+            r.docs
+              ? `[${escapeCell(r.docsLabel)}](${abs(r.docs)})`
+              : "No docs yet",
+          ]),
         );
       case "GatewayLogos":
         return `Supported gateways:\n\n${gateways.map((g) => `- ${g.name}`).join("\n")}`;

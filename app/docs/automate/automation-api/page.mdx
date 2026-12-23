@@ -656,9 +656,9 @@ A watcher runs a check command on a schedule and wakes the session when the
 result changes or the check succeeds, so the agent waits without model calls.
 `sys_watch_set` sets one on the calling session, and the session's runner runs
 the command every `interval_seconds`. The watcher also wakes the session when
-the check keeps failing or the watcher's lifetime ends. Use a watcher instead of a timer when the agent is waiting on
-something, such as a pull request's checks, and shouldn't wake while nothing
-has changed.
+the check keeps failing or the watcher's lifetime ends. Use a watcher instead
+of a timer when the agent is waiting on something, such as a pull request's
+checks, and shouldn't wake while nothing has changed.
 
 | Tool               | What it does                                                  |
 | ------------------ | ------------------------------------------------------------- |
@@ -712,9 +712,10 @@ A watcher has two modes:
   exit only means "not yet", so only a check that can't run or times out counts.
   After `max_consecutive_errors` errors in a row, the watcher wakes the session
   with the error and stops. A successful check resets the count.
-- **Output.** The wake-up names the watcher and what happened, and nothing
-  else. The command's output (up to 8,192 characters) goes to the session's
-  inbox, marked as untrusted, and the agent reads it with `sys_read_inbox`.
+- **Output.** The wake-up names the watcher and what happened, and repeats its
+  note, if any. The command's output (up to 8,192 characters) goes to the
+  session's inbox, marked as untrusted, and the agent reads it with
+  `sys_read_inbox`.
 - **Limits.** A session can have up to 16 active watchers. A watcher lives in
   the runner's memory, so it isn't saved on the server and stops if the runner
   restarts or exits. The tool's result reports `durable: false`. The watcher

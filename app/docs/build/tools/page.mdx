@@ -79,6 +79,23 @@ tools:
 
 Omit `tools` to expose everything the server provides.
 
+### Working directory for stdio servers
+
+Set `cwd` to start a stdio server in a directory other than the default one. The
+key works inline and in [sidecar files](#sidecar-mcp-files):
+
+```
+tools:
+  notes:
+    type: mcp
+    command: notes-mcp
+    cwd: /opt/notes
+```
+
+`~` is expanded, and a relative path is resolved from the workspace. If the path
+isn't a directory, the runner logs a warning and starts the server in the default
+directory. `cwd` applies only to stdio servers. A `url` server ignores it.
+
 ### Sidecar MCP files
 
 Instead of declaring an MCP server inline under `tools` in `config.yaml`, you

@@ -35,7 +35,9 @@ Omnigent server's `/v1/scheduled-tasks` REST endpoints.
 
 Tasks are scoped to the calling user (or the single `local` user when auth is
 disabled). You only see and manage your own tasks; a task owned by someone else
-is not enumerable.
+is not enumerable. The tools never read an automation someone
+[shared with you](/docs/automate/automations#automations-shared-with-you), and
+agents can't list or change an automation's sharing.
 
 ## Approval for create and update
 
@@ -66,11 +68,12 @@ removed. See [Always-on approval guards](/docs/policies/builtin#always-on-approv
 ### Sessions that don't ask a person
 
 A session whose own permission mode doesn't ask a person already runs its other
-tools without approval. These are the [modes that skip approval](#modes-that-skip-approval)
-(for example Claude Code `bypassPermissions` or `dontAsk`, Codex `full-access`
-or `bypass`) and Claude Code's `auto` mode. In such a session a check runs
-instead of the review: it refuses a malformed call, and some valid creates run
-without a prompt, like the agent's other tools.
+tools without approval. This covers the [modes that skip approval](#modes-that-skip-approval)
+and the automatic modes, where the harness's own reviewer decides (Claude Code
+`auto`, Codex `approve-for-me`, Cursor `auto-review`). It also covers Pi outside
+Omnigent's `ask` mode, because Pi has no tool approval of its own. In such a
+session a check runs instead of the review. It refuses a malformed call and lets
+some valid calls run without a prompt, like the agent's other tools.
 
 This applies only in a session a person started. A sub-agent session, a session
 another session created, and a session an automation started keep the review in
@@ -78,23 +81,84 @@ any mode, because an agent picked that mode. So if an automation's run creates
 or updates another automation, the call still waits for approval and is denied
 if nobody answers before the approval timeout.
 
-Even in a session a person started, a create skips the prompt only when
-Omnigent can tell that its runs skip approval only in a mode a person picked:
+#### Creates in sessions that don't ask a person
 
-- **New session per run**: the create states a `permission_mode` that doesn't
-  skip approval. `null` (the agent default) counts too. Runs in `null`, or in a
-  mode that passes the harness no flags (such as Codex `default`), can still
-  follow the host's own harness settings, which Omnigent can't see.
-- **Continued session**: the create continues the calling session, which runs in
-  that session's own mode.
+Even in a session a person started, a create skips the prompt only when it
+states a `permission_mode` that keeps approval. `null` (the agent default)
+counts too. Its runs must also go to one of these places:
 
-These calls still ask for approval:
+- **A new session per run.** Runs in `null`, or in a mode that passes the
+  harness no flags (such as Codex `default`), can still follow the host's own
+  harness settings, which Omnigent can't see.
+- **The calling session**, which runs in its own mode.
+- **Another session you own**, as described in
+  [Continuing another session without a prompt](#continuing-another-session-without-a-prompt).
 
-- every `sys_scheduled_task_update`, because an update keeps stored settings that
-  the call doesn't show;
+These creates still ask for approval:
+
 - a create that leaves `permission_mode` out;
 - a create that selects a mode that skips approval;
-- a create that continues a session other than the calling one.
+- a create that continues a session other than the calling one, unless it meets
+  the conditions for continuing another session;
+- a create with `session_mode: continue` and no `session_id`, which starts its
+  own session on its first run, except in the
+  [sessions that allow routine updates](#routine-updates-without-a-prompt).
+
+#### Routine updates without a prompt
+
+Sessions in these modes allow routine updates without a separate approval card:
+
+| Harness                    | Modes                                     |
+| -------------------------- | ----------------------------------------- |
+| Claude Code and Claude SDK | `auto`, `bypassPermissions`               |
+| Codex                      | `approve-for-me`, `full-access`, `bypass` |
+| Cursor                     | `auto-review`, `yolo`                     |
+| Antigravity                | `skip`                                    |
+| Devin                      | `dangerous`                               |
+
+For Cursor, Antigravity, and Devin, the session must also run with exactly
+the launch arguments of that mode. A session started with other arguments
+asks for every update. Claude Code and Codex don't have this check.
+
+Pi and Claude Code `dontAsk` don't allow them, so their updates still ask. For
+Claude SDK, the session's runner confirms the mode of its running worker.
+
+In these sessions, a `sys_scheduled_task_update` to a task you own runs without
+a prompt when it changes only routine settings: the name, prompt, schedule,
+timezone, state, reasoning effort, model, session mode and session, or workflow.
+Omnigent compares the update with the saved task, including settings the call
+leaves out, both when it decides whether to ask and when it saves.
+
+- **Pausing or renaming** a task with unchanged instructions and permissions
+  runs without a prompt.
+- **Other routine edits** run without a prompt only when the task's saved
+  permission mode keeps approval, and its runs start a new session or continue
+  the calling session or a verified session you own.
+
+These updates still need review:
+
+- changing the task's agent, host, workspace, execution target, base branch,
+  project, permission mode, cost limit, or MCP servers;
+- selecting a session to continue that Omnigent can't verify;
+- replacing the instructions of a task whose mode skips approval.
+
+The update tool still needs the full prompt and permission mode, so resend both
+unchanged when you pause a task. A runner that doesn't support this check uses
+the full review.
+
+#### Continuing another session without a prompt
+
+In the [sessions that allow routine updates](#routine-updates-without-a-prompt), a create or update can continue
+another session without a prompt when all of these hold:
+
+- you own both sessions, and neither is a sub-agent session;
+- the target session is in the same project as the calling session;
+- the target session runs the task's agent;
+- the target session's launch settings keep approval enabled.
+
+The server checks the target session again before it saves the task. A required
+approval or denial from your [policies](/docs/policies/overview) still applies
+in every mode.
 
 Omnigent reads the session's mode from its launch settings, where a confirmed
 mode switch is also recorded. If the mode the session reports differs from its
@@ -143,6 +207,10 @@ rules.
 - **`permission_mode`** — the permission mode for native harnesses, in the
   selected harness's vocabulary. Pass `null` for the agent default. See
   [Permission modes](#permission-modes).
+- **`mcp_services`** (optional) — the server-configured MCP servers every run
+  starts with. See [MCP servers for a task's runs](#mcp-servers-for-a-tasks-runs).
+- **`max_cost_usd`** (optional) — a cost limit in USD for each run. Omit it for
+  no limit. See [Cost limit per run](#cost-limit-per-run).
 
 - **`project_name`** (optional) — file every fired session into a
   [project](/docs/workspace/projects-and-worktrees#projects), by name. The tool uses your
@@ -324,8 +392,13 @@ the form.
 `sys_scheduled_task_update` changes only the fields you pass; the rest are left
 untouched. You can update `name`, `prompt`, `rrule`, `timezone`,
 `model_override`, `reasoning_effort`, `permission_mode`, `workspace`,
-`host_id`, `execution_target`, `state`, and the project (`project_name` or
-`project_id`), and `workflow_id` / `workflow_details`.
+`host_id`, `execution_target`, `state`, `mcp_services`, `max_cost_usd`, the
+project (`project_name` or `project_id`), and `workflow_id` /
+`workflow_details`.
+
+`mcp_services` replaces the saved list, and `[]` clears it. For `max_cost_usd`,
+omit it to keep the current limit, pass a number to set one, or pass `null` to
+remove it. Changes apply to future runs.
 
 Setting a project moves **future** runs into it; `project_id=null` stops filing
 them into a project. Sessions from earlier runs stay where they are.
@@ -343,7 +416,7 @@ The `state` field accepts `active` or `paused`:
 - Pass `state=active` to resume it.
 
 To remove a task permanently, use `sys_scheduled_task_delete` — deletion is not
-done through `update`.
+done through `update`. Deleting a task also removes its own sharing grants.
 
 ## Cloning a task
 
@@ -378,6 +451,24 @@ rejected with HTTP 400.
 Cloning needs automations v2. Servers that serve the route report
 `scheduled_task_clone: true` in `GET /v1/info`; on other servers the route
 returns HTTP 400.
+
+## Automations shared with you over the API
+
+`GET /v1/scheduled-tasks/shared` lists the automations other people shared with
+you, directly or through a group. It takes `limit` (1 to 100, default 50) and the
+`after` cursor from `next_cursor`, and a page can be short or empty while
+`next_cursor` is set. Every automation response has a `viewer_role` of `owner` or
+`viewer`, and a viewer also gets the owner's `owner_display_name`.
+
+A viewer's `/runs` has each run's times, status, `error_code`, and
+`conversation_id`, but `error_detail`, the session fields, and
+`session_cost_usd` are `null` and `conversation_pending_approvals` is `0`.
+`/run-steps` and `/run-pull-requests` return empty lists. Servers that support shared automations advertise `scheduled_task_shared_with_me` in `/v1/info`. Agents have no tool for these routes.
+
+The owner manages sharing with `GET` and `PUT` on
+`/v1/scheduled-tasks/{id}/permissions` and `DELETE` on
+`/v1/scheduled-tasks/{id}/permissions/{user_id}`. Every grant is Viewer. See
+[Share an automation](/docs/automate/automations#share-an-automation).
 
 ## Running a saved workflow
 
@@ -452,6 +543,46 @@ admins should choose provider lifetime, idle, and cleanup settings that fit
 their automation frequency and resource budget; enabling managed sandboxes
 alone does not guarantee a short shutdown time.
 
+## MCP servers for a task's runs
+
+`mcp_services` lists server-configured MCP servers, by registry service id, that
+every run starts with. Set it with `sys_scheduled_task_create`,
+`sys_scheduled_task_update`, or `POST` and `PATCH /v1/scheduled-tasks`. Servers
+that support it advertise `scheduled_task_mcp_services` in `/v1/info`. In the
+web UI, see [MCP servers for automation runs](/docs/automate/automations#mcp-servers-for-automation-runs).
+
+The list is checked when you save:
+
+- Each service must be one the server offers, and the owner's account must be
+  connected to it, or the save fails with "Connect your `<service>` account
+  before selecting it".
+- A service can't share a name with one of the agent's own MCP servers.
+- The list holds up to 40 entries, counted before duplicates are collapsed.
+- The list is checked again when the task's agent or execution target changes.
+
+Changing `mcp_services` on a task that continues a session makes the next run
+start a new session. Picking an existing session that runs different MCP
+servers is refused with "The picked session runs different MCP services". For a
+task that [starts each run from a session](#starting-each-run-from-a-session),
+a saved list replaces the copied session's MCP servers.
+
+Sessions a run starts with `sys_session_create` inherit the calling session's
+MCP servers unless they select their own. A session starts without them when it
+can't use them, for example because an account is disconnected, its agent uses
+the same name for its own server, or its host or runner doesn't support them.
+
+## Cost limit per run
+
+`max_cost_usd` sets a cost limit in USD for each run of a task. Each run gets its own budget, even when it continues an existing session: the
+run can spend up to the limit beyond the session's recorded spend at its start. Reaching it blocks further model
+requests and tool calls, so the run can be left incomplete. A response already
+in progress can go over the limit. Omit `max_cost_usd` for no limit.
+
+Agents set a limit only when you ask for one, for example "create a nightly
+triage automation with a $5 cost limit per run". In the web UI, the field is
+**Cost limit per run (USD)** under
+[Advanced settings](/docs/automate/automations#advanced-settings).
+
 ## Starting each run from a session
 
 Instead of a prompt alone, an automation can start every run from a copy of an
@@ -525,6 +656,19 @@ the latest session-less failure for each of your tasks, checks up to `limit`
 tasks per page (default 50, max 100), and pages with the `after` cursor taken
 from `next_cursor`.
 
+### Pull requests from a task's runs
+
+`GET /v1/scheduled-tasks/{id}/run-pull-requests` returns the pull requests each
+run created or worked on, for the web UI's
+[run history summaries](/docs/automate/automations#pull-requests-in-run-history).
+It pages through runs like `/runs`, with `limit` (1 to 50, default 20) and the
+`after` cursor from `next_cursor`. The response is
+`{"runs": [...], "refresh_pending": …, "next_cursor": …}`. `runs` lists only the
+runs that have pull requests, each as `{"run_id": "…", "pull_requests": [...]}`.
+`refresh_pending` is `true` while stale PR states are being refreshed. People the task is shared
+with get an empty list. Servers that support it advertise
+`scheduled_task_run_pull_requests` in `/v1/info`.
+
 ### The unattended-run note
 
 No one is watching a scheduled run, so a question or a permission request
@@ -581,6 +725,17 @@ of these:
 | The session is archived                                                                                                | `failed` | `continued_session_archived`        |
 | The owner no longer owns the session                                                                                   | `failed` | `continued_session_forbidden`       |
 | The automation has a budget, and the session already has a cost cap it did not set (for example, another automation's) | `failed` | `continued_session_budget_conflict` |
+
+**A session waiting on an answer skips the run.** When a scheduled task's
+continued session is running and has an approval or a question pending, a due run is recorded as
+`skipped` with `error_code` `session_awaiting_answer`, because nothing in the
+session runs until a person answers. The web UI says **The session was waiting
+for an approval or an answer, so this run was skipped.**
+
+- A turn in progress doesn't count; the prompt queues behind it.
+- A schedule's last occurrence always starts.
+- If the check fails, the run starts.
+- Trigger automations are never skipped this way.
 
 **A deleted session is replaced.** If the continued session was deleted, the
 run doesn't fail. The next firing (or **Run now**) starts a new session, saves

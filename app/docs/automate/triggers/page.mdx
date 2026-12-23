@@ -40,16 +40,18 @@ replaces the trigger source on save.
 
 Trigger templates watch a service and start one session for each newly created
 item that matches. They are offered as **Jira tickets**, **Slack messages**,
-**GitHub**, **Linear issues**, and **PagerDuty incidents** under **Suggested
-Automations**, and as **Trigger type** options in the **New automation** dialog.
+**GitHub**, **Linear issues**, **PagerDuty incidents**, and **Google Calendar
+events** under **Suggested Automations**, and as **Trigger type** options in the
+**New automation** dialog.
 
 Instead of a free-form prompt, the form builds a trigger sentence. It has an
 event, a scope, optional **Add condition** rows (all must match), and a _then_
 row. The _then_ row either posts the session link back to the service or only
 starts the session. You also write the instructions each new session receives,
-up to 2,000 characters. Each run starts at most 10 sessions; remaining matches
-wait for the next run. Posts the sessions make include a `Sent with Omnigent`
-line.
+up to 16,000 characters (see
+[Instruction length for trigger templates](#instruction-length-for-trigger-templates)).
+Each run starts at most 10 sessions; remaining matches wait for the next run.
+Posts the sessions make include a `Sent with Omnigent` line.
 
 Trigger templates poll. They don't receive webhooks. With automations v2, the
 server decides when a trigger polls. It checks every 2 minutes while the polling
@@ -62,8 +64,13 @@ A server admin sets the interval with
 [`automation_trigger_poll_minutes`](/docs/reference/configuration#automation-trigger-polling).
 
 Saving creates an ordinary automation that keeps one session as its manager and
-checks for matches on the polling interval. Use **Preview prompt** to read the
-generated prompt, or **Edit as prompt** to edit it as plain text.
+checks for matches on the polling interval. The dialog never shows the prompt it
+generates; you change the trigger only through the form. The saved prompt's
+first line is a `<!-- omnigent-trigger v1 {...} -->` header that holds the
+form's fields, and **Edit automation** reads it to reopen the trigger form. The
+server removes that line before the prompt reaches the model. The dialog writes
+the header only when the server advertises `scheduled_task_trigger_headers` in
+`/v1/info`.
 
 The Jira, GitHub, and Linear templates have these events and scopes:
 
@@ -77,9 +84,36 @@ The Jira, GitHub, and Linear templates have these events and scopes:
 Each template has its own condition fields, such as label, status, priority, and
 assignee.
 
-The agent needs the service's tools where the task runs: a Jira, Slack, or
-Linear MCP server, or the GitHub CLI or a GitHub MCP server for GitHub. Link-back
-comments post with your account.
+The agent needs the service's tools where the task runs: a Jira, Slack, Linear,
+PagerDuty, or Google Calendar MCP server, or the GitHub CLI or a GitHub MCP
+server for GitHub. Link-back comments post with your account.
+
+When the server offers an MCP server for the service, the form shows whether the
+automation's [MCP servers](/docs/automate/automations#mcp-servers-for-automation-runs)
+include it:
+
+- **Uses _service_ MCP** — every run, and each session it starts, uses that MCP
+  server.
+- **Add _service_ MCP** — adds it. For a service that needs sign-in it starts the
+  sign-in, and for one that takes a pasted token it opens **Settings → MCP**. For
+  a service that signs in with Databricks, it opens **Advanced settings** at the
+  **MCP services** menu.
+- **MCP required** — the server offers no such MCP server, so the agent needs the
+  service's tools another way. It isn't shown when the automation runs in a
+  managed sandbox that already gives its agents the service's tools.
+
+### Instruction length for trigger templates
+
+Trigger instructions can be up to 16,000 characters, so each worker's first
+message, which can be up to 32,000, has room for the item. The larger limit
+needs a server that advertises `session_message_max_chars` in `/v1/info` and a
+pinned polling host running a current Omnigent. Otherwise the limit stays at
+2,000 characters and the form says what to update.
+
+- Automations that run in a managed sandbox keep the 2,000-character limit,
+  because the sandbox image can be older than the server.
+- Editing a trigger saved with the larger limit keeps it while the automation
+  stays on the same host or sandbox, even if the host is offline.
 
 ### Slack
 
@@ -106,6 +140,16 @@ the task can't be created. A group DM that includes anyone else doesn't match.
 **Direct message received** hides the **Author** condition, because the sender is
 already the scope. Other conditions, such as text filters, still apply.
 
+For Slack, the _then_ row reads **Reply in the thread with the session link when
+work starts**. With it checked, each worker posts its own link: as soon as it
+starts, it replies once in the message's thread with
+`⏳ Omnigent is working on it...`, a `Track progress: Omni Session` link to its
+session, and a `Sent with Omnigent` line. Later replies in the thread carry only
+what is new since the previous one, without the link. With it unchecked, the
+worker sends no start reply or link and replies only with results or blockers.
+Slack automations saved before this option keep their earlier behavior, because
+saved prompts aren't rewritten.
+
 DM triggers need a Slack MCP server that can read direct messages or group DMs.
 If the agent's Slack tools can't read them, the agent says so in its reply.
 
@@ -126,6 +170,30 @@ Each new session is titled `PagerDuty #<incident number>`.
 
 The agent needs a PagerDuty MCP server where the task runs. Anyone who can
 trigger an incident on a watched service can affect the sessions it starts.
+
+### Google Calendar
+
+**Google Calendar events** watch one calendar or a comma-separated list. The
+scope starts on `primary`, the calendar of the account the agent's Google
+Calendar tools use. Name other calendars as Google Calendar shows them, or by
+ID. A name that matches no calendar, or more than one, is reported and left out.
+Choose an event:
+
+- **Invite received** — a new event on the calendar that someone else organized.
+- **Meeting ended** — each time an event on the calendar ends, once for each
+  occurrence of a recurring event. All-day events, events you declined, and
+  meetings that ended before the automation existed don't count.
+
+Conditions are **Title** (contains or doesn't contain), **Organizer** (equals or
+doesn't equal), **Attendees** (include or don't include), **External attendees**
+(are invited or aren't invited), and **Event** (is about a topic). External
+attendees are guests outside your email domain.
+
+Link-back is off by default for both events. When it's on, it adds the session link
+to the end of the event description without notifying guests. On an event you
+organize, every guest can see that description.
+
+The agent needs a Google Calendar MCP server where the task runs.
 
 ### Change events
 
@@ -149,17 +217,15 @@ count.
 
 An integration trigger checks for new matching items on its schedule. By default,
 it starts a new session for each match. To send every match to **one task
-session** instead, turn off **Start a new session for each match** under
-**Advanced** when you create the trigger.
+session** instead, set **Session continuity** under **Advanced settings** to
+**One task session for all matches** when you create the trigger.
 
-With the switch off:
+One task session works like this:
 
 - The polling session starts the task session on the first match. The task
   session is titled with the automation's name, cut to 200 characters.
 - Later matches arrive in the task session as messages from the polling session.
-- The instructions field is labelled **Instructions for the task session**. The
-  Advanced summary shows **One task session**, and the cadence line reads
-  "Matching items go to the task session automatically."
+- The instructions field is labelled **Instructions for the task session**.
 - If you archive the task session, the next match starts a new one.
 
 Matches are delivered with peer session messaging. It is on by default, through
@@ -178,8 +244,9 @@ hold its state. Each run it:
 1. Reads where it left off from the `Checked through:` line of its most recent
    reply, plus any `Delivery pending:` and `Link-back pending:` lines, and
    retries pending link-backs.
-2. Searches the service with its own Jira, Slack, or GitHub tools for items
-   created since then, oldest first, through every page of results.
+2. Searches the service for items created since then, oldest first, through every
+   page of results. It uses its own tools for the service, such as a Jira MCP server
+   or the GitHub CLI.
 3. Skips items it already handled: ones named in its earlier replies, or with
    a worker titled after them among the sessions it created (archived workers
    included).
@@ -189,18 +256,21 @@ hold its state. Each run it:
    changing files; a `managed_sandbox` automation starts each worker in a new
    sandbox. A refused or unclear create stops starting sessions for that run,
    and an unclear one is never retried automatically.
-5. Posts each session link back, if enabled. A failed post is retried on the
+5. Posts each session link back, if enabled. Slack workers post their own link
+   in the thread instead (see [Slack](#slack)). A failed post is retried on the
    next run.
 6. Ends its reply with a new `Checked through:` time.
 
-Workers use the automation's agent, model, and effort. A worker started without
-a permission mode runs in the automation's permission mode when its harness
-supports it. Otherwise it starts in the polling session's mode when it runs the
-same harness, and in its agent's default when it doesn't. Each worker's first
-message starts with your instructions and then gives the item's text fenced as
-untrusted data. That lowers prompt-injection risk but is not a security boundary: anyone who can
-write in the watched source can try to steer the sessions, which run with your
-tools, and link-back posts with your account.
+Workers use the matching-session model, effort, and permission mode, which can
+differ from the polling session's (see [Polling and matching session settings
+for triggers](#polling-and-matching-session-settings-for-triggers)). A worker
+started without a permission mode runs in the automation's permission mode when
+its harness supports it. Otherwise it starts in the polling session's mode when
+it runs the same harness, and in its agent's default when it doesn't. Each
+worker's first message starts with your instructions and then gives the item's
+text fenced as untrusted data. That lowers prompt-injection risk but is not a
+security boundary: anyone who can write in the watched source can try to steer
+the sessions, which run with your tools, and link-back posts with your account.
 
 Keep in mind:
 
@@ -210,9 +280,12 @@ Keep in mind:
 - Link-back uses the manager's own tools unattended. Claude Code's auto mode
   can block an external write such as `gh issue comment` unless its permission
   settings allow that command.
-- Editing a saved trigger automation edits the rendered prompt as plain text.
-  Changing its host, model, or effort afterwards doesn't update the worker
-  settings written into the prompt.
+- Editing a saved trigger automation reopens the trigger form. The header also
+  stores a fingerprint of the form's fields and the prompt below it. If either
+  changes outside the form, for example through a REST update to the prompt, the
+  editor ignores the header and shows the full prompt as one editable field.
+  Trigger automations saved before the header existed open with only their
+  instructions editable.
 - Starting a new manager session, or switching the session mode, loses the
   manager's state, so its first run may start sessions again for items created
   in the last hour.
@@ -220,20 +293,48 @@ Keep in mind:
 
 ## Worker settings for trigger templates
 
-The Jira, Slack, GitHub, Linear, and PagerDuty templates create an automation
-with a polling session. For each matching item, the polling session starts one
-**worker** session. The prompt contains a `sys_session_create` call that starts
-the worker. Its harness, model, and effort are written into that call. New
-templates use the automation's own agent, model, and effort for workers.
+The Jira, Slack, GitHub, Linear, PagerDuty, and Google Calendar templates create
+an automation with a polling session. For each matching item, the polling
+session starts one **worker** session. The prompt contains a
+`sys_session_create` call that starts the worker, and the worker's harness,
+model, effort, and permission mode are written into that call.
 
-When you edit a saved trigger automation, the dialog shows these controls:
+When you edit a saved trigger automation, the **Matching sessions** group under **Advanced settings** shows these controls:
 
 - **Harness for matching sessions** — the agent that new workers run with.
-- **Model** and **Effort** — the worker's model and reasoning effort. **Default**
-  uses the selected harness's configuration.
+- **Model**, **Effort**, and **Permissions** — the worker's model, reasoning
+  effort, and permission mode. **Default** uses the selected harness's
+  configuration.
 
-These controls change the worker settings in that call.
+These controls change the worker settings in the prompt's `sys_session_create`
+call. If the prompt was
+changed so the call can't be recognized, the dialog says **Worker controls are
+unavailable for these customized instructions.** Create the automation again
+from its template to configure matching sessions.
 
-If you changed the prompt so the call can't be recognized, the dialog shows
-**Edit worker instructions** instead. It opens the system prompt, or the full
-Prompt when the two can't be separated, so you can edit the call as text.
+### Polling and matching session settings for triggers
+
+A trigger has two sets of settings: one for the **polling session** (the manager session that checks for new matches)
+and one for the **matching sessions** it starts for each item. They are separate, so the frequent polling checks can run on a
+lighter, cheaper model than the sessions that do the work.
+
+- **When you create a trigger**, the agent, model, effort, and permissions
+  pickers beside **Run on** set the polling session. **Advanced settings** adds a
+  **Matching sessions** group, or **Task session** when every match goes to
+  [one task session](#one-task-session-for-every-trigger-match), with its own
+  **Model**, **Effort**, and **Permissions**. These copy the polling settings
+  until you change them. Choosing another agent or **Run on** target resets
+  them.
+- **When you edit a trigger**, **Advanced settings** shows a **Polling session**
+  group above the **Matching sessions** group. The polling settings stay locked while
+  the current polling session is reused. To change them, choose **Start a new
+  session on the next run** under **Session continuity**; the next run then starts
+  a new polling session with them. Changing matching-session settings never
+  replaces the polling session, and existing sessions keep their settings.
+
+**Permissions** for matching sessions offers only the harness's modes that keep
+approval. When matching sessions would otherwise run in the polling session's
+mode, it also offers **Same as polling session**. Choosing **Default** saves the
+harness's default mode, so later changes to the polling session don't reach it.
+For Claude Code and Devin, whose default mode is in the list (**Manual** and
+**Normal**), there is no separate **Default** once you pick another mode.

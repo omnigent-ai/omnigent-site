@@ -904,7 +904,9 @@ Before you call these endpoints:
 - Use your own user credentials, such as a session cookie or a CLI sign-in bearer
   token. Machine client-credentials tokens can't access `/v1/scheduled-tasks`.
 - Check that `GET /v1/info` returns `automations_enabled: true`. If it doesn't,
-  every `/v1/scheduled-tasks` route returns `404`.
+  every `/v1/scheduled-tasks` route returns `404`. An admin may have
+  [turned automations off](/docs/automate/automations#turn-off-automations-on-a-server)
+  with `OMNIGENT_FEATURES=-automations`.
 
 ```bash
 SERVER_URL="http://127.0.0.1:6767"
@@ -1046,15 +1048,16 @@ These optional fields control each run:
 
 <div style={{ overflowX: "auto" }}>
 
-| Field                                | Behavior                                                                                                                                                           |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `host_id`, `workspace`               | Run on a specific connected host and directory. A `workspace` requires a `host_id`. Omit both to use your most recently active online host and its home directory. |
-| `execution_target`                   | `connected_host` (default) or `managed_sandbox`, which starts each run in a fresh sandbox. Don't set `host_id` or `workspace` with `managed_sandbox`.              |
-| `session_mode`, `session_id`         | `new` (default) starts a new session for each run. `continue` sends every run's prompt into one session, so the agent keeps the context from earlier runs.         |
-| `model_override`, `reasoning_effort` | Override the agent's model or reasoning effort for each run.                                                                                                       |
-| `permission_mode`                    | The native harness's permission mode, such as Claude Code's `acceptEdits`. A mode that asks for approval can leave an unattended run waiting.                      |
-| `max_cost_usd`                       | A cost cap for each run. Once the run's recorded cost reaches the cap, its later requests and tool calls are blocked.                                              |
-| `project_id`                         | File each run's session into one of your [projects](/docs/workspace/projects-and-worktrees#projects).                                                              |
+| Field                                | Behavior                                                                                                                                                                                                                 |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `host_id`, `workspace`               | Run on a specific connected host and directory. A `workspace` requires a `host_id`. Omit both to use your most recently active online host and its home directory.                                                       |
+| `execution_target`                   | `connected_host` (default) or `managed_sandbox`, which starts each run in a fresh sandbox. Don't set `host_id` or `workspace` with `managed_sandbox`.                                                                    |
+| `session_mode`, `session_id`         | `new` (default) starts a new session for each run. `continue` sends every run's prompt into one session, so the agent keeps the context from earlier runs.                                                               |
+| `model_override`, `reasoning_effort` | Override the agent's model or reasoning effort for each run.                                                                                                                                                             |
+| `permission_mode`                    | The native harness's permission mode, such as Claude Code's `acceptEdits`. A mode that asks for approval can leave an unattended run waiting.                                                                            |
+| `max_cost_usd`                       | A cost limit for each run. Once the run's recorded cost reaches the limit, its later requests and tool calls are blocked. In an update, `null` removes the limit.                                                        |
+| `mcp_services`                       | Server-configured MCP servers every run starts with. In an update, the list replaces the saved one, and `[]` clears it. See [MCP servers for a task's runs](/docs/automate/automation-api#mcp-servers-for-a-tasks-runs). |
+| `project_id`                         | File each run's session into one of your [projects](/docs/workspace/projects-and-worktrees#projects).                                                                                                                    |
 
 </div>
 
@@ -1168,16 +1171,20 @@ automation ID from `GET /v1/scheduled-tasks`.
 
 <div style={{ overflowX: "auto" }}>
 
-| Method   | Path                             | What you can do                                     |
-| -------- | -------------------------------- | --------------------------------------------------- |
-| `POST`   | `/v1/scheduled-tasks`            | Create an automation                                |
-| `GET`    | `/v1/scheduled-tasks`            | List your automations                               |
-| `GET`    | `/v1/scheduled-tasks/{id}`       | Read one automation                                 |
-| `PATCH`  | `/v1/scheduled-tasks/{id}`       | Update fields, or pause and resume                  |
-| `DELETE` | `/v1/scheduled-tasks/{id}`       | Delete an automation and its run history            |
-| `POST`   | `/v1/scheduled-tasks/{id}/run`   | Start a run now without changing the schedule       |
-| `POST`   | `/v1/scheduled-tasks/{id}/clone` | Create a copy under a new ID (needs automations v2) |
-| `GET`    | `/v1/scheduled-tasks/{id}/runs`  | Read run history, newest first                      |
+| Method       | Path                                             | What you can do                                      |
+| ------------ | ------------------------------------------------ | ---------------------------------------------------- |
+| `POST`       | `/v1/scheduled-tasks`                            | Create an automation                                 |
+| `GET`        | `/v1/scheduled-tasks`                            | List your automations                                |
+| `GET`        | `/v1/scheduled-tasks/{id}`                       | Read one automation                                  |
+| `PATCH`      | `/v1/scheduled-tasks/{id}`                       | Update fields, or pause and resume                   |
+| `DELETE`     | `/v1/scheduled-tasks/{id}`                       | Delete an automation and its run history             |
+| `POST`       | `/v1/scheduled-tasks/{id}/run`                   | Start a run now without changing the schedule        |
+| `POST`       | `/v1/scheduled-tasks/{id}/clone`                 | Create a copy under a new ID (needs automations v2)  |
+| `GET`        | `/v1/scheduled-tasks/{id}/runs`                  | Read run history, newest first                       |
+| `GET`        | `/v1/scheduled-tasks/{id}/run-pull-requests`     | Read the pull requests each run created or worked on |
+| `GET`        | `/v1/scheduled-tasks/shared`                     | List automations other people shared with you        |
+| `GET`, `PUT` | `/v1/scheduled-tasks/{id}/permissions`           | List or add the people an automation is shared with  |
+| `DELETE`     | `/v1/scheduled-tasks/{id}/permissions/{user_id}` | Stop sharing an automation with someone              |
 
 </div>
 

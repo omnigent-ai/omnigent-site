@@ -197,32 +197,73 @@ function location(file, node) {
 
 // ---- converter ---------------------------------------------------------------
 
+// Link constants a page may use as `href={NAME}`: only the shared URL module,
+// so a link target is always a plain string the Markdown can carry.
+const LINK_CONSTANT_MODULES = new Set(["@/components/links"]);
+
+function importTarget(info, file) {
+  const target = info.source.startsWith("@/")
+    ? path.join(ROOT, info.source.slice(2))
+    : path.resolve(path.dirname(path.join(ROOT, file)), info.source);
+  return path.extname(target) ? target : `${target}.js`;
+}
+
+function isLinkConstantModule(info, file) {
+  if (LINK_CONSTANT_MODULES.has(info.source)) return true;
+  if (!info.source.startsWith(".")) return false;
+  return importTarget(info, file) === path.join(ROOT, "components/links.js");
+}
+
 async function resolveBindings(tree, imports, file) {
-  // MermaidDiagram's `chart={identifier}` refers to a string exported from a
-  // lib module; load just those modules so the diagram source is preserved.
+  // Some attributes refer to an imported binding: MermaidDiagram's
+  // `chart={identifier}` (a string exported from a lib module) and a link's
+  // `href={CONSTANT}` (a URL from components/links.js). Load just those
+  // modules so the diagram source and link targets are preserved. Any other
+  // `href` expression throws, so a link is never silently dropped.
   const bindings = new Map();
-  const names = new Set();
+  const names = new Map(); // name -> what needs it, for error messages
   (function walk(node) {
     if (node.type?.startsWith("mdxJsx") && node.name === "MermaidDiagram") {
       const chart = attr(node, "chart");
-      if (chart && typeof chart === "object") names.add(chart.value.trim());
+      if (chart && typeof chart === "object") {
+        names.set(chart.value.trim(), { what: "MermaidDiagram chart" });
+      }
+    }
+    if (
+      node.type?.startsWith("mdxJsx") &&
+      (node.name === "a" || node.name === "Link")
+    ) {
+      const href = attr(node, "href");
+      if (href && typeof href === "object") {
+        const value = href.value.trim();
+        const info = imports.get(value);
+        if (info && isLinkConstantModule(info, file)) {
+          names.set(value, { what: `<${node.name}> href`, link: true });
+        } else if (!/^(["'])(.*)\1$/s.test(value)) {
+          throw new MdxConversionError(
+            `${location(file, node)}: <${node.name} href={${value}}> can't be resolved; ` +
+              "use a string, or a constant imported from @/components/links",
+          );
+        }
+      }
     }
     node.children?.forEach(walk);
   })(tree);
-  for (const name of names) {
+  for (const [name, { what, link }] of names) {
     const info = imports.get(name);
     if (!info) {
       throw new MdxConversionError(
-        `${file}: MermaidDiagram chart={${name}} is not an imported binding`,
+        `${file}: ${what}={${name}} is not an imported binding`,
       );
     }
-    const target = info.source.startsWith("@/")
-      ? path.join(ROOT, info.source.slice(2))
-      : path.resolve(path.dirname(path.join(ROOT, file)), info.source);
-    const mod = await import(
-      pathToFileURL(path.extname(target) ? target : `${target}.js`).href
-    );
-    bindings.set(name, mod[info.imported]);
+    const mod = await import(pathToFileURL(importTarget(info, file)).href);
+    const value = mod[info.imported];
+    if (link && typeof value !== "string") {
+      throw new MdxConversionError(
+        `${file}: ${what}={${name}} is not a string export of ${info.source}`,
+      );
+    }
+    bindings.set(name, value);
   }
   return bindings;
 }
@@ -243,6 +284,17 @@ export async function convertMdx({ source, file, siteUrl }) {
   const warnings = [];
 
   const abs = (url) => absoluteUrl(url, siteUrl);
+
+  // A link's target: a string attribute, a string-literal expression, or a
+  // constant resolveBindings loaded from components/links.js.
+  function hrefValue(node) {
+    const href = attr(node, "href");
+    if (typeof href === "string") return href;
+    if (!href || typeof href !== "object") return undefined;
+    const value = href.value.trim();
+    const literal = value.match(/^(["'])(.*)\1$/s);
+    return literal ? literal[2] : bindings.get(value);
+  }
 
   // Render a node's source range with descendant rewrites applied.
   function splice(start, end, children) {
@@ -459,7 +511,7 @@ export async function convertMdx({ source, file, siteUrl }) {
       }
       case "a":
       case "Link": {
-        const href = attrString(node, "href");
+        const href = hrefValue(node);
         const text = renderChildren(node).trim();
         return href && text ? `[${text}](${abs(href)})` : text;
       }

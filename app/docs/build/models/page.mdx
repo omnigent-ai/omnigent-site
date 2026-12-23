@@ -237,7 +237,7 @@ for the full list of available models.
 
 When the `codex` harness uses a Databricks provider, Omnigent never gives the
 Codex CLI a workspace token. A per-session signer signs each model request for
-the workspace's Unity Gateway Codex route. This has these effects:
+the workspace's Unity Gateway Codex route. It has these requirements and effects:
 
 - **Codex version.** Codex must be a stable release, 0.146.0 or newer.
   Omnigent checks `codex --version` before launch and refuses older,

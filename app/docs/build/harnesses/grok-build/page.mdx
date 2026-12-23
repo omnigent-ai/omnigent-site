@@ -45,7 +45,7 @@ Use the vendor login, or forward an `XAI_API_KEY`. The built-in `grok` row
 declares `XAI_API_KEY` in its `env_passthrough`, so the runner passes the key
 to the `grok` CLI while other provider variables stay filtered out. Getting the
 key from your host to the runner is a separate step: set
-`OMNIGENT_RUNNER_ENV_PASSTHROUGH=XAI_API_KEY`. Exporting the key in your host
-shell alone doesn't reach a host-managed runner. A
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH=XAI_API_KEY`. Exporting it only in your host
+shell doesn't reach a host-managed runner. A
 [custom ACP agent](/docs/build/harnesses/custom-acp-agents) can declare its own
 passthrough variables.

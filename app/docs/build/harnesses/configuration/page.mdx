@@ -20,7 +20,7 @@ Each harness has its own page for its authentication, launch and other settings:
 
 - [Claude Code](/docs/build/harnesses/claude-code)
 - [Codex](/docs/build/harnesses/codex)
-- [Cursor SDK (`cursor`)](#cursor-sdk-native-tool-policies)
+- [Cursor SDK (`cursor`) native tool policies](#cursor-sdk-native-tool-policies)
 - [Antigravity](/docs/build/harnesses/antigravity)
 - [Devin](/docs/build/harnesses/devin)
 - [Genie Code](/docs/build/harnesses/genie-code)
@@ -111,8 +111,8 @@ The session's own memory tools follow their own rules:
 ## Cursor SDK native tool policies
 
 The `cursor` harness runs Cursor through the Cursor SDK. It needs the
-`omnigent[cursor]` extra and a Cursor API key (`CURSOR_API_KEY`). This section
-covers `cursor`, not the native `cursor-native` harness.
+`omnigent[cursor]` extra and a Cursor API key (`CURSOR_API_KEY`). These rules
+apply to `cursor` only, not to the native `cursor-native` harness.
 
 On Linux and macOS, a Cursor `preToolUse` hook sends every Cursor native tool
 call, such as a shell command or a file edit, to Omnigent before it runs.

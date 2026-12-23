@@ -102,7 +102,7 @@ such as `"false"` is rejected with `executor.config.<key> must be a boolean`.
 A switch you leave out or set to `null` stays unset.
 
 The switches only turn tools off. `web_search: true` and
-`disable_native_tools: false` don't turn back on tools that the runner's admin
+`disable_native_tools: false` don't turn back on a tool the runner's admin
 turned off. A locked
 [Codex model gateway](/docs/reference/configuration/os-sandbox#codex-model-gateway)
 profile requires both switches.
@@ -136,11 +136,11 @@ turn, so the composer stays usable.
 - **Answer a card.** Omnigent sends your answer as an ordinary user message, in
   the reply format the TUI picker uses, and it steers Codex's current turn. The
   transcript shows `↪ Re: <question>` above the answer, as the TUI does.
-- **A card closes** when its question is answered on the card or in the TUI,
+- **When a card closes.** A card closes when its question is answered on the card or in the TUI,
   when any other user message is sent from the web UI or the terminal, when
   you click **Cancel**, or when the turn ends. **Cancel** only dismisses the
   card. Codex keeps working, as when you skip a question in the TUI.
-- **If an answer can't be sent,** a notice in the session asks you to answer
+- **When an answer can't be sent.** A notice in the session asks you to answer
   again in the terminal. An open question isn't restored after the Codex
   forwarder reconnects.
 

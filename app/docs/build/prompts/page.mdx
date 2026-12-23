@@ -120,8 +120,8 @@ These rules decide which portable skills are bridged:
   and `~/.agents/skills/` resolves to the nearest copy.
 - **Native skills win.** A `.claude/skills/` skill whose name or folder name
   matches a portable skill, compared case-insensitively, takes precedence.
-- **Command-safe names only.** A portable skill's `name` must match
-  `[A-Za-z0-9_-]` and be 1–255 characters. Other names, such as ones with
+- **Command-safe names only.** A portable skill's `name` must use only
+  letters, digits, `_` and `-`, and be 1–255 characters. Other names, such as ones with
   spaces or a `plugin:skill` namespace, are skipped with a warning in the logs.
 - **The skills filter applies.** `skills: none` bridges nothing, and a named
   list bridges only the listed portable skills (see

@@ -101,6 +101,32 @@ fields are handled differently depending on your harness:
 If you need `disable-model-invocation` or `allowed-tools` behavior, use the
 `claude-native` harness and place those skills in `.claude/skills/`.
 
+### Portable `.agents` skills on `claude-native`
+
+Claude Code reads only `.claude/skills/`. On the `claude-native` harness,
+Omnigent also bridges portable skills from `<project>/.agents/skills/`, its
+ancestor directories and `~/.agents/skills/`. They appear in the session's
+skills menu and run as `/name` slash commands in the Claude terminal, with
+their supporting files.
+
+At each launch, Omnigent rebuilds links to the selected skill folders in a
+session-owned directory and passes it to the Claude CLI with `--add-dir`. Where
+directory symlinks can't be created, for example on Windows without the
+privilege, Omnigent copies the skill folder instead.
+
+These rules decide which portable skills are bridged:
+
+- **Nearest wins.** The same skill name in the project, an ancestor directory
+  and `~/.agents/skills/` resolves to the nearest copy.
+- **Native skills win.** A `.claude/skills/` skill whose name or folder name
+  matches a portable skill, compared case-insensitively, takes precedence.
+- **Command-safe names only.** A portable skill's `name` must match
+  `[A-Za-z0-9_-]` and be 1–255 characters. Other names, such as ones with
+  spaces or a `plugin:skill` namespace, are skipped with a warning in the logs.
+- **The skills filter applies.** `skills: none` bridges nothing, and a named
+  list bridges only the listed portable skills (see
+  [Filter discovered skills](#filter-discovered-skills)).
+
 ### Existing Codex skills and plugins
 
 On the Codex harnesses (`codex` and `codex-native`), Omnigent also surfaces the
@@ -284,6 +310,10 @@ Bundled skills in the agent's own `skills/` directory are always available regar
 
 On the Pi harnesses, any filter other than `all` turns off Pi host skills
 entirely. A named list doesn't select individual Pi host skills.
+
+On the `claude-native` harness, a named list narrows the skills menu and the
+bridged portable skills. Claude Code still loads every `.claude/skills/` skill
+itself, so those stay invocable from the terminal even when they aren't listed.
 
 For Codex plugin skills, a list entry matches either the bare skill name or the
 namespaced form, so both `review` and `toolkit:review` select `toolkit:review`.

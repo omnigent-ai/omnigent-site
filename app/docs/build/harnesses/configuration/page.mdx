@@ -20,6 +20,7 @@ Each harness has its own page for its authentication, launch and other settings:
 
 - [Claude Code](/docs/build/harnesses/claude-code)
 - [Codex](/docs/build/harnesses/codex)
+- [Cursor SDK (`cursor`)](#cursor-sdk-native-tool-policies)
 - [Antigravity](/docs/build/harnesses/antigravity)
 - [Devin](/docs/build/harnesses/devin)
 - [Genie Code](/docs/build/harnesses/genie-code)
@@ -107,6 +108,49 @@ The session's own memory tools follow their own rules:
 - **Codex:** runs the read-only memory tools without an approval card and asks
   before `memory_write`, unless its permission settings say otherwise.
 
+## Cursor SDK native tool policies
+
+The `cursor` harness runs Cursor through the Cursor SDK. It needs the
+`omnigent[cursor]` extra and a Cursor API key (`CURSOR_API_KEY`). This section
+covers `cursor`, not the native `cursor-native` harness.
+
+On Linux and macOS, a Cursor `preToolUse` hook sends every Cursor native tool
+call, such as a shell command or a file edit, to Omnigent before it runs.
+Omnigent evaluates your [contextual policies](/docs/policies/overview) for the
+call:
+
+- A call the policies don't allow is blocked, and Cursor gets the policy's
+  reason.
+- An allowed call runs right away in the `auto` and `bypassPermissions`
+  permission modes. In other modes, Omnigent shows an approval card in the web
+  UI and waits for your answer.
+- The check fails closed. A missing policy evaluator or approval handler, a
+  malformed request or a broken connection blocks the tool.
+
+Omnigent's own tools bridged into Cursor are checked when they're dispatched,
+so the hook skips them.
+
+The hook and Cursor's state live in a private `~/.omnigent-cursor-*` directory,
+which Omnigent removes when the session closes. Cursor's sandbox is always on,
+so its native tools can't change the hook, and Omnigent rejects policy requests
+from sandboxed processes. The SDK bridge starts with a clean environment that
+sets only `HOME` (the private directory), `PATH=/usr/local/bin:/usr/bin:/bin`
+and `LANG`.
+
+On Linux and macOS, the session fails to start unless all of these hold:
+
+- Your home directory is owned by you, isn't group- or world-writable, and
+  isn't inside the workspace.
+- The workspace doesn't contain the Python interpreter running Omnigent, a
+  directory on its import path, Omnigent's hook script or the Cursor SDK
+  bridge binary.
+- `/usr/bin/env` exists.
+- The agent doesn't use `sys_terminal_*` or `sys_os_*` tools.
+
+On other platforms, Cursor doesn't isolate the filesystem. There, Omnigent
+writes the hook into the workspace's `.cursor/hooks.json` and also cancels the
+run when it sees a denied native tool call.
+
 ## Swap harnesses
 
 Tools, policies, and other config stay the same across harnesses. Just change the
@@ -193,6 +237,34 @@ The `omni claude --command` flag is likewise deprecated (set
 removed in a future release. No other native command has a `--command` flag.
 
 </div>
+
+## Inspect a harness in Settings
+
+**Settings → Harnesses** in the web UI shows what each harness loads on a
+connected machine. Open it from the Settings sidebar or go to
+`/settings/harnesses`. Each harness has its own page at
+`/settings/harnesses/<harness>`, for example `/settings/harnesses/claude-native`.
+Pick a host, then open a harness's card.
+
+For Claude Code, Codex, Cursor and Pi, the harness page has these tabs:
+
+- **MCP servers:** the servers the harness connects to. On Claude Code, Codex
+  and Cursor, expand a server to probe the tools it exposes. Probes run only
+  when you expand a server.
+- **Skills:** the skills the harness discovers. On Claude Code, Codex and
+  Cursor, open a skill to read its `SKILL.md`.
+- **Plugins:** installed plugins, including disabled ones, with their version,
+  marketplace, enabled state, skills and MCP servers.
+- **Settings:** the harness's sign-in and, for Claude Code and Codex, a
+  read-only **Startup configuration** block.
+
+**Startup configuration** lists the **Command**, **Environment** and
+**Arguments** the host launches the harness with, and where the command comes
+from: the `OMNIGENT_<NAME>_PATH` variable, the `harness.claude-native` or
+`harness.codex-native` entry in the host's `~/.omnigent/config.yaml` (see
+[Override the harness binary and launch args](#override-the-harness-binary-and-launch-args)),
+or the default command. These are host defaults. Sessions and workspaces can
+override them.
 
 ## Limit inherited MCP servers
 

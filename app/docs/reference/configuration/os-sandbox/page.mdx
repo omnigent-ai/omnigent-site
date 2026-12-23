@@ -129,6 +129,17 @@ sandbox:
     - ~/.config/private
 ```
 
+#### Host temporary directory in write grants
+
+Don't put the host's temporary directory (`/tmp`, or wherever `$TMPDIR`
+points), or a directory that contains it, in `write_paths` or `write_files`
+for a sandboxed harness CLI. Omnigent writes the sandbox launcher script
+there, so the launch is rejected with "Sandbox write grant `<path>` exposes the
+host launcher directory. Grant a dedicated scratch directory instead of the
+host temporary root." Sandboxed harness CLIs don't get a write grant to the
+host's `/tmp` either. A sandboxed Pi, for example, creates its session scratch
+directory under `~/.pi`.
+
 ### Disposable copy-on-write writes (Linux)
 
 A `write_paths` entry can also be an object with `copy_on_write: true`. On the

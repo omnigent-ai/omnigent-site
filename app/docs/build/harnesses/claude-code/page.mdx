@@ -40,7 +40,8 @@ own configuration. The rules cover:
 - `agents/`, `skills/`, `commands/`, `hooks/`, `output-styles/`, and
   `settings*.json` under the project's `.claude/`, any nested `.claude/`, and
   `~/.claude/`;
-- portable skills under `.agents/skills/` (project, nested, and home);
+- portable skills under `.agents/skills/` (project, nested, and home), which
+  `claude-native` [bridges into the session](/docs/build/prompts#portable-agents-skills-on-claude-native);
 - MCP server lists: `.mcp.json` (project and nested) and `~/.claude.json`;
 - the same files under `CLAUDE_CONFIG_DIR`, when it is set to an absolute path.
 

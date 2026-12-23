@@ -100,7 +100,8 @@ one harness, so combining `all` with `--session` is a usage error.
 Re-importing a source session that was already imported is rejected by default.
 Pass `--force` to replace the previous import instead — Omnigent deletes the old
 conversation and re-imports the transcript in place, keeping the same session
-ID:
+ID. The old conversation is removed only after the new transcript is validated
+and ready to save, so a failed re-import leaves the previous one in place:
 
 ```
 omnigent import --harness claude --session <session-id> --force
@@ -185,7 +186,14 @@ happens on that connected machine over its tunnel — the server never sees your
 local files. Sessions already imported are skipped, and each newly imported
 session is linked in the result so you can jump straight into it. Codex threads
 you archived in Codex are imported into **Archived**, so the session list can
-show fewer sessions than the import count.
+show fewer sessions than the import count. If you lose access to the machine
+during an import, each affected session is recorded as failed with "This
+session's host is no longer available to you." instead of the whole import
+stopping.
+
+**Settings → Import sessions** imports session transcripts only. To see the
+MCP servers, skills and plugins a machine's harnesses load, open
+[Settings → Harnesses](/docs/build/harnesses/configuration#inspect-a-harness-in-settings).
 
 A brand-new account with no sessions yet also gets a one-click **Import your 25
 most recent sessions** button on the empty home screen (importing across all

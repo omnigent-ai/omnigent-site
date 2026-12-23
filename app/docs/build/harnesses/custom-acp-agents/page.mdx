@@ -50,6 +50,12 @@ executor:
   harness: acp:gemini-cli
 ```
 
+Each `acp:<slug>` agent in the server's own `acp:` config also gets a row in the
+web UI's new-session picker, so you don't type `--harness`. The row shows the
+agent's `name` and sits in the **Harnesses** group beside the native CLIs, not
+under **Agents**. Agents configured only in a remote host's
+`~/.omnigent/config.yaml` don't get a picker row.
+
 The agent runs its own agent loop, tools, and context window; Omnigent renders
 its streaming output, reasoning, and tool cards, routes its permission requests
 through your [contextual policies](/docs/policies/overview) as web elicitation
@@ -101,9 +107,10 @@ value is picked up.
 
 **Note:** The `acp` harness has no fixed binary — each agent owns its own
 install and login, so a missing binary is a hint, not a hard gate. A sandboxed
-custom ACP agent gets read access to its binary directory, the cwd, and write
-access to `/tmp`; an agent that must write its own config directory needs
-`sandbox: none` (the default) for now.
+custom ACP agent gets read access to its binary directory, the cwd, and private
+scratch space for writes; it doesn't get write access to the host's `/tmp`. An
+agent that must write its own config directory needs `sandbox: none` (the
+default) for now.
 
 </div>
 

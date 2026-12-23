@@ -652,11 +652,11 @@ You can still make these tools ask:
 
 ## Watchers
 
-A watcher wakes a session only when something it checks changes.
-`sys_watch_set` runs a read-only check command on the session's runner every
-`interval_seconds`, with no model calls while it waits. It wakes the session
-when the check triggers, when the check keeps failing, or when the watcher's
-lifetime ends. Use a watcher instead of a timer when the agent is waiting on
+A watcher runs a check command on a schedule and wakes the session when the
+result changes or the check succeeds, so the agent waits without model calls.
+`sys_watch_set` sets one on the calling session, and the session's runner runs
+the command every `interval_seconds`. The watcher also wakes the session when
+the check keeps failing or the watcher's lifetime ends. Use a watcher instead of a timer when the agent is waiting on
 something, such as a pull request's checks, and shouldn't wake while nothing
 has changed.
 
@@ -679,30 +679,32 @@ For example, to wake when a pull request's state, review or checks change:
 A watcher has two modes:
 
 - **`on_change`** (the default) wakes the session when the command's output
-  differs from a baseline. The runner runs the command once when the watcher is
-  set to capture the baseline, unless you pass `baseline`. With `repeat: true`,
+  differs from a baseline. To capture the baseline, the runner runs the command
+  once when the watcher is set, unless you pass `baseline`. With `repeat: true`,
   the watcher takes the new output as its baseline after each wake and keeps
   watching. Without it, the watcher stops after the first wake.
 - **`on_exit_zero`** wakes the session once, when the command exits with
   status 0. `repeat` isn't allowed in this mode.
 
-| Argument                 | Default           | Allowed values                                                   |
-| ------------------------ | ----------------- | ---------------------------------------------------------------- |
-| `command`                | Required          | Up to 4,096 characters.                                          |
-| `mode`                   | `on_change`       | `on_change` or `on_exit_zero`.                                   |
-| `interval_seconds`       | 60                | 5 to 86,400.                                                     |
-| `timeout_seconds`        | 30                | 1 to 300, for each check.                                        |
-| `ttl_seconds`            | 86,400 (24 hours) | 10 to 604,800 (7 days).                                          |
-| `repeat`                 | `false`           | `on_change` only.                                                |
-| `baseline`               | None              | Up to 65,536 characters.                                         |
-| `max_consecutive_errors` | 5                 | 1 to 50.                                                         |
-| `notify_on_timeout`      | `true`            | Wake the session once if `ttl_seconds` passes without a trigger. |
-| `note`                   | None              | Up to 1,024 characters, repeated in the wake-up.                 |
+| Argument                 | Default           | Limits and notes                                                  |
+| ------------------------ | ----------------- | ----------------------------------------------------------------- |
+| `command`                | Required          | Up to 4,096 characters.                                           |
+| `mode`                   | `on_change`       | `on_change` or `on_exit_zero`.                                    |
+| `interval_seconds`       | 60                | 5 to 86,400.                                                      |
+| `timeout_seconds`        | 30                | 1 to 300, for each check.                                         |
+| `ttl_seconds`            | 86,400 (24 hours) | 10 to 604,800 (7 days).                                           |
+| `repeat`                 | `false`           | `on_change` mode only.                                            |
+| `baseline`               | None              | Up to 65,536 characters.                                          |
+| `max_consecutive_errors` | 5                 | 1 to 50.                                                          |
+| `notify_on_timeout`      | `true`            | Wakes the session once if `ttl_seconds` passes without a trigger. |
+| `note`                   | None              | Up to 1,024 characters, repeated in the wake-up.                  |
 
 - **Approval.** `sys_watch_set` asks once, when the watcher is set. The prompt
-  shows the command, mode, interval, lifetime and `repeat` setting, and says
-  that the command runs on the host without a sandbox. Later checks run that
-  exact command without asking. A malformed call is refused.
+  shows the command, mode, interval, lifetime, `repeat` setting and note, if
+  any, and says that the command runs on the host without a sandbox. Later
+  checks run that exact command without asking. A malformed call is refused. In
+  a session that doesn't ask a person, a valid watcher is set without a prompt
+  and a malformed one is still refused.
   `sys_watch_cancel` doesn't ask. See `ask_on_scheduled_task_change` in
   [Always-on approval guards](/docs/policies/builtin#always-on-approval-guards).
 - **Errors.** In `on_change` mode, a check that can't run, times out or exits
@@ -722,5 +724,6 @@ A watcher has two modes:
   `sandbox.type: none` (see
   [Choosing or disabling the backend](/docs/reference/configuration/os-sandbox#choosing-or-disabling-the-backend)).
   It also needs the async tools, which are on by default, because the output
-  arrives through `sys_read_inbox`. Otherwise `sys_watch_set` returns an error.
-  Watchers come with the timer tools, so `timers: false` removes them too.
+  arrives through `sys_read_inbox`. Watchers come with the timer tools, so
+  `timers: false` removes them too. Without an unsandboxed session or the
+  async tools, `sys_watch_set` returns an error.

@@ -92,7 +92,7 @@ UI. Don't write Claude code, Opencode, Open Code, JCode, Kimi CLI or Grok CLI.
 
 | Preferred                             | Avoid                                                          | Notes                                                                                                                                                                                              |
 | ------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Software Factory                      | software factory                                               | The docs group for work that runs without a person driving each session. The live group is still titled "Workflows & Automations"; keep that title until the restructure PR that renames it lands. |
+| Software Factory                      | software factory                                               | The docs group for work that runs without a person driving each session. Don't name the group "Workflows & Automations".                                                                           |
 | Factory project, ticket board, ticket | factory board, kanban                                          | The UI tab is **Board**.                                                                                                                                                                           |
 | workflow                              | playbook, recipe, saved plan                                   | A saved plan you can run again.                                                                                                                                                                    |
 | automation                            | scheduled task, cron job, scheduled session                    | `scheduled_task` stays in the API reference. The UI page is **Automations**.                                                                                                                       |
@@ -113,7 +113,7 @@ UI. Don't write Claude code, Opencode, Open Code, JCode, Kimi CLI or Grok CLI.
 Group and page names come from the restructure plan. Use them exactly in the
 sidebar, page titles and link text to a page. Don't invent new names for them.
 They apply once the restructure PR for that group lands. Until then, use the
-page's current title, for example "Workflows & Automations".
+page's current title.
 
 The plan's 11 groups, in sidebar order:
 

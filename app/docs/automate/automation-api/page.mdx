@@ -264,7 +264,7 @@ passing validation does not guarantee the minimum for every future firing.
 An update that sets `rrule` validates the new rule the same way. Changing only
 `execution_target` or the session mode does not revalidate the schedule,
 because the minimum no longer depends on them. If the task's schedule, session
-mode, execution target, agent, or MCP services change after the server reads
+mode, execution target, agent, or MCP servers change after the server reads
 the task for your update, the update fails with HTTP 409 and nothing is
 applied. Reload the task and try again.
 

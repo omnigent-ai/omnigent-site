@@ -37,7 +37,7 @@ For the Pi harness, a gateway provider's `models:` tier map can scope the
 `/model` picker to a curated shortlist — see
 [Pi configuration](/docs/build/harnesses/configuration#pi).
 
-ACP agents (`acp:<slug>` and builtin ACP harnesses) list the deployment's
+ACP agents (`acp:<slug>` and built-in ACP harnesses) list the deployment's
 curated models when there are any. Otherwise they list the models the agent
 itself offers, available after its first successful turn. See
 [ACP model picker](/docs/build/harnesses/configuration#model-picker).
@@ -66,7 +66,7 @@ dispatch that doesn't pass its own effort. Precedence, highest first:
 2. `executor.reasoning_effort` from the spec.
 3. The harness CLI default.
 
-In the Web UI, `claude-sdk` and `codex` sessions also expose an in-session
+In the web UI, `claude-sdk` and `codex` sessions also expose an in-session
 **Effort** dial that overrides the spec default for that session and applies on
 the next turn without losing history — see
 [Change reasoning effort mid-session](/docs/interact/web-ui#change-reasoning-effort-mid-session).

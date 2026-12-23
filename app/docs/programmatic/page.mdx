@@ -14,7 +14,7 @@ export const metadata = pageMeta(
 
 Integrate Omnigent into your scripts, applications, and CI pipelines. Start
 agent sessions, send them work, and return to the same conversations for
-follow-up tasks. You can also open saved sessions in the Web UI to review
+follow-up tasks. You can also open saved sessions in the web UI to review
 their progress and results.
 
 - **CLI:** Run a task from the command line and receive the agent's response.
@@ -27,7 +27,7 @@ their progress and results.
   [Configure Omnigent in GitHub Actions](/docs/programmatic/github-actions).
 
 Every session you start this way is an ordinary Omnigent session, so it gets
-the same Web UI, sharing, and sub-agent support as one you start by hand. For
+the same web UI, sharing, and sub-agent support as one you start by hand. For
 request fields and response schemas, see the [API Reference](/reference).
 
 <ContentTabsProvider labels={["CLI", "Python", "REST API"]} defaultLabel="CLI">
@@ -61,7 +61,7 @@ Shared servers support both user authentication and optional machine tokens.
 The credentials you use depend on the server's [authentication setup](/docs/collaborate/auth):
 
 - **Accounts or SSO:** Use your signed-in user's session cookie or CLI login
-  bearer token for API requests. These support scheduled tasks as well as
+  bearer token for API requests. These support automations as well as
   sessions, subject to your user's permissions.
 
   ```bash
@@ -90,7 +90,7 @@ The credentials you use depend on the server's [authentication setup](/docs/coll
 
 - **Machine tokens:** For unattended scripts, an administrator can enable
   machine access and provide a client ID and secret. These tokens support
-  agent, host, runner, and session APIs, but cannot access scheduled tasks.
+  agent, host, runner, and session APIs, but cannot access automations.
 
   ```bash
   curl --fail-with-body "<server-url>/oauth/token" \
@@ -120,7 +120,7 @@ omni run ./my-agent/ -p "Review the changes in the latest commit"
 
 Omnigent starts a local server and runner automatically. Sessions are saved
 by default; their URL appears on stderr when they start. Open it to follow
-progress in the Web UI:
+progress in the web UI:
 
 ```text
 Omnigent session: http://127.0.0.1:6767/c/conv_abc123
@@ -325,7 +325,7 @@ curl --fail-with-body "http://127.0.0.1:6767/v1/sessions/$SESSION_ID" | jq
 ## Send a message or continue a conversation
 
 Use the session ID from the previous step to send a message to that session.
-Saved sessions can also be opened in the [Web UI](/docs/interact/web-ui).
+Saved sessions can also be opened in the [web UI](/docs/interact/web-ui).
 
 <ContentTabs labels={["CLI", "Python", "REST API"]}>
   <div>
@@ -373,7 +373,7 @@ asyncio.run(main())
 ```
 
 The call returns when the server accepts the message; it does not wait for the
-agent's reply. Open the session in the Web UI to follow its progress.
+agent's reply. Open the session in the web UI to follow its progress.
 
   </div>
   <div>
@@ -869,7 +869,7 @@ A few things to know:
 
 An automation runs an agent with a saved prompt on a recurring schedule, with
 no one at the keyboard. Each run starts a new session, or continues one kept
-session, so you can follow and review runs in the Web UI like any other
+session, so you can follow and review runs in the web UI like any other
 session. The web UI calls these **Automations**; the API and agent tools call
 them **scheduled tasks** (`/v1/scheduled-tasks`).
 
@@ -880,7 +880,7 @@ You can create the same automation in three ways:
 - **Agent tools:** ask an agent to schedule its own follow-up work. See
   [Schedule recurring agent runs](#schedule-recurring-agent-runs).
 - **Web UI:** use the **Automations** page. See
-  [Scheduled tasks in the Web UI](/docs/automate/automations).
+  [Automations](/docs/automate/automations).
 
 Each automation belongs to the user who created it, and you can see only your
 own. Whichever way you create one, a host must be online when the automation
@@ -890,7 +890,7 @@ needs credentials and tool permissions that work without a person approving
 requests.
 
 Each run sends your prompt followed by a short note that tells the agent no one
-is watching. See [Scheduled Tasks](/docs/automate/automation-api) for the full
+is watching. See [Automation Tools & API](/docs/automate/automation-api) for the full
 configuration, and
 [How a firing runs](/docs/automate/automation-api#how-a-firing-runs) for the run
 sequence.
@@ -1058,7 +1058,7 @@ These optional fields control each run:
 
 ### Schedule recurring agent runs
 
-Ask an agent to create a scheduled task when you want the same work repeated.
+Ask an agent to create an automation when you want the same work repeated.
 Omnigent provides four built-in tools:
 
 <div style={{ overflowX: "auto" }}>
@@ -1100,15 +1100,15 @@ and deleting tasks do not ask. In a session you started in a mode that skips
 approval, or in Claude Code's `auto` mode, some creates run without the prompt.
 See [Approval for create and update](/docs/automate/automation-api#approval-for-create-and-update).
 
-See [Scheduled Tasks](/docs/automate/automation-api) for the full configuration.
+See [Automation Tools & API](/docs/automate/automation-api) for the full configuration.
 Scripts can also manage tasks through `/v1/scheduled-tasks`; machine
 client-credentials tokens do not grant access to that endpoint.
 
 ### Start a session for each new ticket, message, or issue
 
 Automations created from Jira, Slack, or GitHub
-[trigger templates](/docs/automate/triggers#trigger-templates) in the Web UI are
-ordinary scheduled tasks with a generated prompt. You can list, run, pause, and
+[trigger templates](/docs/automate/triggers#trigger-templates) in the web UI are
+ordinary automations with a generated prompt. You can list, run, pause, and
 delete them with the same endpoints and tools. The templates check for new
 items on a schedule; they don't receive webhooks. To react to events that the
 templates don't cover, receive the event in your own service, then start a

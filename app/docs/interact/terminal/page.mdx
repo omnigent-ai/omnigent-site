@@ -179,21 +179,23 @@ prompt. Users can add their own requirements on top; see
 ## Diagnose an install with `omni diagnose`
 
 `omni diagnose` prints a snapshot of your install to include when you report a
-problem. It prints no keys, tokens or config values:
+problem. It prints these fields, and no keys, tokens or config values:
 
 - `cli` and `server`: the CLI and server versions. `server` shows
   `(pass --server to report)` when no server URL is known, and `(unreachable)`
   when the server doesn't answer.
-- `url`: the server URL, without user name, password, query or fragment.
+- `url`: the server URL, without user name, password or fragment. On a
+  Databricks workspace server, the text view shows the workspace's `/omnigent`
+  URL, with `?o=<org>` when it's known. `--json` keeps the API URL.
 - `auth`: the server's auth mode (`accounts`, `single_user`, `oidc`, `header` or
   `unknown`), and whether the server reported it (`server`) or it came from this
   machine's environment (`local-env`).
 - `os` and `python`: the operating system and Python version.
 
 Add `--json` for JSON output. Without `--server`, it uses the `server` in your
-config or a local server that's already running. `--server <url>` asks that
-server's `/v1/info` and can send your stored credentials, so use it only with a
-server you trust.
+config or a local server that's already running. It reads that server's
+`/v1/info`, the configured one or the one you pass, and can attach your stored
+credentials, so use it only with a server you trust.
 
 ## Run the host as a background service
 
@@ -216,7 +218,7 @@ On success it prints `Enabled the Omnigent host user service for <server>.` and
 the service definition's path:
 
 - **macOS:** `~/Library/LaunchAgents/ai.omnigent.host.plist`, logging to
-  `~/.omnigent/logs/host/service.log`.
+  `~/.omnigent/logs/host/service.log` (under `OMNIGENT_DATA_DIR` when set).
 - **Linux:** `~/.config/systemd/user/omnigent-host.service` (under
   `$XDG_CONFIG_HOME` when set). Its output goes to the systemd journal:
   `journalctl --user -u omnigent-host.service`.

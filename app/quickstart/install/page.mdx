@@ -113,7 +113,8 @@ changing anything.
   for sessions that are mid-turn to finish; press `Ctrl+C` to abort while it
   waits.
 
-`--dry-run` and `--target-version` apply only to installs from a package index.
+On a git install, `omni upgrade` ignores `--dry-run` and `--target-version` and
+re-pulls the tracked ref.
 
 A `uv tool` or `pipx` upgrade keeps the extras the install was made with. `pip`
 and `uv pip` don't record extras, so `omni upgrade` doesn't upgrade those

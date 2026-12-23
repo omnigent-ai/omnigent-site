@@ -32,9 +32,8 @@ still works.
 
 ## Open the Usage page
 
-Click **Usage** in the sidebar, or press `⌘K` (`Ctrl+K`) to open the command
-palette and choose **Go to Usage**. The page shows only your own sessions. A session's
-cost includes the cost of its sub-agents.
+Click **Usage** in the sidebar. The page lists your sessions and sessions
+shared with you. A session's cost includes the cost of its sub-agents.
 
 Pick the time range at the top: **7 days**, **30 days** (the default),
 **90 days**, **All time**, or **Custom**, which takes a start and an end date.
@@ -42,17 +41,20 @@ Days are calendar days in UTC.
 
 ## What the Usage page shows
 
-- **Total cost**, with the number of sessions in the range.
+- **Total cost**, the sum of **Daily cost** over the range, with the number of
+  sessions in the range. When that sum is 0, it's the sum of the listed
+  sessions' costs instead.
 - **Daily cost**, a bar chart of what you spent on each day. Spend is counted
-  on the day it happened.
+  on the day it happened and goes to the session's owner, so a session shared
+  with you adds to its owner's **Daily cost**, not yours.
 - **Cost by harness** and **Cost by model**, for the sessions active in the
   range.
 - **Sessions**, a table with each session's **Session** title, **Harness**,
   **Cost** and **Last active** time. Click a column header to sort by it. A
   session with no title shows as **Untitled**.
 
-Apart from **Daily cost**, the charts and the table count each session active
-in the range at its full cost, so they can include spend from before the
+**Cost by harness**, **Cost by model** and the table count each listed session
+active in the range at its full cost, so they can include spend from before the
 range. **Daily cost** counts only what was spent inside the range.
 
 Per-model costs may not add up to a session's total. A native harness reports
@@ -65,7 +67,7 @@ and a **Retry** button.
 ## See usage from the terminal with `omnigent usage`
 
 `omnigent usage` prints the same report in the terminal: your spend summary,
-then your most recent sessions with each one's total and per-model cost. It
+then the most recent sessions with each one's total and per-model cost. It
 works whether or not the Usage page is turned on.
 
 ```bash
@@ -75,5 +77,5 @@ omnigent usage --json       # the raw report as JSON
 ```
 
 Pass `--server <url>` to read usage from a server other than the configured
-one. The report comes from `GET /v1/usage`, which returns only the calling
-user's sessions.
+one. The report comes from `GET /v1/usage`, which returns the caller's sessions and
+sessions shared with them.

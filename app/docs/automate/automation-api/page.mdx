@@ -699,8 +699,12 @@ A few scheduling guarantees:
   re-armed from the store.
 - **Missed fires are not replayed.** If the server was down when a task was due,
   only the next future occurrence is armed — Omnigent does not backfill.
-- **Overlapping fires are skipped.** If a task's previous run is still in flight
-  when the next occurrence arrives, that occurrence is dropped.
+- **Overlapping fires still start.** If a task's previous run is still in
+  progress when the next occurrence is due, the new occurrence starts anyway, so
+  two runs of the same task can overlap. The exception is an automation that
+  continues one session: while that session waits on an approval or a question,
+  the occurrence is skipped (see
+  [Continuing in the same session](#continuing-in-the-same-session)).
 - **Removed accounts stop firing.** When an admin
   [removes a member](/docs/collaborate/auth#removing-a-member), all of that
   user's tasks are marked deleted. A username that is later re-registered does
@@ -766,7 +770,9 @@ timers: false
   idle shutdowns, and server restarts. This needs the database scheduler and
   the `session_timers` release feature (`OMNIGENT_FEATURES=session_timers`),
   which is off by default. A server with saved timers advertises
-  `session_timers` in `/v1/info`.
+  `session_timers` in `/v1/info`. Turn it on only once every server sharing the
+  database runs a release that reads saved timers. Turning it off stops new
+  saved timers, not ones already saved.
 - **Runner-only timers.** Every other timer lives only in the session's runner:
   one under 2 minutes, one in a sub-agent's session or a side chat, and any
   timer on a server that doesn't save timers. The tool's result then reports

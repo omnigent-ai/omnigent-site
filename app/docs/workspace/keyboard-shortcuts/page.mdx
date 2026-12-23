@@ -77,50 +77,49 @@ than fit, a **Search older sessions** control pulls in older pages.
 
 ## Workspace sidebar and tabs
 
-`⌘⌥]` (`Ctrl+Alt+]` on Windows/Linux) is a keyboard path into the right
-**Workspace** rail rather than a plain toggle:
+`⌘⌥]` (`Ctrl+Alt+]` on Windows/Linux) opens and closes the right
+**Workspace** rail in a browser. The desktop app uses `⇧⌘B` (`Ctrl+Shift+B`)
+instead. When the shortcut opens the rail, focus moves into the rail's tab
+strip, on the selected tab. If the rail is covered by another panel,
+the shortcut brings it back with the file you last had selected.
 
-- Pressed from anywhere outside the rail, it opens the rail if it's collapsed
-  (or hidden behind the Terminal panel) and moves focus into the rail's tab
-  strip, landing on the currently selected tab. If the rail is already open,
-  it only moves focus there. Reopening brings back the file you last had
-  selected.
-- Pressed while focus is already inside the tab strip, the same chord closes
-  the rail — so two presses in a row open and then close it.
-
-Once the tab strip has focus, press a plain digit to jump to one of the
-[pinned](/docs/workspace/appearance#pin-workspace-tabs) tabs: `1`–`4` select **Files**, **Changes**,
-**GitHub**, and **Agents** in the order they appear in the strip. Your
-[Default Workspace tab](/docs/workspace/appearance#default-workspace-tab) comes first when it's
-available, and tabs that aren't available in the session (GitHub outside
-harness sessions, Files/Changes without an on-disk workspace) or that
-you've unpinned are skipped so the numbers stay contiguous. Hover a tab to see its number in the tooltip.
-The digits only act while the tab strip is focused, so typing numbers in the
-composer, the editor, or a terminal is unaffected.
+To show one of the [pinned](/docs/workspace/appearance#pin-workspace-tabs)
+tabs, press `⌃1`–`⌃9` on macOS or `Alt+1`–`Alt+9` on Windows/Linux. The
+shortcut works from anywhere in the app. Tabs are numbered in the order they
+appear in the strip: your
+[Default Workspace tab](/docs/workspace/appearance#default-workspace-tab)
+first when it's available, then **Files**, **Changes**, **Pull Requests**,
+**Agents** and **Tasks**, with **Content search** last. Tabs that aren't
+available in the session (Files, Changes, Pull Requests and Content search
+without an on-disk workspace, or Tasks without a task list or a session
+journal) or that you've unpinned are skipped, so the numbers stay contiguous.
+Hover a tab to see its shortcut in the tooltip. **Content search** is always
+last and can't be unpinned; its tooltip shows `⌘⇧F` (`Ctrl+Shift+F`). On Windows/Linux, `Alt`+digit typed in a
+terminal stays with the terminal.
 
 ## Other global shortcuts
 
-| Action                                       | Shortcut                                                  |
-| -------------------------------------------- | --------------------------------------------------------- |
-| Open the command palette                     | `⌘K` (`Ctrl+K`)                                           |
-| Find a session by name                       | `⌘⌥S` (`Ctrl+Alt+S`)                                      |
-| New session                                  | `⌘⇧O` (`Ctrl+Shift+O`)                                    |
-| Open Settings                                | `⌘⌥,` (`Ctrl+Alt+,`)                                      |
-| Open the model picker                        | `⌃⇧M` (`Ctrl+Shift+M` on every platform)                  |
-| Focus the chat input                         | `⌃⇧L` (`Ctrl+Shift+L` on every platform)                  |
-| Toggle the left (Conversations) sidebar      | `⌘⌥[` (`Ctrl+Alt+[`)                                      |
-| Focus or close the right (Workspace) sidebar | `⌘⌥]` (`Ctrl+Alt+]`)                                      |
-| Select a Workspace tab                       | `⌘⌥]` then `1`–`4` (`Ctrl+Alt+]` then `1`–`4`)            |
-| Open a new browser tab (desktop app only)    | `⌘T` (`Ctrl+T`)                                           |
-| Open a new shell                             | ``⌃` `` (``Ctrl+` `` on every platform)                   |
-| Toggle voice dictation                       | `⌘⌥V` (`Ctrl+Alt+V`)                                      |
-| Approve a pending request                    | `⌘↵` (`Ctrl+Enter`)                                       |
-| Interrupt the agent and send now             | `⌘⌥↵` (`Ctrl+Alt+Enter`)                                  |
-| Go to the previous or next message           | `⌘⌥↑` / `⌘⌥↓` (`Ctrl+Alt+↑` / `Ctrl+Alt+↓`)               |
-| Switch between chat and terminal views       | `⌘⌥\` (`Ctrl+Alt+\`)                                      |
-| Search workspace contents                    | `⌘⇧F` (`Ctrl+Shift+F`)                                    |
-| Focus the previous or next grid pane         | `⌘⌥⇧[` / `⌘⌥⇧]` (`Ctrl+Alt+Shift+[` / `Ctrl+Alt+Shift+]`) |
-| Show the shortcuts overlay                   | `⌘/` (`Ctrl+/`)                                           |
+| Action                                      | Shortcut                                                        |
+| ------------------------------------------- | --------------------------------------------------------------- |
+| Open the command palette                    | `⌘K` (`Ctrl+K`)                                                 |
+| Find a session by name                      | `⌘⌥S` (`Ctrl+Alt+S`)                                            |
+| New session                                 | `⌘⇧O` (`Ctrl+Shift+O`)                                          |
+| Open Settings                               | `⌘⌥,` (`Ctrl+Alt+,`)                                            |
+| Open the model picker                       | `⌃⇧M` (`Ctrl+Shift+M` on every platform)                        |
+| Focus the chat input                        | `⌃⇧L` (`Ctrl+Shift+L` on every platform)                        |
+| Toggle the left (Conversations) sidebar     | `⌘⌥[` (`Ctrl+Alt+[`); `⌘B` (`Ctrl+B`) in the desktop app        |
+| Open or close the right (Workspace) sidebar | `⌘⌥]` (`Ctrl+Alt+]`); `⇧⌘B` (`Ctrl+Shift+B`) in the desktop app |
+| Select a Workspace tab                      | `⌃1`–`⌃9` (`Alt+1`–`Alt+9`)                                     |
+| Open a new browser tab (desktop app only)   | `⌘T` (`Ctrl+T`)                                                 |
+| Open a new shell                            | ``⌃` `` (``Ctrl+` `` on every platform)                         |
+| Toggle voice dictation                      | `⌘⌥V` (`Ctrl+Alt+V`)                                            |
+| Approve a pending request                   | `⌘↵` (`Ctrl+Enter`)                                             |
+| Interrupt the agent and send now            | `⌘⌥↵` (`Ctrl+Alt+Enter`)                                        |
+| Go to the previous or next message          | `⌘⌥↑` / `⌘⌥↓` (`Ctrl+Alt+↑` / `Ctrl+Alt+↓`)                     |
+| Switch between chat and terminal views      | `⌘⌥\` (`Ctrl+Alt+\`)                                            |
+| Search workspace contents                   | `⌘⇧F` (`Ctrl+Shift+F`)                                          |
+| Focus the previous or next grid pane        | `⌘⌥⇧[` / `⌘⌥⇧]` (`Ctrl+Alt+Shift+[` / `Ctrl+Alt+Shift+]`)       |
+| Show the shortcuts overlay                  | `⌘/` (`Ctrl+/`)                                                 |
 
 `⌘⇧O` (`Ctrl+Shift+O` on Windows/Linux) opens a clean, focused new-session
 composer from any page — the same destination as the command palette's

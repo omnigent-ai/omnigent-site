@@ -10,6 +10,10 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildLlmsFiles } from "../scripts/generate-llms-files.mjs";
+import {
+  convertMdx,
+  MdxConversionError,
+} from "../scripts/llms/mdx-to-markdown.mjs";
 import { discoverPages } from "../lib/routes";
 import { getBlogPosts } from "../lib/blog";
 import { getReleases } from "../lib/releases";
@@ -286,5 +290,56 @@ test("canonical answers have one full opener each", () => {
       llmsFullTxt.split(`\n## ${productionSiteUrl}${href}\n`),
     ).toHaveLength(2);
     expect(llmsFullTxt.split(answer.answer)).toHaveLength(2);
+  }
+});
+
+test("links whose href is a components/links.js constant keep their URL", async () => {
+  const file = "app/docs/example/page.mdx";
+  const convert = (source) =>
+    convertMdx({ source, file, siteUrl: productionSiteUrl });
+  const { markdown } = await convert(
+    [
+      'import { MACOS_DOWNLOAD_URL, GITHUB_URL } from "@/components/links";',
+      'import { WINDOWS_DOWNLOAD_URL } from "../../../components/links";',
+      "",
+      "<p>",
+      "  <a href={MACOS_DOWNLOAD_URL}>Mac</a> · <a href={GITHUB_URL}>GitHub</a>",
+      '  · <a href={WINDOWS_DOWNLOAD_URL}>Windows</a> · <a href={"/docs"}>Docs</a>',
+      "</p>",
+    ].join("\n"),
+  );
+  expect(markdown).toContain(`[Mac](${productionSiteUrl}/download/mac)`);
+  expect(markdown).toContain(
+    "[GitHub](https://github.com/omnigent-ai/omnigent)",
+  );
+  expect(markdown).toContain(
+    `[Windows](${productionSiteUrl}/download/windows)`,
+  );
+  expect(markdown).toContain(`[Docs](${productionSiteUrl}/docs)`);
+
+  // The desktop page's Install table links every build.
+  const desktop = pages.find(
+    (p) => p.file === "app/docs/interact/desktop/page.mdx",
+  );
+  for (const build of [
+    "mac",
+    "mac-x64",
+    "linux-deb",
+    "linux-appimage",
+    "windows",
+  ]) {
+    expect(desktop.markdown).toContain(
+      `(${productionSiteUrl}/download/${build})`,
+    );
+  }
+
+  // Any other href expression fails loudly instead of dropping the link.
+  for (const source of [
+    'import { url } from "@/lib/site";\n\n<a href={url}>x</a>',
+    "<a href={MISSING_URL}>x</a>",
+    'import { GITHUB_URL } from "@/components/links";\n\n<a href={`${GITHUB_URL}/issues`}>x</a>',
+    'import { GITHUB_URL } from "@/components/links";\n\n<a href={GITHUB_URL + "/issues"}>x</a>',
+  ]) {
+    await expect(convert(source)).rejects.toThrow(MdxConversionError);
   }
 });

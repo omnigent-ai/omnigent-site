@@ -65,7 +65,7 @@ ai.omnigent.desktop
   </tbody>
 </table>
 
-Notes:
+The desktop app reads the server list with these rules:
 
 - A schemeless host is read as `https://`, and `http://` is rejected, so a plain
   `localhost` server can't be preset.
@@ -148,7 +148,7 @@ Android Management API) can push to enrolled devices. It has a single key:
 For example, setting `serverUrls` to `https://omnigent.corp.example.com` offers
 that server at the top of the list.
 
-How the app treats presets:
+The Android app handles presets this way:
 
 - **Offered, not forced.** Preset URLs are listed ahead of the user's recent
   servers on the connect screen and in the server switcher. The user still taps

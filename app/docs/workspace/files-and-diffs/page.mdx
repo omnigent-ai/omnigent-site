@@ -144,7 +144,7 @@ shows **Install ripgrep (rg) on the runner host to search contents.** If the
 runner is too old, it shows **Session runner does not support content search;
 update the host and restart the session**. Otherwise, if the search fails, for
 example because the runner is offline, the tab shows the server's error. The
-search:
+search follows these rules:
 
 - includes hidden files but skips `.git`, and respects ignore files unless an
   include glob names the file;

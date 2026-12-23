@@ -1,0 +1,56 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Describe your project and let the Lead build your agent team",
+  "A new Factory project now opens on a chat with its Lead. Tell it what the project is for, answer a few short questions, and it proposes the project's instructions and sets up a small team of agent roles for you.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/lead-builds-your-agent-team",
+  },
+);
+
+export const meta = {
+  title: "Describe your project and let the Lead build your agent team",
+  date: "2026-12-22",
+  category: "Multi-agent",
+  author: "omnigent",
+  heroArt: "/images/blog/lead-builds-your-agent-team.png",
+};
+
+<BlogPostHeader slug="lead-builds-your-agent-team" />
+
+If you run a project with several agents working together in a Factory, you can
+now describe what you want in plain words and let the project's Lead set up the
+team for you. Creating a Factory project opens a chat with its Lead instead of an
+empty board, ready to explain how Factories work or to help you set up your team.
+
+Getting a multi-agent project started used to mean writing its instructions by
+hand, then creating each role and wiring up who reviews what. Now the Lead reads
+your brief and your workspace's README and agent instruction files, then asks
+about the goal, the scope and how work gets reviewed, one question at a time.
+Each question comes with a suggested answer already filled into the composer, so
+"Looks good" is often all you need to type. Before it creates anything, the Lead
+shows you a short plan with the first tickets and the roles it would add, and it
+waits for your OK.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: create a Factory project, click "Help me set up my team", accept a pre-filled suggested answer, then show the "Your team is ready" card and the mandate proposal card in the Lead's reply. */}
+
+When setup finishes, the Lead's reply ends with two cards. The team card lists
+each new role with a one-line summary of its job, and clicking a row opens that
+role so you can adjust it, with a Back button to return to the chat. The mandate
+card holds the proposed project instructions, which change nothing until you
+review, edit and accept them right there. The Lead also marks one role as the
+project's reviewer and can set up custom board stages if your workflow needs
+them.
+
+To start, create a new Factory project and choose **Help me set up my team** in
+the Lead's chat, or click **Set up my project** on the board. You can also give
+the Lead your brief directly by typing the command in its chat:
+
+```text
+/setup-project A docs site for our CLI. Agents write and update pages from merged PRs, and a person approves anything that changes the install steps.
+```
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

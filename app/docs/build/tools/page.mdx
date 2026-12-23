@@ -557,6 +557,12 @@ The **MCPs** control appears, and the catalog is requested, only when the server
 advertises the `mcp` connection capability; on other servers the composer shows
 no picker.
 
+An automation can save its own selection, which every run starts with. See
+[MCP servers for automation runs](/docs/automate/automations#mcp-servers-for-automation-runs).
+A session an agent starts with `sys_session_create` inherits the calling
+session's MCP servers unless it selects its own, and starts without them when it
+can't use them.
+
 ## Check MCP connections with `/mcp`
 
 Type `/mcp` in the composer to list the session's MCP servers and whether each

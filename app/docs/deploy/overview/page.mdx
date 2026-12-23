@@ -416,6 +416,11 @@ These features are on by default: `sidebar_grouping_ui`, `workflows`,
 [`project_repository_creation`](/docs/workspace/projects-and-worktrees#create-a-project-from-a-repository).
 Turn one off with `-feature_name`.
 
+`automations` is a server feature that is **on** by default. Set
+`OMNIGENT_FEATURES=-automations` to turn automations off; saved automations and
+their run history are kept. See
+[Turn off automations on a server](/docs/automate/automations#turn-off-automations-on-a-server).
+
 `workflows` is a server feature that gates saved workflows, session journals,
 workflow run steps, the workflow UI, and the `sys_workflow_*` /
 `sys_journal_*` agent tools. Set `OMNIGENT_FEATURES=-workflows` on the server

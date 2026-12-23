@@ -23,7 +23,8 @@ Open **Automations** from the sidebar. The page has these tabs:
 - **Your automations** — your existing automations, with search and an
   All / Active / Paused filter. Switching tabs keeps your search and filter.
 - **Shared with me** — on a multi-user server, automations other people have
-  shared with you. You can view them but not change them.
+  shared with you. You can view them but not change them. See
+  [Automations shared with you](#automations-shared-with-you).
 - **Templates** — a gallery of ready-made automations you can customize. The
   tab can be linked directly at `/tasks?view=templates`; the older
   `/tasks/templates` URL redirects there.
@@ -79,7 +80,7 @@ for what the field accepts.
 
 The dialog opens with **Instructions** focused. Its fields, in order, are
 **Name**, **Trigger type**, **Repeat**, **Ends**, **Instructions**, **Run on**,
-**Agent**, **Start each run in a new session**, and **Advanced**. Beyond the
+**Agent**, **Start each run in a new session**, and **Advanced settings**. Beyond the
 steps above:
 
 - **Instructions** — labelled **Your prompt** when the automation comes from a
@@ -97,7 +98,7 @@ steps above:
   a new session. When it is off, later runs continue in the same session and keep
   its context. When you edit an automation that continues one session, you can
   choose **Start a new session on the next run**.
-- **Advanced** — less common settings. The section starts collapsed. If a setting
+- **Advanced settings** — less common settings. The section starts collapsed. If a setting
   inside it is invalid, the section opens, or the dialog shows **Expand Advanced
   to fix settings before saving.** Its settings are:
   - **Workspace (optional)** — for a connected host. Pick a directory to pin it,
@@ -119,6 +120,13 @@ steps above:
     agent's configuration. For a new automation, Permission mode starts at `auto`
     for Claude Code and at `approve-for-me` for Codex. Other harnesses start at
     Default. See [Per-harness settings](#per-harness-settings).
+  - **MCP services** — the server-configured MCP servers every run starts with.
+    See [MCP servers for automation runs](#mcp-servers-for-automation-runs).
+  - **Cost limit per run (USD)** — blank means **No limit**. A value must be
+    greater than zero, or the dialog shows **Enter a cost limit greater than
+    zero, or leave it blank.** Clearing the field when you edit removes the
+    limit. The automation's page shows it as **Cost limit per run**. See
+    [Cost limit per run](/docs/automate/automation-api#cost-limit-per-run).
 
 Click **Create** (or **Save changes** when you edit) to save the automation.
 Escape closes the open agent, project, or folder menu.
@@ -137,6 +145,33 @@ Modes that skip approval, such as **Bypass permissions** or **Don't ask**,
 appear only when the server advertises `scheduled_task_approval_skipping_modes`.
 Automations run unattended, so a permission mode that asks for approval can pause
 a run until someone responds.
+
+## MCP servers for automation runs
+
+On a server whose admin publishes an MCP registry, **Advanced settings** has an
+**MCP services** row. It picks the server-configured MCP servers that every run,
+and each session the run starts, begins with. The row reads **No MCPs** or
+`MCPs · N`. It is the same catalog as
+[Choose MCP services before launch](/docs/build/tools#choose-mcp-services-before-launch),
+but a new automation starts with none selected, not the composer's remembered
+selection.
+
+- **Sign-in.** Runs start unattended, so every selected MCP server must already
+  be connected. Until it is, the dialog can't save and shows **Sign in to each
+  selected MCP service, or turn it off.** If the catalog can't load, it shows
+  **Could not load MCP services. Retry, or turn them off.**
+- **Removed services.** An MCP server the catalog no longer offers is dropped
+  when you save.
+- **Continued sessions.** An automation that continues an existing session
+  shows **Session's MCPs** and keeps that session's MCP servers.
+- **Triggers.** Picking or switching a trigger template doesn't change the
+  selection. The trigger form shows whether the selection includes the watched
+  service. See [Trigger templates](/docs/automate/triggers#trigger-templates).
+
+The row appears when the server advertises `scheduled_task_mcp_services` in
+`/v1/info` and the `mcp` connection capability. Agents and the API set the same
+list as `mcp_services`; see
+[MCP servers for a task's runs](/docs/automate/automation-api#mcp-servers-for-a-tasks-runs).
 
 ## Starting from a template
 
@@ -188,6 +223,60 @@ advertises `scheduled_task_clone` in `/v1/info`, which requires automations v2;
 on other servers the menu has no **Clone**. See
 [Cloning a task](/docs/automate/automation-api#cloning-a-task) for the API.
 
+## Share an automation
+
+On a multi-user server, the owner of an automation can share it with people and
+groups. Click the share icon (**Share automation**) on the automation's page, or
+choose **Share** from its card's **⋯** menu. **Share this automation** adds people as Viewers only, and has no General
+access.
+
+Each run's session is shared with the people on the list, as Viewers:
+
+- **New session per run.** A run that starts a session shares it with everyone
+  on the list. Sessions from earlier runs aren't updated.
+- **Continued session.** The automation manages the sharing of the session it
+  continues. Each run, and each change to the automation's list, replaces that
+  session's shares with the list, including people added there by hand. The
+  owner and General access are kept. The session's **Share** dialog shows
+  **Sharing is managed by an automation**.
+- **Launched sessions.** Sessions that a run's session launches are shared with
+  the same people as they are created.
+
+The server's [session sharing](/docs/collaborate/auth#session-sharing) policy
+still applies. If sharing a run's session fails, the run goes ahead unshared.
+Deleting an automation removes its own sharing grants.
+
+Sharing needs a server that advertises `scheduled_task_sharing` in `/v1/info`.
+Agents can't list or change an automation's sharing.
+
+## Automations shared with you
+
+Automations other people share with you, directly or through a group, appear on
+the **Shared with me** tab (`/tasks?view=shared`). An automation's page shows
+**Shared by** and the owner's name, and is read-only:
+
+- **Run now**, **Edit**, **Share**, **Clone**, **Pause**, and **Delete** are
+  disabled, with tooltips such as **Only the automation's owner can edit it.**
+- Run history shows each run's time, status, and error code, but not its cost,
+  error details, or pending approvals.
+- The sessions its runs share with you appear in the sidebar's **Omnigent
+  Automation** folder, wherever the owner filed them.
+
+For the API, see
+[Automations shared with you over the API](/docs/automate/automation-api#automations-shared-with-you-over-the-api).
+
+## Pull requests in run history
+
+When a run created or worked on pull requests, its row in the automation's run
+history shows a summary after the run's time, such as `PR #212 merged` or
+`PRs: 2 merged, 1 closed`. Click it to list each PR with its state (**Open**,
+**Draft**, **Merged**, **Closed without merging**, or **Status unknown**),
+whether the run opened it or worked on it, and a link that opens it.
+
+People an automation is shared with don't see these summaries. Clients read the
+same data from
+[`GET /v1/scheduled-tasks/{id}/run-pull-requests`](/docs/automate/automation-api#pull-requests-from-a-tasks-runs).
+
 ## Failed runs
 
 When an automation's latest run failed, its card on the **Automations** page shows a
@@ -228,3 +317,20 @@ Some things to know about the failure feed:
 The failure feed needs a server that reports the `scheduled_task_inbox`
 capability. Against older servers, the Inbox works as before, without
 automation items.
+
+## Turn off automations on a server
+
+Automations are on by default. To turn them off for a deployment, add
+`-automations` to the server's
+[`OMNIGENT_FEATURES`](/docs/deploy/overview#release-features) and restart every
+server replica, then reload the web app. With automations off:
+
+- The web UI hides Automations navigation.
+- Agents don't get the `sys_scheduled_task_*` tools.
+- Every `/v1/scheduled-tasks` route returns `404`, and `GET /v1/info` reports
+  `automations_enabled: false`.
+- No scheduler starts, so saved automations don't run.
+
+Saved automations and their run history are kept, and sessions already running
+aren't cancelled. Remove `-automations` and restart to resume. `-automations_v2`
+doesn't turn automations off; it selects the legacy scheduler.

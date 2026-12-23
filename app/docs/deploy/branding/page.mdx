@@ -44,8 +44,8 @@ Every field is optional. An unset field keeps its built-in default.
 | `logo`        | A file name sets the `main` logo. A mapping sets any of `main`, `loading` (the working indicator, falls back to `main`), and `favicon` (tab icon). |
 | `powered_by`  | Shows the "Powered by Omnigent" credit under the landing composer. Defaults to `true`. Set `false` to hide it.                                     |
 
-The "Powered by Omnigent" credit appears only once you set a branding field, and
-it always shows the Omnigent mascot, not your logo.
+The "Powered by Omnigent" credit appears only once you set `app_name`,
+`heading` or a logo, and it always shows the Omnigent mascot, not your logo.
 
 The server publishes `server_name` in the unauthenticated
 `GET /.well-known/omnigent.json` manifest, not in `GET /v1/info`. The desktop

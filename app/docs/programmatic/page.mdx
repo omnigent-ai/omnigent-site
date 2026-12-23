@@ -138,7 +138,7 @@ Common options:
 | `--server "<server-url>"`               | Save the session on a shared server. The agent definition is uploaded, and tools still run on the machine invoking the CLI. |
 | `--no-session`                          | Run a disposable local task with no history to view or resume afterward.                                                    |
 | `--model "<model>"`                     | Override the agent's model. See [Models & Credentials](/docs/build/models).                                                 |
-| `--harness "<harness>"`                 | Override the agent's harness. See [Harnesses](/docs/build/harnesses) for supported configurations.                          |
+| `--harness "<harness>"`                 | Override the agent's harness. See [Harnesses](/docs/build/harnesses/supported) for supported configurations.                |
 | `--continue` / `-c`                     | Continue the most recent conversation for the same agent.                                                                   |
 | `--resume "<conversation_id>"`          | Continue a specific conversation using the ID from its session URL.                                                         |
 
@@ -837,7 +837,7 @@ agent's `name` and `executor.type` cannot change.
 | `description`  | Replaces the description; `null` clears it.                                                                                                                                                                        |
 | `instructions` | Replaces the literal instructions; `null` or `""` clears them. Clearing does not restore a bundled `AGENTS.md`.                                                                                                    |
 | `model`        | Nonempty string that replaces `executor.model`. Requires `executor.type: omnigent`; other executors return `409`.                                                                                                  |
-| `harness`      | Nonempty harness id that replaces `executor.config.harness`. Requires `executor.type: omnigent`. See [Harnesses](/docs/build/harnesses).                                                                           |
+| `harness`      | Nonempty harness id that replaces `executor.config.harness`. Requires `executor.type: omnigent`. See [Harnesses](/docs/build/harnesses/supported).                                                                 |
 | `mcp_servers`  | Map of server name to a partial declaration or `null`. `null` deletes the server, an object patches it, and `{}` changes nothing. New servers need a complete `http` or `stdio` declaration including `transport`. |
 
 </div>

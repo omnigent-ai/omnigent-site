@@ -201,8 +201,9 @@ Supported backends:
 
 Keyless backends need no account or key, but you still set `search_provider`
 to choose one. Keyed backends need credentials for a sturdier, higher-rate
-service. Put the key in the spec as `api_key`: the tool doesn't read search
-keys from the environment.
+service. Put the key in the spec as `api_key`, for example
+`${PERPLEXITY_API_KEY}`. The tool doesn't read search keys from the environment
+on its own.
 
 ```
 tools:

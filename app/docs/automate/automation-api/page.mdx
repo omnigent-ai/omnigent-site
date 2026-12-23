@@ -699,9 +699,9 @@ A few scheduling guarantees:
   re-armed from the store.
 - **Missed fires are not replayed.** If the server was down when a task was due,
   only the next future occurrence is armed — Omnigent does not backfill.
-- **Overlapping fires still start.** If a task's previous run is still going
-  when the next occurrence is due, the new occurrence starts anyway, so two runs
-  of the same task can be going at once.
+- **Overlapping fires still start.** If a task's previous run is still in
+  progress when the next occurrence is due, the new occurrence starts anyway, so
+  two runs of the same task can overlap.
 - **Removed accounts stop firing.** When an admin
   [removes a member](/docs/collaborate/auth#removing-a-member), all of that
   user's tasks are marked deleted. A username that is later re-registered does

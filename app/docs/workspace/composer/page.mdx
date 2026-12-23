@@ -84,8 +84,6 @@ For each saved file, the agent gets an `[Attached: <path>]` line with the
 file's name, type, size and line count, and is told to read it with
 `sys_os_read`, using `offset` and `limit` to page through it. For a file with
 very long lines, it's told to read byte ranges with `sys_os_shell` instead.
-The context tray lists the file as **In workspace** (see
-[See what fills the context window](#see-what-fills-the-context-window)).
 
 A large text file stays inline when:
 
@@ -94,6 +92,8 @@ A large text file stays inline when:
 - the session's working directory isn't an absolute path;
 - the session's sandbox writes to a copy-on-write layer, or hides the
   `.omnigent` folder;
+- Omnigent's tools can't be reached from the Claude Code CLI, for example
+  because an MCP configuration blocks them;
 - the file contains NUL characters, or it can't be written.
 
 When the session's history is replayed, each file is handled the same way

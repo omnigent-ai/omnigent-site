@@ -171,8 +171,8 @@ reopening conversations isn't supported yet.
 ## Comment for the agent in Changes
 
 In a pull request's **Changes** tab, select a line or a range on one side of the
-diff and start a comment. The **Comment destination** toggle sends it to GitHub,
-as a review comment on the pull request, or to **Agent**, as a comment for your
+diff and start a comment. A toggle in the comment box sends it to **GitHub**, as
+a review comment on the pull request, or to **Agent**, as a comment for your
 agent in this session. Agent comments are saved with the session and are never
 posted to GitHub.
 
@@ -238,8 +238,8 @@ it did before: it needs the host online, and unlinking goes through the host.
 
 ## GitLab merge requests
 
-The same tab shows GitLab merge requests. The execution host reads them with
-either its `glab` login or a GitLab token. The GitHub CLI (`gh`) is not
+The **Pull Requests** tab also shows GitLab merge requests. The execution host
+reads them with either its `glab` login or a GitLab token. The GitHub CLI (`gh`) is not
 required. To use an existing CLI login:
 
 ```sh
@@ -281,9 +281,10 @@ in the checkout.
 
 ## Azure DevOps
 
-The same tab shows pull requests from Azure DevOps Services repositories. The
-workspace's git remote selects the provider. Azure pull requests are labeled with
-`!`, for example `!42`, in the panel and the composer status line.
+The **Pull Requests** tab also shows pull requests from Azure DevOps Services
+repositories. The workspace's git remote selects the provider. Azure DevOps pull
+requests are numbered with `!`, for example `!42`, in the panel and the composer
+status line.
 
 The panel recognizes these remote forms, with or without a `.git` suffix:
 
@@ -330,9 +331,9 @@ and `list` don't add an association.
 
 ### Azure DevOps limits
 
-- The panel gives each request an eight-second budget and shows what loaded within
-  it. A failed lookup shows a warning. Comments show the first 100, with a `+`
-  count when more exist.
+- The panel gives each request an 8-second budget and shows what loaded within
+  it. A failed lookup shows a warning. The panel shows the first 100 comments,
+  with a `+` count when more exist.
 - A managed sandbox has no Azure DevOps credential, so the panel works only on a
   host where you signed in yourself.
 - The host's one credential reads every pull request. There's no account or

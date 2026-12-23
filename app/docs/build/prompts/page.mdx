@@ -241,7 +241,7 @@ description: >-
 
 | Field | Description |
 | --- | --- |
-| `name` | Human-facing label for the skill. The slash command comes from the folder name (see below). |
+| `name` | Display name for the skill. The slash command comes from the folder name. See [Skill names and display names](#skill-names-and-display-names). |
 | `description` | One-line description. Shown to the agent so it knows when to use the skill. |
 
 The markdown body after the frontmatter is the full instruction set. It can be as long and
@@ -271,8 +271,8 @@ matches on the command itself.
 The display name is also an alias for the folder name. A `skills:` list in your
 agent YAML and a `load_skill` call accept either one. So a `skills/review/` folder
 with `name: code-review` still answers to `code-review`, which keeps agents written
-before folder-name invocation working. A name that more than one skill answers to
-is not resolved.
+before folder-name invocation working. Omnigent doesn't resolve a name that more
+than one skill answers to.
 
 A bundled skill whose folder name is not a valid identifier, but whose frontmatter
 `name` is, still loads under the frontmatter name. For example, `skills/Code_Review/`
@@ -343,7 +343,7 @@ the Pi harnesses, Pi host skills).
 Bundled skills in the agent's own `skills/` directory are always available regardless.
 
 A list entry names a skill by its folder name. The skill's frontmatter `name` also
-works as an alias, so `code-review` selects a `review/` folder labelled
+works as an alias, so `code-review` selects a `review/` folder labeled
 `name: code-review`.
 
 On the Pi harnesses, any filter other than `all` turns off Pi host skills

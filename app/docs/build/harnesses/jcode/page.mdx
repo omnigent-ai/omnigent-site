@@ -13,7 +13,7 @@ export const metadata = pageMeta(
 
 Jcode runs in Omnigent as the `jcode` harness over the Agent Client Protocol.
 
-Jcode ([jcode.sh](https://jcode.sh)) ships as a builtin harness with the id
+Jcode ([jcode.sh](https://jcode.sh)) ships as a built-in harness with the id
 `jcode`. Like Grok Build, it drives its vendor CLI (`jcode acp`) over
 the [Agent Client Protocol](https://agentclientprotocol.com) over stdio —
 Omnigent renders its streaming output, reasoning, and tool cards and routes its
@@ -36,9 +36,9 @@ curl -fsSL https://jcode.sh/install | bash
 
 <div className="note">
 
-**Note:** Unlike most builtin ACP harnesses, Jcode's ACP server does **not**
+**Note:** Unlike most built-in ACP harnesses, Jcode's ACP server does **not**
 support session-scoped MCP — it ignores the `mcpServers` sent in `session/new`.
-Omnigent therefore does not advertise its builtin MCP tools (session, sub-agent,
+Omnigent therefore does not advertise its built-in MCP tools (session, sub-agent,
 skill, and policy tools) to Jcode. Configure any MCP servers Jcode should use in
 its own `~/.jcode/mcp.json` instead.
 

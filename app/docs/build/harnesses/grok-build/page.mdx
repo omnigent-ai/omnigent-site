@@ -36,9 +36,16 @@ curl -fsSL https://x.ai/cli/install.sh | bash
 grok login --device-auth   # xAI OAuth (device-code capable)
 ```
 
-Use the vendor login rather than an API key. The built-in `grok` row has no
-`env_passthrough` of its own, and `XAI_API_KEY` is not in the host-to-runner
-credential allowlist, so exporting it in your shell does **not** reach the
-agent. If you need the key route, pass it explicitly with
-`OMNIGENT_RUNNER_ENV_PASSTHROUGH=XAI_API_KEY`, or configure an
-[`acp:` agent](/docs/build/harnesses/custom-acp-agents) that declares the passthrough.
+Grok Build also appears in `omnigent setup` → *configure harnesses*. Its row
+shows **ACP · own auth** when the `grok` binary is on your `PATH`, and **Not
+installed** with the install command when it isn't. Selecting the row prints
+the install and sign-in commands. Setup can't tell whether you've signed in.
+
+Use the vendor login, or forward an `XAI_API_KEY`. The built-in `grok` row
+declares `XAI_API_KEY` in its `env_passthrough`, so the runner passes the key
+to the `grok` CLI while other provider variables stay filtered out. Getting the
+key from your host to the runner is a separate step: set
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH=XAI_API_KEY`. Exporting it only in your host
+shell doesn't reach a host-managed runner. A
+[custom ACP agent](/docs/build/harnesses/custom-acp-agents) can declare its own
+passthrough variables.

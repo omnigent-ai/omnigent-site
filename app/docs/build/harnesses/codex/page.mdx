@@ -79,6 +79,41 @@ and a malformed selector — a missing value, a repeated `--profile`, or an
 invalid profile name — is reported by launch-arg validation when the session
 starts rather than during routing.
 
+## Turn off Codex's built-in tools
+
+The `codex` harness reads two `executor.config` switches from agent YAML that
+turn off Codex's own tools:
+
+- `web_search: false` turns off Codex's built-in web search.
+- `disable_native_tools: true` turns off Codex's native shell tool, so shell
+  commands go through Omnigent tools and [policies](/docs/policies/overview).
+
+```yaml
+executor:
+  config:
+    harness: codex
+    web_search: false
+    disable_native_tools: true
+```
+
+The switches apply on every Codex route, including ChatGPT login, API-key
+providers and brokered gateways. Values must be YAML booleans. A quoted string
+such as `"false"` is rejected with `executor.config.<key> must be a boolean`.
+A switch you leave out or set to `null` stays unset.
+
+The switches only turn tools off. `web_search: true` and
+`disable_native_tools: false` don't turn back on a tool the runner's admin
+turned off. A locked
+[Codex model gateway](/docs/reference/configuration/os-sandbox#codex-model-gateway)
+profile requires both switches.
+
+## Codex on Databricks
+
+When the `codex` harness uses a Databricks provider, a per-session signer
+signs its model requests, and Codex needs a stable release 0.146.0 or newer.
+See [Codex on Databricks](/docs/build/models#codex-on-databricks) for the
+sandbox and egress rules.
+
 ## Policy hooks can't be turned off by project config
 
 A trusted project's `.codex/config.toml` can set `[features] hooks = false`,
@@ -89,3 +124,26 @@ earlier `features.hooks=` override, and also
 `-c` override outranks every config layer. Omnigent also removes
 `--disable hooks` (and `--disable=hooks`) from the launch args of a configured
 app-server wrapper, because Codex applies `--disable` over the override.
+
+## Codex async question cards in Chat and Inbox
+
+When `codex-native` asks questions with `request_user_input_async` in Default
+mode, Codex keeps working while it waits, as with the queued questions in the
+Codex TUI. Omnigent shows a card for each question in Chat and **Inbox**, with
+the question's options and a row for a free-text answer. The cards don't pause the
+turn, so the composer stays usable.
+
+- **Answer a card.** Omnigent sends your answer as an ordinary user message, in
+  the reply format the TUI picker uses, and it steers Codex's current turn. The
+  transcript shows `↪ Re: <question>` above the answer, as the TUI does.
+- **When a card closes.** A card closes when its question is answered on the card or in the TUI,
+  when any other user message is sent from the web UI or the terminal, when
+  you click **Cancel**, or when the turn ends. **Cancel** only dismisses the
+  card. Codex keeps working, as when you skip a question in the TUI.
+- **When an answer can't be sent.** A notice in the session asks you to answer
+  again in the terminal. An open question isn't restored after the Codex
+  forwarder reconnects.
+
+The cards need a server whose `GET /v1/info` reports
+`codex_nonblocking_decline: true`. With an older server, Omnigent shows no
+card and you answer in the terminal.

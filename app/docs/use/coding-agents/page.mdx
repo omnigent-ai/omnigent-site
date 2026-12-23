@@ -106,6 +106,9 @@ ID:
 omnigent import --harness claude --session <session-id> --force
 ```
 
+The new transcript is validated before the old conversation is replaced. If
+validation fails, the previous conversation stays in place.
+
 By default an imported session keeps the title the source harness gave it. Pass
 `--title` to set your own instead. `--title` requires `--session`, since one
 title can't name every session in a batch. To file imported sessions into a
@@ -185,7 +188,13 @@ happens on that connected machine over its tunnel — the server never sees your
 local files. Sessions already imported are skipped, and each newly imported
 session is linked in the result so you can jump straight into it. Codex threads
 you archived in Codex are imported into **Archived**, so the session list can
-show fewer sessions than the import count.
+show fewer sessions than the import count. If you lose access to the machine
+during an import, the import goes on and records each affected session as
+failed with "This session's host is no longer available to you."
+
+**Settings → Import sessions** imports session transcripts only. To see the
+MCP servers, skills and plugins a machine's harnesses load, open
+[Settings → Harnesses](/docs/build/harnesses/configuration#inspect-a-harness-in-settings).
 
 A brand-new account with no sessions yet also gets a one-click **Import your 25
 most recent sessions** button on the empty home screen (importing across all

@@ -233,6 +233,30 @@ workspace automatically. See the
 [Databricks Foundation Model API docs](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models)
 for the full list of available models.
 
+#### Codex on Databricks
+
+When the `codex` harness uses a Databricks provider, Omnigent never gives the
+Codex CLI a workspace token. A per-session signer signs each model request for
+the workspace's Unity Gateway Codex route. It has these requirements and effects:
+
+- **Codex version.** Codex must be a stable release, 0.146.0 or newer.
+  Omnigent checks `codex --version` before launch and refuses older,
+  pre-release, post-release and unparseable versions with
+  `unsupported Codex wire version <version>; brokered authentication requires a stable Codex 0.146.0 or newer`.
+- **Sandbox always on.** With no `os_env.sandbox`, or with `type: none`, Codex
+  runs in the
+  [platform default sandbox](/docs/reference/configuration/os-sandbox#choosing-or-disabling-the-backend).
+  A spec that declares `os_env` has its sandbox updated in place, so its OS
+  tools share Codex's sandbox. A spec without `os_env` gains no OS tools.
+- **No worker egress.** `os_env.sandbox.egress_rules` and `tcp_egress` are
+  rejected at launch. Use `model_egress` for model routes.
+- **Default model route.** Without `model_egress`, the signer allows only
+  `POST <workspace-host>/ai-gateway/codex/v1/responses`, the most it ever
+  signs. Set `model_egress` only to narrow it.
+- **Profile and setup required.** The Databricks provider needs an explicit
+  `profile`, and the provider's Codex setup must have run. Setting
+  `HARNESS_CODEX_GATEWAY_AUTH_COMMAND` is an error.
+
 To route the native Antigravity harness (`omni agy`) through a workspace's
 native Gemini API, add the profile with **Databricks — profile** under
 `omni setup` → **Antigravity** → **Configure native agy API key / gateway**

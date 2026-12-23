@@ -625,6 +625,7 @@ Codex (`codex-native`) sessions therefore run these Omnigent tools without
 their own permission prompt or auto-mode check:
 
 - `sys_timer_set` and `sys_timer_cancel`
+- `sys_watch_cancel` (`sys_watch_set` still asks; see [Watchers](#watchers))
 - `sys_reminder_set`
 - `sys_journal_read`, `sys_journal_write_plan`, `sys_journal_write_status`, and
   `sys_journal_write_note`
@@ -648,3 +649,78 @@ You can still make these tools ask:
   ```
 
   Omnigent keeps that setting when it writes the session's Codex config.
+
+## Watchers
+
+A watcher wakes a session only when something it checks changes.
+`sys_watch_set` runs a read-only check command on the session's runner every
+`interval_seconds`, with no model calls while it waits. It wakes the session
+when the check triggers, when the check keeps failing, or when the watcher's
+lifetime ends. Use a watcher instead of a timer when the agent is waiting on
+something, such as a pull request's checks, and shouldn't wake while nothing
+has changed.
+
+| Tool               | What it does                                                  |
+| ------------------ | ------------------------------------------------------------- |
+| `sys_watch_set`    | Start a watcher on the calling session. Returns a `watch_id`. |
+| `sys_watch_cancel` | Cancel a watcher by its `watch_id`.                           |
+
+For example, to wake when a pull request's state, review or checks change:
+
+```json
+{
+  "command": "gh pr view 123 --json state,reviewDecision,statusCheckRollup",
+  "mode": "on_change",
+  "interval_seconds": 120,
+  "note": "PR 123 changed"
+}
+```
+
+A watcher has two modes:
+
+- **`on_change`** (the default) wakes the session when the command's output
+  differs from a baseline. The runner runs the command once when the watcher is
+  set to capture the baseline, unless you pass `baseline`. With `repeat: true`,
+  the watcher takes the new output as its baseline after each wake and keeps
+  watching. Without it, the watcher stops after the first wake.
+- **`on_exit_zero`** wakes the session once, when the command exits with
+  status 0. `repeat` isn't allowed in this mode.
+
+| Argument                 | Default           | Allowed values                                                   |
+| ------------------------ | ----------------- | ---------------------------------------------------------------- |
+| `command`                | Required          | Up to 4,096 characters.                                          |
+| `mode`                   | `on_change`       | `on_change` or `on_exit_zero`.                                   |
+| `interval_seconds`       | 60                | 5 to 86,400.                                                     |
+| `timeout_seconds`        | 30                | 1 to 300, for each check.                                        |
+| `ttl_seconds`            | 86,400 (24 hours) | 10 to 604,800 (7 days).                                          |
+| `repeat`                 | `false`           | `on_change` only.                                                |
+| `baseline`               | None              | Up to 65,536 characters.                                         |
+| `max_consecutive_errors` | 5                 | 1 to 50.                                                         |
+| `notify_on_timeout`      | `true`            | Wake the session once if `ttl_seconds` passes without a trigger. |
+| `note`                   | None              | Up to 1,024 characters, repeated in the wake-up.                 |
+
+- **Approval.** `sys_watch_set` asks once, when the watcher is set. The prompt
+  shows the command, mode, interval, lifetime and `repeat` setting, and says
+  that the command runs on the host without a sandbox. Later checks run that
+  exact command without asking. A malformed call is refused.
+  `sys_watch_cancel` doesn't ask. See `ask_on_scheduled_task_change` in
+  [Always-on approval guards](/docs/policies/builtin#always-on-approval-guards).
+- **Errors.** In `on_change` mode, a check that can't run, times out or exits
+  with a non-zero status counts as an error. In `on_exit_zero` mode, a non-zero
+  exit only means "not yet", so only a check that can't run or times out counts.
+  After `max_consecutive_errors` errors in a row, the watcher wakes the session
+  with the error and stops. A successful check resets the count.
+- **Output.** The wake-up names the watcher and what happened, and nothing
+  else. The command's output (up to 8,192 characters) goes to the session's
+  inbox, marked as untrusted, and the agent reads it with `sys_read_inbox`.
+- **Limits.** A session can have up to 16 active watchers. A watcher lives in
+  the runner's memory, so it isn't saved on the server and stops if the runner
+  restarts or exits. The tool's result reports `durable: false`. The watcher
+  keeps the runner active until it triggers, expires or is cancelled.
+- **Requirements.** The check runs in the session's workspace, on the host.
+  The session must run without an OS sandbox: its `os_env` sets
+  `sandbox.type: none` (see
+  [Choosing or disabling the backend](/docs/reference/configuration/os-sandbox#choosing-or-disabling-the-backend)).
+  It also needs the async tools, which are on by default, because the output
+  arrives through `sys_read_inbox`. Otherwise `sys_watch_set` returns an error.
+  Watchers come with the timer tools, so `timers: false` removes them too.

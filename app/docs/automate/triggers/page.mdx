@@ -94,15 +94,18 @@ include it:
 
 - **Uses _service_ MCP** — every run, and each session it starts, uses that MCP
   server.
-- **Add _service_ MCP** — adds it. For a service that needs sign-in it starts the sign-in; for one that takes a
-  pasted token it opens **Settings → MCP**.
+- **Add _service_ MCP** — adds it. For a service that needs sign-in it starts the
+  sign-in, and for one that takes a pasted token it opens **Settings → MCP**. For
+  a service that signs in with Databricks, it opens **Advanced settings** at the
+  **MCP services** menu.
 - **MCP required** — the server offers no such MCP server, so the agent needs the
-  service's tools another way.
+  service's tools another way. It isn't shown when the automation runs in a
+  managed sandbox that already gives its agents the service's tools.
 
 ### Instruction length for trigger templates
 
 Trigger instructions can be up to 16,000 characters, so each worker's first
-message, which must stay under 32,000, has room for the item. The larger limit
+message, which can be up to 32,000, has room for the item. The larger limit
 needs a server that advertises `session_message_max_chars` in `/v1/info` and a
 pinned polling host running a current Omnigent. Otherwise the limit stays at
 2,000 characters and the form says what to update.
@@ -303,7 +306,8 @@ When you edit a saved trigger automation, the **Matching sessions** group under 
   effort, and permission mode. **Default** uses the selected harness's
   configuration.
 
-These controls change the worker settings in that call. If the prompt was
+These controls change the worker settings in the prompt's `sys_session_create`
+call. If the prompt was
 changed so the call can't be recognized, the dialog says **Worker controls are
 unavailable for these customized instructions.** Create the automation again
 from its template to configure matching sessions.

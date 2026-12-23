@@ -116,6 +116,10 @@ Sessions in these modes allow routine updates without a separate approval card:
 | Antigravity                | `skip`                                    |
 | Devin                      | `dangerous`                               |
 
+For Cursor, Antigravity, and Devin, the session must also run with exactly
+the launch arguments of that mode. A session started with other arguments
+asks for every update. Claude Code and Codex don't have this check.
+
 Pi and Claude Code `dontAsk` don't allow them, so their updates still ask. For
 Claude SDK, the session's runner confirms the mode of its running worker.
 
@@ -553,7 +557,7 @@ The list is checked when you save:
   connected to it, or the save fails with "Connect your `<service>` account
   before selecting it".
 - A service can't share a name with one of the agent's own MCP servers.
-- The list holds up to 40 services. Duplicates are collapsed.
+- The list holds up to 40 entries, counted before duplicates are collapsed.
 - The list is checked again when the task's agent or execution target changes.
 
 Changing `mcp_services` on a task that continues a session makes the next run
@@ -577,7 +581,7 @@ in progress can go over the limit. Omit `max_cost_usd` for no limit.
 Agents set a limit only when you ask for one, for example "create a nightly
 triage automation with a $5 cost limit per run". In the web UI, the field is
 **Cost limit per run (USD)** under
-[More settings](/docs/automate/automations#more-settings).
+[Advanced settings](/docs/automate/automations#advanced-settings).
 
 ## Starting each run from a session
 
@@ -658,9 +662,10 @@ from `next_cursor`.
 run created or worked on, for the web UI's
 [run history summaries](/docs/automate/automations#pull-requests-in-run-history).
 It pages through runs like `/runs`, with `limit` (1 to 50, default 20) and the
-`after` cursor from `next_cursor`. It lists only runs that have pull requests,
-as `{"run_id": "…", "pull_requests": [...]}`, and a top-level `refresh_pending` that
-is `true` while stale PR states are being refreshed. People the task is shared
+`after` cursor from `next_cursor`. The response is
+`{"runs": [...], "refresh_pending": …, "next_cursor": …}`. `runs` lists only the
+runs that have pull requests, each as `{"run_id": "…", "pull_requests": [...]}`.
+`refresh_pending` is `true` while stale PR states are being refreshed. People the task is shared
 with get an empty list. Servers that support it advertise
 `scheduled_task_run_pull_requests` in `/v1/info`.
 
@@ -721,8 +726,8 @@ of these:
 | The owner no longer owns the session                                                                                   | `failed` | `continued_session_forbidden`       |
 | The automation has a budget, and the session already has a cost cap it did not set (for example, another automation's) | `failed` | `continued_session_budget_conflict` |
 
-**A session waiting on an answer skips the run.** When a task's continued
-session is waiting on an approval or a question, a due run is recorded as
+**A session waiting on an answer skips the run.** When a scheduled task's
+continued session is running and has an approval or a question pending, a due run is recorded as
 `skipped` with `error_code` `session_awaiting_answer`, because nothing in the
 session runs until a person answers. The web UI says **The session was waiting
 for an approval or an answer, so this run was skipped.**

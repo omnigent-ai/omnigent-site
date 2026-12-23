@@ -43,7 +43,8 @@ Open **Automations** from the sidebar. The page has these tabs:
 5. Choose where it runs under **Run on** and the **Agent** to run, then click
    **Create**.
 
-The other settings are optional. See [More settings](#more-settings).
+The other settings are optional. See
+[Settings in the automation dialog](#settings-in-the-automation-dialog).
 
 To rerun an existing conversation on a schedule, choose **Create automation**
 from a session's menu in the sidebar or session header. The dialog shows the
@@ -76,12 +77,12 @@ such as hourly from 9 AM to 5 PM on weekdays:
 See [Typing a rule in the web UI](/docs/automate/automation-api#typing-a-rule-in-the-web-ui)
 for what the field accepts.
 
-## More settings
+## Settings in the automation dialog
 
-The dialog opens with **Instructions** focused. Its fields, in order, are
-**Name**, **Trigger type**, **Repeat**, **Ends**, **Instructions**, **Run on**,
-**Agent**, **Start each run in a new session**, and **Advanced settings**. Beyond the
-steps above:
+The dialog opens with the automation's name focused, at the top. Below it are
+**Trigger type**, the schedule, **Instructions**, **Run on**, the agent picker,
+**Permissions**, and **Policies**. **Advanced settings (optional)** holds the
+rest. Beyond the steps above:
 
 - **Instructions** — labelled **Your prompt** when the automation comes from a
   template that has a system prompt. The system prompt then appears in its own
@@ -92,40 +93,47 @@ steps above:
   connected host. Editing keeps the saved target. The sandbox option provisions a
   new sandbox for each run. Existing sandbox hosts can't be pinned. See
   [managed sandboxes](/docs/deploy/cloud-sandbox-host).
-- **Agent** — the agent or harness to run. Future runs use the new agent. Past
-  runs keep the agent they ran with.
-- **Start each run in a new session** — a switch. When it is on, each run starts
-  a new session. When it is off, later runs continue in the same session and keep
-  its context. When you edit an automation that continues one session, you can
-  choose **Start a new session on the next run**.
-- **Advanced settings** — less common settings. The section starts collapsed. If a setting
-  inside it is invalid, the section opens. Its settings are:
-  - **Workspace (optional)** — for a connected host. Pick a directory to pin it,
-    or leave it unset to use the host's home directory.
-    - **Random worktree** — shown when the workspace is a Git repository. Off by
-      default. When it is on, each new session gets a fresh, randomly named git
-      worktree cut from the repository's current `HEAD`. An automation that continues a
-      session reuses that session's worktree. Turn it off when you edit the
-      automation to run in the selected directory again.
-  - **Repository (optional)** — for a sandbox target, in place of the workspace.
-    Pick a repository to clone into each run's sandbox, or leave it on **Provider
-    default**. When you edit, choosing **Provider default** clears a saved
-    repository. Switching between a connected host and a sandbox replaces the workspace or
-    repository value with the new target's value.
-  - **Project (optional)** — pick a project, or leave it on **No project**. New
-    automations default to **Omnigent Automation**.
-  - **Model**, **Effort**, and **Permission mode** — shown when the selected
-    harness supports them. Each one starts at **Default**, which keeps the
-    agent's configuration. For a new automation, Permission mode starts at `auto`
-    for Claude Code and at `approve-for-me` for Codex. Other harnesses start at
-    Default. See [Per-harness settings](#per-harness-settings).
-  - **MCP services** — the server-configured MCP servers every run starts with.
-    See [MCP servers for automation runs](#mcp-servers-for-automation-runs).
-  - **Cost limit per run (USD)** — blank means **No limit**. A value must be
-    greater than zero, or the dialog shows **Enter a cost limit greater than
-    zero, or leave it blank.** Clearing the field when you edit removes the
-    limit. The automation's page shows it as **Cost limit per run**. See
-    [Cost limit per run](/docs/automate/automation-api#cost-limit-per-run).
+- **Agent** — the agent or harness to run, with its model and effort when the
+  harness supports them. Each starts at **Default**, which keeps the agent's
+  configuration. Future runs use the new agent. Past runs keep the agent they
+  ran with.
+- **Permissions** — shown when the selected harness has permission modes. For a
+  new automation, it starts at `auto` for Claude Code and at `approve-for-me` for
+  Codex. Other harnesses start at Default. See
+  [Per-harness settings](#per-harness-settings).
+
+### Advanced settings
+
+**Advanced settings (optional)** starts collapsed, and it opens when a setting
+inside it is invalid. It shows the settings that apply to the automation:
+
+- **Session continuity** — **New session each run** starts a new session for
+  every run. **Continue one session** runs each prompt in the same session, which
+  keeps its context. When you edit an automation that continues one session, the
+  same menu offers **Start a new session on the next run**.
+- **MCP services** — the server-configured MCP servers every run starts with.
+  See [MCP servers for automation runs](#mcp-servers-for-automation-runs).
+- **Ends** — when a schedule stops. When you edit a scheduled automation, or
+  create one from a session, the schedule is here too.
+- **Workspace** — for a connected host. Pick a directory to pin it, or leave it
+  unset to use the host's home directory.
+  - **Random worktree** — shown when the workspace is a Git repository. Off by
+    default. When it is on, each new session gets a fresh, randomly named git
+    worktree cut from the repository's current `HEAD`. An automation that continues a
+    session reuses that session's worktree. Turn it off when you edit the
+    automation to run in the selected directory again.
+- **Repository** — for a sandbox target, in place of the workspace. Pick a
+  repository to clone into each run's sandbox, or leave it on **Provider
+  default**. When you edit, choosing **Provider default** clears a saved
+  repository. Switching between a connected host and a sandbox replaces the workspace or
+  repository value with the new target's value.
+- **Project** — pick a project, or leave it on **No project**. New automations
+  default to **Omnigent Automation**.
+- **Cost limit per run (USD)** — blank means **No limit**. A value must be
+  greater than zero, or the dialog shows **Enter a cost limit greater than
+  zero, or leave it blank.** Clearing the field when you edit removes the
+  limit. The automation's page shows it as **Cost limit per run**. See
+  [Cost limit per run](/docs/automate/automation-api#cost-limit-per-run).
 
 Click **Create** (or **Save changes** when you edit) to save the automation.
 Escape closes the open agent, project, or folder menu.
@@ -226,7 +234,7 @@ on other servers the menu has no **Clone**. See
 
 On a multi-user server, the owner of an automation can share it with people and
 groups. Click the share icon (**Share automation**) on the automation's page, or
-choose **Share** from its card's **⋯** menu. The **Share this automation** dialog
+choose **Share automation…** from its card's **⋯** menu. The **Share this automation** dialog
 adds people as Viewers only and has no General access setting.
 
 Each run's session is shared with the people on the list, as Viewers:
@@ -238,8 +246,10 @@ Each run's session is shared with the people on the list, as Viewers:
   session's shares with the list, including people added there by hand. The
   owner and General access are kept. The session's **Share** dialog shows
   **Sharing is managed by an automation**.
-- **Launched sessions.** Sessions that a run's session launches are shared with
-  the same people when they are created.
+- **Launched sessions.** Sessions that a run's session launches are shared
+  with the same people when they are created. People who no longer have a
+  direct share of the run's session are left out, for example after the owner
+  removes them from that session by hand.
 
 The server's [session sharing](/docs/collaborate/auth#session-sharing) policy
 still applies. If sharing a run's session fails, the run goes ahead unshared.
@@ -259,7 +269,9 @@ the **Shared with me** tab (`/tasks?view=shared`). An automation's page shows
 - Run history shows each run's time, status, and error code, but not its cost,
   error details, or pending approvals.
 - The sessions its runs share with you appear in the sidebar's **Omnigent
-  Automation** folder, wherever the owner filed them.
+  Automation** folder, wherever the owner filed them, when the sidebar's
+  [**Owner** filter](/docs/workspace/working-with-sessions#sidebar-filter-menu)
+  includes **Others**.
 
 For the API, see
 [Automations shared with you over the API](/docs/automate/automation-api#automations-shared-with-you-over-the-api).
@@ -322,7 +334,8 @@ automation items.
 Automations are on by default. To turn them off for a deployment, add
 `-automations` to the server's
 [`OMNIGENT_FEATURES`](/docs/deploy/overview#release-features) and restart every
-server replica, then reload the web app. With automations off:
+server replica, then reload the web app. Turning automations off has these
+effects:
 
 - The web UI hides Automations navigation.
 - Agents don't get the `sys_scheduled_task_*` tools.

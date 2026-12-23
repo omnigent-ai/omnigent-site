@@ -1,0 +1,60 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Let agents start and track sessions on any of your connected machines",
+  "Agents can now start a session on any connected host you own, in its own git worktree and filed under a project, then link the pull requests it opens. A new omnigent session create command does the same from a plain script.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/agents-launch-sessions-across-hosts",
+  },
+);
+
+export const meta = {
+  title:
+    "Let agents start and track sessions on any of your connected machines",
+  date: "2026-12-01",
+  category: "Orchestration",
+  author: "omnigent",
+  heroArt: "/images/blog/agents-launch-sessions-across-hosts.png",
+};
+
+<BlogPostHeader slug="agents-launch-sessions-across-hosts" />
+
+If you keep several machines connected to Omnigent, such as a laptop, a build
+box and a workstation, an agent can now hand work to any of them. Ask a
+coordinating agent to start a review session on your workstation, and it opens
+one there in a fresh git worktree, files it under the right project, and links
+the pull request it ends up working on.
+
+Until now, spreading work across machines meant opening each session yourself
+and keeping track of which PR belonged to which one. Now one agent can start
+the sessions, place each one on the machine that has the right repository, and
+keep everything grouped in the sidebar. It can only start sessions on hosts
+you own, the same checks apply as when you start a session yourself, and a new
+session started from a Claude Code session begins in its parent's permission
+mode.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: an agent in one session starts a review session on a second connected host in a new worktree, the new session appears under its project in the sidebar, and its linked PR shows in the session. */}
+
+This is on by default, so you can just ask your agent to do it. You can
+also start sessions from a shell script without opening a terminal UI. The
+command queues the first message, prints the new session's id and exits, so
+you can follow the session in the web UI:
+
+```bash
+# Start a session on this machine, in the current directory
+omnigent session create --agent claude -m "Fix the flaky test"
+
+# Start one on another connected host you own, in a repository on that host
+omnigent session create --agent codex --host-id <host-id> \
+  --workspace /absolute/path/to/repo --message-file task.md
+```
+
+Add `--project-id` to file the session in a project, and `--json` to get the
+session's id and URL back as JSON. See
+[Programmatic usage](/docs/programmatic#start-a-session) for how to find your
+host IDs and start sessions on connected hosts.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

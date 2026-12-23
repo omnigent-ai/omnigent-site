@@ -36,7 +36,7 @@ showing how many sessions are waiting, and multiple independent windows.
 
 ## Why use it over the browser?
 
-- **OS notifications.** Get notified when an agent finishes, asks for input, or a runner disconnects. Notifications show the first few lines of the agent's message and, by default, skip the conversation you're actively viewing. See [Notifications](#notifications).
+- **OS notifications.** Get notified when an agent finishes, asks for input, or a runner disconnects. Notifications show the first few lines of the agent's message and, by default, skip the session you're viewing. See [Notifications](#notifications).
 - **Dock badge.** See at a glance how many sessions need your attention, without switching to the app.
 - **Multiple windows.** Open additional windows with `⌘⇧N` (`Ctrl+Shift+N`), **File → New Window**, to watch multiple sessions or servers side by side.
 - **Recent-session switcher.** Hold `Ctrl` and press `Tab` to flip between your five most recent sessions — see [Keyboard shortcuts](/docs/workspace/keyboard-shortcuts#desktop-app-shortcuts).
@@ -179,10 +179,10 @@ terminal, then connect again.
 The app remembers your server URL for future launches. To change it later, go to
 **Server > Change Server**.
 
-On macOS, the app opens with a redesigned setup flow by default. See
+On macOS, the app uses a different setup flow by default. See
 [Join a server without the CLI](#join-a-server-without-the-cli-macos).
 
-### Setup button label
+### Main button on the setup screen
 
 The main button on the setup screen depends on the server you pick:
 
@@ -214,7 +214,7 @@ a runner on an unencrypted server. Loopback servers (`http://localhost`,
 `http://127.0.0.1`, `http://[::1]`) and all `https://` servers connect without a
 prompt.
 
-### Installing the CLI by hand
+### Install the CLI by hand
 
 Running a server locally needs the `omnigent` CLI. Where the app can't install it
 for you, choosing **Install Omnigent** shows an **Install the Omnigent CLI**
@@ -229,13 +229,14 @@ server never requires the CLI.
 
 ### Join a server without the CLI (macOS)
 
-On macOS, the redesigned setup flow is the default for new and existing
-profiles. Windows and Linux keep the setup screen above. A saved server still
-reconnects on launch, and the app remembers if you switch setup versions.
+On macOS, this setup flow is the default for new and existing profiles. Windows
+and Linux use the setup screen above. A saved server still reconnects on launch.
+To go back to the setup screen above, choose **Switch to legacy selector
+experience**. The app remembers your choice.
 
-If you're a new user and the `omnigent` CLI isn't installed, joining a server
-from the **Join your team** list asks **How do you want to join?** So does
-joining one of your organization's
+When you're a new user without the `omnigent` CLI, the app asks **How do you
+want to join?** before it opens a server from the **Join your team** list, or
+one of your organization's
 [preset servers](/docs/deploy/managed-device-configuration#preset-server-urls-via-mdm-macos)
 that has no runner to set up:
 
@@ -307,8 +308,9 @@ through the browser.
 ## Notifications
 
 The desktop app sends a native notification when an agent finishes a turn,
-asks for input, or a runner disconnects. The active conversation doesn't notify
-unless you change the setting below.
+asks for input, or a runner disconnects. By default, the session you're viewing
+doesn't notify. On macOS, you can change that in
+[Notification settings](#notification-settings-macos).
 
 While the app is unfocused, a notification also bounces the macOS dock icon
 once. On Windows and Linux, it flashes the window's taskbar button instead.

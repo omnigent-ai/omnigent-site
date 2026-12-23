@@ -450,7 +450,7 @@ be turned off.
 
 #### Maximum public permission
 
-By default, a public grant gives **Read** access only. An admin can raise the
+By default, a public grant gives read access only. An admin can raise the
 maximum public permission to `edit`, so that every signed-in user can co-drive a
 shared session:
 
@@ -462,29 +462,29 @@ The value is `read` (default) or `edit`. An unset or unrecognized value resolves
 to `read`, so the setting fails **closed**. At runtime, set it under
 **Settings → Sharing → Maximum public permission**, or with
 `public_sharing_max_level` on `PUT /v1/sharing`. `GET /v1/info` reports the
-current ceiling as `public_sharing_max_level`.
+current value as `public_sharing_max_level`.
 
-When the ceiling is `edit`, the **General access** role menu in the Share dialog
+When the maximum is `edit`, the **General access** role menu in the Share dialog
 offers **Editor**, and a `__public__` grant at `level: 2` is accepted. A grant
-above the ceiling fails with `Public access is limited to read (level 1)`. The
+above the maximum fails with `Public access is limited to read (level 1)`. The
 sharing mode still applies on top: under `read_only` or `restricted_read_only`,
 public grants stay at read.
 
-The ceiling applies to existing grants, too. Lowering it to `read` limits every
-public Edit grant to read at once. The stored grant isn't rewritten, so raising
-the ceiling again restores edit access. Raising it never upgrades an existing
-public **Read** grant; the owner must choose **Editor** for that session. A user
+The maximum applies to existing grants, too. Lowering it to `read` limits every
+public edit grant to read at once. The stored grant isn't rewritten, so raising
+the maximum again restores edit access. Raising it never upgrades an existing
+public read grant; the owner must choose **Editor** for that session. A user
 with both a direct grant and a public grant gets the higher of the two.
 
 Edit needs authenticated multi-user access, such as
 [built-in accounts](#built-in-accounts) or [OIDC](#single-sign-on-oidc). In local
-single-user mode, or on a server without a permission store, the ceiling stays at
+single-user mode, or on a server without a permission store, the maximum stays at
 `read`, and `PUT /v1/sharing` rejects `edit` with `Public edit access requires
 authenticated multi-user access.`
 
 A public Editor can drive the agent, which
 [grants code execution on the host](/docs/collaborate#code-execution-risk) for
-every signed-in user. Prefer public Edit for sessions that run on a
+every signed-in user. Limit public edit to sessions that run on a
 [cloud sandbox host](/docs/deploy/cloud-sandbox-host).
 
 #### Default visibility for new sessions

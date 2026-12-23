@@ -36,7 +36,7 @@ type, default, and validation behavior.
 you start it without `--config`, it reads the file that the `OMNIGENT_CONFIG`
 environment variable names. If that variable is not set, it reads
 `<data_dir>/config.yaml`, which is `/data/config.yaml` in Docker. Server-scoped
-keys, such as `branding`, apply the same way. Changes take effect on the next
+keys, such as `branding`, are read from the same file. Changes take effect on the next
 server start.
 
 ### User-level-only settings
@@ -105,10 +105,10 @@ session_title_instructions: |
   Use a short snake_case name for other work.
 ```
 
-The server config takes precedence over `~/.omnigent/config.yaml`. The user
-value is used only when the server config doesn't set the key. Setting the key
-to `null` in the server config turns off the user fallback. With `--config`, the
-server reads only that file and doesn't use the user value.
+The server config takes precedence over `~/.omnigent/config.yaml`: the user
+value is used only when the server config doesn't set the key, and setting the
+key to `null` there turns that fallback off. A server started with `--config`
+reads only that file and never uses the user value.
 
 The generator receives the current date as `YYYY-MM-DD` along with the first
 message. Default generated titles are limited to 100 characters; output beyond

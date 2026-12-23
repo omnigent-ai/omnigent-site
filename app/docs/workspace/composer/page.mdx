@@ -249,6 +249,13 @@ For example: `/goal all tests pass`. Either way, Omnigent sends Claude Code's
 own built-in `/goal <condition>` command to the session, so Claude Code keeps
 working toward that condition.
 
+Type bare `/goal` and press `Enter`, or choose **/goal** from the slash menu, to
+open the same dialog as **+ → Goal**. Nothing is sent to the agent. Text after
+`/goal` is still sent as a message. The bare command appears only in sessions
+that have this control, not in the new-session or side-chat composer. In those
+sessions a skill named `goal` isn't listed under `/`. On `codex-native`, skills
+use `$`, so the skill shows as `$goal`.
+
 The transcript shows the `/goal` invocation as a **Command** entry, the same way
 it shows `/clear`, `/compact`, `/effort`, and `/model`. Claude Code tracks the
 goal itself, so the composer shows no goal indicator. Progress appears as

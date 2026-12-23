@@ -81,6 +81,25 @@ have unsaved changes (**Keep editing** / **Discard changes**). A browser
 refresh warns about an unsaved draft, but navigating with browser history can
 discard it.
 
+## Create or import an agent in the web UI
+
+Choose **Create custom agent** in the agent picker on the new chat page. The
+dialog takes a **Name**, an optional **Description**, a **Harness**, a
+**Model**, and **MCP servers**. The name can use only letters, numbers, hyphens,
+and underscores.
+
+To install an existing agent instead, choose **Import bundle** and pick a
+`.tar.gz` or `.tgz` file. This is the same bundle that `omnigent agent add`
+uploads. The server installs it as one of your agents and selects it for the
+session. If the server rejects the bundle, for example because a built-in agent
+has the same name, the error appears in the dialog and the dialog stays open. If
+the bundle installs but can't be selected, the dialog reports
+**Installed `<name>`, but couldn't select it** with the reason.
+
+**Import bundle** appears only on servers that can install agents. While an
+import runs, the button reads **Importing…**, and **Cancel** and **Create** are
+unavailable.
+
 ## The config file
 
 Every custom agent lives in its own directory with a `config.yaml` at the

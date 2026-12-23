@@ -580,7 +580,8 @@ network_policies:
     binaries: [{ path: /** }]
 ```
 
-With the `host` image, also add `/opt/venv` to `read_write`. The host runs from
+With the published `omnigent-host` image (the Dockerfile's `host` target), also
+add `/opt/venv` to `read_write`. The host runs from
 that venv, and the launcher installs wheels into it.
 
 The host and runner reach the server through OpenShell's policy proxy with HTTP
@@ -593,8 +594,8 @@ server to the variable names, for example
 
 ### OpenShell Kubernetes driver image
 
-With OpenShell's Kubernetes driver, build the `host-openshell` image target
-instead of using `host`. That driver runs every sandbox container as UID 10001,
+With OpenShell's Kubernetes driver, build the `host-openshell` target
+instead of the published `omnigent-host` image. That driver runs every sandbox container as UID 10001,
 copies the image's `/sandbox` into a workspace volume mounted over `/sandbox`,
 and leaves only `/sandbox` and `/tmp` writable. The `host-openshell` target
 keeps its venv at `/sandbox/.venv`, so the minimal policy needs no extra
@@ -647,8 +648,9 @@ kubectl -n omnigent create secret generic openshell-gateway-config \
 - Gateways that use OIDC sign-in aren't supported, because the mount is
   read-only.
 - The overlay's NetworkPolicy allows TCP 443 to any address and TCP 8080 to the
-  `openshell` namespace. Change the namespace and port to match your gateway
-  pod's port, not its Service port.
+  `openshell` namespace. If your gateway runs elsewhere, change the namespace to
+  the gateway's namespace and the port to the gateway pod's port, not its
+  Service port.
 - If the gateway uses the kubernetes-sigs/agent-sandbox controller, edit the
   subject in `sandbox-clusterrolebinding.yaml` to match your gateway's
   ServiceAccount.
@@ -975,7 +977,7 @@ sandbox:
 | `family`       | No                     | API family of the listing, `openai` (default) or `anthropic`. |
 
 - Only providers of kind `gateway`, `key`, or `local` with a matching entry are
-  listed. Any other key in an entry stops server startup.
+  listed. An unknown key in a `model_discovery` entry stops server startup.
 - The picker shows the gateway's models for the selected harness plus
   **Default**, which keeps the harness default. If the listing fails, the
   picker shows the error and **Default** still works.

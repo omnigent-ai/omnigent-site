@@ -101,9 +101,10 @@ request URLs, and keep the full repository path.
 
 ### Self-hosted instances
 
-`OMNIGENT_GIT_PROVIDER_<ID>_HOSTS` adds self-hosted instances for the provider
-whose ID is `<ID>`, upper-cased. It takes a comma-separated list, and entries are
-trimmed and lower-cased. One host per provider is supported today.
+`OMNIGENT_GIT_PROVIDER_<ID>_HOSTS` adds a self-hosted instance for the provider
+whose ID is `<ID>`, upper-cased. Set it to the instance's host, which is trimmed
+and lower-cased. The variable takes a comma-separated list, but one host per
+provider is the supported case today.
 
 ```bash
 OMNIGENT_GIT_PROVIDER_EXAMPLE_HOSTS=git.example.internal

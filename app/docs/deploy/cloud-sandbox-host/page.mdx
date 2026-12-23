@@ -241,8 +241,8 @@ omni session create --agent claude --host-type managed \
   server's default provider and works only with `--host-type managed`.
 - `--host-id` optionally sets an unused ID (32 lowercase hex characters) for the
   new sandbox host. If the server doesn't accept a chosen ID, the command fails.
-- This machine's host isn't started. If no server is configured or passed with
-  `--server`, Omnigent starts a local one.
+- The command doesn't start a host on this machine. If no server is configured
+  or passed with `--server`, it starts a local server.
 
 See [Programmatic Usage](/docs/programmatic#start-a-session) for the command's
 other options.
@@ -251,7 +251,7 @@ other options.
 
 A session running on one of your connected machines can continue in a new
 sandbox. In the composer's host menu, choose **Switch host…**. The picker lists
-a sandbox for each provider above your machines. Pick one, optionally enter a
+one sandbox row per provider, above your machines. Pick one, optionally enter a
 **Repository** URL and **Branch** to clone, and click **Switch host**. The
 reconnect dialog's **Switch host** opens the same picker, so a session whose
 machine is offline can move too.
@@ -299,7 +299,7 @@ while a sandbox is already starting for the session.
 
 #### Sandbox sessions can't switch hosts
 
-A session that runs in a sandbox can't move to another host yet. If you can edit
+A session that runs in a sandbox can't move to another host. If you can edit
 the session, the host menu shows **Switch host…** disabled with the reason. The
 reconnect dialog's **Switch host** is disabled the same way.
 
@@ -353,7 +353,8 @@ Deleting the session still terminates its sandbox, and the
 
 [Automations](/docs/automate/automation-api#where-a-task-runs) can use the same
 launch path: create a task with `execution_target: managed_sandbox` (or pick
-**New Sandbox** in the automation dialog's host picker) and each firing
+the provider's sandbox row, such as **Modal Sandbox**, in the automation
+dialog's host picker) and each firing
 provisions a fresh sandbox. To clone a repository into each run's sandbox, set
 the task's `workspace` to a repository URL, or pick one under **Repository** in
 the dialog. Leave it unset to use the provider's default workspace. Existing

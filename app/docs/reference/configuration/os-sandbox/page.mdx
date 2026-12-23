@@ -32,8 +32,6 @@ The OS sandbox applies to the built-in OS tools (`sys_os_read`, `sys_os_write`,
 **Requirements:** Linux: install bubblewrap (`apt install bubblewrap` or
 `dnf install bubblewrap`). macOS: `sandbox-exec` ships with stock macOS. If you ask for a
 sandbox and the backend isn't available, Omnigent errors rather than running unsandboxed.
-For HTTP/2 and gRPC [egress rules](#network), also install `omnigent[linux-bwrap]` or
-`omnigent[darwin-seatbelt]`.
 Windows: job objects provide process-tree cleanup for OS-tool helpers; they don't
 restrict filesystem or network access, so harness workers reject them (see
 [Harness worker containment](#harness-worker-containment)). For full sandboxing on
@@ -692,7 +690,7 @@ incompatible with `allow_sandbox_override: true` on a terminal, since an overrid
 port without general network access. The trusted parent resolves DNS on each
 connection, checks every returned address against the route's policy, and dials a
 pinned address; the sandbox can't choose the dialed IP or port. The route supplies
-**no credentials** and doesn't verify the server's identity, so configure TLS or
+no credentials and doesn't verify the server's identity, so configure TLS or
 host-key verification in the client.
 
 ```
@@ -747,7 +745,6 @@ clients that connect directly to `host:port`, with no `HTTP(S)_PROXY` or
 Codex workers reject it rather than silently dropping the route. Upgrade the server,
 host, and session runner together before using it, and keep `allow_network: false`
 explicit so an older build that ignores `tcp_egress` still denies direct networking.
-Secretless PostgreSQL credentials need a separate capability.
 
 </div>
 

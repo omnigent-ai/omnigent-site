@@ -287,7 +287,7 @@ provider — is stripped, and only reaches the agent if you name it in
 An ambient key that used to reach the CLI implicitly now has to be declared. Two cases
 are worth knowing:
 
-- **A generic ACP agent** (`type: acp`) gets no vendor family at all, because Omnigent
+- **A custom ACP agent** (`type: acp`) gets no vendor family at all, because Omnigent
   cannot know which vendor an arbitrary agent belongs to. Gemini via ACP needs
   `env_passthrough: ["GEMINI_API_KEY"]`.
 - **Goose** owns `GOOSE_*` only. Goose configured through Omnigent's provider/gateway
@@ -757,7 +757,7 @@ uv tool upgrade --reinstall --link-mode copy omnigent
 
 [Uploaded agent bundles](/docs/build/tools#uploaded-agents) can't declare
 absolute, `~`, or `..` entries in `read_paths`, `write_paths`, or `write_files`.
-If agents on a host need to reach paths outside the workspace, the host operator
+If agents on a host need to reach paths outside the workspace, whoever runs the host
 lists those paths in the host's own `config.yaml` instead
 (`$OMNIGENT_CONFIG_HOME/config.yaml`, default `~/.omnigent/config.yaml`):
 

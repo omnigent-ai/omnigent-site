@@ -31,7 +31,7 @@ headlessly, without an interactive chat.
 
 Triggers, GitHub permissions, context collection, validation, and publication
 are standard GitHub Actions configuration. The Omnigent-specific setup is below.
-Omnigent supports different coding-agent runtimes (**harnesses**). Choose one
+Omnigent supports several [harnesses](/docs/build/harnesses). Choose one
 for your task; the complete workflow below uses Databricks AI Gateway.
 
 ## Before you start
@@ -111,7 +111,7 @@ Omnigent server is required.** Common options:
 | Option            | Purpose                                                 |
 | ----------------- | ------------------------------------------------------- |
 | `-p`, `--prompt`  | Supply task text and print the response to stdout.      |
-| `--harness`       | Select or override the coding-agent runtime.            |
+| `--harness`       | Select or override the harness.                         |
 | `--model`         | Select or override the model.                           |
 | `--system-prompt` | Supply agent instructions.                              |
 | `--no-session`    | Use a disposable local session; requires an agent path. |

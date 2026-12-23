@@ -649,7 +649,7 @@ curl --fail-with-body -X PATCH "http://127.0.0.1:6767/v1/sessions/$SESSION_ID" \
       <td>Delete a session</td>
       <td>
 
-Permanently delete the session and its associated resources. This requires owner-level access:
+Permanently delete the session and its associated resources. This requires owner-level access. To delete it, run:
 
 ```bash
 curl --fail-with-body -X DELETE "http://127.0.0.1:6767/v1/sessions/$SESSION_ID" | jq

@@ -312,9 +312,10 @@ credential. It uses the first of these it finds:
    `az` on `PATH`, then at `/opt/homebrew/bin/az` and `/usr/local/bin/az`. When
    nobody is signed in, it retries after a minute.
 
-REST requests and the `az` call time out after 15 seconds. To change the limit,
-set `OMNIGENT_AZURE_DEVOPS_TIMEOUT_SECONDS`. The panel contacts only
-`https://dev.azure.com`, and it never looks up users by name or email.
+The `az` call and other REST requests time out after 15 seconds by default. To
+change the limit, set `OMNIGENT_AZURE_DEVOPS_TIMEOUT_SECONDS`. The panel
+contacts only `https://dev.azure.com`, and it never looks up users by name or
+email.
 
 ### Link an Azure DevOps pull request by URL
 

@@ -252,7 +252,7 @@ detailed as needed.
 A skill's folder name is its slash command (`skills/code-review/` becomes
 `/code-review`) and the name you pass to `load_skill`. Bundled folder names must
 match `[a-z0-9-]+`. Otherwise validation fails with `skill directory name must
-match [a-z0-9-]+`.
+match [a-z0-9-]+`, unless the skill's frontmatter name is valid (see below).
 
 The frontmatter `name` is a display name. It can contain spaces, so a short folder
 can carry a descriptive label:
@@ -278,8 +278,8 @@ A bundled skill whose folder name is not a valid identifier, but whose frontmatt
 `name` is, still loads under the frontmatter name. For example, `skills/Code_Review/`
 with `name: code-review` loads as `code-review`.
 
-Codex plugin skills and Antigravity skills still use the frontmatter name as their
-key. See [Existing Codex skills and plugins](#existing-codex-skills-and-plugins).
+Codex plugin skills still use the frontmatter name as their key. See
+[Existing Codex skills and plugins](#existing-codex-skills-and-plugins).
 
 ### Resource files
 

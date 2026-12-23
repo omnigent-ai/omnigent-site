@@ -70,6 +70,35 @@ files per session, or deny specific extensions — see [Attachment
 limits](/docs/reference/configuration#attachment-limits). Images, PDFs, and
 text/code files keep their existing separate limits.
 
+### Large text files saved to the workspace
+
+In Claude Code (SDK) sessions (`claude-sdk`), a text file too large to send in
+the message is saved to the session's workspace, and the agent reads it from
+there. Each message has a budget for inline text: 512 KiB, or a quarter of the
+model's context window at 3 bytes per token, whichever is smaller. Text files
+stay inline, in the order you attached them, while they fit. The rest are
+written to `.omnigent/uploads/` in the session's working directory, which git
+ignores.
+
+For each saved file, the agent gets an `[Attached: <path>]` line with the
+file's name, type, size and line count, and is told to read it with
+`sys_os_read`, using `offset` and `limit` to page through it. For a file with
+very long lines, it's told to read byte ranges with `sys_os_shell` instead.
+
+A large text file stays inline when:
+
+- the agent has no `sys_os_read` tool, or the file has very long lines and the
+  agent has no `sys_os_shell` tool;
+- the session's working directory isn't an absolute path;
+- the session's sandbox writes to a copy-on-write layer, or hides the
+  `.omnigent` folder;
+- Omnigent's tools can't be reached from the Claude Code CLI, for example
+  because an MCP configuration blocks them;
+- the file contains NUL characters, or it can't be written.
+
+When the session's history is replayed, each file is handled the same way
+again.
+
 ## Images in agent replies
 
 When an agent's reply embeds an image saved in the session workspace using
@@ -180,6 +209,38 @@ turn is running or starting (**Stop the current turn before running
 /clear.**). Messages and `/compact` sent to the original chat while the clear
 is in progress are refused and point you to the new session.
 
+## Rewind to an earlier prompt with `/rewind`
+
+Type **`/rewind`** in the composer and press `Enter`, or pick **/rewind** from
+the slash menu, to continue the conversation from just before one of your
+earlier prompts. The composer offers it in Claude Code native (`claude-native`)
+and Claude Code (SDK) (`claude-sdk`) sessions, when the server reports
+`session_rewind: true` in `/v1/info`. On any other harness, or a server that
+doesn't report it, a typed `/rewind` goes to the harness as ordinary text.
+
+A picker opens with your prompts, newest first, and a **Rewind to a prompt…**
+search box. Choose **Load older prompts** to see earlier ones. Pick a prompt,
+and Omnigent continues your work in a **new session**:
+
+- The new session keeps only the items before the prompt you picked. Rewinding
+  to the first prompt keeps none.
+- It runs on the same host, workspace and runner as the original and keeps its
+  title, labels, model, effort and launch arguments.
+- The prompt you picked goes back in the composer, with its attachments, so you
+  can edit it and send it again. If some attachments can't be restored, a toast
+  asks you to attach them again before sending.
+- The original keeps its full history and ends with the notice **This
+  conversation was rewound with `/rewind`.**, which links to the new session.
+  Anyone viewing the original is moved to the new session.
+
+Rewinding never rolls back files on disk. Changes the agent made after that
+prompt stay in the workspace.
+
+`/rewind` is available only to the session's owner, and only in a top-level
+session (not a sub-agent or a side chat). It takes no arguments: with one, the composer shows **/rewind does not accept arguments**. It's refused while a turn is running or a
+message is still reaching the runner, and while a `/clear` or another `/rewind`
+of the session is in progress. Omnigent's terminal doesn't offer `/rewind`.
+
 ## Set a goal in a Claude Code session
 
 In a Claude Code (`claude-native`) session, open the composer's **+** menu and
@@ -258,6 +319,32 @@ when a turn starts or ends and when the measured total or the context window
 changes. The same data is available from
 `GET /v1/sessions/{session_id}/context-breakdown`, which needs read access to
 the session.
+
+## Let an agent compact its own session
+
+An agent whose context window is filling up can call `sys_session_compact()`
+to compact its own session, the same way you would with `/compact`. The tool
+takes no arguments and can't target another session. Compaction doesn't start
+at once: it runs after the current turn ends, using the harness's own
+`/compact`. In native harnesses it also waits for the session's background
+agents to finish. The
+agent should save any working state it needs, for example in its journal,
+before calling the tool, and then end its turn.
+
+A reply with `"status": "queued"` and the message **Compaction runs after this
+turn ends. Finish the current turn now.** means the request was accepted, not
+that compaction is done. Calling it again while a request is pending doesn't
+queue a second one. Call the tool directly: through `sys_call_async` it
+returns an error.
+
+The tool works in these harnesses: Claude Code (`claude-native` and
+`claude-sdk`), Codex, OpenCode, Cursor, Pi, Hermes, Qwen Code and Devin. Others
+reply **Compaction is unavailable for this harness.** While a turn is being
+interrupted, the reply is **The current turn is being interrupted.**
+
+A pending request is withdrawn when you stop the turn, clear the session or
+delete it, or the session's terminal exits. It isn't kept if the runner
+restarts.
 
 ## Voice dictation
 

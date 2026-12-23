@@ -80,6 +80,11 @@ the harness's prompt. They still go through Omnigent's own review (see
 `sys_scheduled_task_delete` and `sys_session_update` keep the harness's prompt,
 since they can delete another automation or archive another session.
 
+`sys_session_compact` also runs without the harness's prompt, in Claude Code,
+Codex and Cursor sessions, because it only compacts the calling session after
+its turn ends (see
+[Let an agent compact its own session](/docs/workspace/composer#let-an-agent-compact-its-own-session)).
+
 Omnigent's [contextual policies](/docs/policies/overview) still apply to every
 one of these tools, and so do explicit ask and deny rules and hooks.
 

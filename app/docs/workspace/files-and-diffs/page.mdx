@@ -125,6 +125,64 @@ own, so they take a surface color that follows your light or dark theme.
 - A model that can't be parsed, or that has nothing to draw, shows "Unable to
   render 3D model."
 
+## Search workspace contents
+
+Press `⌘⇧F` (`Ctrl+Shift+F`) to open the **Content search** tab in the
+workspace sidebar and search the text of the files in the session's
+workspace. Type in **Search file contents** and press `Enter`. Turn on
+**Match case**, **Whole word** or **Regular expression** to narrow the search.
+To limit which files are searched, open **Filter files** and enter
+comma-separated globs under **Include** and **Exclude**; **Exclude** takes precedence.
+
+Results are grouped by file, for example **12 matching lines in 3 files for
+“retry”.** Click a line to open the file at that line. On mobile,
+**Content search** opens in a drawer, and the shortcut isn't offered.
+
+The search runs [ripgrep](https://github.com/BurntSushi/ripgrep) on the
+session's runner, so the runner host needs `rg` installed. Without it, the tab
+shows **Install ripgrep (rg) on the runner host to search contents.** If the
+runner is too old, it shows **Session runner does not support content search;
+update the host and restart the session**. Otherwise, if the search fails, for
+example because the runner is offline, the tab shows the server's error. The
+search:
+
+- includes hidden files but skips `.git`, and respects ignore files unless an
+  include glob names the file;
+- returns at most 500 matching lines, and says **Showing the first N matching
+  lines. Narrow your query for more results.** when there are more;
+- accepts a query of up to 4,096 characters.
+
+Workspace content search is a
+[release feature](/docs/deploy/overview#release-features),
+`workspace_content_search`, which is on by default. Set
+`-workspace_content_search` in `OMNIGENT_FEATURES` to turn it off.
+
+## Line-range file links in chat
+
+A file citation in a chat message, such as `src/server.ts:10`,
+`src/server.ts:10:5`, `src/server.ts:10-20` or `src/server.ts#L10-L20`, is a
+link. Click it to open the file with the cited line or range highlighted and
+centered. A range taller than the view opens at its first line. A `:10-20`
+range is read only after a file name with an extension, so a link like
+`tel:555-1234` stays an ordinary link; a single line such as `Makefile:12`
+works without one. The link text shows only the file name and position, and
+the full path stays in its tooltip.
+
+## Files an agent opens for you with `ui_open_file`
+
+An agent can open a workspace file in your view of the session with the
+`ui_open_file` tool, for example to show you a file it just wrote. The tool
+takes a path relative to the workspace. It refuses absolute paths, `~`, `..`,
+`\` and `:`. It doesn't change the file or switch you to another session.
+
+The file opens only for people viewing the session at that moment, in the web
+UI, the desktop app or a mobile layout. In a grid, only the selected pane opens
+it. The
+request isn't replayed later, so someone who opens the session afterward
+doesn't see it. A successful result means the request was delivered, not that
+the file was displayed. Errors reading the file, and the prompt about unsaved
+edits, appear in the UI.
+
 ## Open chat commands in a shell
 
 When the agent replies with a fenced shell code block (tagged `bash`, `sh`,

@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Built-in Browser & Annotation",
-  "The built-in browser is a pane in the desktop app that your agent can drive, where you can also preview dev servers and annotate pages for the agent.",
+  "The desktop app's built-in browser, which your agent can drive, and the Chrome browser tab, which shows the host's Chrome in any browser.",
   {
     eyebrow: "Sessions & Workspace",
     path: "/docs/workspace/built-in-browser-and-annotation",
@@ -11,7 +11,7 @@ export const metadata = pageMeta(
 
 # Built-in Browser & Annotation
 
-The built-in browser is a pane in the desktop app that your agent can drive, where you can also preview dev servers and annotate pages for the agent.
+The built-in browser is a pane in the desktop app that your agent can drive, where you can also preview dev servers and annotate pages for the agent. The Chrome browser tab, off by default, shows a Chrome running on the session's host and works in any browser, not only the desktop app.
 
 The desktop app includes an embedded browser pane your agent can drive directly.
 Five framework-owned tools are always available to every agent — you don't declare
@@ -308,16 +308,16 @@ doesn't rewrite those headers.
 
 The Chrome browser tab shows a Chrome running on the session's host as a live
 picture in the workspace. It works in a plain browser tab and in the desktop
-app, and is separate from the desktop app's embedded **Browser** tab. It needs
-the server's `chrome_browser` release feature (`OMNIGENT_FEATURES=chrome_browser`;
-see [Release features](/docs/deploy/overview#release-features)). With it on,
-open it from the Workspace rail's **+** > **Chrome browser**.
+app, and is separate from the desktop app's built-in **Browser** tab. It's off by
+default: a server admin turns it on by adding `chrome_browser` to
+`OMNIGENT_FEATURES` (see [Release features](/docs/deploy/overview#release-features)).
+With it on, open it from the Workspace rail's **+** → **Chrome browser**.
 
 ### Import sign-ins from your Chrome
 
 If you're already signed in to sites in your everyday Google Chrome on the host,
 the tab's Chrome can use those sign-ins so you don't have to sign in again.
-Choose **Import** in the tab's toolbar, or **⋯** > **Add sign-ins…** >
+Choose **Import** in the tab's toolbar, or **⋯** → **Add sign-ins…** →
 **Import from Chrome**. This works on macOS hosts only for now, and in the
 desktop app's own Chrome on your Mac.
 
@@ -337,7 +337,7 @@ sign-ins for N sites". It also names any listed site your Chrome had no
 cookies for, any site with a cookie the tab's Chrome didn't accept, and how
 many cookies couldn't be read.
 
-### Okta Verify and managed profiles
+### Okta Verify and managed Chrome profiles
 
 Some sign-ins can't finish inside the tab's picture:
 

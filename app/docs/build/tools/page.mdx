@@ -177,11 +177,11 @@ without writing any code.
 
 A unified web search tool whose backend is determined by your agent spec:
 
-- **OpenAI Responses harnesses** (`openai-agents` and `codex`) — passes
+- **OpenAI models on the `openai-agents` and `codex` harnesses** — passes
   through to OpenAI's native `web_search_preview` (server-side, using the LLM
-  API key). No `search_provider` needed. Databricks-hosted models never use
-  this passthrough.
-- **Every other harness and model** (Anthropic, Llama, Databricks-hosted,
+  API key). No `search_provider` needed. Models from other providers on those
+  harnesses, and Databricks-hosted models, never use this passthrough.
+- **Every other model and harness** (Anthropic, Llama, Databricks-hosted,
   etc.) — set
   `search_provider` to name the engine explicitly. There is no default and no
   env var fallback, so the engine that runs is always explicit; with no
@@ -262,7 +262,7 @@ anything an agent retains stays available in every future run.
 | `hindsight_recall` | Search memory for relevant facts before answering. Takes a `query` string. |
 | `hindsight_reflect` | Synthesize a reasoned summary from memory, rather than returning raw facts. Takes a `query` string. |
 
-The Hindsight client SDK is an optional dependency. Install the `memory` extra
+The Hindsight client SDK is an optional dependency. Install the `hindsight` extra
 and provide an API key:
 
 ```

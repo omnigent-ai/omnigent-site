@@ -80,7 +80,7 @@ than fit, a **Search older sessions** control pulls in older pages.
 `⌘⌥]` (`Ctrl+Alt+]` on Windows/Linux) opens and closes the right
 **Workspace** rail in a browser. The desktop app uses `⇧⌘B` (`Ctrl+Shift+B`)
 instead. When the shortcut opens the rail, focus moves into the rail's tab
-strip, on the selected tab. If the rail is hidden behind the Terminal panel,
+strip, on the selected tab. If the rail is covered by another panel,
 the shortcut brings it back with the file you last had selected.
 
 To show one of the [pinned](/docs/workspace/appearance#pin-workspace-tabs)
@@ -91,19 +91,11 @@ appear in the strip: your
 first when it's available, then **Files**, **Changes**, **Pull Requests**,
 **Agents** and **Tasks**, with **Content search** last. Tabs that aren't
 available in the session (Files, Changes, Pull Requests and Content search
-without an on-disk workspace, or Tasks before the session has a task list) or
-that you've unpinned are skipped, so the numbers stay contiguous. Hover a tab
-to see its shortcut in the tooltip. On Windows/Linux, `Alt`+digit typed in a
+without an on-disk workspace, or Tasks without a task list or a session
+journal) or that you've unpinned are skipped, so the numbers stay contiguous.
+Hover a tab to see its shortcut in the tooltip. **Content search** is always
+last and can't be unpinned; its tooltip shows `⌘⇧F` (`Ctrl+Shift+F`). On Windows/Linux, `Alt`+digit typed in a
 terminal stays with the terminal.
-
-The rail's tabs have shortcuts of their own:
-
-| Action                                                      | Shortcut                                        |
-| ----------------------------------------------------------- | ----------------------------------------------- |
-| Open a new Workspace tab                                    | `⌘⌥⇧N` (`Ctrl+Alt+Shift+N`)                     |
-| Close the current Workspace tab                             | `⌘⌥W` (`Ctrl+Alt+W`)                            |
-| Reopen a closed Workspace tab                               | `⌘⌥⇧T` (`Ctrl+Alt+Shift+T`)                     |
-| Go to the next or previous Workspace tab (desktop app only) | `⇧⌘]` / `⇧⌘[` (`Ctrl+Shift+]` / `Ctrl+Shift+[`) |
 
 ## Other global shortcuts
 

@@ -38,7 +38,7 @@ OMNIGENT_AUTH_ENABLED=1 omni server start
    - To configure, open the web UI and create an admin account or run `omni server` in a terminal and answer the username and password prompt.
    - For headless deploys, preset the password with `--admin-password` or `OMNIGENT_ACCOUNTS_INIT_ADMIN_PASSWORD`.
 2. Invite teammates.
-   - Go to **Admin > Members > Invite** to create a single-use invite link.
+   - Go to **Admin → Members → Invite** to create a single-use invite link.
    - No email server needed; just send the link directly. Signup is invite-only.
 
 <div className="note">
@@ -241,9 +241,9 @@ Listed identities are promoted to admin on their next sign-in.
 Admins get three management sections in the web UI under **Settings**, in both
 built-in accounts and OIDC modes:
 
-- **Settings > Members** — the user roster (username, role, last login).
-- **Settings > Policies** — server-wide [contextual policies](/docs/policies/overview).
-- **Settings > Sharing** — the server-wide session-sharing policy (see
+- **Settings → Members** — the user roster (username, role, last login).
+- **Settings → Policies** — server-wide [contextual policies](/docs/policies/overview).
+- **Settings → Sharing** — the server-wide session-sharing policy (see
   [Session sharing](#session-sharing) below) and the
   [agent messaging](#agent-messaging) switch.
 
@@ -251,7 +251,7 @@ In built-in accounts mode, **Members** also carries the management actions
 (`Invite member`, per-user `Reset` password, and `Remove`); under OIDC it is a
 read-only roster, since identities are owned by your IdP and provisioned on
 first sign-in. Separately, every signed-in account (built-in or OIDC) gets a
-**Settings > Account** section showing who they're signed in as, with a sign-out
+**Settings → Account** section showing who they're signed in as, with a sign-out
 control and, in built-in accounts mode only, `Change password`. The
 [profile menu](/docs/interact/web-ui#profile-menu-and-settings) at the bottom of
 the sidebar also has a **Sign out** item. Both `Reset`
@@ -275,8 +275,8 @@ other server replicas — so there is no cache to wait out. After removal:
   [Databricks](/docs/deploy/databricks-connect)), projects, and daily
   spending/budget checkpoints are deleted. Sessions that lived in the removed
   user's projects are detached from the project, not deleted.
-- **Scheduled tasks are disabled.** The user's [scheduled
-  tasks](/docs/automate/automation-api) are marked deleted and never fire again.
+- **Automations are disabled.** The user's
+  [automations](/docs/automate/automation-api) are marked deleted and never fire again.
 - **Hosts are removed.** Hosts the user registered are torn down as if deleted
   from the host list: bound sessions are detached and launch credentials
   cleared. A managed cloud-sandbox host is kept as a tombstone until its
@@ -298,7 +298,7 @@ still fail.
 
 Sharing a session with a username that has never registered creates a
 passwordless entry for that person. To let them sign in, use `Reset` on that
-row in **Settings > Members**: the first reset provisions their credentials
+row in **Settings → Members**: the first reset provisions their credentials
 while preserving the sessions already shared with them, and they can log in
 with the returned password. A later reset rotates the password and
 [signs them out everywhere](#changing-or-resetting-a-password).
@@ -326,9 +326,9 @@ roll back to the old version against the upgraded schema.
 
 In built-in accounts mode, a signed-in session lasts
 `OMNIGENT_ACCOUNTS_SESSION_TTL_HOURS` (default 8). To end one user's sessions
-sooner, change the password (**Settings > Account > Change password**,
+sooner, change the password (**Settings → Account → Change password**,
 `POST /auth/users/me/password`) or have an admin reset it
-(**Settings > Members > Reset**, `POST /auth/users/{id}/reset`). Either one
+(**Settings → Members → Reset**, `POST /auth/users/{id}/reset`). Either one
 invalidates everything issued to that user so far: browser sessions, CLI
 logins (`omni login`), refresh tokens, and unused magic sign-in links. A
 device sign-in approved before the change (a mobile, desktop, or Slack
@@ -342,7 +342,7 @@ out. Two exceptions keep the caller from locking themselves out:
 - An admin resetting their _own_ password keeps the session that performed the
   reset, so they can save the returned password before signing in again.
 
-Unlike removal, the user's [scheduled tasks](/docs/automate/automation-api) and
+Unlike removal, the user's [automations](/docs/automate/automation-api) and
 host registrations are kept — but that does not mean they keep running. A host
 that is already connected keeps its connection and still looks online, yet
 launches on it fail, including scheduled runs, until it reconnects:
@@ -381,7 +381,7 @@ only _new_ grants — revoke, listing existing grants, session ownership, and
 grants already in place keep working in every mode. Configure it two ways:
 
 - **At boot**, with the `OMNIGENT_SHARING_MODE` environment variable.
-- **At runtime**, from **Settings > Sharing** in the web UI. This persists an
+- **At runtime**, from **Settings → Sharing** in the web UI. This persists an
   override that takes effect immediately, without a restart.
 
 The **sharing mode** has four tiers:
@@ -416,7 +416,7 @@ OMNIGENT_PUBLIC_SHARING=off omni server start
 
 Public access is enabled unless the value is explicitly falsy
 (`0` / `false` / `no` / `off`); unset or unrecognized fails open to enabled. It
-is also editable at runtime from **Settings > Sharing**. When disabled, the
+is also editable at runtime from **Settings → Sharing**. When disabled, the
 server rejects new public grants and the Share dialog hides its **General
 access** section. Sessions already shared publicly stay public until revoked:
 on those sessions the **General access** switch stays visible, but it can only
@@ -440,11 +440,11 @@ OMNIGENT_DEFAULT_PUBLIC_SESSIONS=sandbox omni server start
 
 Unlike the two settings above, this one fails **closed**: an unset or
 unrecognized value resolves to `off`, so a typo never exposes sessions. It is
-also editable at runtime from **Settings > Sharing**, or via
+also editable at runtime from **Settings → Sharing**, or via
 `default_public_sessions` on `PUT /v1/sharing`.
 
 The default is applied when a session is created, forked, or fired by a
-[scheduled task](/docs/automate/automation-api) (a task whose execution target is
+[automation](/docs/automate/automation-api) (one whose execution target is
 `managed_sandbox` counts as a sandbox session). It is only the creation default: owners can revoke the
 public grant from the Share dialog at any time, and existing sessions are never
 changed. A few sessions are always left private:
@@ -458,7 +458,7 @@ changed. A few sessions are always left private:
 The default never grants more than an owner could grant by hand. It is
 inactive while the sharing mode is `off` or public access is disabled, and
 under `restricted_read_only` it skips sessions whose working directory is too
-broad to share (see above). **Settings > Sharing** greys out the control and
+broad to share (see above). **Settings → Sharing** greys out the control and
 shows the effective value (`Private`) while a higher-level setting overrides it;
 the saved choice returns once the blocker is lifted.
 
@@ -466,14 +466,14 @@ the saved choice returns once the blocker is lifted.
 
 When a deployment manages the sharing mode, public access, or default visibility
 itself (for example a managed service that injects its own policy),
-**Settings > Sharing** shows the current value as read-only and cannot change it
+**Settings → Sharing** shows the current value as read-only and cannot change it
 here.
 
 </div>
 
 #### Agent messaging
 
-The **Agent messaging** group in **Settings > Sharing** has a **Message other
+The **Agent messaging** group in **Settings → Sharing** has a **Message other
 sessions** switch. It controls whether agents can use `sys_session_message` to
 send messages to other sessions owned by the same user. It is on by default and
 separate from the sharing mode, so turning sharing `off` does not change it.

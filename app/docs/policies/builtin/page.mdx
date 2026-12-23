@@ -1,7 +1,7 @@
 import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
-  "Builtin Policies",
+  "Built-in Policies",
   "Built-in Omnigent policies for common safety and cost-control guardrails. Apply them by name or reference them in YAML.",
   {
     eyebrow: "Policies",
@@ -9,14 +9,14 @@ export const metadata = pageMeta(
   },
 );
 
-# Builtin Policies
+# Built-in Policies
 
 Omnigent ships with policies for common guardrails, organized into two categories:
 **Safety** and **Cost Control**. Your Omnigent can apply any of
 these by name when you [ask it to add a policy](/docs/policies/overview#adding-a-policy), or you
 can reference them in YAML by their full path in the `handler` field.
 
-All builtin policies live under `omnigent.policies.builtins`.
+All built-in policies live under `omnigent.policies.builtins`.
 
 ## Safety
 
@@ -234,7 +234,7 @@ policies:
 
 State written this way is shared session state, so a later policy (or a later
 evaluation of the same CEL expression) can read it back and branch on it, just
-like the stateful builtin policies do.
+like the stateful built-in policies do.
 
 Keys that begin with `_policy_` are reserved for the runtime, and a CEL
 expression can't change them. If a `state_updates` entry targets a reserved key,

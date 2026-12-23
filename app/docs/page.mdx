@@ -1,0 +1,70 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Introduction",
+  "Omnigent is an open-source meta-harness: one layer for running, governing and collaborating on AI agents on top of the harnesses you already use.",
+  {
+    eyebrow: "Get Started",
+    path: "/docs",
+  },
+);
+
+# Introduction
+
+Omnigent is an open-source meta-harness: one layer for running, governing and collaborating on AI agents on top of the harnesses you already use.
+
+## Start with a coding agent
+
+Run Claude Code, Codex or another coding agent through Omnigent with one
+command. You get a web UI, persistent sessions, collaboration, mobile access
+and policies on top of the agent you already use.
+
+- [Coding Agents](/docs/use/coding-agents) lists the commands and what each
+  one gives you.
+- [Tutorial: Coding Agent](/quickstart/coding-agent) walks you through your
+  first session.
+- [Install](/quickstart/install) sets up the `omni` command.
+
+## Build a software factory
+
+Once your agents work well one session at a time, let them do repeatable work
+without you starting each session by hand.
+
+- [Workflows](/docs/automate/workflows) save a plan, so your agent runs the
+  same steps each time.
+- [Automations](/docs/automate/automations) run an agent on a schedule, and
+  [Triggers](/docs/automate/triggers) start one for each new item in Jira,
+  Slack, GitHub, Linear, PagerDuty or Google Calendar.
+- [GitHub Actions](/docs/programmatic/github-actions) run an agent in your CI.
+
+The [Software Factory overview](/docs/automate) shows how these fit together.
+
+## Use several AI agents together
+
+- [Built-in Multi-AI Agents](/docs/use/builtin-agents) combine different AI
+  agents into one workflow, ready to run.
+- [Sub-agents](/docs/multi-ai/sub-agents) and
+  [Agent-to-Agent Sessions](/docs/multi-ai/agent-to-agent-sessions) let one
+  agent delegate to and coordinate others.
+- [Fork to Another Agent](/docs/multi-ai/fork-to-another-agent) continues a
+  conversation with a different agent.
+- [Smart Routing](/docs/build/routing) picks the harness and model for each
+  session.
+
+## Find your way around
+
+The rest of the docs follow the sidebar:
+
+- **Harnesses** covers each harness Omnigent runs, starting with the
+  [Harnesses overview](/docs/build/harnesses).
+- **Models, Skills & Tools** covers custom agents, models, prompts, skills and MCP.
+- **Sessions & Workspace** covers working in the web UI and desktop app,
+  starting with [Working with Sessions](/docs/workspace/working-with-sessions).
+- **Interfaces & Collaboration** covers the web UI, terminal, desktop and mobile
+  apps, Slack, and pair programming with other people.
+- **Contextual Policies** covers what your agents may do, starting with the
+  [Policies overview](/docs/policies/overview).
+- **Sandboxes**, **Deploy** and **Reference** cover isolation, running a shared
+  server, and the APIs and settings.
+
+What's new in each version is in the [Release Notes](/releases).

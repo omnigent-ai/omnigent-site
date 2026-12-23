@@ -31,7 +31,7 @@ export default function Footer() {
         </span>
         <span className="spacer" />
         <nav className="footer-links" aria-label="Footer">
-          <Link href="/docs/use/coding-agents">Docs</Link>
+          <Link href="/docs">Docs</Link>
           <Link href="/answers">Answers</Link>
           <Link href="/privacy">Privacy</Link>
           <a href={GITHUB_URL} target="_blank" rel="noreferrer">

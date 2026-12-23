@@ -50,7 +50,7 @@ export default function Nav({ menuToggle }) {
           <Link href="/quickstart/install" className="nav-link">
             Get Started
           </Link>
-          <Link href="/docs/use/coding-agents" className="nav-link">
+          <Link href="/docs" className="nav-link">
             Docs
           </Link>
           <Link href="/reference" className="nav-link">
@@ -128,7 +128,7 @@ export default function Nav({ menuToggle }) {
           <Link href="/quickstart/install" className="nav-mobile-link">
             Get Started
           </Link>
-          <Link href="/docs/use/coding-agents" className="nav-mobile-link">
+          <Link href="/docs" className="nav-mobile-link">
             Docs
           </Link>
           <Link href="/reference" className="nav-mobile-link">

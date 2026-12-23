@@ -29,14 +29,9 @@ const nextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx"],
   async redirects() {
     return withMarkdownRedirects([
-      // Section roots have no page of their own. Redirect here rather than with
+      // /quickstart has no page of its own. Redirect here rather than with
       // redirect() in a page: a prerendered redirect() page answers 307 with
       // no Location header, which Search Console reports as a redirect error.
-      {
-        source: "/docs",
-        destination: "/quickstart/install",
-        permanent: false,
-      },
       {
         source: "/quickstart",
         destination: "/quickstart/install",

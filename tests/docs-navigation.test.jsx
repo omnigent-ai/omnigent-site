@@ -109,9 +109,13 @@ test("the footer follows sidebar order through nested pages and sections", () =>
 });
 
 test("the first and last docs pages expose only their actual neighbor", () => {
+  expect(neighborLinks(renderAt("/docs", <PrevNextNav />))).toEqual({
+    previous: undefined,
+    next: "/quickstart/install",
+  });
   expect(
     neighborLinks(renderAt("/quickstart/install", <PrevNextNav />)),
-  ).toEqual({ previous: undefined, next: "/docs/use/coding-agents" });
+  ).toEqual({ previous: "/docs", next: "/docs/use/coding-agents" });
   expect(
     neighborLinks(
       renderAt("/docs/reference/configuration/routing", <PrevNextNav />),

@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Pull Requests",
-  "The Pull Requests tab tracks the GitHub pull requests and GitLab merge requests linked to a coding-agent session, with their checks, summary and review comments.",
+  "The Pull Requests tab tracks the GitHub pull requests and GitLab merge requests linked to a harness session, with their checks, summary and review comments.",
   {
     eyebrow: "Sessions & Workspace",
     path: "/docs/workspace/pull-requests",
@@ -11,13 +11,13 @@ export const metadata = pageMeta(
 
 # Pull Requests
 
-The Pull Requests tab tracks the GitHub pull requests and GitLab merge requests linked to a coding-agent session, with their checks, summary and review comments.
+The Pull Requests tab tracks the GitHub pull requests and GitLab merge requests linked to a harness session, with their checks, summary and review comments.
 
 For unattended reviews triggered by PR events, see
 [GitHub Actions](/docs/programmatic/github-actions). This panel tracks PRs during
 interactive sessions; it does not configure CI.
 
-Coding-agent sessions have a **Pull Requests** tab in the right workspace rail. It
+Harness sessions have a **Pull Requests** tab in the right workspace rail. It
 tracks the pull requests associated with the session and shows the selected
 one's summary (reviewers, CI checks, and the PR description), its conversation
 comments and commit history, and a stacked diff with a file-tree navigator.

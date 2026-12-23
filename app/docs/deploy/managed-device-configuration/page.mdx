@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Managed Device Configuration",
-  "Managed device configuration lets administrators preset the servers the macOS desktop app and the Android app offer, so users pick their organization's server instead of typing it.",
+  "Managed device configuration lets admins preset the servers the macOS desktop app and the Android app offer, so users pick their organization's server instead of typing it.",
   {
     eyebrow: "Deploy",
     path: "/docs/deploy/managed-device-configuration",
@@ -11,11 +11,11 @@ export const metadata = pageMeta(
 
 # Managed Device Configuration
 
-Managed device configuration lets administrators preset the servers the macOS desktop app and the Android app offer, so users pick their organization's server instead of typing it.
+Managed device configuration lets admins preset the servers the macOS desktop app and the Android app offer, so users pick their organization's server instead of typing it.
 
 ## Preset server URLs via MDM (macOS)
 
-On macOS, an administrator can preset the servers Omnigent Desktop offers, so
+On macOS, an admin can preset the servers the desktop app offers, so
 users pick their organization's server from a list instead of typing it. This
 uses the standard macOS
 [Managed Preferences](https://support.apple.com/guide/deployment/welcome/web)
@@ -27,7 +27,7 @@ Omnigent reads: the preference domain and the keys it recognizes.
 
 ### Preference domain
 
-Omnigent Desktop reads its managed preferences from the app's bundle identifier:
+The desktop app reads its managed preferences from the app's bundle identifier:
 
 ```text
 ai.omnigent.desktop

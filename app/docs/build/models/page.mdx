@@ -112,7 +112,7 @@ Supported providers:
 
 If you have a **Claude Pro/Max** or **ChatGPT Plus/Pro** plan,
 Omnigent can use your existing CLI login. No API key needed. Just make sure you're
-logged in:
+signed in:
 
 ```
 claude auth login    # for Claude Pro/Max
@@ -201,7 +201,7 @@ long-context premium, so none is applied. When a new variant isn't in the
 catalog, Omnigent falls back to the model family's pricing only within the same
 version: `claude-sonnet-4-<date>` doesn't pick up `claude-sonnet-4-5` rates.
 
-If your deployment can't price sessions accurately, a server operator can hide
+If your deployment can't price sessions accurately, a server admin can hide
 USD cost in the session view with
 [`OMNIGENT_HIDE_COST`](/docs/deploy/overview#hiding-cost-in-the-session-view).
 

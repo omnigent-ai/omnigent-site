@@ -17,23 +17,23 @@ session tools, so one agent can coordinate work across several.
 ## Let an agent manage other sessions
 
 You can ask an agent to delegate work to another Omnigent agent. It uses
-built-in session tools to create a child conversation, send instructions, and
+built-in session tools to create an agent-to-agent session, send instructions, and
 read the results. These are tools the agent calls during a session; you don't
 need to write an API client to use them.
 
 <div style={{ overflowX: "auto" }}>
 
-| Tool                      | What it does                                                                                               |
-| ------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `sys_agent_list`          | Find available agents and their IDs.                                                                       |
-| `sys_session_create`      | Create a child session from an existing agent ID or a local agent config, optionally with a first message. |
-| `sys_session_send`        | Send a follow-up to a child session, or start a named sub-agent declared by the parent agent.              |
-| `sys_session_message`     | Send a message to another session owned by the same user that is not a child of this one.                  |
-| `sys_session_list`        | Find child sessions and other sessions you can access. Pass `include_archived` to also list archived ones. |
-| `sys_session_get_info`    | Check a session's status, agent, workspace, and current permission mode.                                   |
-| `sys_session_get_history` | Read a session's recent messages and tool results.                                                         |
-| `sys_session_close`       | Close a finished child session while retaining its history.                                                |
-| `sys_session_link_pr`     | Link a pull request to a session, or remove the link, so it shows in the session's PR panel.               |
+| Tool                      | What it does                                                                                                         |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `sys_agent_list`          | Find available agents and their IDs.                                                                                 |
+| `sys_session_create`      | Create an agent-to-agent session from an existing agent ID or a local agent config, optionally with a first message. |
+| `sys_session_send`        | Send a follow-up to an agent-to-agent session, or start a named sub-agent declared by the parent agent.              |
+| `sys_session_message`     | Send a message to another session owned by the same user that this session did not create.                           |
+| `sys_session_list`        | Find agent-to-agent sessions and other sessions you can access. Pass `include_archived` to also list archived ones.  |
+| `sys_session_get_info`    | Check a session's status, agent, workspace, and current permission mode.                                             |
+| `sys_session_get_history` | Read a session's recent messages and tool results.                                                                   |
+| `sys_session_close`       | Close a finished agent-to-agent session while retaining its history.                                                 |
+| `sys_session_link_pr`     | Link a pull request to a session, or remove the link, so it shows in the session's PR panel.                         |
 
 </div>
 
@@ -56,7 +56,7 @@ The agent can use `sys_agent_list` to find the agent, then call
 }
 ```
 
-The returned `conversation_id` identifies the child. To continue its work, ask:
+The returned `conversation_id` identifies the new session. To continue its work, ask:
 
 ```text
 Ask the "Review tests" child session to prioritize its findings by risk.
@@ -79,21 +79,21 @@ runs. It is `null` when the harness has no permission modes or the mode can't
 be determined. `GET /v1/sessions/{session_id}` returns the same
 `permission_mode` field.
 
-`sys_session_send` can write only to the calling session's direct children.
+`sys_session_send` can write only to sessions the calling session created.
 For agents with named sub-agents, reusing the same `agent` and `title` continues
-that child conversation; a different title starts a separate one. Child sessions
-appear in the Web UI, where you can follow their progress.
+that conversation; a different title starts a separate one. These sessions
+appear in the web UI, where you can follow their progress.
 
 By default, `sys_session_list` leaves out archived sessions. With
 `include_archived: true`, the global `sessions` view lists them too, and each
 row carries an `archived` field.
 
-To reach a session that isn't a child, the agent uses `sys_session_message`
+To reach a session this session did not create, the agent uses `sys_session_message`
 with a message of 1–8000 characters. Admins can turn this off with
 [**Message other sessions**](/docs/collaborate/auth#agent-messaging) under
-**Settings > Sharing**. Deployments can turn it off with the
+**Settings → Sharing**. Deployments can turn it off with the
 `peer_session_messaging` [release feature](/docs/deploy/overview#release-features).
-`sys_session_send` to child sessions keeps working either way.
+`sys_session_send` to its agent-to-agent sessions keeps working either way.
 
 Sharing the calling session with edit access doesn't block these tools. An
 editor can already steer that session, so it can still message the owner's

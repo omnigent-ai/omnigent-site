@@ -13,7 +13,7 @@ export const metadata = pageMeta(
 
 The built-in browser is a pane in the desktop app that your agent can drive, where you can also preview dev servers and annotate pages for the agent. The Chrome browser tab, off by default, shows a Chrome running on the session's host and works in any browser, not only the desktop app.
 
-The desktop app includes an embedded browser pane your agent can drive directly.
+The desktop app includes a built-in browser pane your agent can drive directly.
 Five framework-owned tools are always available to every agent — you don't declare
 them in your agent YAML:
 
@@ -81,7 +81,7 @@ names and Shadow DOM, so the usual flow is: `browser_navigate`, then `browser_sn
 to see what's on the page, then `browser_click` / `browser_type` using the refs it
 returned.
 
-Because the browser runs inside the desktop window, these tools require the Omnigent
+Because the browser runs inside the desktop window, these tools require the
 desktop app to be running with the session open. If no desktop window is subscribed,
 the action fails cleanly with `browser action timed out — is the session open in the
 Omnigent desktop app?` rather than hanging.
@@ -90,7 +90,7 @@ Omnigent desktop app?` rather than hanging.
 
 Sessions running on this desktop machine can open HTTP(S) `localhost`,
 `127.0.0.1`, `[::1]`, and `*.localhost` subdomains such as
-`app.dev.localhost` in the embedded browser — through the address bar, chat
+`app.dev.localhost` in the built-in browser — through the address bar, chat
 and file links, and the agent's browser tools. Start your app locally, open
 **+ → Browser**, and enter its URL. Redirects and links that would open a new
 window stay in the same pane.
@@ -144,7 +144,7 @@ Locations: `~/Library/Application Support/Omnigent/settings.json` on macOS,
 `~/.config/Omnigent/settings.json` on Linux, and
 `%APPDATA%/Omnigent/settings.json` on Windows (`Omnigent Dev` for dev builds).
 Manual edits take effect when you retry, without restarting. Use the resolved
-server URL after sign-in; the desktop and server web app must both support
+server URL after sign-in; the desktop app and server web UI must both support
 these grants. The localhost and blocked-address limits above still apply.
 
 ## Annotate and Draw
@@ -242,9 +242,9 @@ development builds.
 ## Open chat links in the in-app browser
 
 Web links in chat open in your default browser unless you change that. To open
-them in the embedded browser, turn on **Settings → General → Links → Open links
+them in the built-in browser, turn on **Settings → General → Links → Open links
 in the in-app browser**. It's off by default, it's saved per device, and it only
-appears where the embedded browser is available.
+appears where the built-in browser is available.
 
 With the setting on:
 
@@ -259,7 +259,7 @@ With the setting on:
 
 Links opened this way follow the agent's navigation policy, so loopback and
 private-network hosts are blocked, including through redirects. If the
-embedded browser can't open a link, the link opens in your default browser and
+built-in browser can't open a link, the link opens in your default browser and
 a toast tells you why.
 
 ## Local network permission

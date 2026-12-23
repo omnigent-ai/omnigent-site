@@ -15,12 +15,12 @@ The composer is where you write to an agent: mention sessions and files, attach 
 
 ## Mentioning sessions and files
 
-Type `@` in a composer to tag a session, a subagent, or a file. When you send the
+Type `@` in a composer to tag a session, a sub-agent, or a file. When you send the
 message, each tag is replaced by a marker the agent can read: `[Attached: <path>]`
 for a file, or `[Session: "<title>" id=<id> subagent=yes|no]` for a session.
 
 Workspace files and folders show up in the `@` menu only when the session's
-agent can open them. That includes native coding agents and
+agent can open them. That includes native harnesses and
 [custom ACP agents](/docs/build/harnesses/custom-acp-agents#workspace-file-mentions)
 with `workspace_file_mentions: true` set in the selected host's config.
 
@@ -65,7 +65,7 @@ to deliver formats beyond the original archive, Office, and database
 extensions; older builds refuse them with an update message.
 
 **Size limits.** The web composer caps each of these files at 50 MiB. Server
-operators can lower the per-file limit, cap the number and combined size of such
+admins can lower the per-file limit, cap the number and combined size of such
 files per session, or deny specific extensions — see [Attachment
 limits](/docs/reference/configuration#attachment-limits). Images, PDFs, and
 text/code files keep their existing separate limits.
@@ -73,7 +73,7 @@ text/code files keep their existing separate limits.
 ## Images in agent replies
 
 When an agent's reply embeds an image saved in the session workspace using
-Markdown image syntax, the Web UI shows the image inline in the chat:
+Markdown image syntax, the web UI shows the image inline in the chat:
 
 ```markdown
 ![Login page after the fix](/absolute/workspace/path/screenshots/login.png)
@@ -270,14 +270,14 @@ the composer's microphone button works differently than it does in a browser:
   (`Ctrl+Alt+V`) stream your audio to the server for transcription. As in the
   browser, press `Enter` to keep the dictated text or `Esc` to discard it.
 - **macOS Dictation.** If the server has no dictation, on a Mac the mic button
-  starts macOS Dictation (the same action as **Edit > Start Dictation…**) with
-  the message box focused, and the spoken text is typed into it. macOS shows
+  starts macOS Dictation (the same action as **Edit → Start Dictation…**) with
+  the composer focused, and the spoken text is typed into it. macOS shows
   its own listening indicator; stop with the macOS Dictation controls rather
   than `Enter`/`Esc`. If Dictation can't start, the button shows **Voice input
   isn't available on this device.**
 - **Windows and Linux.** If the server has no dictation, there's no mic button,
   and `Ctrl+Alt+V` does nothing.
 
-The same rule applies to the in-session, new-session, and side-chat composers.
-The side-chat composer has the mic button but not the `⌘⌥V` shortcut, which
+The same rule applies to the in-session, new-session, and side chat composers.
+The side chat composer has the mic button but not the `⌘⌥V` shortcut, which
 belongs to the main composer.

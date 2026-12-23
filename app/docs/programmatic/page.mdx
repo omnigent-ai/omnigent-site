@@ -62,7 +62,7 @@ package version matching your server version.
 Shared servers support both user authentication and optional machine tokens.
 The credentials you use depend on the server's [authentication setup](/docs/collaborate/auth):
 
-- **Accounts or SSO:** Use your signed-in user's session cookie or CLI login
+- **Accounts or SSO:** Use your signed-in user's session cookie or CLI sign-in
   bearer token for API requests. These support automations as well as
   sessions, subject to your user's permissions.
 
@@ -90,7 +90,7 @@ The credentials you use depend on the server's [authentication setup](/docs/coll
   identity to Omnigent. Follow your proxy provider's authentication method;
   Omnigent does not issue a token for this mode.
 
-- **Machine tokens:** For unattended scripts, an administrator can enable
+- **Machine tokens:** For unattended scripts, an admin can enable
   machine access and provide a client ID and secret. These tokens support
   agent, host, runner, and session APIs, but cannot access automations.
 
@@ -901,7 +901,7 @@ sequence.
 
 Before you call these endpoints:
 
-- Use your own user credentials, such as a session cookie or a CLI login bearer
+- Use your own user credentials, such as a session cookie or a CLI sign-in bearer
   token. Machine client-credentials tokens can't access `/v1/scheduled-tasks`.
 - Check that `GET /v1/info` returns `automations_enabled: true`. If it doesn't,
   every `/v1/scheduled-tasks` route returns `404`.
@@ -1032,7 +1032,7 @@ browser timezone, and falls back to `UTC` if none is recorded. See
 interval.
 
 To record a default timezone yourself, send an IANA name to
-`PUT /v1/scheduled-tasks/default-timezone`. The web app sends this request
+`PUT /v1/scheduled-tasks/default-timezone`. The web UI sends this request
 each time it loads. An invalid name returns `400`. A server whose store can't
 save timezone preferences returns `501`, and the default stays `UTC`:
 
@@ -1068,7 +1068,7 @@ Omnigent provides four built-in tools:
 | Tool                        | What it does                                         |
 | --------------------------- | ---------------------------------------------------- |
 | `sys_scheduled_task_create` | Save a prompt, agent, and recurring schedule.        |
-| `sys_scheduled_task_list`   | List your scheduled tasks.                           |
+| `sys_scheduled_task_list`   | List your automations.                               |
 | `sys_scheduled_task_update` | Change a task's prompt, schedule, or other settings. |
 | `sys_scheduled_task_delete` | Remove a task so it no longer runs.                  |
 

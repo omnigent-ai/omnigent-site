@@ -20,7 +20,7 @@ it. The agent tools and the REST API call an automation a _scheduled task_; see
 
 Open **Automations** from the sidebar. The page has these tabs:
 
-- **Your automations** — your existing tasks, with search and an
+- **Your automations** — your existing automations, with search and an
   All / Active / Paused filter. Switching tabs keeps your search and filter.
 - **Shared with me** — on a multi-user server, automations other people have
   shared with you. You can view them but not change them.
@@ -104,7 +104,7 @@ steps above:
     or leave it unset to use the host's home directory.
     - **Random worktree** — shown when the workspace is a Git repository. Off by
       default. When it is on, each new session gets a fresh, randomly named git
-      worktree cut from the repository's current `HEAD`. A task that continues a
+      worktree cut from the repository's current `HEAD`. An automation that continues a
       session reuses that session's worktree. Turn it off when you edit the
       automation to run in the selected directory again.
   - **Repository (optional)** — for a sandbox target, in place of the workspace.
@@ -190,31 +190,31 @@ on other servers the menu has no **Clone**. See
 
 ## Failed runs
 
-When a task's latest run failed, its card on the **Automations** page shows a
+When an automation's latest run failed, its card on the **Automations** page shows a
 red warning icon beside the name (tooltip: **Last run failed**). The warning
-appears on paused tasks too, and it stays until a later run replaces the
+appears on paused automations too, and it stays until a later run replaces the
 failed one.
 
 A failed run that never started a session (for example, because no connected
-host was online when the task fired) also appears in the **Inbox** as an
+host was online when the automation fired) also appears in the **Inbox** as an
 **Automation failed** item. These items appear under **All**, but not under
-**Awaiting response**. Each item shows the task name, when the
+**Awaiting response**. Each item shows the automation name, when the
 run failed, and the failure reason. Expand it to choose:
 
-- **Open automation** — go to the task.
+- **Open automation** — go to the automation.
 - **Mark as read** — dismiss this failure from the Inbox. This does not rerun
-  the task, change its run history, or clear the warning on its card. A later
+  the automation, change its run history, or clear the warning on its card. A later
   failed run can appear again.
 
 Some things to know about the failure feed:
 
-- **One item per task.** The Inbox shows only a task's latest run, so it isn't a
+- **One item per automation.** The Inbox shows only an automation's latest run, so it isn't a
   record of every past failure. A newer run replaces the previous item.
 - **Session-linked failures aren't duplicated.** If a failed run already created
   a session, the failure shows on that session's sidebar row and Kanban card
   instead, and no separate automation item is added.
-- **Older tasks are checked page by page.** The Inbox checks your tasks 50 at a
-  time, newest-created first. When older tasks haven't been checked yet, the
+- **Older automations are checked page by page.** The Inbox checks your automations 50 at a
+  time, newest-created first. When older automations haven't been checked yet, the
   sidebar Inbox badge shows a **+** after the count, and **Check more
   automations** at the bottom of the Inbox checks the next page. A page can
   contain no failures and still have more pages after it.

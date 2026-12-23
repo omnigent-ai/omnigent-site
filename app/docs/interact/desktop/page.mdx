@@ -36,7 +36,7 @@ showing how many sessions are waiting, and multiple independent windows.
 
 ## Why use it over the browser?
 
-- **OS notifications.** Get notified when an agent finishes, asks for input, or a runner disconnects. Notifications show the first few lines of the agent's message and, by default, skip the session you're viewing. See [Notifications](#notifications).
+- **OS notifications.** Get notified when an agent finishes or asks for input. Notifications show the first few lines of the agent's message and, by default, skip the session you're viewing. See [Notifications](#notifications).
 - **Dock badge.** See at a glance how many sessions need your attention, without switching to the app.
 - **Multiple windows.** Open additional windows with `⌘⇧N` (`Ctrl+Shift+N`), **File → New Window**, to watch multiple sessions or servers side by side.
 - **Recent-session switcher.** Hold `Ctrl` and press `Tab` to flip between your five most recent sessions — see [Keyboard shortcuts](/docs/workspace/keyboard-shortcuts#desktop-app-shortcuts).
@@ -179,21 +179,13 @@ terminal, then connect again.
 The app remembers your server URL for future launches. To change it later, go to
 **Server > Change Server**.
 
-On macOS, the app uses a different setup flow by default. See
-[Join a server without the CLI](#join-a-server-without-the-cli-macos).
-
-### Main button on the setup screen
-
-The main button on the setup screen depends on the server you pick:
-
-- **Open Omnigent** opens a remote server. The app doesn't install the CLI for a
-  remote server.
-- **Install Omnigent** appears for a local server when the CLI isn't installed.
-- **Start Omnigent** starts a local server that isn't running.
+The steps above use the setup screen on Windows and Linux, which has **Connect**
+and **Start locally** buttons. On macOS, the app uses a different setup flow by
+default. See [Setup flow on macOS](#setup-flow-on-macos).
 
 ### How typed URLs are read
 
-You can leave off the scheme. The setup screen fills it in the same way the
+You can leave off the scheme. Both setup flows fill it in the same way the
 `omnigent://` [link handler](#open-a-session-from-a-link) does: `http` for a
 loopback host (`localhost`, `127.0.0.1`, `[::1]`), `https` for any other host.
 Typing `example.com` connects to `https://example.com/`, and typing
@@ -204,35 +196,50 @@ The app reduces the URL to its origin, so any path or fragment you paste is
 dropped. A Databricks workspace URL keeps its `?o=<organization>` query so the
 right workspace is selected.
 
-### Unencrypted connections
+On the Windows and Linux setup screen, a plain `http://` URL for a remote server
+shows a warning under the URL field first. To connect anyway, choose **Connect**
+again.
+
+### Setup flow on macOS
+
+On macOS, this setup flow is the default for new and existing profiles. Windows
+and Linux use the setup screen in [Get started](#get-started). A saved server
+still reconnects on launch. To go back to that setup screen, choose **Switch to
+legacy selector experience**. The app remembers your choice.
+
+#### Main button on the setup screen
+
+The main button on the setup screen depends on the server you pick:
+
+- **Open Omnigent** opens a remote server, or a local one that's already
+  running. The app doesn't install the CLI for a remote server.
+- **Install Omnigent** appears for a local server when the CLI isn't installed.
+- **Start Omnigent** starts a local server that isn't running.
+
+#### Unencrypted connections
 
 If you connect to a remote server over plain `http://`, the app asks you to
-confirm first, because anyone on the network path can act as that server.
-Choosing **Cancel** shows **Connection cancelled.** so you can pick another
-server or retry. The same confirmation appears before this machine registers as
-a runner on an unencrypted server. Loopback servers (`http://localhost`,
-`http://127.0.0.1`, `http://[::1]`) and all `https://` servers connect without a
-prompt.
+confirm first, because anyone on the network path can act as that server. If
+you choose **Cancel** while the app connects or installs the CLI, it shows
+**Connection cancelled.** so you can pick another server or retry. The same
+confirmation appears before this machine registers as a runner on an
+unencrypted server. Loopback servers (`http://localhost`, `http://127.0.0.1`,
+`http://[::1]`) and all `https://` servers connect without a prompt.
 
-### Install the CLI by hand
+#### Install the CLI by hand
 
 Running a server locally needs the `omnigent` CLI. Where the app can't install it
 for you, choosing **Install Omnigent** shows an **Install the Omnigent CLI**
 screen instead. It links to the
-[installation instructions](https://omnigent.ai/quickstart/install#install-omnigent).
-Install the CLI, check that `omnigent --version` works in a new terminal, then
-return to the app and choose **Check again**. If the CLI still isn't found, make
-sure `omnigent` is on your `PATH`, and check again.
+[installation instructions](/quickstart/install#install-omnigent). Install the
+CLI, check that `omnigent --version` works in a new terminal, then return to the
+app and choose **Check again**. If the CLI still isn't found, make sure
+`omnigent` is on your `PATH`, and check again.
 
-**Continue anyway** connects to the server without the CLI. Joining a remote
-server never requires the CLI.
+If you picked a server, **Continue anyway** connects to it without the CLI.
+Joining a remote server never requires the CLI.
 
-### Join a server without the CLI (macOS)
-
-On macOS, this setup flow is the default for new and existing profiles. Windows
-and Linux use the setup screen above. A saved server still reconnects on launch.
-To go back to the setup screen above, choose **Switch to legacy selector
-experience**. The app remembers your choice.
+#### Join a server without the CLI
 
 When you're a new user without the `omnigent` CLI, the app asks **How do you
 want to join?** before it opens a server from the **Join your team** list, or
@@ -249,8 +256,7 @@ If the install or the host connection fails, choose **Retry**, **Back**, or
 install the CLI itself, it shows manual install steps instead.
 
 You don't get this choice if you're a returning user, if the CLI is already
-installed, if you're joining your local install, or if the server brings its own
-host CLI.
+installed, or if you're joining your local install.
 
 ## Work with multiple servers
 
@@ -307,9 +313,9 @@ through the browser.
 
 ## Notifications
 
-The desktop app sends a native notification when an agent finishes a turn,
-asks for input, or a runner disconnects. By default, the session you're viewing
-doesn't notify. On macOS, you can change that in
+The desktop app sends a native notification when an agent finishes a turn or
+asks for input. By default, the session you're viewing doesn't notify while the
+app window has focus. On macOS, you can change that in
 [Notification settings](#notification-settings-macos).
 
 While the app is unfocused, a notification also bounces the macOS dock icon

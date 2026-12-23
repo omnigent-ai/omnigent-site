@@ -464,11 +464,12 @@ to `read`, so the setting fails **closed**. At runtime, set it under
 `public_sharing_max_level` on `PUT /v1/sharing`. `GET /v1/info` reports the
 current value as `public_sharing_max_level`.
 
-When the maximum is `edit`, the **General access** role menu in the Share dialog
-offers **Editor**, and a `__public__` grant at `level: 2` is accepted. A grant
-above the maximum fails with `Public access is limited to read (level 1)`. The
-sharing mode still applies on top: under `read_only` or `restricted_read_only`,
-public grants stay at read.
+When the maximum is `edit` and **General access** is on, its role menu in the
+Share dialog offers **Editor**, and a `__public__` grant at `level: 2` is
+accepted. A grant above the maximum fails with
+`Public access is limited to read (level 1)`. The sharing mode still applies on
+top: under `read_only` or `restricted_read_only`, a new public Editor grant is
+refused.
 
 The maximum applies to existing grants, too. Lowering it to `read` limits every
 public edit grant to read at once. The stored grant isn't rewritten, so raising

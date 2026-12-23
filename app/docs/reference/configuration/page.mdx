@@ -35,9 +35,9 @@ type, default, and validation behavior.
 `omni server` reads the server config from the file passed with `--config`. If
 you start it without `--config`, it reads the file that the `OMNIGENT_CONFIG`
 environment variable names. If that variable is not set, it reads
-`<data_dir>/config.yaml`, which is `/data/config.yaml` in Docker. Server-scoped
-keys, such as `branding`, are read from the same file. Changes take effect on the next
-server start.
+`<data_dir>/config.yaml` if it exists, which is `/data/config.yaml` in Docker.
+Server-scoped keys, such as `branding`, are read from the same file. Changes
+take effect on the next server start.
 
 ### User-level-only settings
 

@@ -1,0 +1,211 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Side Chats",
+  "A side chat forks the conversation into a new session in the Workspace rail, so you can ask a tangent question without adding to the main conversation.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/side-chats",
+  },
+);
+
+# Side Chats
+
+A side chat forks the conversation into a new session in the Workspace rail, so you can ask a tangent question without adding to the main conversation.
+
+A side chat lets you ask the agent something off to the side of a conversation
+— with the agent's full context — without adding anything to the main
+transcript. Side chats work on every harness. Each one opens as its own tab
+(`Side chat 1`, `Side chat 2`, …) in the right **Workspace** rail, beside the
+still-active main chat: you stay in the main conversation while the side chat
+streams next to it. The rail opens automatically when a side chat starts.
+
+Start one from any of these places:
+
+- Type **`/side <question>`** in the composer. The `/side` row appears in the
+  composer's slash menu on every harness; the menu lists each command and skill
+  with its description inline.
+- Open the composer's **`+`** tray and choose **Start a new side chat** (under
+  **Session**).
+- Open the Workspace rail's **`+`** (`Open new`) menu and choose **Side chat**.
+  This opens an empty side-chat tab first; the side chat itself is created when
+  you send its first message there.
+- Select text in a reply and choose **Ask in side chat** — the quoted selection
+  and your question are sent to the side chat instead of the main conversation.
+
+Only the session's owner can start side chats. On a
+[shared session](/docs/collaborate/auth), the server rejects a side chat from
+anyone else with **Only the session's owner can start a side chat**.
+
+Inside the tab you get a scoped composer (attachments and dictation included).
+Follow-ups go to the side chat, not the main conversation, and any approval
+request the agent raises there is answered there too. The side chat starts
+visually empty — the history it inherited from the parent is hidden — but the
+agent has the parent conversation's full context.
+
+## Model and effort in a side chat
+
+The side-chat composer has its own model/effort pill beside the microphone, in
+both the desktop Workspace panel and the mobile side-chat drawer. Open it, open
+the harness configuration row, and pick from the **Models** and **Effort**
+sections. The choices follow the same catalog and harness capability rules as
+the main composer; if the session hasn't reported its own model list yet, the
+picker uses the host's catalog. A harness that advertises no model or effort
+choices shows no pill.
+
+- **Before the first message** (an unsent tab from the `+` tray, the Workspace
+  menu, or **Ask in side chat**), your pick is kept with the tab's draft —
+  switching tabs and coming back keeps it — and is applied when the side chat is
+  created. If creating the side chat fails, the draft and the pick are kept so
+  you can retry.
+- **After the first message**, a pick is saved on the side chat's session and
+  applies to its next turn. Sending waits until the save finishes. If the save
+  fails, an error appears in the menu and your typed message is kept, so you can
+  retry the change or send with the previous selection.
+
+Changes apply only to that side chat; the parent session's model and effort
+stay as they were. Changing only the model keeps the current effort when the
+new model supports it and clears an explicit effort it doesn't. On Claude Code,
+the pill shows the model the runner reports, so a refused change leaves it on
+the model actually in use. Viewers and closed side chats can't change these
+settings, and native Codex (`codex-native`) side chats don't offer the picker.
+
+## Slash commands in a side chat
+
+The side-chat composer opens the same `/` menu as the main composer, with a
+narrower set of entries: **`/help`** plus the **session's skills**. Skills are
+discovered against the parent session's host and workspace, so the list matches
+what the main composer offers. Built-ins that act on the main session (`/model`,
+`/compact`, …) are not listed.
+
+- **`/help`** is handled locally in the side chat: it prints the available
+  commands and their descriptions above the composer and is never sent to the
+  agent as a turn. Choosing its menu row (or pressing Enter) runs it
+  immediately; **Tab** only completes the text into the draft so you can edit
+  it before sending.
+- **`/<skill> [arguments]`** invokes that skill in the side chat through the
+  same `slash_command` path as the main composer, rather than forwarding the
+  text as plain prose. A slash-command receipt card records the invocation and
+  stays visible after the skill's reply lands, even when the rest of the turn's
+  tool work folds behind the **Worked** row. If skill discovery is still in
+  flight when you submit a lone `/<skill>`, the submission is held until the
+  catalog resolves instead of leaking to the agent as plaintext.
+- A multi-word skill whose first word collides with a built-in (for example
+  `/help desk …`) still runs as the skill; a skill named exactly `help` can't be
+  invoked because the built-in wins, so it is left out of the menu.
+
+The menu and local routing apply only to in-process harnesses. In a **native
+terminal** side chat (`claude-native`, `codex-native`) no menu opens and slash
+text is sent as-is to the vendor TUI, which reads it itself. A message carrying
+a quote or an attachment is always sent as an ordinary message, and the menu
+stays closed on an empty side-chat tab that hasn't created its session yet.
+
+## How a side chat is created
+
+- **Codex** (`codex-native`) forks in-process using its native ephemeral `/side`
+  fork, so the fork stays warm on Codex's prompt cache. Because that fork lives
+  with the parent's runner process, a Codex side-chat tab restored after an app
+  restart points at a thread that no longer exists: it opens read-only, showing
+  its transcript with the notice **This side chat has ended and can't be
+  continued.**
+- **Every other harness** forks the conversation server-side (a
+  `POST /v1/sessions/{id}/fork` with `"side_chat": true`) and launches a runner
+  for the fork on the **same host as the source session** — local or managed,
+  with no new sandbox. When the source session is on a git branch, the fork runs
+  in its own worktree on a `side-chat/<id>` branch cut from the source branch,
+  so it never touches the parent's working tree; otherwise it runs in the
+  source's workspace. If the session has no host or workspace to launch on, or
+  the fork fails, a toast reads **Couldn't start a side chat for this session.**
+  and your typed question stays in the composer so you can retry.
+
+A side chat is otherwise a normal session with its own runner and transcript,
+but it is stamped with the `omnigent.side_chat` label and hidden from the left
+sidebar's session list — it surfaces only as a rail tab.
+
+## Side-chat tabs
+
+Side-chat tabs survive reloads and restarts, and they follow you to your other
+devices. When you open the same parent conversation on another device, its saved
+side chats appear on their own in the Workspace rail's tab strip (or the mobile
+**Side chats** drawer). There's nothing to browse or pick. Discovery loads up to
+20 side chats and doesn't change your active panel or tab. Only the session's
+owner can start side chats, and only the owner sees them on other devices.
+Side chats created before server discovery was added stay local to the browser
+where they were created.
+
+Which tab is selected, and which tabs are closed, is tracked per device.
+Switching to another conversation shows that conversation's own side-chat tabs.
+Close a tab with its `✕` (or a middle-click) to stop the side chat's runner and
+drop the tab. A tab you close stays closed on that device after a reload, while
+your other devices keep theirs.
+
+## Open sub-agents in the Workspace panel
+
+By default, clicking a sub-agent opens its own page and replaces the parent
+chat. To keep the parent on screen instead, open **Settings → General →
+Sessions** and switch on **Open sub-agents in the Workspace panel**. It's off by
+default and stored in your browser, so it applies only on this device.
+
+With the setting on, a plain click on a sub-agent — its link in the transcript,
+the composer's sub-agent indicator, a row in the [**Agents**](/docs/workspace/appearance#pin-workspace-tabs)
+tab, or a node in the agents graph — opens it as a tab in the right
+**Workspace** rail, in the same strip as side-chat tabs, and reveals the rail if
+it's hidden. Sub-agent tabs are marked with a bot icon and show the sub-agent's
+full conversation, with a composer so you can chat with it there. Things that
+still open full screen:
+
+- A modified click (`⌘`/`Ctrl`, `Shift`, or `Alt`) or a non-left click, which
+  follows the link as usual.
+- Ancestors of the current session — only children open in the rail.
+- Any click on a phone-sized screen.
+- The tab's **Open full screen** link, which opens the sub-agent's own page on
+  its **Agents** tab.
+
+A sub-agent tab is read-only wherever its full-screen chat would be — for
+example a Claude Code sub-agent or a closed sub-agent, or when you don't have
+edit access — and it shows no composer until the sub-agent's session has
+loaded. Unlike a side-chat tab, closing a sub-agent tab only hides it; the
+sub-agent keeps running.
+
+Side chats are distinct from Claude Code's `/btw` overlay (below), which answers
+a one-off question inline without creating a session.
+
+## Side chats with `/side`
+
+Side chats work on every harness. A side chat forks the conversation into a new
+session titled **Side chat** and opens it as a tab in the right **Workspace**
+rail, so you can ask a tangent question with the full context of the parent
+conversation without adding anything to the parent's transcript. The parent
+stays on its own page and its history is untouched; the side chat's messages
+are saved only on the forked session.
+
+There are three ways to start one:
+
+- Type `/side <your question>` in the composer and send it. The slash menu
+  offers `/side` on every session.
+- Pick **Start a new side chat** from the composer's `+` tray.
+- In the rail, click **Open new** (`+`) and choose **Side chat**, then type your
+  question in the side-chat pane.
+
+The side chat runs in the parent's **current working directory** — it shares
+the parent's workspace rather than cutting its own git worktree, and a branch
+saved on the parent (for example, from a worktree created on another machine)
+is neither required nor reused. Where it runs depends on how the parent is
+placed:
+
+- **Hosted sessions** (bound to a host and workspace) launch a separate runner
+  for the fork on the parent's host, in the parent's workspace.
+- **CLI sessions** with an online runner but no host reuse the parent's
+  existing runner.
+- **In-process sessions** with neither a host nor a runner use normal server
+  dispatch.
+
+If the parent is on a dormant resumable managed host, starting a side chat
+wakes the host first and then launches on the refreshed placement. If neither
+the parent's host nor its runner is reachable, the side chat isn't created and
+the composer shows **This session is disconnected. Reconnect it before starting
+a side chat.**
+
+Closing a side-chat tab stops the forked session only; the parent keeps
+working and you can continue chatting in it. Codex native sessions handle `/side`
+natively (an in-process fork) instead of using this generic flow.

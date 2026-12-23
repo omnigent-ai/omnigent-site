@@ -42,6 +42,12 @@ test("only a moved section on its old page redirects", () => {
   expect(sectionRedirectTarget("/docs/collaborate", "#co-drive")).toBeNull();
   expect(sectionRedirectTarget("/docs/collaborate", "")).toBeNull();
   expect(sectionRedirectTarget("/docs/build/routing", "#fork")).toBeNull();
+  expect(sectionRedirectTarget("/docs/interact/web-ui", "#inbox")).toBe(
+    "/docs/workspace/inbox",
+  );
+  expect(
+    sectionRedirectTarget("/docs/interact/web-ui", "#browser-first-mode"),
+  ).toBeNull();
   expect(
     sectionRedirectTarget(
       "/docs/build/harnesses/configuration",

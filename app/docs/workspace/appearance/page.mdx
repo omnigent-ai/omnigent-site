@@ -1,0 +1,108 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Appearance",
+  "Appearance settings change how the web UI looks, from light or dark mode and the color theme to the Workspace panel's default tab.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/appearance",
+  },
+);
+
+# Appearance
+
+Appearance settings change how the web UI looks, from light or dark mode and the color theme to the Workspace panel's default tab.
+
+Open **Settings → Appearance** to change how the web UI looks. Two controls
+sit side by side:
+
+- **Mode** — light or dark.
+- **Color theme** — a dropdown of palettes that restyle the whole UI:
+  - **Omnigent** — the default brand look.
+  - **Dracula**
+  - **GitHub**
+  - **Catppuccin**
+  - **Gruvbox**
+  - **Nord** — arctic frost blues over polar-night neutrals.
+
+Your mode and palette choices are remembered in the browser and reapplied on
+your next visit. Picking **Omnigent** clears any palette override and returns
+to the default look.
+
+## Workspace panel default
+
+New chats start with the right **Workspace** rail **collapsed** by default, so a
+session stays visually stable while its runner and workspace hydrate. Expand it
+at any time from the header's **Expand right panel** control, or press
+`⌘⌥]` / `Ctrl+Alt+]`, which opens the rail and focuses its tab strip (see
+[Workspace sidebar and tabs](/docs/workspace/keyboard-shortcuts#workspace-sidebar-and-tabs)).
+
+To make new chats open the rail automatically instead, set the **Workspace
+panel** default in the **Workspace** group under **Settings → Appearance** to
+**Open**. The two choices are **Open** and **Collapsed**. This is a per-device browser preference that
+only seeds sessions with no saved open-state — once you expand or collapse the
+rail in a given session, that session keeps its own remembered state regardless
+of the default.
+
+## Pin Workspace tabs
+
+The right **Workspace** rail's built-in pages — **Files**, **Changes**,
+**Pull Requests** (the [GitHub](/docs/workspace/pull-requests) tab), and **Agents** — are all pinned
+to the tab strip by default. To declutter the strip, open the **Workspace**
+group under **Settings → Appearance** and use **Sidebar tabs** to toggle each
+page between **Pinned** and **Pin**. A **Sidebar preview** shows which icons
+the strip will display.
+
+Unpinned pages stay one click away in the rail's **`+`** (`Open new`) menu,
+listed above the browser, side-chat, and shell entries. Choosing one opens it
+as a closable tab next to your file, shell, and side-chat tabs; close it with
+its **×** button or a middle-click. Each session remembers which unpinned pages
+you opened. Sessions that had a page selected when you unpin it forget that
+selection and reopen on your default tab instead. If you unpin everything and
+haven't opened a page, the rail shows **Open a Workspace tab from the + menu.**
+
+Pinned tabs are a per-device browser preference, included in settings export
+and import.
+
+## Default Workspace tab
+
+Choose which tab the right **Workspace** rail opens on first. In the
+**Workspace** group under **Settings → Appearance → Default Workspace tab**,
+pick one of your [pinned](#pin-workspace-tabs) pages:
+
+- **Files** — the default.
+- **Changes**
+- **GitHub**
+- **Agents**
+
+Only pinned pages are offered, and the control is hidden when no page is
+pinned. If your saved default is unpinned, the first pinned page is used
+instead.
+
+The tab you pick is shown first in the rail; the remaining tabs keep their
+relative order. Changing this default also updates existing chats when they're
+reopened or refreshed, without closing their open file tabs or changing the
+rail layout. Any manual tab choice you make in a session afterwards is
+remembered for that session and wins over the default, and file links still
+open the linked file regardless of the setting.
+
+This is a per-device UI preference stored in your browser. If a chosen default
+tab isn't available in a given session (for example, GitHub only appears in
+coding-agent sessions, and Files/Changes need an on-disk workspace), the rail
+falls back to the first available tab.
+
+## Appearance settings
+
+Open `Settings` → `Appearance` to tune how code renders. Separate from the chrome
+(UI) font, two controls size and style the **code editor (Monaco)** and the
+**terminal (xterm)** together:
+
+- **Code font size** — a stepper (`−` / value / `+`, or type a value directly).
+  Ranges from **10** to **24** px and defaults to **13** px.
+- **Code font family** — a free-text field: type the name of any monospace font
+  installed on your device. Leave it blank (or use `Reset`) for the editor
+  default, which falls back to the app's shared mono stack. A custom name that
+  isn't installed degrades to that mono stack rather than a serif fallback.
+
+Both settings apply live to any open editor or terminal — no reload or reconnect
+— and persist in your browser across refreshes and restarts.

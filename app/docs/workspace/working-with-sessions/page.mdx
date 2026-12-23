@@ -1,0 +1,186 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Working with Sessions",
+  "A session is one conversation with an agent, and the web UI lets you find, rename, export, mute and pin your sessions.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/working-with-sessions",
+  },
+);
+
+# Working with Sessions
+
+A session is one conversation with an agent, and the web UI lets you find, rename, export, mute and pin your sessions.
+
+See all your sessions in one place. Resume any previous conversation, start new ones, switch
+between them. To continue a conversation on a different agent, use **Clone session** to fork
+it and pick the new agent for the fork; a session's bound agent can't be changed in place.
+
+Sessions persist across browser refreshes and server restarts.
+
+## Session titles
+
+New sessions get an automatic title based on the first message. Rename a
+session at any time from its `⋯` menu or header menu. To control the format of
+automatic titles, configure
+[`session_title_instructions`](/docs/reference/configuration#automatic-session-titles)
+on the server.
+
+To turn automatic titling off entirely, open **Settings → General → Sessions**
+and switch off **Automatically name new sessions**. When it's on (the default),
+Omnigent generates a concise title in the background after the first message of
+a new top-level session; turn it off to keep the default session name and
+rename sessions yourself. This is a per-user preference stored on the server, so
+it follows your account across browsers and devices.
+
+To set your own title format, open **Settings → General → Sessions**, enter
+guidance under **Title instructions**, and click **Save**. These apply on top
+of the server's instructions; see
+[Personal title instructions](/docs/reference/configuration#personal-title-instructions).
+
+## Export a session
+
+Save a conversation as a local file without leaving the browser: open the
+session's header menu and choose **Export**. The transcript downloads as
+`<session-id>.jsonl` — one JSON record per line:
+
+- The first line is the session metadata (`record_type: "session_meta"`).
+- Every following line is one committed conversation item
+  (`record_type: "item"`), in chronological order. Items keep their raw API
+  shape, so messages, code blocks, and links come through as they were stored.
+
+This is the same format the `omnigent session export` CLI command produces, so
+a file exported from the web UI round-trips through `omnigent session import`.
+Long conversations are exported in full — the UI pages through the whole
+history before saving. If the export can't be built, an **Export failed** toast
+appears and nothing is downloaded.
+
+## Mute a session
+
+To stop a session from asking for your attention, open its menu in the sidebar
+(the `⋯` button, or right-click the row) or its card menu on the project Kanban
+board, and choose **Mute**. In the sidebar, the muted session's title dims. When
+the session is idle, its row shows a muted bell; status indicators for a running
+agent and unsent drafts still show in that spot instead.
+
+A muted session:
+
+- sends no browser or desktop notifications
+- shows no unread dot in the sidebar, the Kanban board, or [Canvas](/docs/workspace/projects-and-worktrees#canvas)
+- doesn't count toward the app badge
+- stays out of the **Unread** status group and the Kanban **Unread** lane
+
+You can still mark a muted session as read, but not as unread. Its menus hide
+**Mark as unread**, a bulk **Mark as unread** skips it, the `⌘⌥U`
+(`Ctrl+Alt+U`) unread shortcut shows **Unmute the session to mark it as
+unread.** instead, and its Kanban card can't be dragged into **Unread**.
+Approval requests and questions from a muted session still appear under
+**Awaiting response**.
+
+When a muted session belongs to a [scheduled task](/docs/automate/automations), its failed
+output stays out of **Unread** too. The failure still shows on the automation's
+card and in its run history. A failed run that never created a session still gets
+its own Inbox card.
+
+Muting only affects you. Collaborators on a [shared session](/docs/collaborate)
+keep their notifications and unread state, and a fork of a muted session starts
+unmuted. Choose **Unmute** from the same menu to undo it.
+
+**Mute** appears only when the server reports `session_mute` in `/v1/info`.
+Older servers don't offer it.
+
+## Pin session links
+
+Keep the links you return to while working in a session, such as a dev server
+the agent started, in the **Session links** menu. To open it, click the link
+button in the workspace bar above the composer. Once you have pins, the button
+shows how many there are. The menu lists only links you pinned, in the order
+you pinned them.
+
+- **Pin from a message** — every HTTP(S) link in a chat message has a pin
+  button next to it. Click it to pin the link, and click again to unpin it.
+- **Pin a typed address** — paste or type an address into **Paste a link to
+  pin** and click **Pin**. Without a scheme, `localhost`, `*.localhost`, and IP
+  addresses get `http://` (for example `localhost:3000` becomes
+  `http://localhost:3000/`), and other hosts get `https://`. A bare word with
+  no dot, like `dashboard`, is rejected. So are schemes other than `http` and
+  `https`, and addresses with a username or password in them. A `0.0.0.0`
+  address is saved as `localhost`.
+- **Open or unpin** — click a row to open its link in a new tab, or click the
+  row's unpin button to remove it.
+
+A session holds up to 8 pins. Once it has 8, you must unpin a link before you
+can pin another; older pins are never dropped to make room.
+
+Pins are stored in this browser for the signed-in user, so other browsers and
+devices don't see them. Each browser keeps pins for your 200 most recently
+pinned sessions; pinning in another session drops the oldest. Open windows of
+the same browser stay in sync. Pins are kept after you sign out and back in.
+You can't pin until you're signed in.
+
+## Sidebar filter menu
+
+The funnel button on the `Projects` header opens the sidebar's filter menu. The
+menu has four submenus and an **Archived** switch:
+
+- **Grouping**: **Default**, **Status**, **Harness**, **Created**, or **Updated**.
+  **Default** keeps the `Pinned`, `Projects`, `Shared with me`, and `Sessions`
+  sections. The other groupings replace `Projects`, `Shared with me`, and
+  `Sessions` with titled groups.
+  - **Status** sorts sessions into **Needs attention**, **Unread**, **Working**,
+    **Draft**, and **Done**.
+  - **Harness** groups sessions under each harness name. Sessions with no harness
+    go under **Unknown harness**.
+- **Owner**: **Me** and **Others** checkboxes. **Owner** defaults to **Me**.
+  - **Me** lists your own sessions and project folders.
+  - **Others** lists sessions other people have
+    [shared with you](/docs/collaborate) in the `Shared with me` section, and
+    lists projects shared with you under `Projects`. A shared project is a
+    read-only link marked with a people icon. If there are more shared
+    projects than fit on one page, select **Show more projects**. If they fail
+    to load, select **Retry shared projects**.
+  - Check both to list all the work you can access. If you clear both, the list
+    is empty.
+  - **Others** is offered only when the server has sharing available.
+- **Archived**: an on/off switch. When it's on, the sidebar shows archived
+  sessions, still filtered by the **Owner** selection. This is separate from the
+  searchable archive list in Settings.
+- **Ordering**: **Updated**, **Created**, or **Custom**. To switch to **Custom**,
+  drag a session onto another row, or use **Move up** and **Move down** in the
+  row's menu. On touch screens, long-press a row to open its menu.
+- **Property visibility**: the metadata on each row: **Harness**, **Project**,
+  **Updated**, **Environment**, **Repo**, and **Branch**.
+
+The **Owner** and **Archived** choices are saved per device.
+
+**Select sessions** lets you select several rows at once.
+
+These options are a [release feature](/docs/deploy/overview#release-features),
+`sidebar_grouping_ui`, which is on by default. Set `-sidebar_grouping_ui` in
+`OMNIGENT_FEATURES` to turn these options off. The funnel then sits on the
+`Sessions` header and offers only **Owner** and **Archived**.
+
+## Profile menu and Settings
+
+The bottom of the sidebar shows your name (**Local user** on a local server) and
+the server you're connected to. Click it to open the profile menu:
+
+- **Settings** — opens Settings. The row shows the `⌘⌥,` (`Ctrl+Alt+,`) shortcut
+  in a browser and `⌘,` (`Ctrl+,`) in the desktop app.
+- **Server** — in a browser, the server this window is connected to. In the
+  [desktop app](/docs/interact/desktop#work-with-multiple-servers), the menu lists
+  your servers and lets you switch between them.
+- **Sign out** — appears only when `/v1/info` reports a `login_url`, which means
+  the server has a sign-in page.
+
+The settings button next to the profile opens Settings. In Settings, the same
+button is labeled **Home**.
+
+## Back and Forward
+
+The sidebar header has **Back** and **Forward** buttons. They appear once the app
+has in-app history. Each one is disabled when there is no page in its direction.
+Hovering a button shows its chord: `⌘[` / `⌘]` (`Ctrl+[` / `Ctrl+]`). The buttons
+are hidden on small screens. In the [desktop app](/docs/workspace/keyboard-shortcuts#go-back-and-forward-1),
+the same chords work.

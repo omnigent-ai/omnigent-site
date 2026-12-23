@@ -1,0 +1,57 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Inbox",
+  "The Inbox lists what needs you across your sessions, such as approval requests, questions and interrupted runs, so you can answer without opening each session.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/inbox",
+  },
+);
+
+# Inbox
+
+The Inbox lists what needs you across your sessions, such as approval requests, questions and interrupted runs, so you can answer without opening each session.
+
+Open **Inbox** in the sidebar to see what needs you without opening each
+session: pending approval requests and questions you can answer in place,
+new comments on files, [interrupted runs](#interrupted-runs) you can resume,
+and [failed automation runs](/docs/automate/automations#failed-runs). Each card expands in place. The
+**All** tab lists everything; **Awaiting response** lists only approval
+requests and questions. On **All**, **Mark all as read** clears the tab's
+unread items; approvals stay until you answer them.
+
+A session with agent output you haven't seen yet isn't listed in the Inbox and
+doesn't add to the sidebar Inbox badge. It shows the unread dot on its sidebar
+row instead. Its approval requests and questions still appear in the Inbox and
+count toward the badge, including those from
+[muted sessions](/docs/workspace/working-with-sessions#mute-a-session).
+
+The selected tab is remembered in this browser. If you last used the removed
+**Unread** tab, the Inbox opens on **All**.
+
+## Interrupted runs
+
+If a host or runner disconnect stops a session's turn before the agent
+finishes, or automatic recovery of that turn fails, the Inbox lists a red
+**Run interrupted** card for the session under **All**. It counts toward the
+sidebar Inbox badge.
+Only top-level sessions get this card, because a sub-agent's run resumes
+through its parent. Sessions that are running again, have a pending approval
+request, or are [muted](/docs/workspace/working-with-sessions#mute-a-session) don't show it.
+
+The card stays after the host reconnects, because a reconnect alone doesn't
+continue the turn. It clears when the agent produces new output, a new turn
+starts, you stop the session, or you dismiss it. Expand the card for these
+actions:
+
+- **Resume** (edit access only) — asks the agent to continue the existing
+  task from where it left off. It sends the same hidden prompt that automatic
+  recovery uses. If the host is still offline, the card stays with a note to
+  try again once it reconnects.
+- **Open session** — go to the conversation.
+- **Dismiss** — hide this interruption and mark the session as read.
+
+**Mark all as read** and the ⌘K palette's **Dismiss interrupted "…"** command
+also hide the card. ⌘K also lists **Open interrupted "…"**. Dismissing applies only to that one interruption in this browser. If the
+session is interrupted again later, a new card appears.

@@ -40,6 +40,26 @@ everything a single harness can't provide on its own.
 **[Follow the Coding Agent tutorial](/quickstart/coding-agent)** to get started
 in under a minute.
 
+## Start a session in a project
+
+`omni claude` and `omni codex` accept `--project NAME` to file the new session
+into your [project](/docs/workspace/projects-and-worktrees#projects) with that name when the
+session is created. If you have no project with that name, Omnigent creates it
+and prints `omnigent: created project '<name>'.` The directory you launch from
+stays the session's workspace.
+
+```
+omni claude --project "factory workers"
+omni codex --project "factory workers"
+```
+
+Leading and trailing spaces are trimmed, and a blank name is rejected.
+`--project` only applies to new sessions, so you can't combine it with
+`--resume` or the deprecated `--session`. To move an existing session into a
+project, use the web UI instead. `--project` needs Omnigent server 0.22.0 or
+later. On an older server, or one that doesn't report its version, the launch
+stops before it creates a project or session.
+
 ## Import existing chats
 
 Already have local Claude Code or Codex history? Bring it into Omnigent as a

@@ -26,7 +26,7 @@ On a server that publishes an administrator-managed MCP registry, you can also
 turn on server-configured services for a single session from the new-chat
 composer's **MCPs** control, without declaring them in the agent YAML; credentials
 stay on the server. See
-[Choose MCP services before launch](/docs/interact/web-ui#choose-mcp-services-before-launch).
+[Choose MCP services before launch](#choose-mcp-services-before-launch).
 
 On a machine where Claude Code reads an enterprise `managed-mcp.json`, Claude
 Code sessions get Omnigent's tools only through an `omnigent` entry in that file.
@@ -503,3 +503,123 @@ tools:
     type: agent
     config: agents/reviewer.yaml
 ```
+
+## Choose MCP services before launch
+
+On a server whose administrator publishes an MCP registry, the new-chat composer
+lets you pick server-configured MCP services for the session before you launch
+it. Open **MCPs** (the plug icon) in the workspace bar above the composer — the
+same bar as the working-directory and worktree chips — and the **Tools for this
+session** panel lists the catalog. Turn a service on or off with its switch; the
+chip reads `MCPs · N` while services are selected. When the bar runs out of
+room the label collapses and only the plug icon remains.
+
+Each row shows the service's connection state:
+
+- **Ready** — the service needs no account and can be used as-is.
+- **Connected** — your account is already linked.
+- **Needs sign-in** — turning the service on opens a sign-in popup; the service
+  is selected only once authorization succeeds, and the **Send** button stays
+  disabled (**Finish signing in to the MCP service…**) until then. Cancelling
+  leaves it off.
+- **Connect your account in settings** — bearer-token services can't be turned
+  on until you connect them under **Settings → MCP**, reachable from the
+  **Manage MCP accounts** link at the bottom of the panel.
+- **A custom server already uses this name** — the agent's own MCP
+  configuration already declares a server with this id, so the registry entry
+  can't be added.
+
+Turning a service off removes it from this session only; the saved account stays
+connected. The selected ids ride along on session creation as
+`mcp_registry_services`, so the first turn can use the tools without a second
+attach or restart step. Selection is per session, not a host- or sandbox-wide
+default.
+
+**Remembered selections.** The composer remembers your explicit choices in this
+browser and applies them to the next new session — including choosing none. An
+unsent draft takes precedence over the remembered set. The preference applies
+across projects on the same browser origin, stores service ids only (never
+credentials), and a fresh browser starts with nothing selected. Existing
+sessions keep their own selection; changing the remembered set never touches
+them. Working-directory `.mcp.json` files are not read for automatic selection.
+
+When remembered selections are restored, launch waits for the catalog to load
+(**Loading MCP services…**). If the catalog can't be loaded, sending is blocked
+with **Could not load MCP services. Open MCPs to retry.**; open the panel and
+choose **Retry**. Ids that are no longer in the catalog are filtered out of the
+launch request without clearing your stored preference, and the panel lists them
+as **No longer available · turn off to remove**. A restored service whose
+connection has expired is called out in amber: the chip appends
+**· N needs sign-in**, and the row offers **Reconnect** — reconnect it or turn
+it off before launching.
+
+The **MCPs** control appears, and the catalog is requested, only when the server
+advertises the `mcp` connection capability; on other servers the composer shows
+no picker.
+
+## Check MCP connections with `/mcp`
+
+Type `/mcp` in the composer to list the session's MCP servers and whether each
+one is connected.
+
+In a `claude-sdk` session whose agent is running, each row also shows the
+connection that agent holds in this session, as **In this session:** followed
+by one of:
+
+- **Connected**
+- **Failed** — followed by the error the harness reported, when there is one.
+- **Needs sign-in**
+- **Connecting…** — the panel refreshes until the connection settles.
+- **Disabled**
+- **Not loaded** — the agent reported its connections but didn't include this
+  server.
+
+The panel also lists servers that only the Claude CLI loaded, even though
+Omnigent doesn't manage them. Before the session's first turn the panel shows
+**Live connection status appears once this session's agent is running; send a
+message to start it.** If the agent can't be asked, the panel shows **Couldn't
+read this session's live MCP connections** with the reason.
+
+A **Failed** or **Needs sign-in** row offers **Reconnect** once the server's
+account needs no sign-in (rows that do need sign-in ask you to sign in first).
+Reconnect retries that one server inside the running agent without starting a
+new session. The button reads **Reconnecting…** while it runs, and only one
+server reconnects at a time. The row then shows the refreshed state, or
+**Reconnect failed:** with the agent's reason. Read-only viewers of a shared
+session see the live state but not **Reconnect**.
+
+### Enable, disable, and reconnect in `claude-native` sessions
+
+In a `claude-native` session whose Claude Code pane is running, the panel shows
+whether each server is on in this session:
+
+- **Enabled** — Claude Code loaded the server. Claude Code doesn't report
+  connection state outside its own `/mcp` menu, so this row shows no
+  connection details.
+- **Disabled** — Claude Code has the server turned off.
+- **Not loaded** — the server is turned off in Omnigent's Settings.
+
+**Enabled** rows offer **Disable** and **Reconnect**. **Disabled** rows offer
+**Enable**. These buttons type Claude Code's own `/mcp disable <name>`,
+`/mcp enable <name>`, or `/mcp reconnect <name>` into the pane and show the
+result. While they run, the buttons read **Disabling…**, **Enabling…**, or
+**Reconnecting…**, and the panel runs only one action at a time. If an action
+fails, the row shows **Enable failed:** or **Disable failed:** with the reason.
+
+As in Claude Code, enabling or disabling a server is saved for the session's
+project folder. In a git repository that's the repository root, and a linked
+worktree uses its main checkout. The panel says so: **Enable and Disable run
+Claude Code's /mcp in this session and are saved for this project folder.**
+
+Omnigent types nothing while Claude Code is working on a turn or waiting for an
+answer. Instead you see **Claude Code is working on a turn or waiting for an
+answer. Try again once the session is idle.** These controls never start a
+stopped pane. If the agent isn't running, the request fails with **This
+session's agent isn't running yet. Send a message to start it, then try
+again.** Read-only viewers of a shared session see the state but not the
+controls.
+
+Live status is available only for `claude-sdk` and `claude-native` sessions;
+other harnesses show the server list without it. The panel's **Go to Settings** link opens the
+harness settings for the session's host and keeps that host selected, even when
+it is a sandbox host that the host picker otherwise hides.

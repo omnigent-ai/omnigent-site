@@ -1,0 +1,213 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Models & Permissions",
+  "Models and permissions are the choices you make for each session: which harness and model it launches with, how hard it reasons, and what it can do without asking.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/models-and-permissions",
+  },
+);
+
+# Models & Permissions
+
+Models and permissions are the choices you make for each session: which harness and model it launches with, how hard it reasons, and what it can do without asking.
+
+## Hide unconfigured harnesses
+
+By default the new-chat picker lists every harness and badges the ones that
+aren't set up on the selected host (for example, a harness that still needs a
+CLI install or sign-in) so you can discover and configure them. If you'd rather
+see only the harnesses that can launch right now, turn on
+**Settings › Appearance › Hide unconfigured harnesses**. With it on, harnesses
+the selected host reports as unconfigured are hidden from the picker instead of
+badged — including the brain-harness override submenu of a bundle agent (though
+the currently selected brain always stays visible).
+
+This is a per-device UI preference, off by default. It changes only what the
+picker shows on this browser — no account or host state is touched — and fails
+open: when no host is connected or readiness information is unavailable, nothing
+is hidden.
+
+## Choose which entries appear in agent pickers
+
+To declutter the agent pickers, hide individual harnesses and agents you don't
+use. Open **Settings › Appearance › Show in agent pickers**. A summary line
+reports what the pickers show, such as **Showing all 17.** or
+**Showing 15 of 17. Hidden: Debby and Codex.**
+
+- **Edit** opens a checklist grouped into **Harnesses** and **Agents**. Type to
+  filter it, then select an entry to hide it or show it again.
+- **Show all** clears every hidden entry.
+
+Hidden entries are left out of the New Chat picker, the New automation picker,
+and the project-default picker. Sessions you've already started aren't
+affected, and the entry currently selected in a picker always stays visible.
+Changes apply right away to open pickers, including ones in other tabs. If you
+hide every entry a picker can offer, it shows **Every entry is hidden.** and
+points you back to this setting.
+
+This is a per-device browser preference, included in settings export and
+import. It doesn't depend on
+[Hide unconfigured harnesses](#hide-unconfigured-harnesses), which removes only
+harnesses that can't launch on the selected host. This setting removes the
+entries you choose.
+
+## Choose the launch model
+
+Native coding-agent sessions carry a per-session **Model** picker in their
+launch config, next to the harness's other launch knobs. Claude Code
+(`claude-native`), Codex (`codex-native`), and Cursor (`cursor-native`) surface
+it: open the agent's config in the new-chat composer and pick the underlying LLM
+the harness launches with.
+
+The choices come from the **selected host's resolved model catalog**, so the list
+reflects the providers and credentials configured on that machine. The first
+option is **Default** — labeled `Default (<model-id>)` when the host reports a
+default model — which leaves the harness on its own configured/default model.
+Leaving the picker on **Default** omits the override entirely.
+
+For Cursor, the selected host runs `cursor-agent models` and the picker lists
+those base models next to the **Mode** row (**Edit** → **Models**), so you can
+choose one before the first message. The pick starts the first `cursor-agent`
+process as its `--model`. The host reuses a successful listing for 60 seconds
+and doesn't keep a failed one, so reopening the picker after
+`cursor-agent login` tries again. If the lookup fails, the picker shows the
+reason and the session starts with no model override. For example, the reason
+may be that `cursor-agent` is missing, times out, or is signed out on the host
+(_if Cursor is signed out on this host, run 'cursor-agent login'_).
+
+Your choice is remembered per harness, so a model picked for Codex doesn't change
+the model remembered for Claude Code (and vice versa). When you start the session,
+the selected model rides along as the launch override and the runner uses it at
+launch. Under a sandbox launch, where no host catalog is resolved, the picker is
+empty and the harness default is used.
+
+A project's stored **Default model** (see
+[Project settings and defaults](/docs/workspace/projects-and-worktrees#project-settings-and-defaults)) outranks the
+remembered per-harness pick while the composer sits on the project's default
+agent, so a project can pin its own launch model. It only applies when the
+stored model is still a valid choice for that harness; a retired or unknown id
+falls back to your remembered pick. When the project's last session started on
+the same harness, the options it launched with (model, effort, and so on)
+pre-fill instead. An explicit model you pick in the composer always wins for
+that session.
+
+## Change reasoning effort mid-session
+
+Custom agents running on the `claude-sdk` or `codex` harness get an in-session
+**Effort** dial in the composer. Open the config gear, choose **Edit**, and pick
+a rung from the **Effort** section. The ladder is the harness's declared effort
+family, read from the server's harness catalog (`/v1/harnesses` →
+`capabilities.effort`):
+
+- `claude-sdk` (`anthropic` family): `low`, `medium`, `high`, `xhigh`, `max`.
+- `codex` (`openai` family): `none`, `minimal`, `low`, `medium`, `high`, `xhigh`.
+
+The pick is saved on the session's `reasoning_effort` right away — no turn has
+to be sent — and is restored when you reload the page. Changing effort after a
+completed turn applies on the next conversational turn and keeps the
+conversation history. On `claude-sdk`, effort is a launch option, so Omnigent
+rebuilds the SDK client with the history replayed; `/compact` still operates on
+the existing client's context. `/effort default` drops the override and
+restores the harness's default. On `codex`, restoring the default re-applies
+the thread's original effort; if the Codex app-server reports no default for
+the model, the turn fails with an error asking you to select an explicit effort
+or start a new session.
+
+This is the in-session dial, distinct from the effort choice in the new-chat
+composer. It appears only on top-level sessions (a sub-agent child takes no
+input of its own, so it gets no dial; side chats have their own picker — see
+[Model and effort in a side chat](/docs/workspace/side-chats#model-and-effort-in-a-side-chat)) and only
+for harnesses that declare an effort ladder — `antigravity` declares none, so its sessions show no dial.
+Native TUI sessions (`claude-native`, `codex-native`, …) keep their own effort
+controls.
+
+## Set what the agent can do without asking
+
+Native coding-agent sessions choose their permission or approval mode from the
+composer's **permissions dropdown** — the hand icon next to the input — not from
+the picker's **Edit** menu. The Edit menu keeps the model and effort choices;
+**Advanced settings** now appears only for agents that have a configurable
+underlying harness (a bundle agent whose brain harness you can override). The
+options in the dropdown depend on the selected harness:
+
+- **Claude Code** (`claude-native`) offers its permission modes (for example
+  **Accept edits** or **Bypass permissions**). The pick rides along as
+  `--permission-mode`. A session relaunches in **Bypass permissions** or
+  **Don't ask** only when its owner chose that mode; a session saved in one of
+  those modes before Omnigent recorded the owner's choice relaunches in
+  `default` until its owner picks the mode again. A fork you make of your own
+  session, on the same agent, keeps your choice. If Claude Code's mode footer stays unreadable in the
+  terminal, the dropdown shows no current mode instead of a stale one.
+- **Codex** (`codex-native`) offers its approval presets when you start a
+  session:
+  - **Default** sends no permission flags, so Codex uses its own built-in
+    default or your Codex config.
+  - **Ask for approval** reads, edits, and runs in the workspace, and asks you
+    before reaching the internet or editing outside it (`--sandbox
+workspace-write --ask-for-approval on-request -c approvals_reviewer="user"`).
+  - **Approve for me** uses the same sandbox but hands escalations to Codex's
+    automatic reviewer, so it asks only for actions it detects as potentially
+    unsafe (`-c approvals_reviewer="auto_review"`).
+  - **Full Access** edits any file and accesses the internet without approval
+    (`--sandbox danger-full-access --ask-for-approval never`).
+  - **Read Only** reads files only and needs approval to edit files or access
+    the internet (`--sandbox read-only --ask-for-approval on-request`).
+  - **Bypass approvals & sandbox** is the most permissive option. It maps to
+    Codex's `--dangerously-bypass-approvals-and-sandbox` stance.
+
+  A running Codex session's dropdown offers only **Ask for approval**,
+  **Approve for me**, and **Full Access**. These match the names in Codex's
+  `/permissions` popup, so the running session shows the preset you created it
+  with.
+
+- **Cursor** (`cursor-native`) offers its execution mode, such as **Plan**.
+- **Antigravity** (`antigravity-native`) offers **Ask every time** or
+  **Skip permissions**. Skip permissions is a dangerous bypass that runs the
+  session with all tool prompts disabled; while it's selected the composer shows
+  a red warning banner. Under **Ask every time**, each Antigravity permission
+  prompt appears as an approval card in Chat and in the Inbox, including agy's
+  pattern-scoped always-allow choices — see
+  [Antigravity permission prompts](/docs/build/harnesses/antigravity#permission-prompts).
+- **Smart Routing** offers **Auto review** (the default) or **Manual**. Auto
+  review starts the routed CLI in its automatic-review mode, such as Claude
+  Code `auto` or Codex **Approve for me**. Manual starts it in its explicit
+  manual mode, such as Claude Code `default` or Codex **Ask for approval**. See
+  [Approval mode for routed sessions](/docs/build/routing#approval-mode-for-routed-sessions).
+
+Your choice is remembered and seeds the next new session, the same way the model
+picker is remembered.
+
+## Start Codex in Plan mode
+
+You can start a Codex (`codex-native`) session in Codex's own Plan mode before
+you send the first prompt. On the new-session composer, select a Codex agent,
+open the **+** menu, and choose **Plan** (**Enter Plan mode**). A **Plan mode**
+badge appears in the composer tray. Choose the row again (**Exit Plan mode**)
+to turn it off. Switching to a different agent also clears it.
+
+The session is created with its `omnigent.codex_native.collaboration_mode`
+label set to `plan`. The runner switches the Codex thread into Plan mode before
+any web turn reaches it, and does so again when the thread resumes. Codex keeps
+its built-in Plan prompt, and your agent's instructions still apply. To switch
+modes after the session starts, use the composer's Plan toggle.
+
+The **Plan** row is disabled in these cases:
+
+- **Smart Routing** is selected.
+- The agent is an unsaved custom agent. Its tooltip reads _Turn Plan mode on
+  after this custom agent's session starts_.
+- The server has turned off the `codex_plan_at_launch` release feature. This
+  feature is on by default, and `OMNIGENT_FEATURES=-codex_plan_at_launch`
+  turns it off (see
+  [Release features](/docs/deploy/overview#release-features)). The tooltip
+  reads _This server does not support starting Codex in Plan mode_.
+
+The selected host must also support starting Codex in Plan mode. If a connected
+host runs an older omnigent that doesn't, creating the session fails with a
+conflict: _This host is too old to start a Codex session in Plan mode._ Update
+omnigent on the host and reconnect it, or turn Plan mode off, then try again.
+If the runner can't switch the thread into Plan mode, it doesn't run the queued
+message. It shows **Plan mode could not start** and asks you to restart the
+session and send the message again.

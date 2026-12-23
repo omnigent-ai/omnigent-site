@@ -1,0 +1,283 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Composer",
+  "The composer is where you write to an agent: you can mention sessions and files, attach images and documents, steer a running turn and manage the conversation's context.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/composer",
+  },
+);
+
+# Composer
+
+The composer is where you write to an agent: you can mention sessions and files, attach images and documents, steer a running turn and manage the conversation's context.
+
+## Mentioning sessions and files
+
+Type `@` in a composer to tag a session, a subagent, or a file. When you send the
+message, each tag is replaced by a marker the agent can read: `[Attached: <path>]`
+for a file, or `[Session: "<title>" id=<id> subagent=yes|no]` for a session.
+
+Workspace files and folders show up in the `@` menu only when the session's
+agent can open them. That includes native coding agents and
+[custom ACP agents](/docs/build/harnesses/custom-acp-agents#workspace-file-mentions)
+with `workspace_file_mentions: true` set in the selected host's config.
+
+### Messages from other sessions
+
+When another session sends a message with `sys_session_message`, the delivered
+text starts with a `[Message from session <id>]` line. Chat hides that line in
+the user bubble and shows `From @<sender>` as a session pill. Click the pill to
+open the sender. The agent still receives the prefix. If you can't read the
+sender session, the bubble says **From another session**.
+
+## Multi-modal input
+
+Paste images, screenshots, diagrams, and mockups directly into the conversation. The
+Omnigent sees them alongside your text. Useful for frontend work where describing a layout
+issue in words is slower than screenshotting it.
+
+### Attach archives, Office documents, databases, and MP4 videos
+
+Besides images, PDFs, and text/code files, the composer accepts ZIP archives
+(`.zip`), Office documents (`.docx`, `.xlsx`, `.pptx`), SQLite databases
+(`.db`, `.sqlite`, `.sqlite3`), and MP4 videos (`.mp4`). Drop them on the composer or pick them with the
+attach button — the file picker filter includes these extensions. They appear as
+ordinary file cards showing an icon, filename, type, and size; images keep their
+thumbnail and preview.
+
+These formats are classified by filename extension, not by the MIME type the
+browser reports, so a `.docx` that the browser labels as a ZIP still attaches
+correctly. Anything outside the supported set (audio, other video formats such
+as `.webm`, unrecognised binaries) is rejected with an inline error.
+
+MP4 videos are delivered as files, without decoding or frame extraction. The
+agent can inspect them with local tools such as `ffmpeg`; Claude Code's `Read`
+tool cannot read the video directly.
+
+**Harness requirement.** These files require an updated host/runner and a native
+Claude Code, Codex, Pi, Cursor, Kiro, Goose, Antigravity, Qwen Code, Kimi,
+Hermes, or Devin agent. OpenCode and API/SDK harnesses do not support them;
+use images, PDFs, or text/code instead. Forking sessions containing these
+files requires Claude Code or Codex. MP4 videos additionally need a host and runner new enough
+to deliver formats beyond the original archive, Office, and database
+extensions; older builds refuse them with an update message.
+
+**Size limits.** The web composer caps each of these files at 50 MiB. Server
+operators can lower the per-file limit, cap the number and combined size of such
+files per session, or deny specific extensions — see [Attachment
+limits](/docs/reference/configuration#attachment-limits). Images, PDFs, and
+text/code files keep their existing separate limits.
+
+## Images in agent replies
+
+When an agent's reply embeds an image saved in the session workspace using
+Markdown image syntax, the Web UI shows the image inline in the chat:
+
+```markdown
+![Login page after the fix](/absolute/workspace/path/screenshots/login.png)
+```
+
+Click the image to open it in the zoomable viewer. Omnigent adds guidance to
+every agent's instructions telling it to embed existing workspace screenshots
+this way, using the file's real path, unless your instructions say otherwise.
+
+- **Workspace files only.** The image is read with the displayed session's
+  permissions and stays confined to the workspace root, symlinks included.
+  Remote image URLs and files outside the workspace are not displayed.
+- **Raster formats.** `.png`, `.jpg`, `.jpeg`, `.gif`, `.webp`, `.avif`, and
+  `.bmp` files up to 10 MB are rendered.
+- **Fallback.** A missing, unsupported, oversized, or unreadable image shows as
+  a chip with the filename instead. You also get the chip when the server is
+  too old to enforce the workspace-only read.
+
+Native harnesses (for example Claude Code and Codex) load this guidance when
+the session starts. After upgrading, start a new session, or restart or
+cold-resume an existing one, to pick it up. Reopening the Terminal view does
+not update a process that is already running.
+
+## Message queue and steering
+
+By default, a follow-up you send while the agent is still working is steered:
+it's sent right away instead of waiting for the turn to finish. Where the
+harness supports live injection, the message lands in the running turn;
+otherwise it's folded in at the next turn boundary. Sending the follow-up
+doesn't stop the agent.
+
+To queue follow-ups instead, open **Settings → General** and switch off
+**Always steer**. With it off, a follow-up typed mid-turn is held in a
+client-side queue. Queued messages appear in a docked strip above the composer,
+and drain automatically — one at a time, in order — as soon as the session goes
+idle. The setting also applies to side chats. It's stored in your browser, so
+set it on each browser or device you use.
+
+Messages that are already queued keep their order: if you turn **Always steer**
+back on while messages are queued, new follow-ups still wait behind them.
+
+{/* TODO(doc-drafter): screenshot may be stale — GIF shows follow-ups queuing, which now requires switching off Always steer (on by default) */}
+![Steering and queuing a message](/images/docs/steer-and-queue-msg.gif)
+
+Each queued row has inline actions:
+
+- **Steer** — send the message now, mid-turn, instead of waiting for the queue to
+  flush.
+- **Interrupt and send** (zap icon, shown while a turn runs) — stop the running
+  turn and send this message first. See [Interrupt and send](#interrupt-and-send).
+- **Edit** — pull the message back into the composer to revise it.
+- **Delete** — drop the message from the queue.
+
+### Interrupt and send
+
+Steering doesn't stop the agent, and some harnesses, such as Claude Code (SDK),
+only deliver a steered message after the current turn ends. To redirect the
+agent right away, type a message while a turn runs and press `⌘⌥↵`
+(`Ctrl+Alt+Enter`). Or click a queued message's **Interrupt and send** (zap)
+button. The running turn stops, that message is sent first, and the rest of the
+queue follows in order.
+
+- If the stop is refused, the message stays at the head of the queue.
+- If the queue is on hold (waiting for a host or sandbox, waiting out a rate
+  limit, or while the first message is still starting up), or a stop is already
+  pending, the message is only queued and the turn keeps running. The zap button
+  is disabled in these cases.
+- A queued message whose send failed uses its **Retry** instead.
+- With no turn running, `⌘⌥↵` sends the message normally.
+- Side chats don't offer interrupt and send.
+
+## Clear the conversation with `/clear`
+
+Type **`/clear`** in the composer and press `Enter`, or pick **/clear** from the
+slash menu, to start over with an empty context. The composer offers it in:
+
+- **Claude Code** and **Codex** native sessions (`claude-native`,
+  `codex-native`), when the server lists `clear` in `session_event_types` in
+  `/v1/info`.
+- **`claude-sdk`** sessions, when the server reports
+  `session_claude_sdk_clear: true` in `/v1/info`. Older servers don't report it,
+  so the composer doesn't offer `/clear` there.
+
+On any other harness, or a server that doesn't advertise the control, a typed
+`/clear` goes to the harness as ordinary text.
+
+On `claude-sdk`, `/clear` doesn't empty the session in place, because the SDK
+replays the Omnigent transcript every time its client restarts. Omnigent
+instead continues your work in a **new, empty session**, and the view switches
+to it:
+
+- The new session runs on the same host, workspace and runner as the original
+  and keeps its agent, labels and run settings. On a managed sandbox it stays
+  in the same sandbox. No messages or files are copied over.
+- It starts untitled, so its first message names it like any new chat. It is
+  shared with exactly the people the original was shared with.
+- The original chat ends with the notice **This conversation was ended by
+  `/clear`.**, which links to the new chat. Sending a message in the original
+  chat resumes it with its own history.
+
+`/clear` on `claude-sdk` is available only to the session's owner, and only in
+a top-level session (not a sub-agent or a side chat). It is refused while a
+turn is running or starting (**Stop the current turn before running
+/clear.**). Messages and `/compact` sent to the original chat while the clear
+is in progress are refused and point you to the new session.
+
+## Set a goal in a Claude Code session
+
+In a Claude Code (`claude-native`) session, open the composer's **+** menu and
+choose **Goal**, or type `/goal <condition>` (also listed in the slash menu).
+For example: `/goal all tests pass`. Either way, Omnigent sends Claude Code's
+own built-in `/goal <condition>` command to the session, so Claude Code keeps
+working toward that condition.
+
+The transcript shows the `/goal` invocation as a **Command** entry, the same way
+it shows `/clear`, `/compact`, `/effort`, and `/model`. Claude Code tracks the
+goal itself, so the composer shows no goal indicator. Progress appears as
+ordinary agent work in the conversation. For Polly's Goal mode, see
+[Polly → Goal mode](/docs/use/builtin-agents#goal-mode).
+
+## Move a running task to the background
+
+While a Claude Code (`claude-native`) turn is running a shell command or agent
+in the foreground, press `Ctrl+B` in the composer to move it to the background,
+as `Ctrl+B` does in Claude Code's own terminal. The chord uses Control on every
+platform, including macOS. Your unsent draft is kept. The turn then finishes
+while the task keeps running, and the composer lists it as a background task
+with its command.
+
+With the QuickPick command palette preview on, `⌘K` (`Ctrl+K`) also lists
+**Run in background** under **Conversation** at the same times.
+
+`Ctrl+B` only does this when all of these are true: the session is a Claude
+Code native session, a turn is running, you can send messages in the session
+(not a read-only viewer), and the server supports it. Otherwise `Ctrl+B` works
+as it did before, and the palette hides the command. If the request fails, a
+**Couldn't run in background** toast shows the reason.
+
+In the Windows and Linux [desktop app](/docs/interact/desktop), where `Ctrl+B`
+also toggles the sidebar, the composer's text box takes `Ctrl+B` while it can
+move a task to the background. Once focus leaves the text box (for example,
+when you click **Interrupt**), `Ctrl+B` toggles the sidebar again.
+
+## See what fills the context window
+
+Once a session has a finished turn, a context ring appears at the right end of
+the workspace bar above the composer. Hover it for the measured share of the
+window. Click the hover card's **N% context used** headline, or click the ring
+(Enter from the keyboard), to open the **Context usage** tray above the
+composer. The tray uses the same slot as the `/` slash menu, so opening one
+closes the other. Escape or the **—** control closes the tray and returns focus
+to the ring. Clicking outside the tray also closes it. The ring on the landing
+page only shows a tooltip, and the tray isn't offered on mobile.
+
+The tray shows **N% full** against the token total, a stacked bar, and a legend
+row per category:
+
+- **System prompt** — the agent's instructions plus Omnigent guidance. A harness
+  with no channel for instructions shows **Not delivered by this harness**
+  instead of a figure.
+- **Skill listing** — shown when the prompt carries the agent's skill listing.
+- **Tool definitions** — lists the agent's MCP servers and its built-in and
+  agent tool counts. No size is shown for it.
+- **Attachments** — each file with its size and how it reached the model:
+  inline (with an estimate, or **Size only** for PDFs and other binary files),
+  **In workspace** (saved to disk, so only its path reached the model), or
+  **Not delivered** (the file was removed, or a native harness couldn't write it
+  to disk). The per-file list sits behind a **Show N attachments** toggle.
+- **Conversation history** — the messages and tool calls still sent in full,
+  and how many earlier items a compaction summary replaced. Native harnesses
+  that keep their own history (all except Claude Code) get no figure here.
+- **Other** — the measured total minus the estimates above. It covers tool
+  schemas, content the harness adds itself, and the last reply. It says so
+  when the estimates add up to more than the measured total.
+- **Free space** — the rest of the window, drawn as the empty part of the bar.
+
+The total and free space come from the usage the harness reported for the last
+turn. All other figures are estimated from content size, not from a tokenizer,
+and are marked with `~`. They come from stored content, so they don't follow
+any trimming the harness does on its own. While the tray is open, it refreshes
+when a turn starts or ends and when the measured total or the context window
+changes. The same data is available from
+`GET /v1/sessions/{session_id}/context-breakdown`, which needs read access to
+the session.
+
+## Voice dictation
+
+The desktop app's built-in browser engine can't transcribe speech itself, so
+the composer's microphone button works differently than it does in a browser:
+
+- **Server dictation.** If the connected server has dictation available (the
+  `dictation` extra plus its models installed, reported as
+  `dictation_available` by `GET /v1/info`), the mic button and `⌘⌥V`
+  (`Ctrl+Alt+V`) stream your audio to the server for transcription. As in the
+  browser, press `Enter` to keep the dictated text or `Esc` to discard it.
+- **macOS Dictation.** If the server has no dictation, on a Mac the mic button
+  starts macOS Dictation (the same action as **Edit > Start Dictation…**) with
+  the message box focused, and the spoken text is typed into it. macOS shows
+  its own listening indicator; stop with the macOS Dictation controls rather
+  than `Enter`/`Esc`. If Dictation can't start, the button shows **Voice input
+  isn't available on this device.**
+- **Windows and Linux.** If the server has no dictation, there's no mic button,
+  and `Ctrl+Alt+V` does nothing.
+
+The same rule applies to the in-session, new-session, and side-chat composers.
+The side-chat composer has the mic button but not the `⌘⌥V` shortcut, which
+belongs to the main composer.

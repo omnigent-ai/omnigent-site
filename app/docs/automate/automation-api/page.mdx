@@ -140,7 +140,7 @@ rules.
   `high`. Omit for the agent default (the spec's
   [`executor.reasoning_effort`](/docs/build/models#reasoning-effort), or the
   harness default when the spec sets none).
-- **`permission_mode`** — the permission mode for native coding agents, in the
+- **`permission_mode`** — the permission mode for native harnesses, in the
   selected harness's vocabulary. Pass `null` for the agent default. See
   [Permission modes](#permission-modes).
 
@@ -446,9 +446,9 @@ that support this report `scheduled_task_sandbox_workspaces: true` in their
 server info.
 
 A sandbox created by an automation follows the server's normal sandbox
-lifecycle, exactly like one created for a chat: the automation does not
+lifecycle, exactly like one created for any other session: the automation does not
 override timeouts or terminate the sandbox when the run finishes. Server
-operators should choose provider lifetime, idle, and cleanup settings that fit
+admins should choose provider lifetime, idle, and cleanup settings that fit
 their automation frequency and resource budget; enabling managed sandboxes
 alone does not guarantee a short shutdown time.
 

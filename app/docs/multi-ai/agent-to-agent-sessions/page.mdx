@@ -40,7 +40,7 @@ need to write an API client to use them.
 For example, send this prompt in an Omnigent session:
 
 ```text
-Find the native Claude Code agent and create a child session titled
+Find the native Claude Code agent and create an agent-to-agent session titled
 "Review tests". Ask it to review the test coverage in this repository without
 editing files. Read its findings and summarize the missing coverage for me.
 ```
@@ -59,7 +59,7 @@ The agent can use `sys_agent_list` to find the agent, then call
 The returned `conversation_id` identifies the new session. To continue its work, ask:
 
 ```text
-Ask the "Review tests" child session to prioritize its findings by risk.
+Ask the "Review tests" session to prioritize its findings by risk.
 ```
 
 `sys_session_create` also takes an optional `permission_mode`, in the new

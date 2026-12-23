@@ -14,8 +14,8 @@ export const metadata = pageMeta(
 The Chrome browser tab gives each session a real Chrome that you can watch,
 sign in to your accounts and, on a Mac, let your agent use.
 
-The Chrome browser tab shows a Chrome running on the session's host as a live
-picture in the workspace. It works in a plain browser tab and in the desktop
+The tab shows a Chrome running on the session's host, or on your Mac, as a
+live picture in the workspace. It works in a plain browser tab and in the desktop
 app, and is separate from the desktop app's built-in **Browser** tab. Only the
 session's owner sees it: people a session is shared with get no Chrome browser
 entry.
@@ -151,8 +151,8 @@ desktop app and Google Chrome in `/Applications`.
   **Let this session's agent use this Chrome…**.
 - **Where agents can go.** Agents open `http` and `https` pages on public
   addresses, and this Mac's own loopback (`localhost`, `127.0.0.0/8`, `[::1]`
-  and `*.localhost`) whichever host the session runs on, so sign-in checks
-  such as Okta FastPass work. They never open other private or metadata
+  and `*.localhost`), whichever host the session runs on, so sign-in checks
+  such as Okta FastPass work. They never open other private or cloud metadata
   addresses. Once the agent has used a tab, the same rule applies to your own
   browsing in it, and the tab says when it blocked a page.
 - **One profile.** All your sessions on a server share one Chrome profile on

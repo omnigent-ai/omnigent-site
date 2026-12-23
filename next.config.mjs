@@ -81,7 +81,8 @@ const nextConfig = {
         permanent: true,
       },
       {
-        // Every platform's desktop download is listed there.
+        // No /download page yet. The desktop Install section lists every
+        // platform's download.
         source: "/download",
         destination: "/docs/interact/desktop#install",
         permanent: false,

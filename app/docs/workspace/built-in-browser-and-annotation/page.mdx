@@ -119,7 +119,7 @@ and `0.0.0.0` remain blocked. Normal TLS, CORS, authentication, and
 A trusted host's sessions and agents can open and interact with this computer's
 permitted localhost pages across ports. Only trust hosts you recognize.
 Forward the remote application's port first; Omnigent does not set up or verify
-forwarding. For an SSH host, for example:
+forwarding. For an SSH host, for example, run:
 
 ```bash
 ssh -N -L 127.0.0.1:5173:127.0.0.1:5173 user@host.example.com
@@ -246,7 +246,7 @@ them in the built-in browser, turn on **Settings → General → Links → Open 
 in the in-app browser**. It's off by default, it's saved per device, and it only
 appears where the built-in browser is available.
 
-With the setting on:
+With the setting on, links behave like this:
 
 - **Click or `⌘`/`Ctrl`-click** an `http(s)` link to open it in a **Browser**
   tab in the Workspace rail. If a tab in that conversation already shows the

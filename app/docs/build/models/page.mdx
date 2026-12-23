@@ -35,12 +35,12 @@ The agent keeps its conversation history and tool state – only the underlying 
 
 For the Pi harness, a gateway provider's `models:` tier map can scope the
 `/model` picker to a curated shortlist — see
-[Pi configuration](/docs/build/harnesses/configuration#pi).
+[Pi configuration](/docs/build/harnesses/pi).
 
 ACP agents (`acp:<slug>` and built-in ACP harnesses) list the deployment's
 curated models when there are any. Otherwise they list the models the agent
 itself offers, available after its first successful turn. See
-[ACP model picker](/docs/build/harnesses/configuration#model-picker).
+[ACP model picker](/docs/build/harnesses/custom-acp-agents#model-picker).
 
 ## Reasoning effort
 
@@ -124,7 +124,7 @@ codex login          # for ChatGPT
 For Codex, a `~/.codex/config.toml` that selects a self-authenticating built-in
 provider (Amazon Bedrock, Ollama, LM Studio) also works with no login and no
 Omnigent provider — see
-[Codex configuration](/docs/build/harnesses/configuration#codex).
+[Codex configuration](/docs/build/harnesses/codex).
 
 ### Gateway
 
@@ -136,7 +136,7 @@ For the native Antigravity harness (`omni agy`), a gateway must instead serve
 the **native Gemini API** — OpenAI-compatible routes are not accepted, even
 when they serve Gemini models. Add one under `omni setup` → **Antigravity** →
 **Configure native agy API key / gateway**; see
-[Antigravity](/docs/build/harnesses/configuration#antigravity) for the URL
+[Antigravity](/docs/build/harnesses/antigravity) for the URL
 rules and compatibility requirements.
 
 `omni setup` asks for a **base URL** and a **key**. The base URL differs depending on the agent:
@@ -238,4 +238,4 @@ native Gemini API, add the profile with **Databricks — profile** under
 `omni setup` → **Antigravity** → **Configure native agy API key / gateway**
 instead; the resulting provider carries `native_gemini: true` and serves only
 the Gemini surface. See
-[Antigravity → Databricks](/docs/build/harnesses/configuration#databricks).
+[Antigravity → Databricks](/docs/build/harnesses/antigravity#databricks).

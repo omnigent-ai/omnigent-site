@@ -135,16 +135,18 @@ export default function DocsSidebarFull() {
             ▶
           </button>
         </span>
-        {isOpen && (
-          <ul
-            id={listId}
-            style={{ paddingLeft: "0.6rem", marginBottom: "0.3rem" }}
-          >
-            {parent.pages.map((p) => (
-              <li key={p.href}>{pageLink(p, { paddingLeft: "0.9rem" })}</li>
-            ))}
-          </ul>
-        )}
+        {/* Always rendered, so the chevron's aria-controls names an element
+            that exists; `hidden` keeps it out of view and out of the
+            accessibility tree while closed. */}
+        <ul
+          id={listId}
+          hidden={!isOpen}
+          style={{ paddingLeft: "0.6rem", marginBottom: "0.3rem" }}
+        >
+          {parent.pages.map((p) => (
+            <li key={p.href}>{pageLink(p, { paddingLeft: "0.9rem" })}</li>
+          ))}
+        </ul>
       </li>
     );
   }

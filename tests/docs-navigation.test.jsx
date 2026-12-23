@@ -44,7 +44,6 @@ test("the footer follows sidebar order through nested pages and sections", () =>
       "/docs/multi-ai/fork-to-another-agent",
       "/docs/build/routing",
       "/docs/use/custom-agents",
-      "/docs/build/harnesses",
     ],
     [
       "/docs/build/harnesses/supported",
@@ -155,13 +154,12 @@ test("harness pages nest under Supported Harnesses, closed until visited", () =>
   const harnesses = docsSections.find((s) => s.title === "Agents & Harnesses");
   expect(harnesses.pages.map((entry) => entry.href)).toEqual([
     "/docs/use/custom-agents",
-    "/docs/build/harnesses",
     "/docs/build/harnesses/supported",
     "/docs/build/harnesses/configuration",
     "/docs/build/harnesses/custom-acp-agents",
     "/docs/build/harnesses/community",
   ]);
-  const supported = harnesses.pages[2];
+  const supported = harnesses.pages[1];
   expect(supported.collapsed).toBe(true);
   expect(supported.pages.map((p) => p.label)).toEqual([
     "Claude Code",
@@ -186,11 +184,15 @@ test("harness pages nest under Supported Harnesses, closed until visited", () =>
       </DocsSidebarProvider>,
     );
   // Closed: the parent is a link with a chevron, and its children are hidden.
-  const closed = sidebarAt("/docs/build/harnesses");
+  const closed = sidebarAt("/docs/build/harnesses/configuration");
   expect(closed).not.toContain("Harness Guides");
   expect(closed).toContain('href="/docs/build/harnesses/supported"');
   expect(closed).toContain('aria-expanded="false"');
-  expect(closed).not.toContain('href="/docs/build/harnesses/codex"');
+  // The list is in the page but hidden, so aria-controls names a real element.
+  const controls = closed.match(/aria-controls="([^"]+)"/)[1];
+  const list = closed.match(new RegExp(`<ul[^>]*id="${controls}"[^>]*>`));
+  expect(list).not.toBeNull();
+  expect(list[0]).toContain("hidden");
 
   // Open on the parent page and on a child page, with the children between
   // Supported Harnesses and Configuration.
@@ -200,6 +202,8 @@ test("harness pages nest under Supported Harnesses, closed until visited", () =>
   ]) {
     const open = sidebarAt(path);
     expect(open).toContain('aria-expanded="true"');
+    const openControls = open.match(/aria-controls="([^"]+)"/)[1];
+    expect(open).toMatch(new RegExp(`<ul id="${openControls}" style=`));
     const order = [
       'href="/docs/build/harnesses/supported"',
       'href="/docs/build/harnesses/claude-code"',

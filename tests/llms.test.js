@@ -117,13 +117,12 @@ test("generic headings like Next steps aren't listed as section names", () => {
       expect(names).not.toContain(generic);
     }
   }
-  const harnesses = docsPart
+  // Software Factory's only heading is Next steps, so it lists no sections.
+  const automate = docsPart
     .split("\n")
-    .find((line) =>
-      line.includes(`(${productionSiteUrl}/docs/build/harnesses.md)`),
-    );
-  expect(harnesses).toBeDefined();
-  expect(harnesses).not.toContain("Sections:");
+    .find((line) => line.includes(`(${productionSiteUrl}/docs/automate.md)`));
+  expect(automate).toBeDefined();
+  expect(automate).not.toContain("Sections:");
 });
 
 test("a sidebar page that isn't MDX keeps its HTML link and description", () => {

@@ -53,6 +53,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/docs/build/harnesses",
+        destination: "/docs/build/harnesses/supported",
+        permanent: true,
+      },
+      {
         source: "/docs/collaborate/overview",
         destination: "/docs/collaborate",
         permanent: true,

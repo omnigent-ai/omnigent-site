@@ -171,8 +171,8 @@ omni agent add ./orion.tar.gz --server https://myserver.com
 GitHub repo. Re-adding an agent with the same name replaces your copy in
 place. Workers, skills, guardrails, and supporting files in the directory are
 kept. For a directory, `${VAR}` references are resolved from your shell, as
-`omni run` does. A YAML file or `.tar.gz` bundle is uploaded without expanding
-them.
+`omni run` does. A YAML file or `.tar.gz` bundle is uploaded as is, without expanding
+its references.
 
 Each install prints the agent's name, version, and ID. If the install replaces
 an agent with a new version, sessions using it pick up the new version on their
@@ -202,14 +202,14 @@ workers. Installation starts after you confirm. Narrow the source with:
   comes from `name` in its `config.yaml`, or from the directory name.
 - `/tree/<ref>`: clone a branch or tag. The ref can't contain `/`, and commit
   SHAs aren't supported.
-- `--list`: print the agents found and install none. Only works with a GitHub
-  source.
+- `--list`: print the agents found and install none. It works only with a
+  GitHub source.
 - `--yes` or `-y`: skip the confirmation prompt.
 
 Only install agents from repos you trust. GitHub agents get stricter handling
-than local ones. `${VAR}` references aren't resolved from your shell, symlinks
-and Git LFS pointers are refused, and `.git` is skipped. Two agents in one
-source with the same name is an error. If one agent fails to install, for
+than local ones: `${VAR}` references aren't resolved from your shell, symlinks
+and Git LFS pointers are refused, and `.git` is skipped. Two agents with the same
+name in one source are an error. If one agent fails to install, for
 example because its name conflicts with a built-in, the others still install,
 and the command exits with an error. Installing from GitHub needs `git` on your
 `PATH`.

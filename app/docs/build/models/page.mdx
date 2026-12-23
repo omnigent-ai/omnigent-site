@@ -162,18 +162,18 @@ During `omni setup`, Omnigent checks for a local Ollama server at
 account owns the listening socket. Set `OMNIGENT_OLLAMA_LISTENER_CHECK` in the
 environment where Omnigent runs to choose the check:
 
-| Value               | Behavior                                                                                                                                  |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `strict` (default)  | Use the listener only when its owner is you, root, or the `ollama` service account. Skip it when the owner is another account or can't be determined. |
-| `foreign`           | Skip a listener that another account owns. Use one whose owner can't be determined.                                                        |
-| `off`               | Use any listener on the port without checking its owner.                                                                                   |
+| Value              | Behavior                                                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict` (default) | Use the listener only when its owner is you, root, or the `ollama` service account. Skip it when the owner is another account or can't be determined. |
+| `foreign`          | Skip a listener that another account owns. Use one whose owner can't be determined.                                                                   |
+| `off`              | Use any listener on the port without checking its owner.                                                                                              |
 
 An unset or unrecognized value means `strict`.
 
 Under `strict`, Omnigent can't verify the owner on macOS without root, on
 Windows, or in rootless user namespaces, so it skips Ollama there. If the server
-is yours, set `OMNIGENT_OLLAMA_LISTENER_CHECK=foreign`. Or add Ollama as a
-gateway with the base URL from the table above.
+is yours, set `OMNIGENT_OLLAMA_LISTENER_CHECK=foreign`. You can also add
+Ollama as a gateway instead, with the base URL `http://localhost:11434/v1`.
 
 Omnigent sends requests to a loopback base URL directly, not through
 `HTTP_PROXY`. A proxy doesn't see them, even when `NO_PROXY` lists only

@@ -111,6 +111,10 @@ immediately if the session is idle, or queued to open the next turn if one is
 already streaming — so the objective persists across turns rather than being a
 one-off instruction.
 
+Bare `/goal`, or **/goal** from the slash menu, opens the same **Completion
+condition** form. Text after `/goal`, as in `/goal <condition>`, is sent as a
+message instead.
+
 Goal mode is available on top-level Polly sessions whose **brain harness** is
 `claude-sdk` or `codex`. This is the harness Polly's own supervisor loop runs
 on — not the sub-agent harnesses in the table above, and sub-agent sessions

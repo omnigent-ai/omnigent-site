@@ -21,7 +21,7 @@ from the [REST API](/reference).
 | --------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Project         | `.omnigent/config.yaml` or `omni config set KEY=VALUE`            | Defaults for the current project. Project values override user values, except [user-level-only settings](#user-level-only-settings). |
 | User            | `~/.omnigent/config.yaml` or `omni config set --global KEY=VALUE` | Defaults shared across projects and settings owned by the local server.                                                              |
-| Deployed server | `omni server --config /path/to/config.yaml`                       | Server-wide settings for every user and session on that deployment.                                                                  |
+| Deployed server | `omni server --config /path/to/config.yaml`                       | Server-wide settings for every user and session on that deployment. See [Server config file](#server-config-file).                   |
 
 Run `omni config list` to inspect the effective user and project configuration.
 Use `omni config unset KEY` or `omni config unset --global KEY` to remove a
@@ -29,6 +29,15 @@ value from the corresponding scope.
 
 Not every key is valid in every scope. Each setting below identifies its scope,
 type, default, and validation behavior.
+
+### Server config file
+
+`omni server` reads the server config from the file passed with `--config`. If
+you start it without `--config`, it reads the file that the `OMNIGENT_CONFIG`
+environment variable names. If that variable is not set, it reads
+`<data_dir>/config.yaml`, which is `/data/config.yaml` in Docker. Server-scoped
+keys, such as `branding`, are read from the same file. Changes take effect on the next
+server start.
 
 ### User-level-only settings
 
@@ -88,13 +97,18 @@ omni config set --global \
 
 This setting belongs to the server, not an agent's portable instructions. It
 must use the global scope for a local server. On a deployed server, set the same
-key in the YAML passed to `omni server --config`:
+key in the [server config file](#server-config-file):
 
 ```yaml
 session_title_instructions: |
   Prefix pull request titles with the PR number.
   Use a short snake_case name for other work.
 ```
+
+The server config takes precedence over `~/.omnigent/config.yaml`: the user
+value is used only when the server config doesn't set the key, and setting the
+key to `null` there turns that fallback off. A server started with `--config`
+reads only that file and never uses the user value.
 
 The generator receives the current date as `YYYY-MM-DD` along with the first
 message. Default generated titles are limited to 100 characters; output beyond

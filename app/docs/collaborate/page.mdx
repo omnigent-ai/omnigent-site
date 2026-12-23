@@ -65,10 +65,11 @@ run the wrapper command the error names, for example
 <div className="note">
 
 An admin can restrict or disable sharing server-wide (read-only, or off
-entirely), turn off public "anyone-with-the-link" access, or make new sessions
-start with public read access by default. If the **Share** control is missing
-or capped at read-only, or a new session is already public, that's the server's
-sharing policy — see [Session sharing](/docs/collaborate/auth#session-sharing).
+entirely), turn off public "anyone-with-the-link" access, cap how much a public
+link can grant (read by default, or edit), or make new sessions start with public
+read access by default. If the **Share** control is missing or capped at
+read-only, or a new session is already public, that's the server's sharing
+policy — see [Session sharing](/docs/collaborate/auth#session-sharing).
 
 </div>
 
@@ -257,3 +258,14 @@ expose MCP editing here, regardless of who is looking.
 
 When auth is disabled or the server runs in local single-user mode there is no
 ownership model, and the MCP controls are always available for editable agents.
+
+### Leave a shared session
+
+To remove a session someone shared with you, open its row menu in the sidebar,
+choose **Leave session**, and confirm in the **Leave session?** dialog. Only
+your access is removed. Nothing is deleted, and the owner keeps the session and
+can share it with you again. If you leave the session you have open, the app
+takes you away from it.
+
+Owners see **Delete** in the same menu instead, so an owner can't leave their
+own session.

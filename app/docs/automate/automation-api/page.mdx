@@ -98,7 +98,10 @@ These calls still ask for approval:
 
 Omnigent reads the session's mode from its launch settings, where a confirmed
 mode switch is also recorded. If the mode the session reports differs from its
-launch settings, the review stays on.
+launch settings, the review stays on. For Claude Code, that is the mode the
+session would actually relaunch in (see
+[Modes that skip approval](#modes-that-skip-approval)), and the review also
+stays on while the session's mode can't be read from its terminal.
 
 `sys_scheduled_task_list` and `sys_scheduled_task_delete` do not trigger this
 prompt. Tasks you create or edit directly in the [web UI](/docs/automate/automations)
@@ -142,7 +145,7 @@ rules.
   [Permission modes](#permission-modes).
 
 - **`project_name`** (optional) — file every fired session into a
-  [project](/docs/interact/web-ui#projects), by name. The tool uses your
+  [project](/docs/workspace/projects-and-worktrees#projects), by name. The tool uses your
   existing project with exactly that name, or creates one if you have none.
 - **`project_id`** (optional) — file every fired session into an existing
   project by id. It must be one of your own projects; another user's project is
@@ -228,6 +231,15 @@ uses one of these modes only when the task selects it:
   the same way if that mode, or the agent spec's mode, skips approval and the
   task doesn't select a mode that skips approval itself. Saving likewise refuses
   a task that would continue such a session without selecting one.
+- **Claude Code sessions keep an approval-skipping mode only by the owner's
+  choice.** A Claude Code session relaunches in `bypassPermissions` or `dontAsk`
+  only when its owner chose that mode. A session saved in one of those modes
+  before Omnigent recorded the owner's choice relaunches in `default` until its
+  owner picks the mode again, and an automation that continues it stops for
+  approval until then. If a running Claude Code session's mode can't be read
+  from its terminal, a firing that would continue it fails with
+  `permission_mode_not_allowed` unless the task selects a mode that skips
+  approval itself.
 
 The web UI offers these modes only when the server advertises
 `scheduled_task_approval_skipping_modes` in `GET /v1/info`. Older servers may

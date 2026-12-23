@@ -197,8 +197,8 @@ failed one.
 
 A failed run that never started a session (for example, because no connected
 host was online when the task fired) also appears in the **Inbox** as an
-**Automation failed** item. These items appear under **All** and **Unread**,
-but not under **Awaiting response**. Each item shows the task name, when the
+**Automation failed** item. These items appear under **All**, but not under
+**Awaiting response**. Each item shows the task name, when the
 run failed, and the failure reason. Expand it to choose:
 
 - **Open automation** — go to the task.
@@ -211,8 +211,8 @@ Some things to know about the failure feed:
 - **One item per task.** The Inbox shows only a task's latest run, so it isn't a
   record of every past failure. A newer run replaces the previous item.
 - **Session-linked failures aren't duplicated.** If a failed run already created
-  a session, the failure stays on that session's own Inbox entry, and no
-  separate automation item is added.
+  a session, the failure shows on that session's sidebar row and Kanban card
+  instead, and no separate automation item is added.
 - **Older tasks are checked page by page.** The Inbox checks your tasks 50 at a
   time, newest-created first. When older tasks haven't been checked yet, the
   sidebar Inbox badge shows a **+** after the count, and **Check more

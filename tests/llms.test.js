@@ -73,9 +73,17 @@ test("each docs line carries the page's section names", () => {
       line.includes(`(${productionSiteUrl}/docs/interact/web-ui.md)`),
     );
   expect(webUi).toBeDefined();
+  expect(webUi).toContain("Browser-first mode");
   // H2s and H3s, so features documented as a section are findable by name.
-  for (const name of ["Canvas", "Inbox", "Side chats"]) {
-    expect(webUi).toContain(name);
+  const shortcuts = docsPart
+    .split("\n")
+    .find((line) =>
+      line.includes(
+        `(${productionSiteUrl}/docs/workspace/keyboard-shortcuts.md)`,
+      ),
+    );
+  for (const name of ["Platform-aware modifiers", "Switch recent sessions"]) {
+    expect(shortcuts).toContain(name);
   }
   // A section moved to its own page is listed on that page's line.
   const nested = docsPart
@@ -86,6 +94,9 @@ test("each docs line carries the page's section names", () => {
   expect(nested).toContain("Nested Agents");
   expect(nested).toContain("Switching nested agents from the session title");
   expect(webUi).not.toContain("Nested agents");
+  for (const name of ["Canvas", "Inbox", "Side chats"]) {
+    expect(webUi).not.toContain(name);
+  }
   expect(webUi).toMatch(/ Sections: [^\n]+\.$/);
   const names = webUi.split(" Sections: ")[1].slice(0, -1).split("; ");
   expect(new Set(names).size).toBe(names.length);

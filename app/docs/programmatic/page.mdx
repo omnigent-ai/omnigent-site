@@ -25,6 +25,8 @@ their progress and results.
   over HTTP. See [Automate recurring work](#automate-recurring-work).
 - **GitHub Actions:** Run an agent in a CI workflow, such as a PR review. See
   [Configure Omnigent in GitHub Actions](/docs/programmatic/github-actions).
+- **Agent-to-agent sessions:** Let an agent start, message and organize other
+  sessions. See [Agent-to-Agent Sessions](/docs/multi-ai/agent-to-agent-sessions).
 
 Every session you start this way is an ordinary Omnigent session, so it gets
 the same web UI, sharing, and sub-agent support as one you start by hand. For
@@ -562,7 +564,7 @@ only way to change agents: a session's bound agent can't be switched in
 place, and `POST /v1/sessions/{id}/switch-agent` returns `410 Gone`.
 
 Add `"side_chat": true` (default `false`) to mark the fork as a
-[side chat](/docs/interact/web-ui#side-chats): the fork is labeled
+[side chat](/docs/workspace/side-chats): the fork is labeled
 `omnigent.side_chat` and omitted from `GET /v1/sessions`, so it stays out of
 the web UI's sidebar and appears only as a Workspace-rail tab. It otherwise
 behaves like any other fork, with its own runner and transcript. Only the owner of the source session can create a side chat; anyone else gets
@@ -1052,7 +1054,7 @@ These optional fields control each run:
 | `model_override`, `reasoning_effort` | Override the agent's model or reasoning effort for each run.                                                                                                       |
 | `permission_mode`                    | The native harness's permission mode, such as Claude Code's `acceptEdits`. A mode that asks for approval can leave an unattended run waiting.                      |
 | `max_cost_usd`                       | A cost cap for each run. Once the run's recorded cost reaches the cap, its later requests and tool calls are blocked.                                              |
-| `project_id`                         | File each run's session into one of your [projects](/docs/interact/web-ui#projects).                                                                               |
+| `project_id`                         | File each run's session into one of your [projects](/docs/workspace/projects-and-worktrees#projects).                                                              |
 
 </div>
 

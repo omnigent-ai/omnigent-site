@@ -274,9 +274,13 @@ test("handoff explicitly links the documented fork workflow and warns about perm
     ({ label }) => label === "Sharing, co-driving, and conversation forks",
   );
   expect(forkLink.href).toBe("/docs/collaborate");
-  expect(readFileSync("app/docs/collaborate/page.mdx", "utf8")).toMatch(
-    /^## Fork$/m,
+  // Fork moved to its own Multi-AI page; Pair Programming links to it.
+  expect(readFileSync("app/docs/collaborate/page.mdx", "utf8")).toContain(
+    "](/docs/multi-ai/fork-to-another-agent)",
   );
+  expect(
+    readFileSync("app/docs/multi-ai/fork-to-another-agent/page.mdx", "utf8"),
+  ).toMatch(/^# Fork to Another Agent$/m);
   expect(answerText(answer)).toContain(
     "grant your trusted teammate Edit access",
   );

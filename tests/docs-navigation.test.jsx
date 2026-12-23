@@ -38,8 +38,10 @@ test("the footer follows sidebar order through nested pages and sections", () =>
     [
       "/docs/programmatic/github-actions",
       "/docs/use/builtin-agents",
-      "/docs/use/builtin-agents/polly",
-      "/docs/use/builtin-agents/debby",
+      "/docs/multi-ai/nested-agents",
+      "/docs/multi-ai/sub-agents",
+      "/docs/multi-ai/agent-to-agent-sessions",
+      "/docs/multi-ai/fork-to-another-agent",
       "/docs/build/routing",
       "/docs/build/harnesses",
     ],

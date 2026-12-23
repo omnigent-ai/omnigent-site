@@ -10,8 +10,8 @@ export const metadata = pageMeta("MCP & Tools", "Give your agent capabilities be
 Tools give your agent capabilities beyond conversation. They are declared under the
 `tools` key in your agent YAML, each identified by a name you choose.
 
-Omnigent supports MCP servers, built-in tools, Python functions, sub-agents, and inherited
-tools.
+Omnigent supports MCP servers, built-in tools, Python functions,
+[sub-agents](/docs/multi-ai/sub-agents), and inherited tools.
 
 ## MCP servers
 
@@ -429,68 +429,6 @@ omnigent run ./my-agent --no-session         # dedicated local server, trusted s
 registers the agent at startup and creates its session from that registration,
 so nothing is uploaded over HTTP. Changing a tool's declared runtime alone is
 not a migration: client tools need a client-provided implementation.
-
-## Sub-agent tools
-
-Declare agents as tools so a supervisor agent can delegate work to them. You can define a
-sub-agent inline, or keep it in its own directory and reference it by name.
-
-### Inline definition
-
-Define the sub-agent's full spec directly in the `tools` block:
-
-```
-tools:
-  reviewer:
-    type: agent
-    description: Review proposed code changes.
-    prompt: |
-      You are a careful code reviewer. Focus on correctness,
-      tests, security, and maintainability.
-    executor:
-      harness: claude-sdk
-      model: claude-sonnet-4-6
-    os_env: inherit
-    pass_history: true
-    max_sessions: 2
-```
-
-### External directory
-
-For a sub-agent that is complex, shared across parents, or maintained
-independently, give it its own directory under the parent's `agents/`
-folder and list it by name under `tools.agents`. Omnigent discovers every
-`agents/<name>/config.yaml` at load time:
-
-```
-# Parent config.yaml
-tools:
-  agents:
-    - reviewer
-
-# agents/reviewer/config.yaml — a standard agent config
-spec_version: 1
-name: reviewer
-description: Review proposed code changes.
-prompt: |
-  You are a careful code reviewer. Focus on correctness,
-  tests, security, and maintainability.
-executor:
-  type: omnigent
-  config:
-    harness: claude-sdk
-  model: claude-sonnet-4-6
-```
-
-Entries under `tools.agents` are just names (strings) matching a
-subdirectory of `agents/`. Each referenced file is a full agent config that
-can define its own tools, skills, harness, and policies.
-
-A sub-agent (inline or external) can have its own
-[harness](/docs/build/harnesses), model, tools, and
-[policies](/docs/policies/overview). On an inline sub-agent the
-`pass_history` flag controls whether the parent's conversation history is
-forwarded, and `max_sessions` limits concurrent invocations.
 
 ## Tool inheritance
 

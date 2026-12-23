@@ -74,6 +74,7 @@ test("the footer follows sidebar order through nested pages and sections", () =>
       "/docs/workspace/pull-requests",
       "/docs/workspace/files-and-diffs",
       "/docs/workspace/built-in-browser-and-annotation",
+      "/docs/workspace/usage-and-cost",
       "/docs/workspace/keyboard-shortcuts",
       "/docs/workspace/appearance",
       "/docs/interact/web-ui",

@@ -4,7 +4,7 @@ export const metadata = pageMeta(
   "GitHub Copilot",
   "GitHub Copilot runs in Omnigent as the copilot harness, through the Copilot SDK.",
   {
-    eyebrow: "Harnesses",
+    eyebrow: "Agents & Harnesses",
     path: "/docs/build/harnesses/github-copilot",
   },
 );
@@ -39,8 +39,7 @@ model endpoint instead, see [Model provider](#model-provider)). Omnigent
 resolves the token from the first source that's set, in this order:
 
 1. A `COPILOT_GITHUB_TOKEN`, `GH_TOKEN`, or `GITHUB_TOKEN` environment variable.
-2. A token you stored through `omnigent setup` → *configure harnesses* →
-   **Copilot**.
+2. A token you stored through `omni setup` → **Copilot**.
 3. Your GitHub CLI login — if you've run `gh auth login`, Omnigent asks `gh` for
    the token directly (`gh auth token`), so a logged-in user is ready without
    pasting anything into setup.
@@ -96,7 +95,7 @@ providers:
 With `backend: provider` set, Copilot is ready only when `copilot.provider`
 names a configured `key`, `gateway`, or `local` provider that has an
 `anthropic` or `openai` endpoint. A stored GitHub token can't stand in for it.
-If the name doesn't resolve, `omnigent setup` shows Copilot as **Provider not
+If the name doesn't resolve, `omni setup` shows Copilot as **Provider not
 usable** and launches fail until you fix `copilot.provider`. An `executor.auth`
 in the agent spec still takes precedence over this default.
 
@@ -117,8 +116,8 @@ How the provider is used:
 
 Organizations that reach Copilot through a GitHub Enterprise (data-residency)
 instance need auth and API calls pointed at their own hostname rather than
-`github.com`. Set it through `omnigent setup` → *configure harnesses* →
-**Copilot** → **Set GitHub Enterprise host** (the same menu lets you change or
+`github.com`. Set it through `omni setup` → **Copilot** →
+**Set GitHub Enterprise host** (the same menu lets you change or
 clear it), or edit `~/.omnigent/config.yaml` directly:
 
 ```yaml

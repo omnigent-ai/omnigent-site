@@ -63,8 +63,8 @@ schedules or the interval is 60 minutes or more. Otherwise they poll hourly.
 A server admin sets the interval with
 [`automation_trigger_poll_minutes`](/docs/reference/configuration#automation-trigger-polling).
 
-Saving creates an ordinary automation that keeps one session as its manager and
-checks for matches on the polling interval. The dialog never shows the prompt it
+Saving creates an ordinary automation that keeps one session, the polling
+session, across runs. It checks for matches on the polling interval. The dialog never shows the prompt it
 generates; you change the trigger only through the form. The saved prompt's
 first line is a `<!-- omnigent-trigger v1 {...} -->` header that holds the
 form's fields, and **Edit automation** reads it to reopen the trigger form. The
@@ -238,8 +238,8 @@ hour after creation still counts. To allow for slow search indexing, the
 search window starts 5 minutes before the previous run's window ended. Items
 created earlier never count, even if they are edited or start matching later.
 
-**How a run works.** The kept session acts as a manager, and its own replies
-hold its state. Each run it:
+**How a run works.** The polling session keeps its state in its own replies.
+Each run it:
 
 1. Reads where it left off from the `Checked through:` line of its most recent
    reply, plus any `Delivery pending:` and `Link-back pending:` lines, and
@@ -251,7 +251,7 @@ hold its state. Each run it:
    a worker titled after them among the sessions it created (archived workers
    included).
 4. Starts one worker per remaining item with `sys_session_create`, **at most
-   10 per run**. On a connected host the workers run beside the manager and
+   10 per run**. On a connected host the workers run beside the polling session and
    share its workspace, so each is told to make its own git worktree before
    changing files; a `managed_sandbox` automation starts each worker in a new
    sandbox. A refused or unclear create stops starting sessions for that run,
@@ -277,7 +277,7 @@ Keep in mind:
 - The trigger chips appear only when the server supports continuing one
   session across runs and has session orchestration on
   (`features.session_orchestration` in `/v1/info`).
-- Link-back uses the manager's own tools unattended. Claude Code's auto mode
+- Link-back uses the polling session's own tools unattended. Claude Code's auto mode
   can block an external write such as `gh issue comment` unless its permission
   settings allow that command.
 - Editing a saved trigger automation reopens the trigger form. The header also
@@ -286,8 +286,8 @@ Keep in mind:
   editor ignores the header and shows the full prompt as one editable field.
   Trigger automations saved before the header existed open with only their
   instructions editable.
-- Starting a new manager session, or switching the session mode, loses the
-  manager's state, so its first run may start sessions again for items created
+- Starting a new polling session, or switching the session mode, loses the
+  polling session's state, so its first run may start sessions again for items created
   in the last hour.
 - Deleting a worker doesn't make its item start a new session later.
 
@@ -314,7 +314,7 @@ from its template to configure matching sessions.
 
 ### Polling and matching session settings for triggers
 
-A trigger has two sets of settings: one for the **polling session** (the manager session that checks for new matches)
+A trigger has two sets of settings: one for the **polling session** (the session that checks for new matches)
 and one for the **matching sessions** it starts for each item. They are separate, so the frequent polling checks can run on a
 lighter, cheaper model than the sessions that do the work.
 

@@ -10,7 +10,8 @@ export const metadata = pageMeta("Built-in Tools", "Every tool that ships with O
 Omnigent gives agents built-in tools to plan their work, wake themselves up, run automations, manage sessions, drive a browser, and more.
 
 Which tools an agent gets depends on its agent configuration and on the
-server's features. Most groups are on by default. To add your own tools or MCP servers, see [MCP & Tools](/docs/build/tools).
+server's features. Most groups are on by default. To add your own tools or MCP
+servers, see [MCP & Tools](/docs/build/tools).
 
 In each table, the **Claude Code** and **Codex** columns say whether a native
 Claude Code (`claude-native`) or Codex (`codex-native`) session runs the tool
@@ -24,8 +25,8 @@ for the rules and how to make a tool ask.
 
 Every agent has the journal tools, which keep the session's plan and notes in
 its Tasks tab, unless its agent configuration sets `tool_groups.journal: false`.
-The workflow tools are there while the server's `workflows`
-feature is on, which it is by default (see [Workflows](/docs/automate/workflows)).
+The journal and workflow tools both need the server's `workflows` feature,
+which is on by default (see [Workflows](/docs/automate/workflows)).
 
 <div style={{ overflowX: "auto" }}>
 
@@ -46,8 +47,8 @@ feature is on, which it is by default (see [Workflows](/docs/automate/workflows)
 
 Every agent has the timer and watcher tools unless its agent configuration
 sets `timers: false`. The watcher tools also need async work, which
-`async_enabled: false` turns off. See [Timers](/docs/automate/automation-api#timers) and
-[Watchers](/docs/automate/automation-api#watchers).
+`async: false` turns off. See [Timers](/docs/automate/automation-api#timers)
+and [Watchers](/docs/automate/automation-api#watchers).
 
 <div style={{ overflowX: "auto" }}>
 
@@ -55,7 +56,7 @@ sets `timers: false`. The watcher tools also need async work, which
 | --- | --- | --- | --- |
 | `sys_timer_set` | Set a timer that wakes the session after a delay. A timer survives a runner restart only when the server's `session_timers` feature is on, which it is not by default. | No prompt | No prompt |
 | `sys_timer_cancel` | Cancel a timer. | No prompt | No prompt |
-| `sys_watch_set` | Start a watcher, which runs a read-only check command on an interval and wakes the session when it reports a change. | Asks | Asks |
+| `sys_watch_set` | Start a watcher, which runs a read-only check command on an interval and wakes the session when its output changes, or in `on_exit_zero` mode when it exits 0. | Asks | Asks |
 | `sys_watch_cancel` | Cancel a watcher. | No prompt | No prompt |
 
 </div>
@@ -94,7 +95,7 @@ Two of these tools are off by default:
 ## Background work
 
 Every agent has these tools unless its agent configuration sets
-`async_enabled: false`. `sys_cancel_task` is always there.
+`async: false`. `sys_cancel_task` is always there.
 
 <div style={{ overflowX: "auto" }}>
 
@@ -135,7 +136,8 @@ An agent has these tools when its configuration declares sub-agents under
 `tools.agents` or sets `spawn: true`. Only `spawn: true` adds
 `sys_session_create`, which can start any agent. `sys_advise_models` also needs
 [Smart Routing](/docs/build/routing). The built-in Claude Code and Codex
-agents set `spawn: true`. See [Agent-to-Agent Sessions](/docs/multi-ai/agent-to-agent-sessions) and
+agents set `spawn: true`. See
+[Agent-to-Agent Sessions](/docs/multi-ai/agent-to-agent-sessions) and
 [Sub-agents](/docs/multi-ai/sub-agents).
 
 <div style={{ overflowX: "auto" }}>
@@ -150,8 +152,9 @@ agents set `spawn: true`. See [Agent-to-Agent Sessions](/docs/multi-ai/agent-to-
 
 </div>
 
-When Smart Routing picks the harness, native Claude Code and Codex also run
-`sys_session_create` and `sys_session_send` without a prompt.
+Native Codex runs `sys_session_create` and `sys_session_send` without a prompt
+in any Smart Routing session. Native Claude Code does so only when Smart Routing
+picks the harness.
 
 ## Projects and pull requests
 
@@ -216,7 +219,7 @@ and [Inbox](/docs/workspace/inbox).
 | `read_skill_file` | Read a file from a skill's directory. | No prompt | No prompt |
 | `list_comments` | List the review comments you left on the session. | No prompt | No prompt |
 | `update_comment` | Set a review comment's status, for example to addressed. | No prompt | No prompt |
-| `sys_user_inbox_list` | List your Inbox items from the last few days. | No prompt | No prompt |
+| `sys_user_inbox_list` | List your Inbox items from the last 30 days. | No prompt | No prompt |
 | `sys_user_inbox_post` | Post an item to your Inbox. | No prompt | No prompt |
 
 </div>
@@ -262,7 +265,8 @@ configuration to turn them on (see
 
 An agent has the OS tools when its configuration declares an `os_env`, and the
 terminal tools when it declares `terminals`. The built-in Claude Code and
-Codex agents declare both. See [Omnibox Settings](/docs/reference/configuration/os-sandbox).
+Codex agents declare both. See
+[Omnibox Settings](/docs/reference/configuration/os-sandbox).
 
 <div style={{ overflowX: "auto" }}>
 
@@ -327,7 +331,8 @@ existing sessions there.
 
 ## Opt-in tools
 
-Add these tools by name under `tools.builtins` in the agent configuration; some also need an extra package. See
+Add these tools by name under `tools.builtins` in the agent configuration; some
+also need an extra package. See
 [Built-in tools](/docs/build/tools#built-in-tools) for setup.
 
 <div style={{ overflowX: "auto" }}>

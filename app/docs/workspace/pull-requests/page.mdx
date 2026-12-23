@@ -195,7 +195,10 @@ and outdated GitHub threads are hidden by default. To show them, choose
 
 Use the **+** (`Link a PR`) button to attach a pull request by URL — paste a
 `https://github.com/owner/repo/pull/123` link (GitHub Enterprise hosts work
-too). The linked PR becomes an `attached` association and is selected. To
+too). Omnigent recognizes the URL through its
+[git providers](/docs/deploy/community-git-providers): GitHub, GitLab, and
+Azure DevOps are built in, and a package can add another forge. The linked PR
+becomes an `attached` association and is selected. To
 remove an association, choose `Unlink PR` from the row's **⋯** menu, or use the
 **trash** (`Unlink PR`) button in the header while viewing that PR's details.
 An unlinked PR stays out of the list until you link it again, even if the agent

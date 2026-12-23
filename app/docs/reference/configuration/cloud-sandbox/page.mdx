@@ -26,14 +26,17 @@ sandbox:
   server_url: https://your-server.example.com
 ```
 
-| Field                | Required | Description                                                                                                                             |
-| -------------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `provider`           | Yes      | Provider id: `databricks`, `modal`, `daytona`, `islo`, `blaxel`, `gensee`, `openshell`, `boxlite`, `microsandbox`, or `lambda_microvm`. |
-| `server_url`         | Yes      | Omnigent server URL reachable from the sandbox.                                                                                         |
-| `host_config`        | No       | Omnigent configuration installed inside each sandbox. See [Host configuration](#host-configuration).                                    |
-| `git_clone`          | No       | Clone policy for fresh repository checkouts. See [Git clone options](#git-clone-options).                                               |
-| `default_profile_id` | No       | Profile used when a new session names none. See [Default sandbox profile](#default-sandbox-profile).                                    |
-| `token_ttl_s`        | No       | Host token validity window in seconds. See [Host token expiry](#host-token-expiry).                                                     |
+| Field                | Required            | Description                                                                                                                                                                                          |
+| -------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `provider`           | Yes, or `providers` | Provider id: `databricks`, `modal`, `daytona`, `islo`, `blaxel`, `gensee`, `openshell`, `boxlite`, `microsandbox`, or `lambda_microvm`.                                                              |
+| `providers`          | No                  | List of provider entries, in place of `provider`. See [Offer several sandbox providers](#offer-several-sandbox-providers).                                                                           |
+| `server_url`         | Yes                 | Omnigent server URL reachable from the sandbox.                                                                                                                                                      |
+| `host_config`        | No                  | Omnigent configuration installed inside each sandbox. See [Host configuration](#host-configuration).                                                                                                 |
+| `git_clone`          | No                  | Clone policy for fresh repository checkouts. See [Git clone options](#git-clone-options).                                                                                                            |
+| `default_profile_id` | No                  | Profile used when a new session names none. See [Default sandbox profile](#default-sandbox-profile).                                                                                                 |
+| `token_ttl_s`        | No                  | Host token validity window in seconds. See [Host token expiry](#host-token-expiry).                                                                                                                  |
+| `stop_on_archive`    | No                  | Stop a session's sandbox when the session is archived. Defaults to `false`. See [Stop sandboxes of archived sessions](/docs/deploy/cloud-sandbox-host#stop-sandboxes-of-archived-sessions-optional). |
+| `model_discovery`    | No                  | Server-side model listing for gateways in `host_config`. See [Model discovery for new sandboxes](#model-discovery-for-new-sandboxes).                                                                |
 
 Provider-specific blocks are optional. Omit one to use that provider's defaults.
 
@@ -41,6 +44,40 @@ A managed launch waits 120 seconds by default for the sandboxed host to
 register. If a cold first image pull takes longer, set
 `OMNIGENT_MANAGED_HOST_ONLINE_TIMEOUT_S` in the server environment. It takes an
 integer number of seconds and applies to every managed provider.
+
+## Offer several sandbox providers
+
+To offer more than one provider on the same server, replace `provider` with a
+`providers` list. Each entry names its `provider` and holds that provider's
+block:
+
+```yaml
+sandbox:
+  server_url: https://your-server.example.com
+  providers:
+    - provider: modal
+      modal:
+        secrets: [omnigent-llm]
+    - provider: daytona
+      daytona:
+        cpu: 2
+```
+
+- Set either `provider` or `providers`, not both. The list can't be empty.
+- Other keys at the top level, such as `server_url`, `host_config`,
+  `git_clone`, and `token_ttl_s`, apply to every entry. An entry can override
+  them.
+- `reaper` and `shutdown_drain_s` stay at the top level. An entry can't set
+  them.
+- Put `default_profile_id` inside the entry it belongs to. A top-level value is
+  rejected next to `providers`.
+- Each entry is validated as it would be on its own, and a provider can be
+  listed only once.
+
+The first entry that can launch sandboxes is the default, used when a request
+names no provider. In the web UI, the host picker shows one row per provider,
+such as **Modal Sandbox** and **Daytona Sandbox**, and reopens on the one you
+used last.
 
 ## Host token expiry
 
@@ -505,6 +542,119 @@ unsupported wake action; upgrade with
 `uv pip install --upgrade 'omnigent[openshell]'`. Resume is currently a cold
 restart rather than a warm snapshot restore.
 
+OpenShell runs the agent as the `sandbox` user, so the launcher sets every
+command's working directory and `$HOME` to `/sandbox`.
+
+### OpenShell sandbox policy image
+
+OpenShell blocks all egress that the sandbox policy doesn't allow. It reads the
+policy from `/etc/openshell/policy.yaml` in the image. The published
+`omnigent-host` image ships no policy, because the server URL differs per
+deployment. Bake yours into a derived image and point `image` (or
+`OMNIGENT_OPENSHELL_HOST_IMAGE`) at it:
+
+```dockerfile
+FROM ghcr.io/omnigent-ai/omnigent-host:latest
+COPY policy.yaml /etc/openshell/policy.yaml
+```
+
+A minimal policy allows the server URL and your LLM provider:
+
+```yaml
+version: 1
+filesystem_policy:
+  include_workdir: true
+  read_only: [/usr, /lib, /lib64, /proc, /dev/urandom, /etc, /var/log]
+  read_write: [/sandbox, /tmp, /dev/null, /dev/pts]
+landlock:
+  compatibility: best_effort
+process:
+  run_as_user: sandbox
+  run_as_group: sandbox
+network_policies:
+  server:
+    endpoints: [{ host: "your-host.example.com", port: 443, tls: skip }]
+    binaries: [{ path: /** }]
+  llm:
+    endpoints: [{ host: "*.googleapis.com", port: 443, tls: skip }]
+    binaries: [{ path: /** }]
+```
+
+With the published `omnigent-host` image (the Dockerfile's `host` target), also
+add `/opt/venv` to `read_write`. The host runs from
+that venv, and the launcher installs wheels into it.
+
+The host and runner reach the server through OpenShell's policy proxy with HTTP
+`CONNECT`. Only `http://` proxy URLs work. With a SOCKS or `https://` proxy URL,
+they log a warning and dial the server directly, which the sandbox blocks. The
+runner doesn't inherit the proxy variables on its own. List
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH` in `sandbox.openshell.env`, and set it on the
+server to the variable names, for example
+`https_proxy,http_proxy,HTTPS_PROXY,HTTP_PROXY,NO_PROXY,no_proxy`.
+
+### OpenShell Kubernetes driver image
+
+With OpenShell's Kubernetes driver, build the `host-openshell` target
+instead of the published `omnigent-host` image. That driver runs every sandbox container as UID 10001,
+copies the image's `/sandbox` into a workspace volume mounted over `/sandbox`,
+and leaves only `/sandbox` and `/tmp` writable. The `host-openshell` target
+keeps its venv at `/sandbox/.venv`, so the minimal policy needs no extra
+`read_write` entry.
+
+The project doesn't publish this image. Build it from a checkout of the
+Omnigent repository, then derive your policy image from it:
+
+```bash
+docker build -f deploy/docker/Dockerfile --target host-openshell \
+  --platform linux/amd64 \
+  -t registry.example.com/omnigent-host-openshell:latest .
+```
+
+### Run the server on Kubernetes with OpenShell
+
+The `deploy/kubernetes/overlays/openshell` overlay in the Omnigent repository
+runs the server in a cluster against an OpenShell gateway. In its
+`server-config.yaml`, set `server_url` and point `image` at your
+`host-openshell` policy image:
+
+```yaml
+sandbox:
+  provider: openshell
+  server_url: https://omnigent.example.com
+  openshell:
+    image: registry.example.com/omnigent-host-openshell:latest
+    env:
+      - ANTHROPIC_API_KEY
+      - OMNIGENT_RUNNER_ENV_PASSTHROUGH
+    cluster: openshell
+```
+
+Create the `openshell-gateway-config` Secret from the gateway's
+`metadata.json`. For an `https` gateway, also add its mTLS files:
+
+```bash
+gw=~/.config/openshell/gateways/<gateway-name>
+kubectl -n omnigent create secret generic openshell-gateway-config \
+  --from-file=metadata.json=$gw/metadata.json \
+  --from-file=ca.crt=$gw/mtls/ca.crt \
+  --from-file=tls.crt=$gw/mtls/tls.crt \
+  --from-file=tls.key=$gw/mtls/tls.key
+```
+
+- The deployment mounts the Secret read-only as the gateway named `openshell`,
+  so `cluster` must stay `openshell`.
+- Set the gateway's `gateway_endpoint` to an address the server pod can reach,
+  such as the gateway Service's cluster DNS name, not a local port-forward.
+- Gateways that use OIDC sign-in aren't supported, because the mount is
+  read-only.
+- The overlay's NetworkPolicy allows TCP 443 to any address and TCP 8080 to the
+  `openshell` namespace. If your gateway runs elsewhere, change the namespace to
+  the gateway's namespace and the port to the gateway pod's port, not its
+  Service port.
+- If the gateway uses the kubernetes-sigs/agent-sandbox controller, edit the
+  subject in `sandbox-clusterrolebinding.yaml` to match your gateway's
+  ServiceAccount.
+
 ## Microsandbox
 
 The `microsandbox` provider runs each managed session in a micro-VM on the
@@ -794,3 +944,45 @@ host restart, set `host_config.host.recover_interrupted_sessions: true`.
 `host_config.host.recovery_prompt` overrides the server's recovery prompt for
 those hosts. See
 [Automatic session recovery](/docs/reference/configuration#automatic-session-recovery).
+
+## Model discovery for new sandboxes
+
+Before a sandbox exists, there's no host to list models for the model picker.
+To fill the picker anyway, add a `model_discovery` entry for a gateway in
+`host_config.providers`, keyed by the same name. The server uses the entry to
+list the gateway's models itself:
+
+```yaml
+sandbox:
+  provider: modal
+  server_url: https://your-server.example.com
+  host_config:
+    providers:
+      team_gateway:
+        kind: gateway
+        openai:
+          base_url: https://gateway.example.com/v1
+          api_key_ref: env:SANDBOX_GATEWAY_KEY # resolved inside the sandbox
+  model_discovery:
+    team_gateway:
+      base_url: https://gateway.example.com/v1
+      api_key_ref: env:GATEWAY_DISCOVERY_KEY # resolved on the server
+```
+
+| Key            | Required               | Description                                                   |
+| -------------- | ---------------------- | ------------------------------------------------------------- |
+| `base_url`     | Yes                    | Gateway URL the server lists models from.                     |
+| `api_key_ref`  | Yes, or `auth_command` | Credential reference the server resolves, such as `env:VAR`.  |
+| `auth_command` | Yes, or `api_key_ref`  | Command that prints a token.                                  |
+| `family`       | No                     | API family of the listing, `openai` (default) or `anthropic`. |
+
+- Only providers of kind `gateway`, `key`, or `local` with a matching entry are
+  listed. An unknown key in a `model_discovery` entry stops server startup.
+- The picker shows the gateway's models for the selected harness plus
+  **Default**, which keeps the harness default. If the listing fails, the
+  picker shows the error and **Default** still works.
+- When several gateways qualify, the one marked `default` for the harness wins.
+  Otherwise the first one is used.
+- An agent with its own provider configuration keeps it.
+- When `host_config` has its own inference configuration, the server ignores
+  `model_discovery`.

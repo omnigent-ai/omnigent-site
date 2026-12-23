@@ -172,6 +172,8 @@ by default. The command prints the session ID to stdout and exits. With
 succeeds but the first message is refused, it still prints the ID and exits
 non-zero, with `message_queued: false`, so scripts can clean up.
 Use `omni session create --help` for host, workspace, model, and input options.
+To run the session in a cloud sandbox, pass `--host-type managed`; see
+[Start a sandbox session from the CLI](/docs/deploy/cloud-sandbox-host#start-a-sandbox-session-from-the-cli).
 
   </div>
   <div>
@@ -1181,22 +1183,23 @@ The server exposes these session endpoints. Replace `{id}` with a session ID.
 
 <div style={{ overflowX: "auto" }}>
 
-| Method   | Path                                      | What you can do                               |
-| -------- | ----------------------------------------- | --------------------------------------------- |
-| `POST`   | `/v1/sessions`                            | Create a session                              |
-| `GET`    | `/v1/sessions`                            | List and filter sessions                      |
-| `GET`    | `/v1/sessions/{id}`                       | Read session details and status               |
-| `PATCH`  | `/v1/sessions/{id}`                       | Rename, configure, archive, or unarchive      |
-| `DELETE` | `/v1/sessions/{id}`                       | Delete a session and its associated resources |
-| `POST`   | `/v1/sessions/{id}/fork`                  | Copy conversation history into a new session  |
-| `GET`    | `/v1/sessions/{id}/items`                 | Read conversation history                     |
-| `GET`    | `/v1/sessions/{id}/child_sessions`        | List child sessions                           |
-| `GET`    | `/v1/sessions/{id}/stream`                | Receive live events via SSE                   |
-| `POST`   | `/v1/sessions/{id}/events`                | Send a message or interrupt active work       |
-| `PUT`    | `/v1/sessions/{id}/permissions`           | Grant or update user/public access            |
-| `GET`    | `/v1/sessions/{id}/permissions`           | List permission grants                        |
-| `DELETE` | `/v1/sessions/{id}/permissions/{user_id}` | Revoke a permission grant                     |
-| `GET`    | `/v1/sessions/{id}/pull-requests`         | List the pull requests linked to a session    |
+| Method   | Path                                      | What you can do                                                                                              |
+| -------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `POST`   | `/v1/sessions`                            | Create a session                                                                                             |
+| `GET`    | `/v1/sessions`                            | List and filter sessions                                                                                     |
+| `GET`    | `/v1/sessions/{id}`                       | Read session details and status                                                                              |
+| `PATCH`  | `/v1/sessions/{id}`                       | Rename, configure, archive, or unarchive                                                                     |
+| `DELETE` | `/v1/sessions/{id}`                       | Delete a session and its associated resources                                                                |
+| `POST`   | `/v1/sessions/{id}/fork`                  | Copy conversation history into a new session                                                                 |
+| `POST`   | `/v1/sessions/{id}/managed-host`          | [Move a session into a new sandbox](/docs/deploy/cloud-sandbox-host#move-an-existing-session-into-a-sandbox) |
+| `GET`    | `/v1/sessions/{id}/items`                 | Read conversation history                                                                                    |
+| `GET`    | `/v1/sessions/{id}/child_sessions`        | List child sessions                                                                                          |
+| `GET`    | `/v1/sessions/{id}/stream`                | Receive live events via SSE                                                                                  |
+| `POST`   | `/v1/sessions/{id}/events`                | Send a message or interrupt active work                                                                      |
+| `PUT`    | `/v1/sessions/{id}/permissions`           | Grant or update user/public access                                                                           |
+| `GET`    | `/v1/sessions/{id}/permissions`           | List permission grants                                                                                       |
+| `DELETE` | `/v1/sessions/{id}/permissions/{user_id}` | Revoke a permission grant                                                                                    |
+| `GET`    | `/v1/sessions/{id}/pull-requests`         | List the pull requests linked to a session                                                                   |
 
 </div>
 

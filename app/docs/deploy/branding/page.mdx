@@ -44,7 +44,7 @@ Every field is optional. An unset field keeps its built-in default.
 | `logo`        | A file name sets the `main` logo. A mapping sets any of `main`, `loading` (the working indicator, falls back to `main`), and `favicon` (tab icon). |
 | `powered_by`  | Shows the "Powered by Omnigent" credit under the landing composer. Defaults to `true`. Set `false` to hide it.                                     |
 
-The "Powered by Omnigent" credit appears only once you set some branding, and
+The "Powered by Omnigent" credit appears only once you set a branding field, and
 it always shows the Omnigent mascot, not your logo.
 
 The server publishes `server_name` in the unauthenticated
@@ -59,8 +59,8 @@ Put logo files in a `branding-assets/` directory beside the config file, for
 example `/data/branding-assets/logo.png`, and reference them by name relative
 to that directory.
 
-The server validates each file at startup by fully decoding it, and ignores
-files that fail with a warning:
+The server validates each file at startup by fully decoding it, and skips, with a
+warning, any file that fails these checks:
 
 - **Formats.** PNG, JPEG, GIF, WebP, and ICO, up to 5 MiB. ICO files must
   contain only PNG-backed entries. SVG files are ignored.

@@ -310,8 +310,8 @@ places:
   which can't carry custom headers.
 
 Only the exact value `1` turns host routing on for a self-hosted server.
-`OMNIGENT_HOST_SLICE_KEY_ENABLED=0` turns the routing header off, also on
-Databricks workspace deployments, where it's otherwise on.
+`OMNIGENT_HOST_SLICE_KEY_ENABLED=0` turns the routing header off everywhere,
+including Databricks workspace deployments, where it's on by default.
 
 The `deploy/kubernetes/multi_replica/` example in the repo runs two server
 pods behind F5 NGINX Ingress Controller OSS 5.2.1 (`nginx/nginx-ingress`) on a

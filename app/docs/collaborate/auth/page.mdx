@@ -267,7 +267,7 @@ reloads.
 
 The setting applies only to the current browser. It's stored in the
 `omnigent_admin_view` cookie (`off`, kept for a year), and the server checks
-it on every HTTP request and WebSocket connection. While admin view is off:
+it on every HTTP request and WebSocket connection. While admin view is off, these limits apply:
 
 - You reach only your own sessions and those shared with you, at the access
   they grant.
@@ -278,7 +278,7 @@ it on every HTTP request and WebSocket connection. While admin view is off:
   send the cookie, keep full admin access.
 
 The switch appears only on servers that require sign-in and track session
-permissions. They report `admin_view: true` in `GET /v1/info`. If the browser
+permissions. Those servers report `admin_view: true` in `GET /v1/info`. If the browser
 blocks cookies, the switch shows an error and admin view doesn't change.
 
 ### Removing a member

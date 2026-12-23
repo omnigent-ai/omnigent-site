@@ -1,6 +1,26 @@
 import createMDX from "@next/mdx";
 import remarkGfm from "remark-gfm";
 import rehypePrettyCode from "rehype-pretty-code";
+import { remarkHeadingIds } from "./lib/heading-ids.mjs";
+
+// scripts/generate-llms-files.mjs writes a Markdown version of every docs page
+// to public/<route>.md. A docs redirect gets a matching .md redirect, so an
+// agent holding an old .md URL lands on the new page's Markdown.
+const isDocsPath = (href) =>
+  href === "/docs" || /^\/(docs|quickstart)\//.test(href);
+const withMarkdownRedirects = (redirects) => [
+  ...redirects,
+  ...redirects
+    .filter(
+      ({ source, destination }) =>
+        isDocsPath(source) && isDocsPath(destination) && !source.includes(":"),
+    )
+    .map(({ source, destination, permanent }) => ({
+      source: `${source}.md`,
+      destination: `${destination.split("#")[0]}.md`,
+      permanent,
+    })),
+];
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -8,7 +28,7 @@ const nextConfig = {
   // Allow .mdx files to be treated as pages alongside .js.
   pageExtensions: ["js", "jsx", "md", "mdx"],
   async redirects() {
-    return [
+    return withMarkdownRedirects([
       // Section roots have no page of their own. Redirect here rather than with
       // redirect() in a page: a prerendered redirect() page answers 307 with
       // no Location header, which Search Console reports as a redirect error.
@@ -295,6 +315,20 @@ const nextConfig = {
           "https://diksk5m140cfbma7.public.blob.vercel-storage.com/win/:file",
         permanent: false,
       },
+    ]);
+  },
+  // Markdown versions of docs pages: served as UTF-8 Markdown, and kept out of
+  // search indexes so the HTML page stays the one that ranks. Agents that
+  // fetch the .md directly are unaffected.
+  async headers() {
+    return [
+      {
+        source: "/:page(docs|quickstart)/:rest*.md",
+        headers: [
+          { key: "Content-Type", value: "text/markdown; charset=utf-8" },
+          { key: "X-Robots-Tag", value: "noindex" },
+        ],
+      },
     ];
   },
   async rewrites() {
@@ -310,7 +344,9 @@ const nextConfig = {
 
 const withMDX = createMDX({
   options: {
-    remarkPlugins: [remarkGfm],
+    // remarkHeadingIds puts heading ids in the server HTML, using the same
+    // rule as check-links.mjs and llms.txt (lib/heading-ids.mjs).
+    remarkPlugins: [remarkGfm, remarkHeadingIds],
     rehypePlugins: [[rehypePrettyCode, { theme: "github-dark" }]],
   },
 });

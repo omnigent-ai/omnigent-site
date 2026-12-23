@@ -3,7 +3,7 @@ name: site-link-analyzer
 description: >-
   Audit every link in the site (App Router pages, layouts, shared components,
   link constants, and any MDX) for broken internal routes, missing public
-  assets, relative/external targets, and unverifiable anchors, then auto-apply
+  assets, dead section links, and relative/external targets, then auto-apply
   the confident fixes and report the rest. Use when asked to check links, find
   broken links, validate docs navigation, or before publishing or merging
   content changes.
@@ -102,8 +102,12 @@ findings fail the gate; `warning` and `skipped` never do.
   for GitHub, not the site. Leave it unless the human says otherwise.
 - `suggestionConfidence: "medium" | "low" | "none"`, or multiple tied candidates —
   present the options and ask.
-- `category: "dynamic-skipped"` and `category: "anchor"` — nothing to fix; the
-  checker can't verify these (see Coverage).
+- `category: "anchor"`, `status: "broken"` — a section link to a heading that
+  doesn't exist. The section was usually renamed or moved; find where its content
+  went and confirm the new link before editing. A `medium` suggestion is a
+  candidate, not a fix.
+- `category: "dynamic-skipped"`, and `category: "anchor"` with `status: "skipped"`
+  — nothing to fix; the checker can't verify these (see Coverage).
 
 ## Re-run to verify
 
@@ -120,9 +124,17 @@ declare success until it exits 0, or until every remaining finding is a delibera
   literals (e.g. `export const GITHUB_URL = "https://…"` in `components/links.js`),
   so the `--external` sweep covers them. Coverage is intentionally partial — check
   the `dynamic-skipped` count so nobody assumes 100%.
-- **Anchors are not statically verifiable.** App Router JSX/MDX headings get no
-  auto-generated `id`s (there is no rehype-slug step), so a `#fragment` is reported
-  `skipped`. The path portion of `/path#fragment` is still validated.
+- **Section links into MDX pages are checked.** MDX headings get their ids at
+  build time from `lib/heading-ids.mjs`, and the checker computes the same ids, so
+  `/path#fragment` into an MDX page fails when no heading (or a JSX element with `id="…"`) has
+  that id. Fragments into JSX pages are still reported `skipped`, since their ids
+  only exist at runtime. Section checks need `bun install`; without it anchors
+  are `skipped`.
+- **Absolute links to `https://omnigent.ai`** are checked as internal links,
+  section included.
+- **Known dead links.** `scripts/link-check-known-broken.json` lists dead links
+  that were on main before section links were checked; they are reported as
+  `warning`. Delete an entry when you fix its link. Any other dead link fails.
 - **Dynamic routes** (`app/blog/[slug]/page.js`, `[...catch-all]`) are recognized as
   valid route templates; concrete `/blog/<slug>` links match them. A path that
   matches no static route and no template still fails.

@@ -2,17 +2,10 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { slugify } from "@/lib/heading-ids.mjs";
 
-// Must match the slug logic in HeadingAnchors so both components
-// agree on heading IDs regardless of which effect runs first.
-function slugify(text) {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, "")
-    .replace(/\s+/g, "-")
-    .replace(/-+/g, "-")
-    .trim();
-}
+// MDX headings arrive with ids from the server (lib/heading-ids.mjs). The
+// fallback covers headings on JSX pages, using the same slug rule.
 
 // `containerSelector` is the article whose h2/h3 form the ToC. `requireSelector`
 // (optional) gates activation: the ToC only renders when that element exists,

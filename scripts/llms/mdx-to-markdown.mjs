@@ -27,6 +27,7 @@ import {
   MACOS_DOWNLOAD_URL,
   MACOS_X64_DOWNLOAD_URL,
 } from "../../components/links.js";
+import { collectHeadings } from "../../lib/heading-ids.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "../..");
 const FLOW_TYPES = new Set([
@@ -507,8 +508,14 @@ export async function convertMdx({ source, file, siteUrl }) {
     (n) => n.type === "paragraph" && !/^_Released\b/.test(plainText(n).trim()),
   );
 
+  // Every heading with the id the rendered page gives it (lib/heading-ids.mjs).
+  const headings = collectHeadings(tree).headings.map(
+    ({ depth, text, id, inDetails }) => ({ depth, text, id, inDetails }),
+  );
+
   return {
     markdown,
+    headings,
     title: pageMeta?.title ?? null,
     description: pageMeta?.description ?? null,
     h1: h1Node ? plainText(h1Node).trim() : null,

@@ -10,9 +10,7 @@ export const metadata = pageMeta("Built-in Tools", "Every tool that ships with O
 Omnigent gives agents built-in tools to plan their work, wake themselves up, run automations, manage sessions, drive a browser, and more.
 
 Which tools an agent gets depends on its agent configuration and on the
-server's features. Most groups are on by default. Each group below says when
-its tools are available, and a group that is off by default says how to turn it
-on. To add your own tools or MCP servers, see [MCP & Tools](/docs/build/tools).
+server's features. Most groups are on by default. To add your own tools or MCP servers, see [MCP & Tools](/docs/build/tools).
 
 In each table, the **Claude Code** and **Codex** columns say whether a native
 Claude Code (`claude-native`) or Codex (`codex-native`) session runs the tool
@@ -114,7 +112,7 @@ Every agent has these tools unless its agent configuration sets
 Every agent has these tools. `sys_session_message` is there while the
 server's `peer_session_messaging` feature is on, which it is by default.
 `sys_session_share` is there only when the agent configuration sets
-`agent_session_sharing` (see [Share a session](/docs/programmatic#share-a-session)).
+`agent_session_sharing` (see [Share a session](/docs/programmatic#share-a-session) in Tools & API).
 
 <div style={{ overflowX: "auto" }}>
 
@@ -136,8 +134,8 @@ server's `peer_session_messaging` feature is on, which it is by default.
 An agent has these tools when its configuration declares sub-agents under
 `tools.agents` or sets `spawn: true`. Only `spawn: true` adds
 `sys_session_create`, which can start any agent. `sys_advise_models` also needs
-[Smart Routing](/docs/build/routing). See
-[Agent-to-Agent Sessions](/docs/multi-ai/agent-to-agent-sessions) and
+[Smart Routing](/docs/build/routing). The built-in Claude Code and Codex
+agents set `spawn: true`. See [Agent-to-Agent Sessions](/docs/multi-ai/agent-to-agent-sessions) and
 [Sub-agents](/docs/multi-ai/sub-agents).
 
 <div style={{ overflowX: "auto" }}>
@@ -152,7 +150,7 @@ An agent has these tools when its configuration declares sub-agents under
 
 </div>
 
-In routed Smart Routing sessions, native Claude Code and Codex also run
+When Smart Routing picks the harness, native Claude Code and Codex also run
 `sys_session_create` and `sys_session_send` without a prompt.
 
 ## Projects and pull requests
@@ -263,8 +261,8 @@ configuration to turn them on (see
 ## Machine access
 
 An agent has the OS tools when its configuration declares an `os_env`, and the
-terminal tools when it declares `terminals`. See
-[Omnibox Settings](/docs/reference/configuration/os-sandbox).
+terminal tools when it declares `terminals`. The built-in Claude Code and
+Codex agents declare both. See [Omnibox Settings](/docs/reference/configuration/os-sandbox).
 
 <div style={{ overflowX: "auto" }}>
 
@@ -291,7 +289,7 @@ the desktop app's in-app browser, unless the agent configuration sets
 Every browser tool asks first in native Claude Code and Codex sessions,
 including the ones that only read the page.
 
-These five tools are always there:
+Every session with a browser has these five tools:
 
 <div style={{ overflowX: "auto" }}>
 
@@ -327,10 +325,9 @@ existing sessions there.
 
 </div>
 
-## Web and research
+## Opt-in tools
 
-These tools are opt-in. Add each one by name under `tools.builtins` in the
-agent configuration; some also need an extra package. See
+Add these tools by name under `tools.builtins` in the agent configuration; some also need an extra package. See
 [Built-in tools](/docs/build/tools#built-in-tools) for setup.
 
 <div style={{ overflowX: "auto" }}>

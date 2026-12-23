@@ -1,0 +1,47 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "See every agent in a project at a glance on a kanban board",
+  "Click a project in the sidebar to open its home page: a board that sorts every session by status, so you can spot the agent that needs you and start new work without leaving the project.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/project-kanban-board",
+  },
+);
+
+export const meta = {
+  title: "See every agent in a project at a glance on a kanban board",
+  date: "2026-12-01",
+  category: "Web UI",
+  author: "omnigent",
+  heroArt: "",
+};
+
+<BlogPostHeader slug="project-kanban-board" />
+
+If you run several agents inside one project, you can now see all of them on a
+single board and respond the moment one of them needs you. Click a project's
+name in the sidebar and its home page opens with every session laid out in
+status columns.
+
+With a handful of agents working in parallel, finding the one that stopped to
+ask a question used to mean opening sessions one by one. The board sorts them
+for you into Draft, Needs attention, Working, Unread, and Done. A finished turn
+moves into Unread, a blocked or failed session lands in Needs attention, and
+you can tell at a glance where to go next. This works with any agent you run in
+Omnigent.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: click a project in the sidebar to open its board with several sessions spread across Working, Needs attention, and Unread, drag an Unread card into Done, then click New session and show the composer floating over the board. */}
+
+The board is on by default. Click any project name in the sidebar to open it
+(the chevron next to the name still collapses the row). Drag a card from Unread
+to Done to mark it read, or back to Unread to flag it again. To start more work
+in the same project, click New session in the board's header and the composer
+opens over the bottom of the board. If you prefer the old behavior, where
+clicking a project only expands its list of sessions, turn off **Kanban board
+views** in Settings. See the [Web UI guide](/docs/interact/web-ui#projects) for
+more on how projects work.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

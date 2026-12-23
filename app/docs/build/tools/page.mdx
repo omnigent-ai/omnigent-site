@@ -177,9 +177,12 @@ without writing any code.
 
 A unified web search tool whose backend is determined by your agent spec:
 
-- **OpenAI models** — passes through to OpenAI's native `web_search_preview`
-  (server-side, using the LLM API key). No `search_provider` needed.
-- **Other models** (Anthropic, Llama, Databricks-hosted, etc.) — set
+- **OpenAI Responses harnesses** (`openai-agents` and `codex`) — passes
+  through to OpenAI's native `web_search_preview` (server-side, using the LLM
+  API key). No `search_provider` needed. Databricks-hosted models never use
+  this passthrough.
+- **Every other harness and model** (Anthropic, Llama, Databricks-hosted,
+  etc.) — set
   `search_provider` to name the engine explicitly. There is no default and no
   env var fallback, so the engine that runs is always explicit; with no
   `search_provider` set, the tool returns an error naming the options.
@@ -190,13 +193,16 @@ Supported backends:
 | --- | --- | --- |
 | `duckduckgo` | Keyless | No `api_key` required |
 | `keenable` | Optional | Keyless by default; supply `api_key` to lift rate limits |
+| `webrouter` | Optional | Keyless by default; needs `pip install 'omnigent[webrouter]'` |
 | `google` | Required | Also requires `engine_id` |
 | `perplexity` | Required | |
 | `nimble` | Required | |
 | `tavily` | Required | |
 
-Keyless backends run out of the box; keyed backends need credentials for a
-sturdier, higher-rate service.
+Keyless backends need no account or key, but you still set `search_provider`
+to choose one. Keyed backends need credentials for a sturdier, higher-rate
+service. Put the key in the spec as `api_key`: the tool doesn't read search
+keys from the environment.
 
 ```
 tools:
@@ -223,6 +229,25 @@ tools:
       # max_results: 5            # 1-20 (default 5)
 ```
 
+#### WebRouter
+
+WebRouter runs one search through a chain of search backends and falls back to
+the next one when a backend fails or is rate-limited. Install the extra with
+`pip install 'omnigent[webrouter]'`. With no credentials in the spec, it uses
+only WebRouter's keyless backends. To put one keyed backend first in the chain,
+set `webrouter_backend` and its `api_key`. The optional `max_results` works as
+it does for Keenable (1–20, default 5):
+
+```
+tools:
+  builtins:
+    - name: web_search
+      search_provider: webrouter
+      # max_results: 5            # 1-20 (default 5)
+      # webrouter_backend: tavily
+      # api_key: ${TAVILY_API_KEY}
+```
+
 ### Hindsight long-term memory
 
 Three built-in tools give an agent memory that survives across runs and sessions,
@@ -240,7 +265,7 @@ The Hindsight client SDK is an optional dependency. Install the `memory` extra
 and provide an API key:
 
 ```
-pip install 'omnigent[memory]'
+pip install 'omnigent[hindsight]'
 export HINDSIGHT_API_KEY=hsk_...    # https://ui.hindsight.vectorize.io
 ```
 

@@ -100,7 +100,7 @@ omni upgrade
 Add `--check` to report whether a newer version is available and exit without
 changing anything.
 
-Other options:
+`omni upgrade` also takes these options:
 
 - `--dry-run` prints the detected installer, extras and upgrade command, then
   exits without stopping sessions.
@@ -117,7 +117,7 @@ Other options:
 
 A `uv tool` or `pipx` upgrade keeps the extras the install was made with. `pip`
 and `uv pip` don't record extras, so `omni upgrade` doesn't upgrade those
-installs: it prints the command to upgrade them yourself. `--check` still
+installs. Instead, it prints the command to run yourself. `--check` still
 works for them.
 
 `omni update` is an alias for `omni upgrade`: it runs the same command with the

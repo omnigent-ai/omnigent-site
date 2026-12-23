@@ -4,7 +4,7 @@ export const metadata = pageMeta(
   "Built-in Multi-AI Agents",
   "Omnigent ships with multi-agent orchestrators that combine different AI agents into a single workflow, ready to run out of the box.",
   {
-    eyebrow: "Use Cases",
+    eyebrow: "Multi-AI",
     path: "/docs/use/builtin-agents",
   },
 );
@@ -14,17 +14,162 @@ export const metadata = pageMeta(
 Omnigent ships with multi-agent orchestrators that combine different AI agents
 in a single workflow. Both are ready to run out of the box, with more coming.
 
-## [Polly](/docs/use/builtin-agents/polly)
+## Multi-AI patterns
+
+Five ways to combine agents in Omnigent, and the page for each:
+
+| Pattern          | What happens                                                                                     | Where                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Delegate         | A supervisor agent hands sub-tasks to other agents and reads their results.                      | [Polly](#polly), [Sub-agents](/docs/multi-ai/sub-agents), [Agent-to-Agent Sessions](/docs/multi-ai/agent-to-agent-sessions) |
+| Debate           | Two models answer the same question, then critique each other's answers.                         | [Debby](#debby)                                                                                                             |
+| Run side by side | Another agent works beside a session, and both are grouped in one session family.                | [Nested Agents](/docs/multi-ai/nested-agents)                                                                               |
+| Hand off         | The conversation is copied to a new session that continues on the same agent or a different one. | [Fork to Another Agent](/docs/multi-ai/fork-to-another-agent)                                                               |
+| Route            | A router picks the harness and model for each session from its first message.                    | [Smart Routing](/docs/build/routing)                                                                                        |
+
+## Polly
 
 Multi-agent coding orchestrator. Breaks tasks into sub-tasks, delegates to
 Claude Code, Codex, OpenCode, Cursor, Hermes, Antigravity, and Pi sub-agents in separate
 git worktrees, and enforces cross-vendor review. Run `omni polly` — the same
 default agent `omni run` launches when a Claude credential is configured.
 
-## [Debby](/docs/use/builtin-agents/debby)
+```
+omni polly
+omni run      # launches Polly, the default agent, when a Claude credential is configured
+```
+
+### How it works
+
+Polly is a supervisor that never writes code itself. It decomposes your goal
+into sub-tasks and delegates each one to a sub-agent running on its own harness
+and git worktree. One agent implements, a different agent reviews. Each
+implementer opens its own PR. Polly never merges. The human decides.
+
+| Sub-agent     | Harness              | Role                             |
+| ------------- | -------------------- | -------------------------------- |
+| `claude_code` | `claude-native`      | Claude Code                      |
+| `codex`       | `codex-native`       | Codex                            |
+| `opencode`    | `opencode-native`    | OpenCode                         |
+| `cursor`      | `cursor-native`      | Cursor                           |
+| `hermes`      | `hermes-native`      | Hermes Agent (Nous Research)     |
+| `agy`         | `antigravity-native` | Google Antigravity CLI (Gemini)  |
+| `pi`          | `pi`                 | Pi (headless, any gateway model) |
+
+`claude_code`, `codex`, `opencode`, `cursor`, `hermes`, and `agy` are the primary
+implementers, each running as a real CLI coding harness in its own terminal you
+can open in the UI's Subagents panel to watch or take over. `pi` runs headless
+as the review/explore specialist. Seven distinct vendors means any implementer's
+diff can be reviewed by a different one — the cross-vendor check is the point.
+
+`agy` is Gemini-native: it authenticates through its own Google account (via
+`~/.gemini`) or a Gemini credential configured in `omni setup` (a Google API
+key, native Gemini gateway, or Databricks profile — see
+[Antigravity configuration](/docs/build/harnesses/configuration#antigravity)),
+and does not run Claude- or GPT-family models, which makes it a natural third
+vendor for cross-review. Each worker needs its CLI on `PATH` —
+`agy` requires the `agy` binary, joining `claude`, `codex`, `opencode`,
+`cursor-agent`, `hermes`, and `pi` in Polly's roster preflight.
+
+### Tool approvals in headless workers
+
+Polly's native workers launch in a headless pane where no human is watching to
+answer a tool-approval prompt, so an `Edit`/`Write`/`Bash` that would prompt
+stalls the worker. Each worker's bundle therefore declares a full-bypass stance
+so it can edit and run unattended:
+
+| Worker        | Harness         | Bypass config           | Effect                                            |
+| ------------- | --------------- | ----------------------- | ------------------------------------------------- |
+| `claude_code` | `claude-native` | `permission_mode: auto` | passed through as `--permission-mode auto`        |
+| `codex`       | `codex-native`  | `yolo: true`            | `--dangerously-bypass-approvals-and-sandbox`      |
+| `cursor`      | `cursor-native` | `yolo: true`            | `--yolo` (cursor-agent's don't-ask / full bypass) |
+
+Set `executor.config.yolo: false` on a worker to keep it prompting — useful for
+a read-only or must-approve sub-agent (its gated calls then surface as approval
+cards). For the Cursor worker, `executor.config.permission_mode: auto` (or
+`exec_mode: auto` / `auto-review`) selects Smart Auto (`--auto-review`) instead
+of full `--yolo`, matching Claude's `permission_mode: auto` ergonomics.
+
+Bypass only skips the interactive per-tool prompt — Omnigent's `blast_radius`
+policy still `DENY`s the catastrophic set.
+
+### Skills
+
+- **`/fanout`** runs independent tasks in parallel. Each gets its own git worktree and sub-agent. Each opens its own PR.
+- **`/cross-review`** sends an implementer's diff to a different-vendor reviewer. Blocking issues loop back as fixes until clean.
+- **`/investigate`** delegates read-only work (debugging, audits, code understanding) to sub-agents and synthesizes findings.
+
+### Goal mode
+
+In the web UI, for a top-level Polly session, the composer shows a **Goal**
+button next to the input. Click **Goal**, enter a **Completion condition** (for
+example, `All tests pass and the implementation is complete`), and choose
+**Start goal**. Polly keeps working until that condition is met, with progress
+and completion reported in the conversation.
+
+Omnigent sends this to Polly as a `/goal <condition>` command — posted
+immediately if the session is idle, or queued to open the next turn if one is
+already streaming — so the objective persists across turns rather than being a
+one-off instruction.
+
+Goal mode is available on top-level Polly sessions whose **brain harness** is
+`claude-sdk` or `codex`. This is the harness Polly's own supervisor loop runs
+on — not the sub-agent harnesses in the table above, and sub-agent sessions
+never show the control (including those on `claude-native` and `codex-native`).
+`omni polly` runs the Claude variant; to use the Codex brain harness, start a
+new Polly session from the web UI and pick the Codex harness.
+
+- To stop early on the Claude harness, send `/goal clear`. Codex has no
+  equivalent: sending `/goal clear` on Codex sets a goal whose objective is the
+  literal string `clear`, so don't use it to stop.
+- A goal can also end without succeeding: Codex reports `blocked`,
+  `usageLimited`, or `budgetLimited`, and Claude can report the condition as
+  unachievable.
+- In read-only (shared, view-only) sessions the button is disabled.
+
+### When to use
+
+- Large refactors that benefit from parallel work.
+- Cross-vendor code review where one agent writes and another reviews.
+- Specialized sub-tasks routed to the harness best suited for them.
+
+[Source on GitHub](https://github.com/omnigent-ai/omnigent/tree/main/examples/polly)
+
+## Debby
 
 Multi-model brainstorming partner. Sends every question to both Claude and GPT,
 with a `/debate` skill for multi-round critique. Run `omni debby`.
+
+```
+omni debby
+```
+
+### How it works
+
+Ask a question and both models respond independently. You see both perspectives
+side by side. Then use the `/debate` skill to start a multi-round critique where
+each model reviews the other's answer, challenges weak points, and refines its
+own response.
+
+| Sub-agent | Role                                                |
+| --------- | --------------------------------------------------- |
+| `claude`  | Responds and debates with an Anthropic Claude model |
+| `gpt`     | Responds and debates with an OpenAI GPT model       |
+
+### The /debate skill
+
+Type `/debate` after getting initial answers to trigger multi-round critique.
+Each model reviews the other's answer, points out weaknesses, and improves its
+own. The debate converges toward a stronger synthesis than either model would
+produce alone.
+
+### When to use
+
+- Architectural decisions where you want genuinely independent perspectives.
+- Comparing approaches before committing to one.
+- Stress-testing an idea by having two models challenge each other.
+- Catching blind spots a single model might miss.
+
+[Source on GitHub](https://github.com/omnigent-ai/omnigent/tree/main/examples/debby)
 
 ---
 

@@ -67,6 +67,19 @@ const nextConfig = {
         destination: "/docs/automate/automation-api",
         permanent: true,
       },
+      // Polly and Debby are sections of Built-in Multi-AI Agents. Links to a
+      // section that moved to another page are redirected in the browser by
+      // lib/section-redirects.js, because a server redirect never sees `#`.
+      {
+        source: "/docs/use/builtin-agents/polly",
+        destination: "/docs/use/builtin-agents#polly",
+        permanent: true,
+      },
+      {
+        source: "/docs/use/builtin-agents/debby",
+        destination: "/docs/use/builtin-agents#debby",
+        permanent: true,
+      },
       {
         source: "/download/mac",
         destination:

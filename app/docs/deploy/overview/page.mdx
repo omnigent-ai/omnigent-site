@@ -309,14 +309,14 @@ add `-feature_name` and redeploy the same image.
 Most release features (such as `usage_page`, `harness_install`, and
 [`canvas`](/docs/interact/web-ui#canvas), and
 [`sandbox_profiles`](/docs/deploy/sandbox-profiles)) are off by default.
-[`sibling_sessions`](/docs/interact/web-ui#nested-agents) is a server feature
+[`sibling_sessions`](/docs/multi-ai/nested-agents) is a server feature
 that is **on** by default. It allows nested agent creation, moving existing
 sessions into a nest, and same-sandbox fork selection. Set
 `OMNIGENT_FEATURES=-sibling_sessions` to turn off new nested creation and
 moves into a nest. Existing session families stay readable, and sessions can
 still be removed from a nest, while it's off.
 
-[`scripted_sessions`](/docs/programmatic#start-a-session-on-a-connected-host)
+[`scripted_sessions`](/docs/multi-ai/agent-to-agent-sessions#start-a-session-on-a-connected-host)
 is also a server feature that is **on** by default. It lets
 `sys_session_create` place a session on a connected host the caller owns, with
 an absolute `workspace`, an optional git worktree, and a `project_id`. It also

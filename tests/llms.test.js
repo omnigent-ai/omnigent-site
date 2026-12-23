@@ -74,9 +74,18 @@ test("each docs line carries the page's section names", () => {
     );
   expect(webUi).toBeDefined();
   // H2s and H3s, so features documented as a section are findable by name.
-  for (const name of ["Canvas", "Inbox", "Side chats", "Nested agents"]) {
+  for (const name of ["Canvas", "Inbox", "Side chats"]) {
     expect(webUi).toContain(name);
   }
+  // A section moved to its own page is listed on that page's line.
+  const nested = docsPart
+    .split("\n")
+    .find((line) =>
+      line.includes(`(${productionSiteUrl}/docs/multi-ai/nested-agents.md)`),
+    );
+  expect(nested).toContain("Nested Agents");
+  expect(nested).toContain("Switching nested agents from the session title");
+  expect(webUi).not.toContain("Nested agents");
   expect(webUi).toMatch(/ Sections: [^\n]+\.$/);
   const names = webUi.split(" Sections: ")[1].slice(0, -1).split("; ");
   expect(new Set(names).size).toBe(names.length);

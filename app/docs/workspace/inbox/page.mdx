@@ -16,6 +16,7 @@ The Inbox lists what needs you across your sessions, such as approval requests, 
 Open **Inbox** in the sidebar to see what needs you without opening each
 session: pending approval requests and questions you can answer in place,
 new comments on files, [interrupted runs](#interrupted-runs) you can resume,
+[items your agents post](#inbox-items-your-agents-post),
 and [failed automation runs](/docs/automate/automations#failed-runs). Each card expands in place. The
 **All** tab lists everything; **Awaiting response** lists only approval
 requests and questions. On **All**, **Mark all as read** clears the tab's
@@ -29,6 +30,31 @@ count toward the badge, including those from
 
 The selected tab is remembered in this browser. If you last used the removed
 **Unread** tab, the Inbox opens on **All**.
+
+## Inbox items your agents post
+
+Agents can leave items in your Inbox for you to read after a session: a
+follow-up, a piece of information, or a reminder. Each card shows its kind and
+**Posted from**, a link to the session that posted it.
+
+Agents post with the built-in `sys_user_inbox_post` tool and check what you
+already have with `sys_user_inbox_list`, so they skip duplicates. Unless its
+instructions say otherwise, an agent posts only when you asked to be reminded
+or notified later, or when it finds something you must act on after the
+session ends. It doesn't post progress reports.
+
+Every agent gets these tools by default. To remove them from a
+[custom agent](/docs/use/custom-agents), turn off its `user_inbox` tool group:
+
+```yaml
+tool_groups:
+  user_inbox: false
+```
+
+Agent-posted items are the `user_inbox`
+[release feature](/docs/deploy/overview#release-features), on by default. To
+turn them off for the whole server, set `OMNIGENT_FEATURES=-user_inbox`.
+Sessions then don't get the tools, whatever their agent's config says.
 
 ## Interrupted runs
 

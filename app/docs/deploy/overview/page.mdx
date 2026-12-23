@@ -40,6 +40,7 @@ The **server** is the central coordinator. It manages:
 - **MCP proxy & policies.** Proxies MCP tool calls with server-side policy enforcement.
 - **Skills.** Skill definitions that Omnigent can load.
 - **Auth & accounts.** User authentication (built-in accounts or OIDC/SSO).
+- **Branding.** Your own [app name, heading, and logos](/docs/deploy/branding) in the web UI.
 
 There are a few options for hosting the server on the cloud:
 
@@ -231,7 +232,7 @@ managed one.
 **Managed (recommended).**
 [Omnigent on Databricks](https://docs.databricks.com/aws/en/omnigent/)
 (Beta) is a fully managed service: Databricks operates the Omnigent server
-for you, already wired to workspace identity, Foundation Models, AI Gateway,
+for you, already wired to workspace identity, Foundation Models, Unity Gateway,
 and MLflow Tracing. There is no deploy tooling, Lakebase bootstrap, or
 bundle to maintain. Enable the **Omnigent** preview in your workspace
 settings and follow the quickstart there.
@@ -283,6 +284,56 @@ and — for the `agent_sandbox` provider — opt-in
 [native warm pools](/docs/reference/configuration/kubernetes#native-warm-pools-for-agentsandbox-warmpool)
 that keep spare Pods ready before a session arrives.
 
+#### Multiple server replicas
+
+The `deploy/kubernetes/` manifests run one server replica. To run more, the
+ingress must send a host, its runners, and the browser to the same replica,
+because a host's WebSocket tunnels belong to the replica that accepted them.
+Shared Postgres gives every replica the saved sessions, not each other's open
+tunnels. With host routing on, every client sends the host's `host_id` as a
+routing key, and the ingress hashes it onto one replica.
+
+Host routing is off by default on a self-hosted server. Turn it on in two
+places:
+
+- **Host.** Start `omni host` with `OMNIGENT_HOST_SLICE_KEY_ENABLED=1`. The
+  host passes the setting to its runners, which then send the host ID in the
+  `X-Databricks-Omnigent-Slice-Key` header and on tunnel connections.
+
+  ```
+  OMNIGENT_HOST_SLICE_KEY_ENABLED=1 omni host <server-url>
+  ```
+
+- **Web UI.** Build it with `VITE_OMNIGENT_HOST_ROUTING=true` (the server
+  Dockerfile's build arg, default `false`). The browser then sends the same
+  header on HTTP requests and `?omnigent_slice_key=<host_id>` on WebSockets,
+  which can't carry custom headers.
+
+Only the exact value `1` turns host routing on for a self-hosted server.
+`OMNIGENT_HOST_SLICE_KEY_ENABLED=0` turns the routing header off everywhere,
+including Databricks workspace deployments, where it's on by default.
+
+The `deploy/kubernetes/multi_replica/` example in the repo runs two server
+pods behind F5 NGINX Ingress Controller OSS 5.2.1 (`nginx/nginx-ingress`) on a
+local [kind](https://kind.sigs.k8s.io/) cluster. Its README explains the
+hashing, the rolling-update settings that make clients reconnect to one
+replica, and why the community `ingress-nginx` controller isn't a drop-in
+replacement. `run.sh up` serves the app at `http://localhost:18081` by default (set
+`PROTOTYPE_PORT` to change the port),
+`run.sh verify` replaces both server pods during an agent turn and checks
+recovery, and `run.sh down` removes everything.
+
+<div className="note">
+
+The example is a local experiment: authentication is off, and its
+`ReadWriteOnce` artifact volume works only because both pods share one node. A
+multi-node deployment needs shared artifact storage (S3 or a `ReadWriteMany`
+volume), authentication, TLS, and shared auth secrets. Managed-host startup,
+scheduled and background jobs, other ingress controllers, and abrupt node loss
+aren't validated with host routing.
+
+</div>
+
 ### Release features
 
 Release features are gated behind the comma-separated `OMNIGENT_FEATURES`
@@ -306,9 +357,43 @@ features in `GET /v1/info` under `features`. Redeploy or restart every replica
 after you change the value, then reload the web app. To roll a feature back,
 add `-feature_name` and redeploy the same image.
 
+#### Set release features on each platform
+
+- **Docker Compose.** Set `OMNIGENT_FEATURES` in `.env`, recreate the server
+  container, and check the result:
+
+  ```
+  docker compose up -d
+  curl -s http://localhost:8000/v1/info | jq '.features'
+  ```
+
+- **Kubernetes.** Set `OMNIGENT_FEATURES` in `base/configmap.yaml`, apply your
+  kustomize target, and restart the Deployment so every pod starts with the
+  same set:
+
+  ```
+  kubectl kustomize deploy/kubernetes/base/ | kubectl apply -f -
+  kubectl rollout restart deployment/omnigent
+  kubectl rollout status deployment/omnigent
+  ```
+
+- **Railway.** Set `OMNIGENT_FEATURES` in the Omnigent service's **Variables**
+  tab. Railway redeploys the service.
+- **Render.** Set the `OMNIGENT_FEATURES` environment variable on the service
+  (`render.yaml` leaves it empty), then redeploy.
+- **Databricks (self-managed).** Pass the list to `deploy.py` as
+  `--features`, for example `--features usage_page,harness_install`.
+
+The old `OMNIGENT_HARNESS_INSTALL_ENABLED` variable is removed. A truthy value
+stops the server at startup with a hint to use
+`OMNIGENT_FEATURES=harness_install` instead.
+
 Most release features (such as `usage_page`, `harness_install`, and
 [`canvas`](/docs/workspace/projects-and-worktrees#canvas), and
 [`sandbox_profiles`](/docs/deploy/sandbox-profiles)) are off by default.
+`harness_install` lets the web UI install and configure supported harnesses on
+a connected host. While it's off, those routes return 404 and the web UI points
+to `omni setup` instead.
 [`sibling_sessions`](/docs/multi-ai/nested-agents) is a server feature
 that is **on** by default. It allows nested agent creation, moving existing
 sessions into a nest, and same-sandbox fork selection. Set
@@ -325,10 +410,11 @@ refuse these requests. The feature isn't listed under `features` in
 `GET /v1/info`; instead, the `scripted_sessions` capability there reports
 whether it's on.
 
-These features are on by default:
-[`custom_agents_settings_ui`](/docs/use/custom-agents#edit-an-agent-in-the-web-ui),
-`sidebar_grouping_ui`, `workflows`, `claude_osc_status`, and
-`peer_session_messaging`. Turn one off with `-feature_name`.
+These features are on by default: `sidebar_grouping_ui`, `workflows`,
+`claude_osc_status`, `peer_session_messaging`,
+[`user_inbox`](/docs/workspace/inbox#inbox-items-your-agents-post), and
+[`project_repository_creation`](/docs/workspace/projects-and-worktrees#create-a-project-from-a-repository).
+Turn one off with `-feature_name`.
 
 `workflows` is a server feature that gates saved workflows, session journals,
 workflow run steps, the workflow UI, and the `sys_workflow_*` /
@@ -421,6 +507,41 @@ reuse the running server as-is rather than restarting it at the root, and only
 an explicitly different value triggers a respawn. Browser links the CLI opens or
 prints for that local server (the auto-opened web UI and `/c/<id>` session
 links) include the prefix; links to a remote `--server` are never rewritten.
+
+### Embedding the web UI in a frame
+
+The server limits which pages can embed the web UI in a frame. By default,
+web UI HTML responses, including `304` revalidations, carry this header:
+
+```
+Content-Security-Policy: frame-ancestors 'self' vscode-webview: vscode-file:
+```
+
+Static files under `assets/` don't get the header.
+
+To let another site embed the UI, list its sources in
+`OMNIGENT_FRAME_ANCESTORS` on the server process, separated by spaces or
+commas. They're added after the defaults, and duplicates are skipped:
+
+```
+OMNIGENT_FRAME_ANCESTORS="https://embed.example.com, https://*.example.org" omni server
+```
+
+- **No framing header.** If any entry is `*` or `off` (case-insensitive), the
+  server sends no `frame-ancestors` header. This is the only way to allow
+  `file://` pages and sandboxed iframes, which a CSP `*` source doesn't match.
+- **Ignored entries.** The server ignores, with one warning each, any entry
+  that contains `;`, a character outside printable ASCII, or a single quote
+  that doesn't wrap the whole entry. Quoted keywords such as `'self'` are fine.
+- **When it applies.** The server reads the variable at startup and logs
+  `Web UI frame-ancestors policy: ...`. Restart the server after you change it.
+
+**Local managed server.** The local background server remembers its framing
+value. A command run with a different `OMNIGENT_FRAME_ANCESTORS` respawns it
+with that value, and an explicitly empty value restores the default. Commands
+that leave the variable unset reuse the running server. A host background
+service copies its environment when it's installed, so reinstall and restart
+the service to change the value.
 
 ## Runner
 

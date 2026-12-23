@@ -205,6 +205,33 @@ When the app manages your sign-in to the current server, the menu also offers
   style={{ width: "100%", borderRadius: "8px" }}
 />
 
+## Sign out of a server in the desktop app
+
+When the desktop app signs you in through your browser to a Databricks
+workspace or an [OIDC server](/docs/collaborate/auth#single-sign-on-oidc), it
+keeps that sign-in. Launches, new windows, server switches, and `omnigent://` links
+reuse it without opening the browser. To drop it, use either control:
+
+- **Server → Sign Out of Server** in the menu bar. It's available only while
+  the focused window is connected to a server whose sign-in the app manages.
+- **Sign out of `<host>`** in the profile menu at the bottom of the sidebar.
+
+On an OIDC server, the web UI's own sign-out, for example in
+**Settings → Account**, does the same.
+
+Signing out forgets the saved sign-in for that server (the Databricks OAuth
+token, or the OIDC refresh grant), clears the session cookie, and returns every
+window on that server to the connect screen. Windows on other servers aren't
+affected. The next **Connect** signs in through the browser, which is how you
+switch accounts. On an OIDC server, the browser stays signed in to your
+identity provider, so Connect may finish without a prompt. Sign out of the
+identity provider in the browser to pick a different account.
+
+If part of the sign-out fails, the connect screen shows _Couldn't finish
+signing out of `<server>`; its saved sign-in may still be used. Connect, then
+sign out again._ For a Databricks workspace, the next Connect still goes
+through the browser.
+
 ## Open a session from a link
 
 The desktop app registers the `omnigent://` URL scheme, so a link can open a

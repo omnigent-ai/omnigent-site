@@ -82,7 +82,10 @@ When passing a URI directly, prefer the explicit `cockroachdb+psycopg://` scheme
 
 ### Compatibility
 
-Omnigent requires CockroachDB **v23.2.28 or newer**.
+Omnigent requires CockroachDB **v23.2.28 or newer**. Releases before v25.2
+are deprecated, and support for them will be removed in a future release.
+Omnigent logs a deprecation warning at startup when it connects to one. Use
+CockroachDB v25.2.10 or newer.
 
 CockroachDB v23.2 provides `READ COMMITTED` as an opt-in preview. Enable it on
 the cluster before starting Omnigent:

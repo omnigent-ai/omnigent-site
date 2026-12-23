@@ -1,0 +1,54 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Have an agent start working when a meeting invite arrives or a meeting ends",
+  "A new Google Calendar trigger template starts an agent session for each invite you receive or each meeting that ends, so prep and follow-up start without you.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/calendar-triggered-agents",
+  },
+);
+
+export const meta = {
+  title:
+    "Have an agent start working when a meeting invite arrives or a meeting ends",
+  date: "2026-12-09",
+  category: "Automations",
+  author: "omnigent",
+  heroArt: "",
+};
+
+<BlogPostHeader slug="calendar-triggered-agents" />
+
+If your day runs on meetings, you can now have an agent pick up the work around
+them on its own. A new Google Calendar trigger starts a fresh agent session when
+an invite lands on your calendar or when a meeting ends.
+
+Meeting prep and follow-up are easy to put off. You might mean to look up the
+people on a customer call or write up action items, then the next meeting starts.
+With this trigger, the automation watches your calendar and starts one session
+per event with the instructions you wrote. One agent can research the attendees
+of a new invite, and another can draft notes right after the call ends. Each run
+happens in an ordinary Omnigent session, so you can open it from any device,
+read what the agent did, and step in.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: build a "Meeting ended where External attendees are invited" trigger in the New automation dialog, then show the session it started after a customer call, with a drafted follow-up. */}
+
+To set one up, open Automations and choose **Google Calendar events** under
+Suggestions, or pick **Google Calendar** as the trigger type in the **New
+automation** dialog. The form reads as a sentence, such as "Invite received on
+calendar primary". Switch the event to **Meeting ended** if you want follow-ups,
+and narrow it with conditions on the title, organizer, attendees, or whether
+anyone outside your company is invited. You can also describe a topic and let
+the agent decide whether an event is about it. Invites only count when someone
+else organized them. Meeting ended fires once for each occurrence of a recurring
+meeting and skips all-day events and meetings you declined. The agent reads your
+calendar with its own Google Calendar tools, so give it those first. Posting the
+session link back into the event description is off by default, because guests
+can see that description. See
+[trigger templates](/docs/interact/web-ui#trigger-templates) in the Web UI guide
+for how triggers check for new items.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

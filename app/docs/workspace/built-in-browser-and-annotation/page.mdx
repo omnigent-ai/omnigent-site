@@ -314,7 +314,7 @@ entry.
 
 ### Turn on the Chrome browser tab
 
-The tab is off by default and needs both the server and the host:
+The tab is off by default and needs the server and the host:
 
 1. A server admin adds `chrome_browser` to `OMNIGENT_FEATURES` (see
    [Release features](/docs/deploy/overview#release-features)).
@@ -326,16 +326,15 @@ The tab is off by default and needs both the server and the host:
    `omnigent host`.
 
 Then open a session on that host and choose **+** → **Chrome browser** in the
-Workspace rail. In the desktop app on a Mac with Google Chrome in
-`/Applications`, the tab runs that Chrome instead when the host has none, which
-needs only step 1.
+Workspace rail. In the desktop app on a Mac, if the host has no Chrome, the tab runs the
+Google Chrome in `/Applications`, which needs only step 1.
 
 The host runs headless Chrome with a profile of its own in
 `~/.omnigent/chrome-browser/profile`, never your everyday Chrome profile. It
 looks for `google-chrome`, `chromium` and the usual macOS install locations;
 set `OMNIGENT_CHROME_BROWSER_BINARY` to use another binary.
 
-### Each session's tabs
+### Chrome tabs per session
 
 The host runs one Chrome for all its sessions, and each session works in its
 own tabs. The Workspace rail lists, opens and closes only the session's own
@@ -347,7 +346,7 @@ with one blank tab.
 
 When a page needs a signed-in Chrome profile, the tab says "This browser needs
 to be signed in to open this page." with **Set up browser** and **Not now**.
-The card appears on pages the deployment's profile setup setting lists. On any page,
+This message appears on pages the deployment's profile setup setting lists. On any page,
 **⋯** → **Add sign-ins…** → **Sign in in a Chrome window** starts the same
 sign-in on a host with a screen.
 
@@ -358,14 +357,14 @@ brings Chrome back as it was. Setup finishes when the deployment's done page
 loads, or when you close the window with an account signed in. The
 host then restarts headless Chrome signed in and reopens each session's pages.
 
-One setup runs per host, and at most 3 start in 10 minutes.
+Each host runs one setup at a time, and at most 3 in 10 minutes.
 
 ### What a signed-in browser shares
 
 Cookies, sign-ins, site storage and permissions are shared by every session on
 the host: signing in once signs every session in. Every agent in every session
-on the host can reach this Chrome and act as whoever it's signed in as. Agents
-keeping to their own session's tabs is a convention the host doesn't enforce.
+on the host can reach this Chrome and act as whoever it's signed in as. The host
+doesn't make agents keep to their own session's tabs.
 Chrome's debugging port has no password, so any program or user on the host
 computer can read its cookies, imported ones included. Sign the browser in, or
 import sign-ins, only on a host whose sessions and users you trust with those
@@ -390,7 +389,7 @@ desktop app's own Chrome on your Mac.
   profile you used last. A host running an older Omnigent imports only the
   sites you choose, and says so.
 - **Only the sites I choose** imports the listed sites. The list starts from
-  the profile setup setting's sites to copy: the server's, else the host's own
+  the profile setup setting's sites to copy: the server's, or else the host's own
   from **Settings** → **General** → **Chrome browser** → **Advanced: profile
   setup**. You can add or remove sites for
   this import. A site such as `app.example.com` includes its subdomains and its
@@ -413,7 +412,7 @@ Some sign-ins can't finish inside the tab's picture:
 
 - **Okta Verify.** The host's Chrome lets every page it shows reach the host's
   loopback, not only Okta's pages, so Okta's device check (FastPass) can find
-  Okta Verify there. Any page you or an agent open in it can reach services on
+  Okta Verify there. Any page you or an agent opens in it can reach services on
   the host's loopback that don't check who's calling. Other private addresses
   stay blocked. When a page opens Okta Verify through its app link
   (`com-okta-authenticator:`), the tab passes that link on, at most once every

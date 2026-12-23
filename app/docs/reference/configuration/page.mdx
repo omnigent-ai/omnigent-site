@@ -396,12 +396,14 @@ app for the agent to test:
 OMNIGENT_HOST_LAUNCH_TIMEOUT_S=300 omni server
 ```
 
-The value applies to both ways a host launch starts. Creating a session on a
-host records `host launch timed out after <N>s` as the launch error, and the
-dedicated host launch route returns HTTP 504 and rolls back the session. Each message names
-this variable. An unset, blank, or invalid value (not a number, outside `1` to
+The value applies to both ways a host launch starts. When a session is created
+on a host, the server logs `host launch timed out after <N>s`. The session is
+still created, but no runner starts. The dedicated host launch route returns
+HTTP 504 and clears the session's host binding. Both messages name this
+variable. An unset, blank, or invalid value (not a number, outside `1` to
 `3600`, or `nan` or `inf`) falls back to `30` and logs a warning. The server
-reads the value once at startup, so restart it after a change.
+reads the value at its first host launch and keeps it until restart, so restart
+the server after a change.
 
 ## Read-only code hosts
 

@@ -408,14 +408,14 @@ whose hosts have gone offline and stayed offline, add an optional `reaper` block
 to `sandbox:`. It is **deployment-wide** — configure it next to `provider` (or
 `providers:`), never inside an individual provider entry:
 
-```
+```yaml
 sandbox:
   provider: modal
   server_url: https://your-server.example.com
-  reaper:                              # optional; disabled by default
-    enabled: true                      # default: false
-    terminate_after_offline_days: 30   # default: 30 days
-    sweep_interval_s: 86400            # default: 1 day
+  reaper: # optional; disabled by default
+    enabled: true # default: false
+    terminate_after_offline_days: 30 # default: 30 days
+    sweep_interval_s: 86400 # default: 1 day
 ```
 
 - `enabled` — whether the server starts the reaper loop. Defaults to `false`

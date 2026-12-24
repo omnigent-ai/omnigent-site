@@ -48,7 +48,7 @@ session is created. If you have no project with that name, Omnigent creates it
 and prints `omnigent: created project '<name>'.` The directory you launch from
 stays the session's workspace.
 
-```
+```bash
 omni claude --project "factory workers"
 omni codex --project "factory workers"
 ```
@@ -79,7 +79,7 @@ Or import a batch of your most recent chats with `--last N`, which imports the
 `N` most recently modified parent sessions (oldest first, up to a maximum of
 100):
 
-```
+```bash
 omnigent import --harness claude --last 10
 ```
 
@@ -115,7 +115,7 @@ title can't name every session in a batch. To file imported sessions into a
 project, pass `--project <project-id>`. It works with both `--session` and
 `--last`, and you must own the project:
 
-```
+```bash
 omnigent import --harness claude --session <session-id> --title "Fix login" --project <project-id>
 omnigent import --harness claude --last 10 --project <project-id>
 ```
@@ -133,7 +133,7 @@ grew past 2 MB without ever compacting imports whole.
 
 To keep the earlier turns too, pass `--full-history`:
 
-```
+```bash
 omnigent import --harness claude --session <session-id> --full-history
 ```
 

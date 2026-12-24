@@ -183,7 +183,7 @@ policies:
 `omni agent add` installs a custom agent on your server, so it appears in the
 new-session picker on every host you use.
 
-```
+```bash
 omni agent add ./orion                                    # agent directory
 omni agent add ./orion.tar.gz --server https://myserver.com
 ```
@@ -208,7 +208,7 @@ confirm first.
 Pass `owner/repo`, a `github:owner/repo` form, or a `https://github.com/owner/repo`
 URL to install agents straight from a repository:
 
-```
+```bash
 omni agent add acme/agents --list                          # see what's there
 omni agent add acme/agents@orion                           # one agent by name
 omni agent add https://github.com/acme/agents/tree/main/orion

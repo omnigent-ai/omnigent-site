@@ -78,28 +78,28 @@ See [Typing a rule in the web UI](/docs/automate/automation-api#typing-a-rule-in
 for what the field accepts.
 
 A new automation's default schedule is **Every day** at a random minute past
-9:00, so automations you create don't all start at the same minute. The minute
-is picked when you open the dialog, and it changes only while the schedule is
-still the default.
+9:00, so automations you create don't all start at the same minute. Omnigent
+picks the minute once, when you open the dialog.
 
-## Overlapping runs
+## Overlapping automation runs
 
 **Overlapping runs** sets what a scheduled run does when the previous run is
-still going. The default, **Start it anyway**, starts the new run, so two runs
-can be going at once.
+still running. The default, **Start it anyway**, starts the new run, so two runs
+can run at once.
 
-Overlap modes are off by default. A server admin turns on **Skip it** with
-`OMNIGENT_FEATURES=automation_overlap_mode`, and **Queue it** with
-`automation_overlap_queue`, which also needs `automation_overlap_mode`. See
+**Skip it** and **Queue it** are off by default. A server admin turns on
+**Skip it** with `OMNIGENT_FEATURES=automation_overlap_mode`, and **Queue it**
+with `automation_overlap_queue`, which also needs `automation_overlap_mode`. See
 [Release features](/docs/deploy/overview#release-features). Without
-`automation_overlap_mode`, the setting doesn't appear and every run starts. Turn them on only after every server that shares the database runs a release
-with overlap modes.
+`automation_overlap_mode`, the setting doesn't appear and every run starts. Turn
+them on only after every server that shares the database runs a release with
+overlap modes.
 
-- **Skip it** records the due run as skipped while the previous run is going.
+- **Skip it** records the due run as skipped.
 - **Queue it** holds the due run and starts it once the previous run finishes.
   One run can wait. A later due run is skipped.
 
-A previous run is going when one of the automation's runs is unfinished or, for
+A previous run counts as running when one of the automation's runs is unfinished or, for
 an automation that continues a session, that session is busy. **Run now** always
 starts. Under **Start it anyway**, a due run is still skipped when the continued
 session is waiting on an approval or a question. See
@@ -163,7 +163,7 @@ inside it is invalid. It shows the settings that apply to the automation:
   limit. The automation's page shows it as **Cost limit per run**. See
   [Cost limit per run](/docs/automate/automation-api#cost-limit-per-run).
 - **Notifications** — on by default. Turn it off to mute the sessions the
-  automation starts. You get no notifications or unread badges for them, and
+  automation starts. You get no notifications or unread badges for them, but
   approval requests still show. A change applies to new sessions and to the
   session the automation continues. Other existing sessions keep their setting.
   See [Mute a session](/docs/workspace/working-with-sessions#mute-a-session).
@@ -309,7 +309,7 @@ the **Shared with me** tab (`/tasks?view=shared`). An automation's page shows
 For the API, see
 [Automations shared with you over the API](/docs/automate/automation-api#automations-shared-with-you-over-the-api).
 
-## Run history chart
+## Automation run history chart
 
 The run history chart shows an automation's runs per day, stacked by outcome,
 above its run list. Each day's column splits into **Succeeded**, **Failed**,
@@ -318,7 +318,7 @@ the success rate, the share of finished runs that succeeded. A run counts on the
 day it was scheduled for, including retries and **Run now** requests.
 
 Choose **Last 7 days**, **Last 4 weeks** or **Last 3 months** in the chart's
-range menu. The chart opens on four weeks.
+range menu. The chart opens on **Last 4 weeks**.
 
 The chart is off by default. A server admin turns it on with
 `OMNIGENT_FEATURES=automation_run_history_chart` (see
@@ -380,19 +380,19 @@ automation items.
 
 ## Retry runs that fail to start
 
+A retry runs when a run fails before its prompt reaches the agent, such as when
+no connected host is online or the sandbox doesn't start. A run that fails after
+its prompt is sent isn't retried.
+
 Retries are off by default. A server admin turns them on with
 `OMNIGENT_FEATURES=automation_retries` (see
 [Release features](/docs/deploy/overview#release-features)), and the **Retries**
 row then appears under **Advanced settings**. Turn them on only after every
 server that shares the database runs a release with retries.
 
-A retry runs when a run fails before its prompt reaches the agent, such as when
-no connected host is online or the sandbox doesn't start. A run that fails after
-its prompt is sent isn't retried.
-
-**Retries** offers **Off** and 1 to 5 retries. The retry starts again right away,
-and each scheduled run gets up to the number you set. Once the next scheduled run
-is due, it takes the place of a retry. With the flag on, a new automation starts
+**Retries** offers **Off** and 1 to 5 retries. A retry starts right away, and
+each scheduled run gets up to the number you set. When the next scheduled run is
+due, it replaces any retries left. With the flag on, a new automation starts
 at 2 retries. A trigger automation has no **Retries** row.
 
 ## Turn off automations on a server

@@ -48,7 +48,14 @@ The installer runs on macOS and Linux. On Windows, install Omnigent inside
 [WSL 2](https://learn.microsoft.com/windows/wsl/install) with the same command.
 Every feature works there.
 
-Omnigent also runs natively on Windows in a limited mode:
+Omnigent also runs natively on Windows in a limited mode. The installer doesn't
+run there, so install Omnigent with [uv](https://docs.astral.sh/uv/) instead:
+
+```powershell
+uv tool install --python 3.12 omnigent
+```
+
+Native Windows has these limits:
 
 - The server, the web UI, and [direct harnesses](/docs/build/harnesses/supported#execution-modes)
   work.

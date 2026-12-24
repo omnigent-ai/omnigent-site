@@ -60,7 +60,8 @@ is validated against the harness's effort vocabulary at launch (an unknown value
 is also rejected up front when the spec is validated).
 
 The spec-level default applies to the main session **and** to every sub-agent
-dispatch that doesn't pass its own effort. Precedence, highest first:
+dispatch that doesn't pass its own effort. The effort comes from the first of these
+that applies:
 
 1. A per-dispatch argument on `sys_session_send` / `sys_session_create`.
 2. `executor.reasoning_effort` from the spec.
@@ -105,7 +106,7 @@ logged-in CLIs, and local servers) so you can confirm them with one tap.
 ### API key
 
 Get a key from your provider's dashboard and add it via `omni setup`.
-Supported providers:
+These providers are supported:
 
 <ProviderKeyTable />
 

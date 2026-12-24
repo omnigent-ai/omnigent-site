@@ -286,7 +286,7 @@ blocks cookies, the switch shows an error and admin view doesn't change.
 In built-in accounts mode, `Remove` (`DELETE /auth/users/{id}`) revokes
 everything the account could still use to act, in one database transaction.
 Every authenticated request re-checks the stored account state — including on
-other server replicas — so there is no cache to wait out. After removal:
+other server replicas — so there is no cache to wait out. Removal has these effects:
 
 - **Sign-in stops immediately.** Existing browser cookies and JWTs are
   rejected, and the account's device/refresh grants (`omni login`, mobile and
@@ -548,7 +548,8 @@ Changes apply immediately, with no restart, and persist across restarts in
 `<data_dir>/peer_session_messaging` (`on` / `off`). Admins can also set it with
 `peer_session_messaging` (a boolean) on `PUT /v1/sharing`. `GET /v1/sharing`
 reports the setting as `peer_session_messaging_enabled` and whether you can
-change it as `peer_session_messaging_editable`. When the switch is off:
+change it as `peer_session_messaging_editable`. When the switch is off, these
+rules apply:
 
 - New messages to other sessions are refused.
 - Messages to agent-to-agent sessions a session created keep working, and work already accepted can

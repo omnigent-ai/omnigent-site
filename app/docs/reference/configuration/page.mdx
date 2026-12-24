@@ -366,7 +366,7 @@ the host registers. The server never provisions or wakes compute to recover a
 session, and it refuses recovery when the session's workspace directory is
 missing.
 
-What gets continued:
+These rules decide which sessions are continued:
 
 - Only root sessions whose unfinished turn the server recorded are eligible.
   A session that merely shows a past running status or disconnect error stays

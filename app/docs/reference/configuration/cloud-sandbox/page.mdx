@@ -118,8 +118,8 @@ the credentials users sign in with inside a sandbox.
 ## Git clone options
 
 The optional `git_clone` mapping reduces the Git history a managed sandbox
-downloads when it creates a repository checkout. A useful starting point for
-short coding sessions:
+downloads when it creates a repository checkout. This is a useful starting point
+for short coding sessions:
 
 ```yaml
 sandbox:
@@ -184,7 +184,7 @@ variables are forwarded to the runners the host starts.
 
 ### Getting more history later
 
-Inside a shallow checkout:
+Inside a shallow checkout, run:
 
 ```bash
 git fetch --deepen=100 origin
@@ -673,7 +673,7 @@ sandbox:
 Use your server's port in `server_url`; `localhost` inside the VM refers to the
 VM itself. The example also allows a host-local service on port `8317`.
 
-Optional `sandbox.microsandbox` settings:
+These `sandbox.microsandbox` settings are optional:
 
 - `image` selects a host image; the official Omnigent host image is the default.
 - `env` lists server environment variable names to copy into the VM, such as
@@ -687,7 +687,7 @@ Optional `sandbox.microsandbox` settings:
   private networks. `host` adds the scoped host access described below.
 
 `host.microsandbox.internal` is the stable guest hostname for the machine
-running microsandbox. In `host` network mode:
+running microsandbox. In `host` network mode, these rules apply:
 
 - The `server_url` port is added to the host allowlist only when `server_url`
   targets `host.microsandbox.internal`. A public `server_url` does not

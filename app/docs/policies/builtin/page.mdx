@@ -245,7 +245,7 @@ see [Guard type-specific fields](/docs/policies/custom#guard-type-specific-field
 
 To let a CEL policy accumulate its own [session state](/docs/policies/overview#why-contextual)
 across turns, the returned map may also include a `state_updates` key. It must
-be a list of maps, each shaped:
+be a list of maps, each shaped like this:
 
 ```text
 { "key": string, "action": "set" | "increment" | "delete" | "append", "value": any }
@@ -369,7 +369,7 @@ policies:
         expensive_models: [opus]
 ```
 
-How the period is computed (all in UTC):
+Each `period` covers this window, in UTC:
 
 | `period`  | Window                                       |
 | --------- | -------------------------------------------- |

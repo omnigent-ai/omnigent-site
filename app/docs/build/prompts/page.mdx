@@ -53,7 +53,7 @@ follows for a specific task.
 
 Omnigent discovers skills from two sources:
 
-**1. Bundled skills**, shipped with the agent itself:
+**1. Bundled skills** ship with the agent itself:
 
 ```text
 my-agent/
@@ -69,7 +69,7 @@ Skills in the agent's `skills/` directory are always available. The agent can
 invoke each skill by its slash command, such as `/code-review` for the
 `skills/code-review/` folder, or load it with `load_skill`.
 
-**2. Project and user skills**, discovered from the filesystem:
+**2. Project and user skills** are discovered from the filesystem.
 
 Omnigent walks up the directory tree from the agent's working directory, looking for
 skills in `.agents/skills/` and `.claude/skills/` at each level, plus your home
@@ -162,7 +162,7 @@ skill folder or a directory of skill folders), falling back to the plugin's
 `skills/` directory, plus any commands Codex migrated into
 `.codex-plugin/migrated-command-skills`.
 
-A few practical notes:
+Keep these points in mind:
 
 - `codex-native` sessions use the session's Codex home; the in-process `codex`
   (SDK) harness uses `~/.codex`.
@@ -194,7 +194,7 @@ settings, frontmatter naming, and precedence order. It includes:
 Pi skills appear as `skill:<name>`, so choosing one inserts `/skill:<name>`,
 which is Pi's own invocation syntax.
 
-A few practical notes:
+Keep these points in mind:
 
 - Pi host skills are listed only when the agent's skill filter is
   `skills: all` (the default). With `skills: none` or a named list, Omnigent

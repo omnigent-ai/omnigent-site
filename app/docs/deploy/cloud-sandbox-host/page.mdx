@@ -454,7 +454,8 @@ it from the repository root with `--target host`.
 
 Set the `EXTRA_HARNESS_CLIS` build argument to a space-separated list of harness
 names. Each name can take an `@version` pin, except `cursor`, whose installer
-always fetches the latest build.
+always fetches the latest build, and `agy`, which the `AGY_VERSION` build
+argument pins. The build argument changes only the host image.
 
 ```bash
 docker build -t omnigent-host:latest --target host \
@@ -465,7 +466,7 @@ docker build -t omnigent-host:latest --target host \
 The supported names are `opencode`, `qwen`, `goose`, `agy`, `jcode`, `cursor`,
 and `kimi`. For a CLI outside this list, use an `npm:<pkg-spec>` entry. A
 session whose harness CLI isn't in the image fails with
-`harness_not_configured`. It doesn't change the server image.
+`harness_not_configured`.
 
 ### Build a UBI image for RHEL and OpenShift
 

@@ -26,12 +26,10 @@ what happens when a task fires.
 
 ## The built-in tools
 
-| Tool                        | What it does                                              |
-| --------------------------- | --------------------------------------------------------- |
-| `sys_scheduled_task_create` | Create a recurring task.                                  |
-| `sys_scheduled_task_list`   | List your scheduled tasks with their schedules and state. |
-| `sys_scheduled_task_update` | Update a task's mutable fields.                           |
-| `sys_scheduled_task_delete` | Delete a task so it no longer fires.                      |
+The four tools are `sys_scheduled_task_create`, `sys_scheduled_task_list`,
+`sys_scheduled_task_update` and `sys_scheduled_task_delete`. For what each does
+and whether native Claude Code and Codex ask before running it, see
+[Automations and reminders](/docs/build/builtin-tools#automations-and-reminders).
 
 Tasks are scoped to the calling user (or the single `local` user when auth is
 disabled). You only see and manage your own tasks; a task owned by someone else
@@ -723,10 +721,10 @@ agent YAML:
 timers: false
 ```
 
-| Tool               | What it does                                                                                                 |
-| ------------------ | ------------------------------------------------------------------------------------------------------------ |
-| `sys_timer_set`    | Wake the calling session once after `seconds`, or every `seconds` with `repeat: true`. Returns a `timer_id`. |
-| `sys_timer_cancel` | Cancel a timer by its `timer_id`.                                                                            |
+`sys_timer_set` wakes the calling session once after `seconds`, or every
+`seconds` with `repeat: true`, and returns a `timer_id` that `sys_timer_cancel`
+takes. See [Timers and watchers](/docs/build/builtin-tools#timers-and-watchers)
+for the tool list.
 
 - **Saved timers.** A timer of 2 minutes or more in a top-level session is
   saved on the server as a hidden scheduled task, so it survives runner exits,
@@ -758,10 +756,8 @@ the check keeps failing or the watcher's lifetime ends. Use a watcher instead
 of a timer when the agent is waiting on something, such as a pull request's
 checks, and shouldn't wake while nothing has changed.
 
-| Tool               | What it does                                                  |
-| ------------------ | ------------------------------------------------------------- |
-| `sys_watch_set`    | Start a watcher on the calling session. Returns a `watch_id`. |
-| `sys_watch_cancel` | Cancel a watcher by its `watch_id`.                           |
+`sys_watch_set` returns a `watch_id`, and `sys_watch_cancel` takes it to stop
+the watcher.
 
 For example, to wake when a pull request's state, review or checks change:
 

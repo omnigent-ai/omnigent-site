@@ -99,8 +99,9 @@ overlap modes.
 - **Queue it** holds the due run and starts it once the previous run finishes.
   One run can wait. A later due run is skipped.
 
-A previous run counts as running when one of the automation's runs is unfinished or, for
-an automation that continues a session, that session is busy. **Run now** always
+A previous run counts as running while it's starting or running, for up to six hours, or
+while a **Run now** waits to start. For an automation that continues a session, it also
+counts while that session is mid-turn or waiting on an approval or question. **Run now** always
 starts. Under **Start it anyway**, a due run is still skipped when the continued
 session is waiting on an approval or a question. See
 [how a firing runs](/docs/automate/automation-api#how-a-firing-runs).

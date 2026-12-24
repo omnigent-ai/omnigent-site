@@ -200,10 +200,9 @@ the host process crashes, the kubelet restarts the same Pod, with exponential
 backoff from 10 seconds up to 5 minutes. The init container and the host
 container share one retry budget.
 
-These Job limits are fixed in the server. No setting in this reference changes
-them.
+These Job limits are fixed, and no setting changes them.
 
-| Job field                 | Default            | Effect                                                         |
+| Job field                 | Value              | Effect                                                         |
 | ------------------------- | ------------------ | -------------------------------------------------------------- |
 | `backoffLimit`            | `6`                | Retries allowed before the Job is marked failed.               |
 | `activeDeadlineSeconds`   | `604800` (7 days)  | The Job stops after 7 days, even if nothing has terminated it. |

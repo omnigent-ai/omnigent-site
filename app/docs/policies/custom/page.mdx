@@ -347,13 +347,13 @@ Every event also carries:
 | `conversation_id`      | `str \| None`  | ID of the session this event belongs to, e.g. `"conv_abc123"`. Use it to key policy state per session.              |
 | `turn_final`           | `bool \| None` | On `response` events, `True` for the final text segment of a successful turn, else `False`. `None` on other events. |
 
-### Response segments and final text
+### Run a response policy once per turn
 
 In a runner-relayed session, a `response` policy runs before each nonempty text segment
 is persisted, including progress text sent before a tool call. Use
 `event["context"]["turn_final"]` to do work once per turn, such as a completion summary.
-Skip only an explicit `False`, so that paths which don't track segments (where the value
-is `None`) still run the policy.
+Skip the work only when the value is `False`. Paths that don't track segments set
+`None`, and the policy should still run there.
 
 <span id="reference-policyresponse" />
 

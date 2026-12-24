@@ -454,8 +454,8 @@ Users turn services on per session, and the server holds their credentials.
 | Type    | Path to a YAML catalog file                         |
 | Default | Unset: the server publishes no registry             |
 
-The server reads the catalog at startup. An invalid catalog stops startup, so
-restart the server after each change. Write the catalog with a `services` list,
+The server reads the catalog only at startup, so restart it after each change. An
+invalid catalog stops the server from starting. Write the catalog with a `services` list,
 and add `public_url` when a service uses OAuth:
 
 ```yaml
@@ -474,7 +474,7 @@ Each service accepts these fields:
 
 | Field           | Purpose                                                                                                                                                                                                                                 |
 | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`            | Starts with a lowercase letter, up to 40 characters. It can't contain `__`.                                                                                                                                                             |
+| `id`            | The service's ID, used with `--mcp-service`. Starts with a lowercase letter, up to 40 characters, and can't contain `__`.                                                                                                               |
 | `title`         | The name users see in the catalog.                                                                                                                                                                                                      |
 | `description`   | Optional text shown with the service.                                                                                                                                                                                                   |
 | `url`           | HTTPS URL of the upstream MCP server. Set `allow_http: true` to allow `http://` for local development.                                                                                                                                  |

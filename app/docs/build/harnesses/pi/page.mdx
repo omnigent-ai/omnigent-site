@@ -17,13 +17,12 @@ The native Pi harness (`pi-native`, alias `native-pi`) runs the Pi CLI against t
 provider you configured with `omni setup`. For a provider that Omnigent manages, it
 writes a managed `models.json` and per-session Pi settings, so Pi authenticates with
 the provider's key rather than its own credential env vars. To use Pi's own
-credentials instead, see [Use Pi's own login](#use-pis-own-login).
+credentials instead, see [Use Pi's own credentials](#use-pis-own-credentials).
 
-## Use Pi's own login
+## Use Pi's own credentials
 
-To run Pi on its own credentials, choose **Pi — original auth** when you add a
-credential in `omni setup`. Omnigent then uses Pi's auth in `~/.pi/agent` as it is,
-and it doesn't manage a provider for Pi.
+With **Pi — original auth**, Omnigent uses Pi's auth in `~/.pi/agent` as it is and
+doesn't manage a provider for Pi.
 
 1. Install the Pi CLI, and make sure Pi has its own credentials in `~/.pi/agent`.
 2. Run `omni setup`.
@@ -57,7 +56,7 @@ instructions as Pi CLI args instead.
 
 ## Pi system prompt and context files
 
-Two `executor` settings control the Pi system prompt and context files for `harness: pi`
+Two `executor` settings control the Pi system prompt and context files for `pi`
 and `pi-native` sessions.
 
 Set `system_prompt_mode` to `append` (the default) or `replace`. With `append`, Pi keeps

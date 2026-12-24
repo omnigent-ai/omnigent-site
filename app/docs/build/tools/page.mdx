@@ -173,7 +173,7 @@ read -rs TENSORSCALE_API_KEY && export TENSORSCALE_API_KEY
 omnigent run examples/media/
 ```
 
-When you connect a server like this:
+When you connect a server like this, follow these guidelines:
 
 - **Allow the polling tool.** Without `get_task_status`, the agent can pay for a job
   and never get the result.
@@ -196,7 +196,7 @@ setup, such as timers, the journal and the session tools.
 
 ### `web_search`
 
-A unified web search tool whose backend is determined by your agent spec:
+`web_search` is a unified web search tool. Your agent spec determines its backend:
 
 - **OpenAI models on the `openai-agents` and `codex` harnesses** — passes
   through to OpenAI's native `web_search_preview` (server-side, using the LLM
@@ -208,7 +208,7 @@ A unified web search tool whose backend is determined by your agent spec:
   env var fallback, so the engine that runs is always explicit; with no
   `search_provider` set, the tool returns an error naming the options.
 
-Supported backends:
+The tool supports these backends:
 
 | `search_provider` | API key | Notes |
 | --- | --- | --- |
@@ -459,7 +459,7 @@ agents. An expression that can't evaluate on some event type is rejected with
 HTTP 400. See
 [Validation when you upload a bundle](/docs/policies/custom#validation-when-you-upload-a-bundle).
 
-To migrate an existing uploaded agent:
+To migrate an existing uploaded agent, follow these steps:
 
 1. Expose its custom tools through an [MCP server](#mcp-servers) and replace the
    source-file or callable tool entries with `type: mcp` entries. Update nested

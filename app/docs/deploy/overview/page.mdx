@@ -314,7 +314,7 @@ places:
   host passes the setting to its runners, which then send the host ID in the
   `X-Databricks-Omnigent-Slice-Key` header and on tunnel connections.
 
-  ```
+  ```bash
   OMNIGENT_HOST_SLICE_KEY_ENABLED=1 omni host <server-url>
   ```
 
@@ -376,7 +376,7 @@ add `-feature_name` and redeploy the same image.
 - **Docker Compose.** Set `OMNIGENT_FEATURES` in `.env`, recreate the server
   container, and check the result:
 
-  ```
+  ```bash
   docker compose up -d
   curl -s http://localhost:8000/v1/info | jq '.features'
   ```
@@ -385,7 +385,7 @@ add `-feature_name` and redeploy the same image.
   kustomize target, and restart the Deployment so every pod starts with the
   same set:
 
-  ```
+  ```bash
   kubectl kustomize deploy/kubernetes/base/ | kubectl apply -f -
   kubectl rollout restart deployment/omnigent
   kubectl rollout status deployment/omnigent
@@ -531,7 +531,7 @@ links) include the prefix; links to a remote `--server` are never rewritten.
 The server limits which pages can embed the web UI in a frame. By default,
 web UI HTML responses, including `304` revalidations, carry this header:
 
-```
+```http
 Content-Security-Policy: frame-ancestors 'self' vscode-webview: vscode-file:
 ```
 
@@ -541,7 +541,7 @@ To let another site embed the UI, list its sources in
 `OMNIGENT_FRAME_ANCESTORS` on the server process, separated by spaces or
 commas. They're added after the defaults, and duplicates are skipped:
 
-```
+```bash
 OMNIGENT_FRAME_ANCESTORS="https://embed.example.com, https://*.example.org" omni server
 ```
 

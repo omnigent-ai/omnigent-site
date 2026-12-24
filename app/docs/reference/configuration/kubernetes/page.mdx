@@ -157,14 +157,14 @@ destroyed with the Pod. To expose durable data (datasets, model caches, shared
 output directories), mount pre-created PersistentVolumeClaims into every runner
 Pod with `sandbox.kubernetes.pvc_mounts`:
 
-```
+```yaml
 sandbox:
   provider: kubernetes
   kubernetes:
     pvc_mounts:
       - claim_name: omnigent-datasets
         mount_path: /mnt/datasets
-        read_only: true       # default true; set false only for shared scratch
+        read_only: true # default true; set false only for shared scratch
 ```
 
 Each entry is a `{claim_name, mount_path, read_only?}` mapping. `read_only`
@@ -233,14 +233,14 @@ Under `sandbox.kubernetes`, an optional `secret_mounts` list projects Kubernetes
 Secrets you pre-created in the runner namespace as read-only files on each
 runner Pod. Each entry is a `{ secret_name, mount_path }` mapping:
 
-```
+```yaml
 sandbox:
   provider: kubernetes
   server_url: https://your-server.example.com
   kubernetes:
     secret_mounts:
-      - secret_name: git-token          # a Secret in the runner namespace
-        mount_path: /mnt/secrets/git     # absolute, non-reserved in-Pod path
+      - secret_name: git-token # a Secret in the runner namespace
+        mount_path: /mnt/secrets/git # absolute, non-reserved in-Pod path
       - secret_name: npm-token
         mount_path: /mnt/secrets/npm
 ```

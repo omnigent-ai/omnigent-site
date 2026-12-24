@@ -161,7 +161,7 @@ evaluate on any event type, the upload is rejected with HTTP 400. An expression
 that can't evaluate on an event type can't decide those events at runtime, so the
 upload is rejected. The error names the policy and the event type that failed:
 
-```
+```text
 guardrails policy 'block_rm' is invalid: CEL policy: expression fails to evaluate a request event, ...
 ```
 

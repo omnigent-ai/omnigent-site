@@ -99,7 +99,10 @@ order, and its last line says how many it left out, for example `… 48 more`.
 
 In a desktop app new enough for the
 [advanced browser tools](#turn-advanced-browser-tools-on-or-off),
-`browser_click` and `browser_type` send real mouse and keyboard input:
+`browser_click` sends real mouse input. `browser_type` sends real keyboard input
+only in sessions created in that desktop app. In a session created in the web
+UI or from the CLI, it sets the value with a script in the page, even when you
+open the session in the desktop app. Real input behaves like this:
 
 - `browser_click` clicks the element's center, so it fails when something
   covers the element. Close the dialog or menu over it first. It doesn't open a
@@ -231,7 +234,6 @@ redirects, and links that would open a new window. The policy has these rules:
   on this desktop machine or a
   [trusted remote host](#previews-from-trusted-remote-hosts). Even then, the
   ports of the desktop app's own Omnigent servers stay blocked.
-- A blocked navigation opens no page.
 
 The policy applies to every tab, including the ones you open yourself. Every
 later navigation in a tab follows it too, including one a click causes. A

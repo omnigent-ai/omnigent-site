@@ -227,6 +227,9 @@ side.
 
 Once auth is enabled, control who can sign in and what they can access.
 
+How users can share sessions with each other is set by the server's
+[session sharing policy](/docs/collaborate#session-sharing).
+
 Scope depends on the auth mode. `allowed_domains` applies to OIDC sign-ins
 only; leaving it empty means no domain restriction. Built-in accounts are invite-only, so
 domain allowlists do not apply there, and header-based auth delegates identity entirely to
@@ -244,7 +247,7 @@ built-in accounts and OIDC modes:
 - **Settings → Members** — the user roster (username, role, last login).
 - **Settings → Policies** — server-wide [contextual policies](/docs/policies/overview).
 - **Settings → Sharing** — the server-wide session-sharing policy (see
-  [Session sharing](#session-sharing) below) and the
+  [Session sharing](/docs/collaborate#session-sharing)) and the
   [agent messaging](#agent-messaging) switch.
 
 In built-in accounts mode, **Members** also carries the management actions
@@ -396,148 +399,7 @@ keep working until they expire — sign-in links after
 `OMNIGENT_ACCOUNTS_MAGIC_TTL_MINUTES` (default 10), invites after
 `OMNIGENT_ACCOUNTS_INVITE_TTL_HOURS` (default 72).
 
-### Session sharing
-
-Admins set a **server-wide sharing policy** that governs how users can share
-sessions with each other. It applies to every session on the server and changes
-only _new_ grants — revoke, listing existing grants, session ownership, and
-grants already in place keep working in every mode. The one exception is the
-[maximum public permission](#maximum-public-permission), which also caps existing
-public grants. Configure it two ways:
-
-- **At boot**, with the `OMNIGENT_SHARING_MODE` environment variable.
-- **At runtime**, from **Settings → Sharing** in the web UI. This persists an
-  override that takes effect immediately, without a restart.
-
-The **sharing mode** has four tiers:
-
-| Mode                   | Behavior                                                                                                                                 |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `on`                   | Grants at any level (read / edit / manage) plus public and workspace read. This is the default.                                          |
-| `read_only`            | New grants are capped at read (view); edit and manage grants are rejected.                                                               |
-| `restricted_read_only` | Read-only, and sessions whose working directory is a user home directory or the filesystem root cannot be shared at all — not even read. |
-| `off`                  | Sharing is disabled. No new grants can be created and the **Share** control is hidden.                                                   |
-
-```bash
-OMNIGENT_SHARING_MODE=read_only omni server start
-```
-
-An unset or unrecognized value fails open to `on`. Under
-`restricted_read_only`, a workspace is considered too broad to share when its
-path is the filesystem root (`/`), root's home (`/root`), or a direct child of
-a home parent such as `/home/alice`, `/Users/bob`, or `/var/home/carol`; a
-subdirectory of a home (e.g. `/home/alice/proj`) stays shareable.
-
-#### Public access
-
-Separately from the tiers above, a **public-access** switch controls whether a
-session can be shared with _anyone who has the link_. A public link doesn't
-bypass sign-in, so the reader must still be able to sign in to the server. It
-is independent of the sharing mode — you can keep normal user-to-user sharing
-on while disabling public links.
-
-```bash
-OMNIGENT_PUBLIC_SHARING=off omni server start
-```
-
-Public access is enabled unless the value is explicitly falsy
-(`0` / `false` / `no` / `off`); unset or unrecognized fails open to enabled. It
-is also editable at runtime from **Settings → Sharing**. When disabled, the
-server rejects new public grants and the Share dialog hides its **General
-access** section. Sessions already shared publicly stay public until revoked:
-on those sessions the **General access** switch stays visible, but it can only
-be turned off.
-
-#### Maximum public permission
-
-By default, a public grant gives read access only. An admin can raise the
-maximum public permission to `edit`, so that every signed-in user can co-drive a
-shared session:
-
-```
-OMNIGENT_PUBLIC_SHARING_MAX_LEVEL=edit omni server start
-```
-
-The value is `read` (default) or `edit`. An unset or unrecognized value resolves
-to `read`, so the setting fails **closed**. At runtime, set it under
-**Settings → Sharing → Maximum public permission**, or with
-`public_sharing_max_level` on `PUT /v1/sharing`. `GET /v1/info` reports the
-current value as `public_sharing_max_level`.
-
-When the maximum is `edit` and **General access** is on, its role menu in the
-Share dialog offers **Editor**, and a `__public__` grant at `level: 2` is
-accepted. A grant above the maximum fails with
-`Public access is limited to read (level 1)`. The sharing mode still applies on
-top: under `read_only` or `restricted_read_only`, a new public edit grant is
-refused.
-
-The maximum applies to existing grants, too. Lowering it to `read` limits every
-public edit grant to read at once. The stored grant isn't rewritten, so raising
-the maximum again restores edit access. Raising it never upgrades an existing
-public read grant; the owner must choose **Editor** for that session. A user
-with both a direct grant and a public grant gets the higher of the two.
-
-Edit needs authenticated multi-user access, such as
-[built-in accounts](#built-in-accounts) or [OIDC](#single-sign-on-oidc). In local
-single-user mode, or on a server without a permission store, the maximum stays at
-`read`, and `PUT /v1/sharing` rejects `edit` with `Public edit access requires
-authenticated multi-user access.`
-
-A public Editor can drive the agent, which
-[grants code execution on the host](/docs/collaborate#code-execution-risk) for
-every signed-in user. Limit public edit to sessions that run on a
-[cloud sandbox host](/docs/deploy/cloud-sandbox-host).
-
-#### Default visibility for new sessions
-
-By default every session starts private and its owner shares it explicitly. A
-third setting, **Default visibility for new sessions**, lets an admin make new
-sessions start with public read access instead. It has three options:
-
-| Value     | **Settings → Sharing** label  | Behavior                                                                                                                                           |
-| --------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `off`     | Private                       | New sessions start private. Owners share them explicitly. This is the default.                                                                     |
-| `sandbox` | Cloud sandbox sessions public | Sessions running in a server-managed [cloud sandbox](/docs/deploy/cloud-sandbox-host) start public; sessions on a user's own machine stay private. |
-| `all`     | All sessions public           | Every new session starts with public read access.                                                                                                  |
-
-```bash
-OMNIGENT_DEFAULT_PUBLIC_SESSIONS=sandbox omni server start
-```
-
-Like the maximum public permission, this setting fails **closed**: an unset or
-unrecognized value resolves to `off`, so a typo never exposes sessions. It is
-also editable at runtime from **Settings → Sharing**, or via
-`default_public_sessions` on `PUT /v1/sharing`.
-
-The default is applied when a session is created, forked, or fired by a
-[automation](/docs/automate/automation-api) (one whose execution target is
-`managed_sandbox` counts as a sandbox session). It is only the creation default: owners can revoke the
-public grant from the Share dialog at any time, and existing sessions are never
-changed. A few sessions are always left private:
-
-- Sub-agent sessions, which follow their parent's grants instead.
-- Side chats, which are private forks of the caller's own view. Only
-  the owner of a session can start side chats in it; editors and viewers of a
-  shared session can't.
-- Single-user (no-auth) servers, where there is no sharing at all.
-
-The default never grants more than an owner could grant by hand. It is
-inactive while the sharing mode is `off` or public access is disabled, and
-under `restricted_read_only` it skips sessions whose working directory is too
-broad to share (see above). **Settings → Sharing** greys out the control and
-shows the effective value (`Private`) while a higher-level setting overrides it;
-the saved choice returns once the blocker is lifted.
-
-<div className="note">
-
-When a deployment manages the sharing mode, public access, maximum public
-permission, or default visibility itself (for example a managed service that injects its own policy),
-**Settings → Sharing** shows the current value as read-only and cannot change it
-here.
-
-</div>
-
-#### Agent messaging
+### Agent messaging
 
 The **Agent messaging** group in **Settings → Sharing** has a **Message other
 sessions** switch. It controls whether agents can use `sys_session_message` to

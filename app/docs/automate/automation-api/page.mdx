@@ -206,7 +206,8 @@ rules.
   [Continuing in the same session](#continuing-in-the-same-session).
 - **`max_retries`** and **`overlap_mode`** (optional) — retry a run that fails
   to start, and decide what a run does while the previous one is still going.
-  Both need a server feature that is off by default. See
+  A `max_retries` above 0 and an `overlap_mode` other than `allow` need server
+  features that are off by default. See
   [Retry runs that fail to start](/docs/automate/automations#retry-runs-that-fail-to-start)
   and [Overlapping automation runs](/docs/automate/automations#overlapping-automation-runs).
 - **`project_name`** (optional) — file every fired session into a
@@ -221,7 +222,7 @@ rules.
 - **`workflow_details`** (optional, only with `workflow_id`) — the specifics
   for each run. See [Running a saved workflow](#running-a-saved-workflow).
 
-A create that sets neither project field and doesn't continue a session files
+A create that sets neither project field and sets no `session_id` files
 its sessions into a project named **Omnigent Automation**, created if you don't
 have one. The approval card shows that project.
 
@@ -357,7 +358,7 @@ both, even if unchanged, so the approval card can show them. Passing
 `agent_id` switches the agent the task runs. For the REST fields, see
 `PATCH /v1/scheduled-tasks/{scheduled_task_id}` in the [API reference](/reference).
 
-If the task's schedule, session mode, execution target, agent, MCP servers or
+If the task's recurrence rule, event trigger, session mode, execution target, agent, MCP servers or
 permission mode change after the server reads the task for your update, the
 update fails with HTTP 409 and nothing is applied. Reload the task and try
 again.

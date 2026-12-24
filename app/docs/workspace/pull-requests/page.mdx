@@ -271,7 +271,7 @@ asks you to reconnect the session's host. For a sleeping sandbox, it asks you
 to send a message to start the sandbox instead. Reviewers, checks, comments,
 and the diff stay on the host, so they load once it's back.
 
-While the host is offline:
+While the host is offline, the tab behaves like this:
 
 - **Link a PR** is disabled (`Link a PR (needs the host online)`), because
   linking verifies the PR with the host's provider account.
@@ -293,7 +293,7 @@ it did before: it needs the host online, and unlinking goes through the host.
 
 The **Pull Requests** tab also shows GitLab merge requests. The execution host
 reads them with either its `glab` login or a GitLab token. The GitHub CLI (`gh`) is not
-required. To use an existing CLI login:
+required. To use a `glab` login, run:
 
 ```sh
 glab auth login --hostname gitlab.com

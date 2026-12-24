@@ -67,6 +67,10 @@ option is **Default** — labeled `Default (<model-id>)` when the host reports a
 default model — which leaves the harness on its own configured/default model.
 Leaving the picker on **Default** omits the override entirely.
 
+When the catalog has 10 or more models, the composer's model menu adds a **Search
+models** box. If the models span more than one creator, the menu groups them under
+each creator's name, and you can open or close a group from its heading.
+
 For Cursor, the selected host runs `cursor-agent models` and the picker lists
 those base models next to the **Mode** row (**Edit** → **Models**), so you can
 choose one before the first message. The pick starts the first `cursor-agent`
@@ -180,6 +184,11 @@ workspace-write --ask-for-approval on-request -c approvals_reviewer="user"`).
 
 Your choice is remembered and seeds the next new session, the same way the model
 picker is remembered.
+
+To step through the modes without opening the dropdown, press `Shift+Tab` in the
+composer. It moves to the next mode in the dropdown's order and wraps around. It works
+in Claude Code and Codex sessions where you can change the mode. Side chats don't use
+it, so `Shift+Tab` moves focus as usual there.
 
 ## Start Codex in Plan mode
 

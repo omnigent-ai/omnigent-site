@@ -20,7 +20,9 @@ interactive sessions; it does not configure CI.
 Harness sessions have a **Pull Requests** tab in the right workspace rail. It
 tracks the pull requests associated with the session and shows the selected
 one's summary (reviewers, CI checks, and the PR description), its conversation
-comments and commit history, and a stacked diff with a file-tree navigator.
+comments and commit history, and the diff of all its changes with a file-tree
+navigator. For a stacked PR, you can narrow that diff to its own changes (see
+[Changes since a commit](#changes-since-a-commit)).
 Recording an association never touches the remote PR; only an explicit action,
 such as posting a [review reply or new conversation](#review-conversations),
 writes to GitHub.
@@ -127,6 +129,54 @@ exact time.
 
 If part of the commit or force-push history is unavailable, the tab shows
 `Some commit and push history is unavailable.` with a link to the pull request.
+
+## Changes tab in a pull request
+
+In the **Pull Requests** tab, a pull request's **Changes** tab lists the files it
+changes and shows each file's diff. Its toolbar narrows the diff, tracks which files you've reviewed, and
+switches to the pull request's commits.
+
+### Changes since a commit
+
+The **Changes since** menu shows only the changes made after one of the pull
+request's commits. It starts at **Since PR base**, which shows every change.
+
+1. Open **Changes since**. The menu lists the commits, newest first, with their
+   short SHA and title.
+2. Choose a commit. The tab shows the changes from that commit to the head, and
+   the menu reads `Since` followed by the SHA.
+3. Choose **PR base (all changes)** to return to the full diff.
+
+A commit that is also the head of another pull request, such as a stacked
+parent, is labeled **Head of #N**. Choose it to see only this PR's changes. The
+menu lists up to 250 commits and needs a host that reports commit history. While a
+commit is chosen, the diff has no **Viewed** checkboxes and no per-line comment
+controls.
+
+### Filter and mark files
+
+- **Filter files…** narrows the file list by path. Press `Esc` to clear it.
+  When the file list is hidden, **Show file filter** opens the field above the
+  list.
+- Each file header has a **Viewed** checkbox. If a file changes after you mark
+  it, its header shows **Changed since viewed**. Marks are saved in this browser,
+  per pull request.
+- The toolbar counts **N / M files viewed**. Turn on **Hide viewed** to hide the
+  marked files.
+
+### Commits and per-commit diffs
+
+In the toolbar's **Changes** / **Commits** control, choose **Commits** to list
+the pull request's commits, then select one to open its diff. In the commit's
+bar, **Previous commit** and **Next commit** move through the list, and **Back**
+returns to it. Choose **Changes** to return to the whole pull request.
+
+### Find in changes
+
+Press `⌘F` (`Ctrl+F` on Windows and Linux) while the **Changes** tab has focus to
+open **Find in changes**. You can also choose the search icon in the toolbar. The
+count covers visible files and notes matches in files the filters hide. The
+shortcut doesn't open the bar in the commit list.
 
 ## Review conversations
 

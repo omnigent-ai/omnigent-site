@@ -86,6 +86,79 @@ desktop app to be running with the session open. If no desktop window is subscri
 the action fails cleanly with `browser action timed out — is the session open in the
 Omnigent desktop app?` rather than hanging.
 
+## Browser snapshot format
+
+A `browser_snapshot` result starts with a line that says which part of the
+page is on screen, for example `viewport: 0–900 of 10430px`. An element that's
+entirely off screen is marked `[above]`, `[below]`, `[left]`, or `[right]`, as
+in `- button "Next" [below] [ref=12]`. A very long page is cut to fit: the
+snapshot keeps the on-screen elements first, then the off-screen ones in page
+order, and its last line says how many it left out, for example `… 48 more`.
+
+## Mouse and keyboard input from `browser_click` and `browser_type`
+
+In a desktop app new enough for the
+[advanced browser tools](#turn-advanced-browser-tools-on-or-off),
+`browser_click` sends real mouse input. `browser_type` sends real keyboard input
+only in sessions created in that desktop app. In a session created in the web
+UI or from the CLI, it sets the value with a script in the page, even when you
+open the session in the desktop app. Real input behaves like this:
+
+- `browser_click` clicks the element's center, so it fails when something
+  covers the element. Close the dialog or menu over it first. It doesn't open a
+  native `<select>` or a date, time, or color picker. Set those with
+  `browser_type`.
+- `browser_type` replaces the contents of a text field, textarea, or editable
+  area, including rich-text editors. It sets date, time, color, and range
+  inputs directly, for example `2026-03-04` for a date. In a native `<select>`,
+  it picks the option whose value or label matches `text`. It doesn't press
+  <kbd>Enter</kbd>.
+
+Real input works whether or not the advanced browser tools setting is on. Older
+desktop apps run clicks and typing as scripts in the page.
+
+## Turn advanced browser tools on or off
+
+The **Settings → General → Browser → Advanced browser tools for agents** setting
+gives agents ten more browser tools, listed on
+[Built-in Tools](/docs/build/builtin-tools#browser). It also adds a `button`
+option (`left`, `right`, or `middle`) and a `double_click` option to
+`browser_click`. The setting behaves like this:
+
+- It's on by default and saved per device. It appears only where the built-in
+  browser is available.
+- In a desktop app too old for these tools, the switch is disabled and reads
+  "Needs a newer Omnigent desktop app. Update the app to turn this on."
+- A session reads the setting when it's created, so a change applies to new
+  sessions. Turning it off also blocks the advanced actions in existing
+  sessions on that device.
+- Sessions created outside the desktop app, for example in the web UI or from
+  the CLI, get only the five standard tools in the built-in browser.
+
+## Open a page in the built-in browser yourself
+
+In the desktop app, you can open a page in the built-in browser without asking
+the agent:
+
+1. In the session's **Workspace** rail, click **+**.
+2. Choose **Browser**.
+3. Enter a URL in the address bar and press <kbd>Enter</kbd>.
+
+The toolbar and address bar show even before a page loads. The page stays
+loaded when you hide and reopen the **Workspace** rail, or switch tabs or
+sessions and come back. Closing the **Browser** tab discards the page, and
+opening a new tab doesn't bring it back.
+
+The agent acts on its own tab, so `browser_navigate` doesn't change the tabs
+you open. With advanced browser tools on, `browser_tabs` can list your tabs,
+select one for the agent to act on, and close them. A session can have up to
+20 browser tabs, counting the ones you opened. At the limit, `browser_tabs`
+can't open a new tab until one is closed.
+
+If a tab's page is open in another Omnigent desktop window, its pane stays
+empty and reads "This tab's page is open in another Omnigent window. Switch to
+that window to see it."
+
 ## Preview local dev servers
 
 Sessions running on this desktop machine can open HTTP(S) `localhost`,
@@ -146,6 +219,26 @@ Locations: `~/Library/Application Support/Omnigent/settings.json` on macOS,
 Manual edits take effect when you retry, without restarting. Use the resolved
 server URL after sign-in; the desktop app and server web UI must both support
 these grants. The localhost and blocked-address limits above still apply.
+
+## Agent navigation policy in the built-in browser
+
+The built-in browser checks every navigation against the agent navigation
+policy. That includes `browser_navigate`, URLs you enter in the address bar,
+redirects, and links that would open a new window. The policy has these rules:
+
+- Only `http` and `https` URLs open.
+- A host name must resolve, and every address it resolves to must be public.
+  Private-network, link-local, cloud-metadata, CGNAT, and multicast addresses
+  are blocked.
+- `localhost`, `127.0.0.1`, `[::1]`, and `*.localhost` open only for sessions
+  on this desktop machine or a
+  [trusted remote host](#previews-from-trusted-remote-hosts). Even then, the
+  ports of the desktop app's own Omnigent servers stay blocked.
+
+The policy applies to every tab, including the ones you open yourself. Every
+later navigation in a tab follows it too, including one a click causes. A
+blocked navigation is cancelled. `browser_tabs` doesn't select a tab whose page
+the session's agents can't open.
 
 ## Annotate and Draw
 
@@ -257,7 +350,8 @@ With the setting on, links behave like this:
 - **Shift-click**, **Alt-click**, middle-click, and non-web links (such as
   `mailto:`) keep using your default browser or system handler.
 
-Links opened this way follow the agent's navigation policy, so loopback and
+Links opened this way follow the
+[agent navigation policy](#agent-navigation-policy-in-the-built-in-browser), so loopback and
 private-network hosts are blocked, including through redirects. If the
 built-in browser can't open a link, the link opens in your default browser and
 a toast tells you why.
@@ -300,6 +394,7 @@ permissions remain denied.
 This controls Chromium's local-network permission answers — it is **not a
 network firewall**. Not every Electron version gates every local-network fetch
 on this permission, and approving it doesn't bypass CORS, TLS certificate
-validation, or the agent's navigation policy. A local helper that rejects the
+validation, or the
+[agent navigation policy](#agent-navigation-policy-in-the-built-in-browser). A local helper that rejects the
 site through its own CORS policy must itself be configured to allow it; the pane
 doesn't rewrite those headers.

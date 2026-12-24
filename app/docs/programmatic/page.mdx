@@ -128,7 +128,7 @@ progress in the web UI:
 Omnigent session: http://127.0.0.1:6767/c/conv_abc123
 ```
 
-Common options:
+These are the most common options:
 
 <div style={{ overflowX: "auto" }}>
 
@@ -508,7 +508,7 @@ Use the session snapshot and `/items` to recover state after reconnecting.
 <ContentTabs labels={["CLI", "Python", "REST API"]}>
   <div>
 
-To fork into an interactive session:
+To fork into an interactive session, run:
 
 ```bash
 omni run ./my-agent/ --fork "<conversation_id>"
@@ -649,7 +649,7 @@ curl --fail-with-body -X PATCH "http://127.0.0.1:6767/v1/sessions/$SESSION_ID" \
       <td>Delete a session</td>
       <td>
 
-Permanently delete the session and its associated resources. Requires owner-level access:
+Permanently delete the session and its associated resources. This requires owner-level access. To delete it, run:
 
 ```bash
 curl --fail-with-body -X DELETE "http://127.0.0.1:6767/v1/sessions/$SESSION_ID" | jq
@@ -878,7 +878,7 @@ agent's `name` and `executor.type` cannot change.
 
 </div>
 
-Within an MCP server patch:
+These rules apply within an MCP server patch:
 
 - `transport` cannot change on an existing server. Managed registry servers
   (`editable: false` in the read response) are read-only and return `409`.
@@ -891,7 +891,7 @@ Within an MCP server patch:
   declarations are edited in place. The same safety checks as the session MCP
   routes apply.
 
-A few things to know:
+Keep these points in mind:
 
 - Only standard `config.yaml` bundles are editable. Other formats return `409`
   with the code `agent_config_not_editable`.
@@ -935,7 +935,7 @@ sequence.
 
 ### Manage automations with the REST API
 
-Before you call these endpoints:
+Before you call these endpoints, do the following:
 
 - Use your own user credentials, such as a session cookie or a CLI sign-in bearer
   token. Machine client-credentials tokens can't access `/v1/scheduled-tasks`.

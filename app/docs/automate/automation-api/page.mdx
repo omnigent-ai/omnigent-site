@@ -317,7 +317,7 @@ before rolling back to an older server.
 ## Recurrence rules
 
 The schedule is an [RFC 5545](https://icalendar.org/) `RRULE` string, evaluated
-in the task's `timezone`. Examples:
+in the task's `timezone`. For example:
 
 ```
 FREQ=MINUTELY;INTERVAL=10                            # every 10 minutes (see below)
@@ -599,7 +599,7 @@ its last finished reply, into the automation's project.
 `agent_id` to `POST /v1/scheduled-tasks`. `session_mode` must be `new`. A
 `continue` task is rejected.
 
-How these automations behave:
+These automations behave as follows:
 
 - **Each run starts a new session** from the copy. A run sends the automation's
   additional instructions as typed or, when there are none,
@@ -693,7 +693,7 @@ The note is guidance to the agent, not a permission setting. A tool call that
 still requires approval under the session's policies waits for the approval
 timeout as before.
 
-A few scheduling guarantees:
+Omnigent makes these scheduling guarantees:
 
 - **The database is the source of truth.** On server start, every active task is
   re-armed from the store.

@@ -17,7 +17,7 @@ Kimi Code (`kimi`, alias `kimi-code`) brings **its own auth** — Omnigent store
 no credential. Kimi ships via a curl installer (no npm package), so install the
 CLI and sign in through it first:
 
-```
+```bash
 curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash
 kimi login   # Moonshot OAuth, or paste a Moonshot API key
 ```
@@ -30,7 +30,7 @@ completed; while the CLI is installed but no credential is present it shows
 Kimi has **no** `kimi logout` subcommand, so `omni setup` offers no sign-out
 row. To sign out, delete the credential file:
 
-```
+```bash
 rm ~/.kimi-code/credentials/kimi-code.json
 ```
 

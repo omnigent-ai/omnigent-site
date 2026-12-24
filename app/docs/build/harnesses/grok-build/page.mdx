@@ -21,7 +21,7 @@ through your [contextual policies](/docs/policies/overview), just like the
 generic `acp` harness below. The difference is that it's built in: you select
 the `grok` harness id directly instead of registering a launch command.
 
-```
+```bash
 omni run --harness grok
 ```
 
@@ -31,7 +31,7 @@ than silently dropped), so it always runs its account-default model. To pin one,
 configure an [`acp:` agent](/docs/build/harnesses/custom-acp-agents) whose command passes the `grok`
 CLI's own model flag. Install the CLI and sign in through xAI first:
 
-```
+```bash
 curl -fsSL https://x.ai/cli/install.sh | bash
 grok login --device-auth   # xAI OAuth (device-code capable)
 ```

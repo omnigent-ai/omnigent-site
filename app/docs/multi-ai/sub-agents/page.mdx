@@ -22,7 +22,7 @@ sub-agent inline, or keep it in its own directory and reference it by name.
 
 Define the sub-agent's full spec directly in the `tools` block:
 
-```
+```yaml
 tools:
   reviewer:
     type: agent
@@ -45,7 +45,7 @@ independently, give it its own directory under the parent's `agents/`
 folder and list it by name under `tools.agents`. Omnigent discovers every
 `agents/<name>/config.yaml` at load time:
 
-```
+```yaml
 # Parent config.yaml
 tools:
   agents:

@@ -20,7 +20,7 @@ and mirrors it into an Omnigent conversation, so you get
 tracking, and Devin's sub-agents as Omnigent sub-agent sessions on top of the native
 experience.
 
-```
+```bash
 curl -fsSL https://cli.devin.ai/install.sh | bash
 devin auth login
 omni devin
@@ -50,7 +50,7 @@ Devin encodes reasoning effort as a suffix on the model id. Omnigent keeps model
 and effort as separate axes and recombines them at launch. Pass a model family
 slug or alias from `devin models list`, and optionally an effort rung:
 
-```
+```bash
 omni devin --model opus --effort xhigh
 omni devin --model gemini --effort max
 ```

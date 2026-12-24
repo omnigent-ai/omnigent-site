@@ -27,7 +27,9 @@ instructions: prompts/system.md
 ```
 
 `instructions` also accepts file paths (resolved relative to the agent YAML's
-directory). If you set both fields, `instructions` wins.
+directory). If you set both fields, `instructions` wins. For Pi, `executor.system_prompt_mode`
+and `executor.context_files` change how the prompt is sent; see
+[Pi system prompt and context files](/docs/build/harnesses/pi#pi-system-prompt-and-context-files).
 
 ### Auto-discovery
 

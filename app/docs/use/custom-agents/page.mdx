@@ -47,11 +47,10 @@ you own, and only when the server advertises configuration editing
 (`agent_config_edit: true` in `/v1/info`); on an older server the summary says
 to update the server instead. Server-provided agents are read-only.
 
-The **Custom agents** section of Settings is controlled by the
-`custom_agents_settings_ui` [release feature](/docs/deploy/overview#release-features),
-which is on by default. It appears only when the server also advertises agent
-installation (`agent_install` in `/v1/info`). To hide it across a deployment, a
-server admin disables the feature (`OMNIGENT_FEATURES=-custom_agents_settings_ui`).
+The **Custom agents** section of Settings appears only when the server advertises
+agent installation (`agent_install` in `/v1/info`). It has no feature flag: the
+`custom_agents_settings_ui` release feature was retired in 0.23.0. A server ignores
+that name in `OMNIGENT_FEATURES` and logs a warning.
 
 The **Edit** dialog loads the agent's current configuration and lets you change:
 
@@ -99,6 +98,9 @@ but couldn't select it** with the reason.
 **Import bundle** appears only on servers that can install agents. While an
 import runs, the button reads **Importing…**, and **Cancel** and **Create** are
 unavailable.
+
+**Settings → Custom agents** has a **Create custom agent** link that opens the same
+form at `/settings/custom-agents/new`.
 
 ## The config file
 
@@ -232,6 +234,22 @@ name in one source are an error. If one agent fails to install, for
 example because its name conflicts with a built-in, the others still install,
 and the command exits with an error. Installing from GitHub needs `git` on your
 `PATH`.
+
+## Start from an example
+
+The [`examples/deep-research`](https://github.com/omnigent-ai/omnigent/tree/main/examples/deep-research)
+agent in the Omnigent repository is a complete custom agent. It runs cited web research
+through one MCP search server, and you can use it as a model for your own agent. Run it
+from a clone of the repository:
+
+```bash
+omni run examples/deep-research/
+```
+
+The example uses the `claude-sdk` harness, so run `omni setup` first to configure a
+Claude provider. Its search tools come from the Keenable MCP server, which works without
+an account in a rate-limited public mode. To raise the limits, uncomment the `X-API-Key`
+header in `tools/mcp/keenable.yaml` and set `KEENABLE_API_KEY`.
 
 ## Putting it all together
 

@@ -99,6 +99,7 @@ logged-in CLIs, and local servers) so you can confirm them with one tap.
 | **API key** | A first-party provider key (Anthropic, OpenAI, OpenRouter, and more) |
 | **Subscription** | A Claude Pro/Max or ChatGPT Plus/Pro plan, via the official `claude` / `codex` CLIs |
 | **Gateway** | Bring your own proxy or local model. Just paste a base URL and key. |
+| **AWS Bedrock** | An AWS Bedrock API key for Claude Code (`claude-native`) sessions, including `omni claude` |
 | **Databricks** | A Databricks workspace profile, routing through the [Foundation Model API](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/) — or, for native Antigravity, the workspace's native Gemini API |
 
 ### API key
@@ -237,6 +238,25 @@ session's harness. Sessions that select a named provider differing from the
 default may not be priced with these rates.
 
 </div>
+
+### AWS Bedrock
+
+AWS Bedrock lets Claude Code (`claude-native`) sessions, including `omni claude`, run Claude
+models through your AWS account. Only Claude Code can use a Bedrock provider; `claude-sdk`,
+`omni run`, Codex and Pi can't.
+
+1. Run `omni setup`.
+2. Choose **AWS Bedrock — API key**.
+3. Enter a name for the provider, which defaults to `bedrock`, and the Bedrock base URL.
+   The default is the `us-east-1` runtime endpoint, `https://bedrock-runtime.us-east-1.amazonaws.com`.
+   A Bedrock-compatible gateway URL also works.
+4. If `AWS_BEARER_TOKEN_BEDROCK` is set in your environment, confirm that Omnigent
+   should use it. Otherwise, paste the Bedrock API key (bearer token), and Omnigent
+   stores it in the keychain.
+5. Enter a default model: a Bedrock inference-profile ID or ARN, such as
+   `us.anthropic.claude-opus-4-5-20251101-v1:0`. Pin an explicit ID, because Claude's
+   own default is usually not enabled on a Bedrock account.
+6. Start Claude Code with `omni claude`.
 
 ### Databricks
 

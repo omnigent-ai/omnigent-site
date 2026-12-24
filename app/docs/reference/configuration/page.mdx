@@ -442,6 +442,64 @@ This restricts the server's pull-request routes. It does not restrict an agent
 running `gh` or other provider tools directly; use [policies](/docs/policies/overview)
 for those calls.
 
+## MCP registry and gateway
+
+The MCP registry is a catalog of MCP services that you configure on the server.
+Users turn services on per session, and the server holds their credentials.
+
+| Setting | Value                                               |
+| ------- | --------------------------------------------------- |
+| Key     | `OMNIGENT_MCP_REGISTRY` environment variable        |
+| Scope   | Server process environment; not a `config.yaml` key |
+| Type    | Path to a YAML catalog file                         |
+| Default | Unset: the server publishes no registry             |
+
+The server reads the catalog only at startup, so restart it after each change. An
+invalid catalog stops the server from starting. Write the catalog with a `services` list,
+and add `public_url` when a service uses OAuth:
+
+```yaml
+public_url: https://omni.example.com
+services:
+  - id: docs
+    title: Docs search
+    description: Search the team's documentation.
+    url: https://mcp.example.com/mcp
+    auth: bearer
+    tools: [search_docs]
+    allowed_users: [alice@example.com]
+```
+
+Each service accepts these fields:
+
+| Field           | Purpose                                                                                                                                                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | The service's ID, used with `--mcp-service`. Starts with a lowercase letter, up to 40 characters, and can't contain `__`.                                                                                                               |
+| `title`         | The name users see in the catalog.                                                                                                                                                                                                      |
+| `description`   | Optional text shown with the service.                                                                                                                                                                                                   |
+| `url`           | HTTPS URL of the upstream MCP server. Set `allow_http: true` to allow `http://` for local development.                                                                                                                                  |
+| `auth`          | `none`, `bearer` (the default), `oauth`, `github`, or `databricks`.                                                                                                                                                                     |
+| `oauth`         | Required with `auth: oauth` and not allowed otherwise. Holds `authorize_url`, `token_url`, `client_id`, `client_secret_env`, `scopes`, and `resource`. `client_secret_env` names the environment variable that holds the client secret. |
+| `tools`         | Required. The tool names the service exposes.                                                                                                                                                                                           |
+| `allowed_users` | Optional list of users who can see and use the service. Omit it to allow every user.                                                                                                                                                    |
+| `timeout`       | Timeout in seconds, from `1` to `300`. Default `60`.                                                                                                                                                                                    |
+
+Services with `bearer` or `oauth` auth store each user's account in the
+server's credential store, so the server needs a credential cipher. Set
+`OMNIGENT_CREDENTIAL_CIPHER` to `kms` or `vault`, and set its key variable:
+`OMNIGENT_CREDENTIAL_KMS_KEY_ID` for `kms` or `OMNIGENT_CREDENTIAL_VAULT_KEY` for
+`vault`. Without a cipher, a catalog with these services makes the server fail to start. A
+catalog with an `oauth` service also needs `public_url` and the
+`OMNIGENT_MCP_OAUTH_STATE_SECRET` environment variable, set to at least 32
+characters.
+
+The main routes are under `/v1`. `GET /v1/mcp-registry/services` lists
+the services a user can use and whether each one is connected. Users connect their
+accounts in **Settings → MCP**. `POST /v1/mcp/{service_id}` is the gateway that a
+runner calls for each tool call. The server adds the user's credential, calls the
+upstream server over HTTPS, and applies the session's tool-call and result policies
+to the call. Runners never receive the credentials.
+
 ## Managed sandboxes
 
 - [Kubernetes Sandbox Settings](/docs/reference/configuration/kubernetes)

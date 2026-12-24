@@ -16,7 +16,7 @@ PagerDuty, or Google Calendar, instead of starting each session by hand. An auto
 prompt plus a schedule or a [trigger](/docs/automate/triggers): it fires
 automatically, runs the chosen agent, and keeps firing until you pause or delete
 it. The agent tools and the REST API call an automation a _scheduled task_; see
-[Automation Tools & API](/docs/automate/automation-api).
+[Automation Tools](/docs/automate/automation-api).
 
 Open **Automations** from the sidebar. The page has these tabs:
 
@@ -74,12 +74,41 @@ to **RRULE** and type one
 [RFC 5545 recurrence rule](/docs/automate/automation-api#recurrence-rules),
 such as hourly from 9 AM to 5 PM on weekdays:
 `FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9,10,11,12,13,14,15,16,17;BYMINUTE=0`.
-See [Typing a rule in the web UI](/docs/automate/automation-api#typing-a-rule-in-the-web-ui)
-for what the field accepts.
 
 A new automation's default schedule is **Every day** at a random minute past
 9:00, so automations you create don't all start at the same minute. Omnigent
 picks the minute once, when you open the dialog.
+
+### Typing a rule in the web UI
+
+In the [automation dialog](#schedule-options), switch the schedule picker from **Visual** to
+**RRULE** to type a rule. The **RRULE string** field starts with the current
+schedule's rule, with the **Timezone** picker below it.
+
+- Case, surrounding spaces, and a leading `RRULE:` don't matter. A new
+  rule is saved in upper case without the prefix.
+- Write a single line. Set the timezone with the picker instead of
+  `DTSTART;TZID`, and set the end under **Ends** instead of with `COUNT` or
+  `UNTIL`.
+- The form checks only the rule's shape: `NAME=VALUE` pairs separated by
+  semicolons, each name used once, supported field names, and a `FREQ`.
+  When you save, the server checks whether the rule runs and how often,
+  and reports why it can't run.
+- Below the field, a plain-language summary of the rule appears when one
+  describes it exactly. Otherwise the field shows a hint.
+- Switching back to **Visual** shows the rule in the visual controls when
+  they can express it. Otherwise, the form returns to the visual schedule
+  you had before you switched.
+- The **RRULE** tab is disabled on servers that don't support custom
+  schedules.
+
+When you edit an automation whose saved rule the visual controls can't show,
+such as one an agent wrote, the schedule opens on **RRULE**. A `COUNT` or
+`UNTIL` in the rule appears under **Ends**. If you save without changing the
+schedule, the stored rule is kept exactly as written, so the next run isn't
+rescheduled. Automation summaries show such rules as written instead of in
+plain language. A rule with `COUNT=1` (a single run) still can't be edited in
+the form.
 
 ## Overlapping automation runs
 

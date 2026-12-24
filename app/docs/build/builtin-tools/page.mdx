@@ -56,7 +56,7 @@ and [Watchers](/docs/automate/automation-api#watchers).
 | --- | --- | --- | --- |
 | `sys_timer_set` | Set a timer that wakes the session after a delay. A timer survives a runner restart only when the server's `session_timers` feature is on, which it is not by default. | No prompt | No prompt |
 | `sys_timer_cancel` | Cancel a timer. | No prompt | No prompt |
-| `sys_watch_set` | Start a watcher, which runs a read-only check command on an interval and wakes the session when its output changes, or in `on_exit_zero` mode when it exits 0. | Asks | Asks |
+| `sys_watch_set` | Start a watcher, which runs a check command on an interval and wakes the session when its output changes, or in `on_exit_zero` mode when it exits 0. | Asks | Asks |
 | `sys_watch_cancel` | Cancel a watcher. | No prompt | No prompt |
 
 </div>
@@ -65,7 +65,7 @@ and [Watchers](/docs/automate/automation-api#watchers).
 
 Every agent has the automation tools unless its agent configuration sets
 `tool_groups.scheduled_tasks: false`. See
-[Automation Tools & API](/docs/automate/automation-api).
+[Automation Tools](/docs/automate/automation-api).
 
 <div style={{ overflowX: "auto" }}>
 
@@ -113,7 +113,7 @@ Every agent has these tools unless its agent configuration sets
 Every agent has these tools. `sys_session_message` is there while the
 server's `peer_session_messaging` feature is on, which it is by default.
 `sys_session_share` is there only when the agent configuration sets
-`agent_session_sharing` (see [Share a session](/docs/programmatic#share-a-session) in Tools & API).
+`agent_session_sharing` (see [Share a session](/docs/programmatic#share-a-session) in Programmatic Usage).
 
 <div style={{ overflowX: "auto" }}>
 

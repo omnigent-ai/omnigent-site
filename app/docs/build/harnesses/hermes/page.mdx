@@ -17,7 +17,7 @@ Hermes ships as a built-in harness with the id `hermes` and is offered directly
 in the web harness picker. Select it like any other built-in harness — in the picker, via
 `--harness hermes`, or in agent YAML:
 
-```
+```yaml
 executor:
   harness: hermes
   model: hermes-4-405b
@@ -28,7 +28,7 @@ credential and injects none. Hermes reads credentials from its own file-based
 store (`auth.json` / `.env` under `HERMES_HOME`), so sign in and pick a model
 through its own CLI first:
 
-```
+```bash
 hermes setup    # file-based auth under HERMES_HOME
 hermes model    # choose the model Hermes runs
 ```

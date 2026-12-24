@@ -17,7 +17,7 @@ The native Antigravity harness (`antigravity-native`, launched by `omni agy`)
 wraps Google's `agy` CLI. It requires **agy 1.1.13 or newer**. Install the CLI
 first:
 
-```
+```bash
 curl -fsSL https://antigravity.google/cli/install.sh | bash
 ```
 
@@ -144,7 +144,7 @@ setup rejects Databricks hosts there. This path requires:
 
 For a CLI OAuth login, sign in and then run setup:
 
-```
+```bash
 databricks auth login --profile work
 omni setup
 ```
@@ -161,7 +161,7 @@ profile's authentication provider, maps agy's model names onto the workspace's
 Gemini model services, and forwards native Gemini bodies and streaming
 responses unchanged to:
 
-```
+```text
 https://<workspace>/ai-gateway/gemini/v1beta/models/<model-service>:streamGenerateContent
 ```
 
@@ -183,7 +183,7 @@ daemon after changing its authentication environment.
 
 Create a small file in your working directory and start a session:
 
-```
+```bash
 printf 'Gateway smoke: file tools work.\n' > gateway-smoke.txt
 omni agy
 ```

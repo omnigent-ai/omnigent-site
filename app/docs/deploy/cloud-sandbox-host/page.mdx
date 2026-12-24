@@ -453,9 +453,11 @@ it from the repository root with `--target host`.
 ### Add harness CLIs to the image
 
 Set the `EXTRA_HARNESS_CLIS` build argument to a space-separated list of harness
-names. Each name can take an `@version` pin, except `cursor`, whose installer
-always fetches the latest build, and `agy`, which the `AGY_VERSION` build
-argument pins. The build argument changes only the host image.
+names. Each name can take an `@version` pin, with two exceptions: `cursor`
+always installs the latest build, and `agy` takes its version from the
+`AGY_VERSION` build argument. To change it, also set the matching
+`AGY_SHA256_AMD64` and `AGY_SHA256_ARM64`. `EXTRA_HARNESS_CLIS` changes only
+the host image, not the server image.
 
 ```bash
 docker build -t omnigent-host:latest --target host \

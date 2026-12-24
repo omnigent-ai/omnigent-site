@@ -99,7 +99,7 @@ logged-in CLIs, and local servers) so you can confirm them with one tap.
 | **API key** | A first-party provider key (Anthropic, OpenAI, OpenRouter, and more) |
 | **Subscription** | A Claude Pro/Max or ChatGPT Plus/Pro plan, via the official `claude` / `codex` CLIs |
 | **Gateway** | Bring your own proxy or local model. Just paste a base URL and key. |
-| **AWS Bedrock** | An AWS Bedrock API key for Claude Code started with `omni claude` |
+| **AWS Bedrock** | An AWS Bedrock API key for Claude Code (`claude-native`) sessions, including `omni claude` |
 | **Databricks** | A Databricks workspace profile, routing through the [Foundation Model API](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/) — or, for native Antigravity, the workspace's native Gemini API |
 
 ### API key
@@ -241,8 +241,9 @@ default may not be priced with these rates.
 
 ### AWS Bedrock
 
-AWS Bedrock lets Claude Code started with `omni claude` run Claude models through your AWS
-account. Only Claude Code can use a Bedrock provider; Codex and Pi can't.
+AWS Bedrock lets Claude Code (`claude-native`) sessions, including `omni claude`, run Claude
+models through your AWS account. Only Claude Code can use a Bedrock provider; `claude-sdk`,
+`omni run`, Codex and Pi can't.
 
 1. Run `omni setup`.
 2. Choose **AWS Bedrock — API key**.

@@ -488,12 +488,12 @@ Services with `bearer` or `oauth` auth store each user's account in the
 server's credential store, so the server needs a credential cipher. Set
 `OMNIGENT_CREDENTIAL_CIPHER` to `kms` or `vault`, and set its key variable:
 `OMNIGENT_CREDENTIAL_KMS_KEY_ID` for `kms` or `OMNIGENT_CREDENTIAL_VAULT_KEY` for
-`vault`. Without a cipher, the server doesn't start with these services. A
+`vault`. Without a cipher, a catalog with these services makes the server fail to start. A
 catalog with an `oauth` service also needs `public_url` and the
 `OMNIGENT_MCP_OAUTH_STATE_SECRET` environment variable, set to at least 32
 characters.
 
-The server exposes two routes under `/v1`. `GET /v1/mcp-registry/services` lists
+The main routes are under `/v1`. `GET /v1/mcp-registry/services` lists
 the services a user can use and whether each one is connected. Users connect their
 accounts in **Settings → MCP**. `POST /v1/mcp/{service_id}` is the gateway that a
 runner calls for each tool call. The server adds the user's credential, calls the

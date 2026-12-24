@@ -80,6 +80,21 @@ stays in sync with the [web UI](/docs/interact/web-ui) both ways: run the
 agent in your terminal and glance at the browser whenever you want file diffs or inline
 comments.
 
+### Sign in to a Databricks App with a profile
+
+Pass `--profile NAME` to `omni run` to authenticate a remote `--server` with a
+profile from `~/.databrickscfg`. Use it for headless service-principal access to
+a Databricks App, without a prior `omni login`:
+
+```
+omni run --server https://<app>.databricksapps.com --profile my-sp -p "hi"
+```
+
+The flag sets `DATABRICKS_CONFIG_PROFILE` for that one `omni run` process. The
+Databricks SDK then authenticates with the profile's credentials, whether
+service-principal M2M, a personal access token, or OAuth. A `--profile` value
+overrides a `DATABRICKS_CONFIG_PROFILE` already set in your shell.
+
 ### Forward shell variables to one session
 
 Sessions run under the host daemon, which may have started from a different

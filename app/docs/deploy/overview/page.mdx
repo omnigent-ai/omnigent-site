@@ -182,12 +182,13 @@ The setting only changes what the session view displays:
 
 Deploy the server to a cloud platform with managed infrastructure.
 
-| Platform                | Database           | Deploy method                                                                              |
-| ----------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
-| **Railway**             | Managed Postgres   | Import repo from GitHub                                                                    |
-| **Render**              | Managed Postgres   | [One-click deploy](https://render.com/deploy?repo=https://github.com/omnigent-ai/omnigent) |
-| **Fly.io**              | SQLite on volume   | `fly deploy` from CLI                                                                      |
-| **Hugging Face Spaces** | SQLite (ephemeral) | Docker Space                                                                               |
+| Platform                  | Database                  | Deploy method                                                                              |
+| ------------------------- | ------------------------- | ------------------------------------------------------------------------------------------ |
+| **Railway**               | Managed Postgres          | Import repo from GitHub                                                                    |
+| **Render**                | Managed Postgres          | [One-click deploy](https://render.com/deploy?repo=https://github.com/omnigent-ai/omnigent) |
+| **Fly.io**                | SQLite on volume          | `fly deploy` from CLI                                                                      |
+| **Hugging Face Spaces**   | SQLite (ephemeral)        | Docker Space                                                                               |
+| **Cloudflare Containers** | D1 (SQLite), R2 artifacts | `wrangler deploy` from `deploy/cloudflare`                                                 |
 
 **Railway & Render.** On Railway, import the repo and add a Postgres plugin.
 Adding the plugin does **not** wire its `DATABASE_URL` into the app on its own:
@@ -223,6 +224,9 @@ persistent storage is a paid add-on. Data resets on
 every restart. Use this for demos only.
 
 </div>
+
+**Cloudflare Containers** runs the server in a scale-to-zero container and needs a
+Workers Paid plan. Follow the [Cloudflare README](https://github.com/omnigent-ai/omnigent/blob/main/deploy/cloudflare/README.md).
 
 ### Databricks
 

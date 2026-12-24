@@ -48,7 +48,7 @@ same as the web UI.
 
 ## Prerequisites
 
-- **A running server.** The [server](/docs/deploy/overview) stores your sessions and serves the UI the desktop app connects to; run it locally with `omni server start` or point the app at a deployed URL.
+- **A running server.** The [server](/docs/deploy/overview) stores your sessions and serves the UI the desktop app connects to. Start one on this machine from the app with **Start locally** (Windows and Linux) or **Start Omnigent** (macOS), or point the app at a deployed URL.
 - **At least one runner.** A [runner](/docs/deploy/overview) is the process that actually executes your agent. If you have [cloud sandbox hosts](/docs/deploy/cloud-sandbox-host) set up, you'll be able to launch them from the app. Otherwise, register your machine by running `omni host` from your CLI, or [connect a remote machine over SSH](#connect-a-host-over-ssh) from the app.
 
 ## Connect a host over SSH
@@ -180,7 +180,10 @@ The app remembers your server URL for future launches. To change it later, go to
 **Server > Change Server**.
 
 The steps above use the setup screen on Windows and Linux, which has **Connect**
-and **Start locally** buttons. On macOS, the app uses a different setup flow by
+and **Start locally** buttons. **Start locally** starts a server on this machine,
+which needs the `omni` CLI, and connects the window to it. It doesn't connect
+this machine as a host, so use the host menu in a session or run `omni host`
+for that. On macOS, the app uses a different setup flow by
 default. See [Setup flow on macOS](#setup-flow-on-macos).
 
 ### How typed URLs are read

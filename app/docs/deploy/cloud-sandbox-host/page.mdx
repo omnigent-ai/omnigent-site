@@ -444,6 +444,45 @@ run.
 
 </div>
 
+## Build a host image
+
+The host image is the image a cloud sandbox starts. The official image is the
+default, so build your own only to add harness CLIs or to use a UBI base. Build
+it from the repository root with `--target host`.
+
+### Add harness CLIs to the image
+
+Set the `EXTRA_HARNESS_CLIS` build argument to a space-separated list of harness
+names. Each name can take an `@version` pin, except `cursor`, whose installer
+always fetches the latest build.
+
+```
+docker build -t omnigent-host:latest --target host \
+             -f deploy/docker/Dockerfile \
+             --build-arg EXTRA_HARNESS_CLIS="goose jcode opencode" .
+```
+
+The supported names are `opencode`, `qwen`, `goose`, `agy`, `jcode`, `cursor`,
+and `kimi`. For a CLI outside this list, use an `npm:<pkg-spec>` entry. A
+session whose harness CLI isn't in the image fails with
+`harness_not_configured`. The argument affects host images only, not the server
+image.
+
+### Build a UBI image for RHEL and OpenShift
+
+Use `deploy/docker/Dockerfile.ubi` for RHEL and OpenShift environments that
+require UBI-based containers. It builds on Red Hat's UBI 9 images, with the same
+two targets as the standard Dockerfile: the server by default, and the host
+image with `--target host`.
+
+```
+docker build -t omnigent-server:ubi -f deploy/docker/Dockerfile.ubi .
+docker build -t omnigent-host:ubi --target host -f deploy/docker/Dockerfile.ubi .
+```
+
+The UBI host image doesn't include `agy`. Add it with
+`--build-arg EXTRA_HARNESS_CLIS=agy`.
+
 ## Community sandbox providers
 
 The providers above ship with Omnigent. Beyond them, the server discovers

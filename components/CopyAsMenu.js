@@ -16,11 +16,17 @@ async function fetchMarkdown(href) {
 // Safari allows a clipboard write only during the click itself, so where
 // ClipboardItem exists it gets the pending text. Other browsers, or a browser
 // that refuses a pending item, get the text once it has loaded.
-async function copyMarkdown(href) {
+//
+// The page is fetched once. Its promise and the blob made from it are marked
+// handled straight away: a browser can refuse the item without reading the
+// blob, and a failed fetch must then reject only through the final await,
+// which onCopy catches, not as an unhandled rejection.
+export async function copyMarkdown(href) {
+  const text = fetchMarkdown(href);
+  text.catch(() => {});
   if (typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
-    const blob = fetchMarkdown(href).then(
-      (text) => new Blob([text], { type: "text/plain" }),
-    );
+    const blob = text.then((t) => new Blob([t], { type: "text/plain" }));
+    blob.catch(() => {});
     try {
       await navigator.clipboard.write([
         new ClipboardItem({ "text/plain": blob }),
@@ -30,7 +36,7 @@ async function copyMarkdown(href) {
       // Fall through to writeText.
     }
   }
-  await navigator.clipboard.writeText(await fetchMarkdown(href));
+  await navigator.clipboard.writeText(await text);
 }
 
 const STATUS_TEXT = {

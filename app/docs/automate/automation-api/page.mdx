@@ -16,13 +16,12 @@ built-in tools. In these tools and in the REST API, an automation is called a
 _scheduled task_: a saved prompt that fires an agent session on a recurring
 schedule, with no one at the keyboard, until you pause or delete it.
 
-Every agent has the tools unless its configuration turns them off (see
+Every agent has the tools unless its agent configuration sets
+`tool_groups.scheduled_tasks: false` (see
 [Built-in Tools](/docs/build/builtin-tools#automations-and-reminders)). The
 runner sends each call to the server's `/v1/scheduled-tasks` endpoints. For
 every endpoint and its request and response schemas, see the
-[API reference](/reference). This page
-covers what the reference doesn't: approval, validation rules, defaults, and
-what happens when a task fires.
+[API reference](/reference).
 
 ## The built-in tools
 
@@ -45,10 +44,7 @@ cannot save or change one silently. A call to `sys_scheduled_task_create` or
 task is written, except in the cases described in
 [Sessions that don't ask a person](#sessions-that-dont-ask-a-person). The
 approval card shows the task's permission setting, its other settings, and its
-full instructions. Review them before accepting. The gate fires even when the call omits optional fields — inherited
-defaults (for example, the host resolved at fire time or the agent's own model
-and permission mode) are persisted too, so they also need your consent.
-Declining denies the call and nothing is saved.
+full instructions. Review them before accepting.
 
 If the request selects a [permission mode that skips approval](#modes-that-skip-approval),
 the prompt marks it as one, since unattended runs in that mode act without
@@ -314,10 +310,8 @@ uses one of these modes only when the task selects it:
   `permission_mode_not_allowed` unless the task selects a mode that skips
   approval itself.
 
-The web UI offers these modes only when the server advertises
-`scheduled_task_approval_skipping_modes` in `GET /v1/info`. Older servers may
-refuse these modes when saving or firing, so move such tasks to another mode
-before rolling back to an older server.
+Older servers may refuse these modes when saving or firing, so move such
+tasks to another mode before rolling back to an older server.
 
 ## Recurrence rules
 
@@ -334,12 +328,9 @@ FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYMINUTE=0 # weekday mornings
 Rules are validated when you create or update a task. A rule is rejected (HTTP 400) if it has bad syntax, never fires, fires only once, or fires more often
 than the minimum interval. **A recurring rule must fire at least twice**, and
 consecutive fires must be at least **10 minutes** apart on every execution target
-and session mode, including a `managed_sandbox` task that starts a fresh sandbox
-session each run. Servers started with the `one_time_automations` feature (off
+and session mode. Servers started with the `one_time_automations` feature (off
 by default) also accept a one-time rule with an explicit `COUNT=1`; a rule that
 fires once only because of `UNTIL` is still rejected.
-
-Use `FREQ=MINUTELY;INTERVAL=10` for a ten-minute schedule.
 
 The validator checks consecutive occurrences from a fixed UTC anchor, sampling
 until it reaches an occurrence at least 25 hours after the first or has sampled
@@ -351,9 +342,10 @@ An update that sets `rrule` validates the new rule the same way. Changing only
 because the minimum doesn't depend on them.
 
 An older server without `scheduled_task_subhour` in `GET /v1/info` requires 60
-minutes between runs, and one without `scheduled_task_subhour_new_sandbox`
-requires it for sandbox tasks that start a new session each run. The web UI's
-**Interval** picker follows these limits. For typing a rule in the web UI, see
+minutes between runs for every task. One that has it but lacks
+`scheduled_task_subhour_new_sandbox` requires 60 minutes only for sandbox tasks
+that start a new session each run. The web UI's **Interval** picker follows
+these limits. The **RRULE** field is covered in
 [Typing a rule in the web UI](/docs/automate/automations#typing-a-rule-in-the-web-ui).
 
 ## Pausing, updating, and deleting
@@ -361,9 +353,14 @@ requires it for sandbox tasks that start a new session each run. The web UI's
 `sys_scheduled_task_update` takes the task's `scheduled_task_id`, from
 `sys_scheduled_task_list`, and the same fields as a create, plus `state`. It
 changes only the fields you pass, except `prompt` and `permission_mode`: resend
-both, unchanged if need be, so the approval card can show them. Passing
+both, even if unchanged, so the approval card can show them. Passing
 `agent_id` switches the agent the task runs. For the REST fields, see
 `PATCH /v1/scheduled-tasks/{scheduled_task_id}` in the [API reference](/reference).
+
+If the task's schedule, session mode, execution target, agent, MCP servers or
+permission mode change after the server reads the task for your update, the
+update fails with HTTP 409 and nothing is applied. Reload the task and try
+again.
 
 `mcp_services` replaces the saved list, and `[]` clears it. For `max_cost_usd`,
 omit it to keep the current limit, pass a number to set one, or pass `null` to
@@ -398,22 +395,10 @@ the web UI, choose **Clone** from an automation's menu on the Automations page
 (see [Cloning an automation](/docs/automate/automations#cloning-an-automation)).
 There is no built-in agent tool for cloning.
 
-- The copy is named `<name> (copy)`, with the original name shortened so the
-  result fits in 256 characters.
-- It gets a new ID and none of the original's runs.
-- It keeps the original's `created_at`, which anchors an interval schedule's
-  phase and its `COUNT`. An every-other-day automation's copy therefore runs on
-  the same days, and the creation-ordered list shows the copy as old as the
-  original. Its first run is the next occurrence after the clone.
-- A copy of a paused automation is created paused. Otherwise both automations
-  run until you pause or delete one.
-- A `continue` automation's copy starts its own session on its first run rather
-  than sending to the original's session. An automation that
-  [starts each run from a session](#starting-each-run-from-a-session) gets its
-  own copy of the original's session copy.
-- The create checks still apply, so a clone fails if, for example, the agent or
-  host is no longer usable. If the original's project was deleted, the copy
-  starts unfiled.
+The copy keeps the original's `created_at`, which anchors an interval
+schedule's phase and its `COUNT`, so the creation-ordered list shows the copy
+as old as the original. For its name, schedule, state and sessions, see
+[Cloning an automation](/docs/automate/automations#cloning-an-automation).
 
 Only the owner may clone an automation, and reminders can't be cloned. The
 optional request body `{"host_id": ...}` names the original's host so the
@@ -427,8 +412,8 @@ returns HTTP 400.
 ## Automations shared with you over the API
 
 `GET /v1/scheduled-tasks/shared` lists the automations other people shared with
-you, and the owner manages sharing through `/v1/scheduled-tasks/{id}/permissions`.
-Agents have no tool for these routes; see the [API reference](/reference) and
+you. Owners manage sharing through `/v1/scheduled-tasks/{id}/permissions`.
+Agents have no tool for these routes. See the [API reference](/reference) and
 [Share an automation](/docs/automate/automations#share-an-automation).
 
 ## Running a saved workflow
@@ -466,10 +451,10 @@ is recorded as a failed run.
 #### Random worktree
 
 A `connected_host` task pinned to a Git repository can start each new session
-in its own fresh git worktree instead of the repository directory itself. Turn
-on **Random worktree** in the [web UI](/docs/automate/automations),
-or set `base_branch` to `HEAD` on the task through the `/v1/scheduled-tasks`
-REST API (`null`, the default, runs in the selected `workspace`).
+in its own fresh git worktree instead of the repository directory itself. Set
+`base_branch` to `HEAD` on the task through the `/v1/scheduled-tasks` REST API
+(`null`, the default, runs in the selected `workspace`). In the web UI, this is **Random worktree** under
+[Advanced settings](/docs/automate/automations#advanced-settings).
 
 - `base_branch` requires `execution_target=connected_host` with both `host_id`
   and `workspace` set; otherwise the request is rejected.
@@ -550,12 +535,11 @@ triage automation with a $5 cost limit per run". In the web UI, the field is
 Instead of a prompt alone, an automation can start every run from a copy of an
 existing session. Each run then starts with that session's history.
 
-**In the web UI**, choose **Create automation** from a session's menu in the
-sidebar or in the session header. The option is offered on sessions you own when
-the server advertises `scheduled_task_source_sessions` in `/v1/info`. The **New
-automation** dialog shows the session under **Starts from**, and its prompt field
-becomes optional **Additional instructions**. Saving copies the session, through
-its last finished reply, into the automation's project.
+**In the web UI**, choose **Create automation** from a session's menu (see
+[Create an automation](/docs/automate/automations#create-an-automation)). The
+option is offered on sessions you own when the server advertises
+`scheduled_task_source_sessions` in `/v1/info`. Saving copies the session,
+through its last finished reply, into the automation's project.
 
 **Over the REST API**, send `source_session_id` together with the runs'
 `agent_id` to `POST /v1/scheduled-tasks`. `session_mode` must be `new`. A
@@ -644,7 +628,7 @@ followed by a note. The note starts with the run's time and tells the agent:
 - Lead the final reply with open decisions and assumptions, then say what it
   did and couldn't do.
 
-The run's session shows the note with the prompt. The task keeps the prompt as
+The agent gets the note with the prompt, but the session's chat hides it. The task keeps the prompt as
 you wrote it, so the web UI and the `/v1/scheduled-tasks` API return it without
 the note. Don't add the note to your prompt yourself.
 
@@ -658,9 +642,8 @@ Omnigent makes these scheduling guarantees:
   re-armed from the store.
 - **Missed fires are not replayed.** If the server was down when a task was due,
   only the next future occurrence is armed — Omnigent does not backfill.
-- **Overlapping fires still start.** By default, if a task's previous run is
-  still in progress when the next occurrence is due, the new occurrence starts
-  anyway, so two runs of the same task can overlap. A server admin can turn on
+- **Overlapping fires still start.** By default, a due occurrence starts even
+  while the previous run is in progress. A server admin can turn on
   [overlap modes](/docs/automate/automations#overlapping-automation-runs) that
   skip or queue it instead. The other exception is an automation that
   continues one session: while that session waits on an approval or a question,
@@ -741,10 +724,8 @@ for the tool list.
 
 ### Approval in native Claude Code and Codex sessions
 
-Native Claude Code and Codex sessions run the timer tools without their own
-permission prompt, so an unattended wake doesn't stall. `sys_watch_set` still
-asks (see [Watchers](#watchers)). For the full list and how to make a tool ask,
-see [Omnigent tools that run without a prompt](/docs/build/builtin-tools#omnigent-tools-that-run-without-a-prompt).
+Native Claude Code and Codex sessions run the timer tools without a prompt, as
+listed in [Omnigent tools that run without a prompt](/docs/build/builtin-tools#omnigent-tools-that-run-without-a-prompt).
 
 ## Watchers
 
@@ -793,13 +774,9 @@ A watcher has two modes:
 | `notify_on_timeout`      | `true`            | Wakes the session once if `ttl_seconds` passes without a trigger. |
 | `note`                   | None              | Up to 1,024 characters, repeated in the wake-up.                  |
 
-- **Approval.** `sys_watch_set` asks once, when the watcher is set. The prompt
-  shows the command, mode, interval, lifetime, `repeat` setting and note, if
-  any, and says that the command runs on the host without a sandbox. Later
-  checks run that exact command without asking. A malformed call is refused. In
-  a session that doesn't ask a person, a valid watcher is set without a prompt
-  and a malformed one is still refused.
-  `sys_watch_cancel` doesn't ask. See `ask_on_scheduled_task_change` in
+- **Approval.** `sys_watch_set` asks once, when the watcher is set. Later
+  checks run that exact command without asking, and `sys_watch_cancel` doesn't
+  ask. See `ask_on_scheduled_task_change` in
   [Always-on approval guards](/docs/policies/builtin#always-on-approval-guards).
 - **Errors.** In `on_change` mode, a check that can't run, times out or exits
   with a non-zero status counts as an error. In `on_exit_zero` mode, a non-zero

@@ -671,7 +671,7 @@ curl --fail-with-body -X DELETE "http://127.0.0.1:6767/v1/sessions/$SESSION_ID" 
 
 Use the permissions API to share a session on a reachable shared server.
 Your credentials need **manage or owner access** to the session, and the
-server's [sharing settings](/docs/collaborate/auth#session-sharing) must allow
+server's [sharing settings](/docs/collaborate#session-sharing) must allow
 the requested access.
 
 The examples use bearer-token authentication:
@@ -685,7 +685,7 @@ ACCESS_TOKEN="<access-token>"
 For a specific user, `level` is **1** for read access, **2** to also send
 messages and interact with the session, or **3** to also manage sharing.
 Public access is capped by the server's
-[maximum public permission](/docs/collaborate/auth#maximum-public-permission):
+[maximum public permission](/docs/collaborate#maximum-public-permission):
 `level: 1` by default, or `level: 2` when an admin sets it to `edit`. Check `public_sharing_max_level` on `GET /v1/info` before you request
 more than read.
 

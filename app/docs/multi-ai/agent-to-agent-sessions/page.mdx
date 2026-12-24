@@ -16,15 +16,12 @@ session tools, so one agent can coordinate work across several.
 
 ## Let an agent manage other sessions
 
-You can ask an agent to delegate work to another Omnigent agent. It uses
-built-in session tools to create an agent-to-agent session, send instructions, and
-read the results. These are tools the agent calls during a session; you don't
-need to write an API client to use them.
-
-The agent finds an agent with `sys_agent_list`, starts a session with
+You can ask an agent to delegate work to another Omnigent agent. It finds
+another agent with `sys_agent_list`, starts a session with
 `sys_session_create`, follows up with `sys_session_send`, and reads the results
-with `sys_session_get_history`. For every session tool, see
-[Sessions](/docs/build/builtin-tools#sessions) in Built-in Tools.
+with `sys_session_get_history`. These are tools the agent calls during a
+session; you don't need to write an API client to use them. For every session
+tool, see [Sessions](/docs/build/builtin-tools#sessions) in Built-in Tools.
 
 For example, send this prompt in an Omnigent session:
 
@@ -155,8 +152,8 @@ The agent uses three tools, listed in
   `title` renames it, `pinned` pins or unpins it, and `archived` archives or
   restores it.
 - `sys_project_update` renames a project (`project` is its current name, `name`
-  the new one) or sets its emoji `icon` (`""` removes it). Its sessions stay in
-  it.
+  the new one) or sets its emoji `icon` (`""` removes it). The project keeps
+  its sessions.
 
 For example:
 

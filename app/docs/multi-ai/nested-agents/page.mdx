@@ -85,8 +85,9 @@ An agent can start a nested agent itself with `sys_session_create` (see
   [Start a session on a connected host](/docs/multi-ai/agent-to-agent-sessions#start-a-session-on-a-connected-host).
 - `managed` starts it in a new sandbox from the server's default provider.
 
-The new session joins the calling session's family. A `project_name` other
-than the calling session's project starts a standalone session instead. The
-calling session must be private or shared read-only. A nested agent doesn't
-send its replies back, so the agent reads them with `sys_session_get_history`
+When nested agents are on, the new session joins the calling session's family;
+otherwise it appears at the top level. A `project_name` other than the calling
+session's project starts a standalone session instead. This works only from a
+session that is private or shared read-only. A nested agent doesn't send its
+replies back, so the calling agent reads them with `sys_session_get_history`
 and follows up with `sys_session_message`.

@@ -195,7 +195,7 @@ guide.
 
 ## Runner restarts and Job limits
 
-Each runner Pod runs as a Kubernetes Job with `restartPolicy: OnFailure`. When
+With the `kubernetes` provider, each runner Pod runs as a Kubernetes Job with `restartPolicy: OnFailure`. When
 the host process crashes, the kubelet restarts the same Pod, with exponential
 backoff from 10 seconds up to 5 minutes. The init container and the host
 container share one retry budget.

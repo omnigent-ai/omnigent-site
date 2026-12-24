@@ -534,7 +534,14 @@ to the call. Runners never receive the credentials.
 | Type    | Switch: `true`, `1`, or `yes`. Endpoint: an OTLP URL                                           |
 | Default | Off. With the switch off, Omnigent creates no spans.                                           |
 
-Set both keys to export traces. Omnigent then sends spans for agent turns, tool
+The exporters are an optional extra that the default images don't include. Install
+it in the environment that runs Omnigent:
+
+```bash
+pip install 'omnigent[tracing]'
+```
+
+Then set both keys to export traces. Omnigent then sends spans for agent turns, tool
 calls, sub-agents, and policy checks to an OpenTelemetry backend that accepts
 OTLP, such as Jaeger, Tempo, or MLflow Traces. Without an endpoint, spans reach
 only a tracer provider that you install yourself. This is separate from

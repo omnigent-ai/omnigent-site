@@ -95,9 +95,9 @@ in `- button "Next" [below] [ref=12]`. A very long page is cut to fit: the
 snapshot keeps the on-screen elements first, then the off-screen ones in page
 order, and its last line says how many it left out, for example `… 48 more`.
 
-## Real input from `browser_click` and `browser_type`
+## Mouse and keyboard input from `browser_click` and `browser_type`
 
-In a desktop app that has the
+In a desktop app new enough for the
 [advanced browser tools](#turn-advanced-browser-tools-on-or-off),
 `browser_click` and `browser_type` send real mouse and keyboard input:
 
@@ -131,13 +131,11 @@ option (`left`, `right`, or `middle`) and a `double_click` option to
   sessions on that device.
 - Sessions created outside the desktop app, for example in the web UI or from
   the CLI, get only the five standard tools in the built-in browser.
-- A session can have up to 20 browser tabs, counting the ones you opened. At
-  the limit, `browser_tabs` can't open a new tab until one is closed.
 
 ## Open a page in the built-in browser yourself
 
-In the desktop app, you can open pages in the built-in browser without asking
-the agent. To open a page, follow these steps:
+In the desktop app, you can open a page in the built-in browser without asking
+the agent:
 
 1. In the session's **Workspace** rail, click **+**.
 2. Choose **Browser**.
@@ -150,7 +148,9 @@ opening a new tab doesn't bring it back.
 
 The agent acts on its own tab, so `browser_navigate` doesn't change the tabs
 you open. With advanced browser tools on, `browser_tabs` can list your tabs,
-select one for the agent to act on, and close them.
+select one for the agent to act on, and close them. A session can have up to
+20 browser tabs, counting the ones you opened. At the limit, `browser_tabs`
+can't open a new tab until one is closed.
 
 If a tab's page is open in another Omnigent desktop window, its pane stays
 empty and reads "This tab's page is open in another Omnigent window. Switch to
@@ -233,9 +233,10 @@ redirects, and links that would open a new window. The policy has these rules:
   ports of the desktop app's own Omnigent servers stay blocked.
 - A blocked navigation opens no page.
 
-Once the agent acts on a tab, later navigations in it, including ones a click
-causes, follow the same policy, and a blocked one is cancelled. `browser_tabs`
-doesn't select a tab whose page the session's agents can't open.
+The policy applies to every tab, including the ones you open yourself. Every
+later navigation in a tab follows it too, including one a click causes. A
+blocked navigation is cancelled. `browser_tabs` doesn't select a tab whose page
+the session's agents can't open.
 
 ## Annotate and Draw
 

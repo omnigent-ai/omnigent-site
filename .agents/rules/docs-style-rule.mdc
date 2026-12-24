@@ -140,6 +140,11 @@ running prose, the feature takes its glossary form: "open a side chat", not
 
 Use `&` in group and page names as the plan does. In prose, write "and".
 
+A page's `pageMeta` `eyebrow`, the label on its social card, is the title of
+its sidebar group in `lib/docs-navigation.js`, exactly as written there. The
+deliberate exceptions are `/releases`, whose eyebrow is "Releases", and
+`/reference`, which has none.
+
 ## Brevity
 
 Write the shortest text that is complete and correct.

@@ -54,7 +54,9 @@ test("only the install page's Windows section names a uv install", async () => {
     .find((section) =>
       section.includes(`## ${productionSiteUrl}/quickstart/install\n`),
     );
-  const windows = entry.match(/^## Install on Windows\n[\s\S]*?(?=^## )/m);
+  const windows = entry.match(
+    /^## Install on Windows\n[\s\S]*?(?=^## |(?![\s\S]))/m,
+  );
   expect(windows).not.toBeNull();
   expect(windows[0]).toContain("uv tool install --python 3.12 omnigent");
   expect(windows[0]).not.toMatch(

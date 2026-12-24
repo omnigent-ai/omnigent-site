@@ -73,3 +73,20 @@ and same-sandbox fork selection with `OMNIGENT_FEATURES=-sibling_sessions` (see
 Existing families stay visible, and sessions can still be removed from a nest,
 but moving a session into a nest is unavailable. A saved **Add nested agent** link opened while
 the feature is off, or against an older server, shows an unavailable message.
+
+## Let an agent start a nested agent
+
+An agent can start a nested agent itself with `sys_session_create` (see
+[Sessions](/docs/build/builtin-tools#sessions) in Built-in Tools). Pass the
+`agent_id` from `sys_agent_list` and a `placement`:
+
+- `same_host` starts it on the calling session's host and workspace.
+- `host` starts it on a connected host you name, as described in
+  [Start a session on a connected host](/docs/multi-ai/agent-to-agent-sessions#start-a-session-on-a-connected-host).
+- `managed` starts it in a new sandbox from the server's default provider.
+
+The new session joins the calling session's family. A `project_name` other
+than the calling session's project starts a standalone session instead. The
+calling session must be private or shared read-only. A nested agent doesn't
+send its replies back, so the agent reads them with `sys_session_get_history`
+and follows up with `sys_session_message`.

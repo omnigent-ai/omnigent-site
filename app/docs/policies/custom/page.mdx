@@ -334,16 +334,26 @@ Every event also carries:
 
 `event["context"]` is a dict with the following fields:
 
-| Field                  | Type          | Description                                                                                |
-| ---------------------- | ------------- | ------------------------------------------------------------------------------------------ |
-| `actor.run_as`         | `str`         | Authenticated user email, e.g. `"alice@example.com"`. Empty string when unknown.           |
-| `actor.client_id`      | `str`         | OAuth client ID. Empty string when unknown.                                                |
-| `usage.input_tokens`   | `float`       | Cumulative input tokens consumed this session.                                             |
-| `usage.output_tokens`  | `float`       | Cumulative output tokens consumed this session.                                            |
-| `usage.total_cost_usd` | `float`       | Cumulative LLM cost in USD. `0.0` until the first LLM call or when pricing is unavailable. |
-| `model`                | `str \| None` | Active model, e.g. `"databricks-claude-sonnet-4-6"`. `None` when unknown.                  |
-| `harness`              | `str \| None` | Active harness, e.g. `"codex-native"`. `None` on web / API paths.                          |
-| `labels`               | `dict`        | Read-only snapshot of the conversation's guardrail labels.                                 |
+| Field                  | Type           | Description                                                                                                         |
+| ---------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `actor.run_as`         | `str`          | Authenticated user email, e.g. `"alice@example.com"`. Empty string when unknown.                                    |
+| `actor.client_id`      | `str`          | OAuth client ID. Empty string when unknown.                                                                         |
+| `usage.input_tokens`   | `float`        | Cumulative input tokens consumed this session.                                                                      |
+| `usage.output_tokens`  | `float`        | Cumulative output tokens consumed this session.                                                                     |
+| `usage.total_cost_usd` | `float`        | Cumulative LLM cost in USD. `0.0` until the first LLM call or when pricing is unavailable.                          |
+| `model`                | `str \| None`  | Active model, e.g. `"databricks-claude-sonnet-4-6"`. `None` when unknown.                                           |
+| `harness`              | `str \| None`  | Active harness, e.g. `"codex-native"`. `None` on web / API paths.                                                   |
+| `labels`               | `dict`         | Read-only snapshot of the conversation's guardrail labels.                                                          |
+| `conversation_id`      | `str \| None`  | ID of the session this event belongs to, e.g. `"conv_abc123"`. Use it to key policy state per session.              |
+| `turn_final`           | `bool \| None` | On `response` events, `True` for the final text segment of a successful turn, else `False`. `None` on other events. |
+
+### Response segments and final text
+
+In a runner-relayed session, a `response` policy runs before each nonempty text segment
+is persisted, including progress text sent before a tool call. Use
+`event["context"]["turn_final"]` to do work once per turn, such as a completion summary.
+Skip only an explicit `False`, so that paths which don't track segments (where the value
+is `None`) still run the policy.
 
 <span id="reference-policyresponse" />
 

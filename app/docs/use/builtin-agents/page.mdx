@@ -175,6 +175,17 @@ produce alone.
 
 [Source on GitHub](https://github.com/omnigent-ai/omnigent/tree/main/examples/debby)
 
+## Built-in tools Polly and Debby use
+
+Polly and Debby delegate with the same
+[sub-agent tools](/docs/build/builtin-tools#sub-agents) any supervisor can use.
+Each sends work to its sub-agents with `sys_session_send`, several at once when
+the work splits, and collects the results with `sys_read_inbox` when the
+sub-agents finish. `sys_session_get_history` shows a sub-agent's conversation
+when a result is empty or unclear. Polly also picks a model for each worker with
+`sys_list_models` and `sys_advise_models`, and stops a stuck worker with
+`sys_cancel_task`.
+
 ---
 
 Polly and Debby are YAML configs. You can build your own Multi-AI agent the

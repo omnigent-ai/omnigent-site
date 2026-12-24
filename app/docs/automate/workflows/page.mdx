@@ -42,6 +42,24 @@ lists the automations that run it under **Automations**. To run a workflow on a
 schedule from an agent or the REST API, see
 [Running a saved workflow](/docs/automate/automation-api#running-a-saved-workflow).
 
+## Let an agent save and load a workflow
+
+An agent can save and run workflows for you with the
+[plan and workflow tools](/docs/build/builtin-tools#plans-and-workflows):
+
+1. **Save one.** Ask the agent to save the session's plan, or a plan you
+   describe, as a workflow. `sys_workflow_save` keeps the steps generic and
+   saves what a run needs in the description. It never replaces an existing
+   workflow: a name you already use returns `name_taken`.
+2. **Find one.** `sys_workflow_list` lists your workflows by name and
+   description, so the agent can pick one when you don't give its exact name.
+3. **Run one.** `sys_workflow_load` loads a workflow by ID or name. The agent
+   writes its steps as the session's plan with `sys_journal_write_plan`, and
+   the run appears on the workflow's page.
+4. **Ask for missing input.** When a run needs something only you can give,
+   `sys_workflow_request_input` puts the question in your Inbox and waits for
+   the answer. Unattended automation runs can't ask.
+
 ## Share a workflow
 
 On a multi-user server, the owner of a workflow can share it with people and

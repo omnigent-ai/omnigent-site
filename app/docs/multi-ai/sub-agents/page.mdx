@@ -75,5 +75,19 @@ A sub-agent (inline or external) can have its own
 `pass_history` flag controls whether the parent's conversation history is
 forwarded, and `max_sessions` limits concurrent invocations.
 
+## Call a sub-agent from a supervisor
+
+The supervisor calls a declared sub-agent with the
+[sub-agent tools](/docs/build/builtin-tools#sub-agents):
+
+1. **Send the work.** `sys_session_send` with the sub-agent's name as `agent`
+   and a task `title` starts the sub-agent. A later call with the same `agent`
+   and `title` continues that conversation, and a different title starts a
+   separate one. Several calls in one response run in parallel.
+2. **Read the reply.** When the sub-agent finishes, the supervisor gets a
+   notice and collects the result with `sys_read_inbox`.
+3. **Start over.** `sys_session_close` closes the sub-agent's session, so the
+   next call with the same `agent` and `title` starts a fresh one.
+
 To continue a sub-agent's work in a session of its own,
 [fork it](/docs/multi-ai/fork-to-another-agent#promote-a-sub-agent-to-a-top-level-session).

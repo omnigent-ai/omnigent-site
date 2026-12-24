@@ -24,6 +24,26 @@ do it. An automation can run a saved workflow, so every run follows the same
 steps. In the web UI or desktop app, open **Workflows** or **Automations** from
 the sidebar.
 
+## Build a factory with built-in tools
+
+Every agent has [built-in tools](/docs/build/builtin-tools) that let it set up
+this repeatable work itself, so you can ask for a factory in plain language:
+
+- **Plan and track the work.** The journal tools keep the session's plan and
+  each step's status in its Tasks tab. See
+  [Plans and workflows](/docs/build/builtin-tools#plans-and-workflows).
+- **Save the steps.** `sys_workflow_save` turns the plan into a workflow you
+  can run again. See
+  [Let an agent save and load a workflow](/docs/automate/workflows#let-an-agent-save-and-load-a-workflow).
+- **Run it on a schedule.** `sys_scheduled_task_create` saves an automation
+  after you approve it. See [Automation Tools](/docs/automate/automation-api).
+- **Wait without model calls.** A timer or a watcher wakes the session later,
+  or when a check's result changes, such as a pull request's checks. See
+  [Timers and watchers](/docs/build/builtin-tools#timers-and-watchers).
+- **Fan out.** An agent that can start sessions sends parts of the work to
+  other agents and reads their replies. See
+  [Agent-to-Agent Sessions](/docs/multi-ai/agent-to-agent-sessions).
+
 ## Next steps
 
 - [Workflows](/docs/automate/workflows) covers creating, running, automating,

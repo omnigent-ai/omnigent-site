@@ -16,26 +16,12 @@ session tools, so one agent can coordinate work across several.
 
 ## Let an agent manage other sessions
 
-You can ask an agent to delegate work to another Omnigent agent. It uses
-built-in session tools to create an agent-to-agent session, send instructions, and
-read the results. These are tools the agent calls during a session; you don't
-need to write an API client to use them.
-
-<div style={{ overflowX: "auto" }}>
-
-| Tool                      | What it does                                                                                                         |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `sys_agent_list`          | Find available agents and their IDs.                                                                                 |
-| `sys_session_create`      | Create an agent-to-agent session from an existing agent ID or a local agent config, optionally with a first message. |
-| `sys_session_send`        | Send a follow-up to an agent-to-agent session, or start a named sub-agent declared by the parent agent.              |
-| `sys_session_message`     | Send a message to another session owned by the same user that this session did not create.                           |
-| `sys_session_list`        | Find agent-to-agent sessions and other sessions you can access. Pass `include_archived` to also list archived ones.  |
-| `sys_session_get_info`    | Check a session's status, agent, workspace, and current permission mode.                                             |
-| `sys_session_get_history` | Read a session's recent messages and tool results.                                                                   |
-| `sys_session_close`       | Close a finished agent-to-agent session while retaining its history.                                                 |
-| `sys_session_link_pr`     | Link a pull request to a session, or remove the link, so it shows in the session's PR panel.                         |
-
-</div>
+You can ask an agent to delegate work to another Omnigent agent. It finds
+another agent with `sys_agent_list`, starts a session with
+`sys_session_create`, follows up with `sys_session_send`, and reads the results
+with `sys_session_get_history`. These are tools the agent calls during a
+session; you don't need to write an API client to use them. For every session
+tool, see [Sessions](/docs/build/builtin-tools#sessions) in Built-in Tools.
 
 For example, send this prompt in an Omnigent session:
 
@@ -155,15 +141,19 @@ rename projects. These tools act only on sessions you own, and they make the
 same changes as the sidebar's row and project menus. An open sidebar updates
 live.
 
-<div style={{ overflowX: "auto" }}>
+The agent uses three tools, listed in
+[Projects and pull requests](/docs/build/builtin-tools#projects-and-pull-requests):
 
-| Tool                 | What it does                                                                                                                                                                                                        |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sys_project_list`   | List your projects and your sessions with each one's project. Filter by `project` (`""` for unfiled), `search` (title or transcript text, case-insensitive), `pinned`, or `include_archived`.                       |
-| `sys_session_update` | Update one session; pass only the fields to change. `project` files it by name (a missing project is created; `""` unfiles it), `title` renames it, `pinned` pins or unpins it, `archived` archives or restores it. |
-| `sys_project_update` | Rename a project (`project` is its current name, `name` the new one) or set its emoji `icon` (`""` removes it). Its sessions stay in it.                                                                            |
-
-</div>
+- `sys_project_list` lists your projects and sessions. It filters by `project`
+  (`""` for unfiled sessions), by `search` over titles and transcript text, by
+  `pinned`, and with `include_archived`.
+- `sys_session_update` changes one session; pass only the fields to change.
+  `project` files it by name, creating a missing project, and `""` unfiles it.
+  `title` renames it, `pinned` pins or unpins it, and `archived` archives or
+  restores it.
+- `sys_project_update` renames a project (`project` is its current name, `name`
+  the new one) or sets its emoji `icon` (`""` removes it). The project keeps
+  its sessions.
 
 For example:
 

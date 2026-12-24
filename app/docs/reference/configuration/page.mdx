@@ -187,6 +187,31 @@ reads the value at startup. For examples and how the local managed server
 remembers the value, see
 [Embedding the web UI in a frame](/docs/deploy/overview#embedding-the-web-ui-in-a-frame).
 
+## WebSocket origin allowlist
+
+| Setting | Value                                                                                                |
+| ------- | ---------------------------------------------------------------------------------------------------- |
+| Key     | `OMNIGENT_WS_ALLOWED_ORIGINS` environment variable                                                   |
+| Scope   | Server process only (environment); not a `config.yaml` key                                           |
+| Type    | Comma-separated origins, such as `https://app.example.com`. A host may start with `*.` as a wildcard |
+| Default | Unset. A local server accepts loopback origins only. A server with auth accepts any origin.          |
+
+The server checks the browser's `Origin` header on WebSocket handshakes and
+file-upload POSTs. Add an origin when the web UI is reached through a proxy, a
+tunnel, or a domain the server doesn't know about. The scheme and port must
+match the entry.
+
+A `*.` entry matches every subdomain at any depth, but not the bare domain.
+`https://*.example.com` matches `https://a.b.example.com`, not
+`https://example.com`. Don't use a bare `https://*.ts.net`, because every
+Tailscale tailnet shares that suffix. Use `https://*.<tailnet>.ts.net` to trust
+only your tailnet.
+
+On a server with auth, setting the list refuses every origin that isn't on it,
+including the server's own. Add the server's own origin to the list. A rejected
+connection gets WebSocket close code `4403` and an HTTP `403`. A malformed
+wildcard never matches, and the server logs a warning for it.
+
 ## Host routing for multiple server replicas
 
 | Setting | Value                                                                                                               |
@@ -499,6 +524,40 @@ accounts in **Settings → MCP**. `POST /v1/mcp/{service_id}` is the gateway tha
 runner calls for each tool call. The server adds the user's credential, calls the
 upstream server over HTTPS, and applies the session's tool-call and result policies
 to the call. Runners never receive the credentials.
+
+## OpenTelemetry tracing
+
+| Setting | Value                                                                                          |
+| ------- | ---------------------------------------------------------------------------------------------- |
+| Keys    | `OMNIGENT_TELEMETRY_ENABLED` (master switch) and `OTEL_EXPORTER_OTLP_ENDPOINT` (collector URL) |
+| Scope   | Environment variables for each Omnigent process; not a `config.yaml` key                       |
+| Type    | Switch: `true`, `1`, or `yes`. Endpoint: an OTLP URL                                           |
+| Default | Off. With the switch off, Omnigent creates no spans.                                           |
+
+The exporters are an optional extra that the default images don't include. Install
+it in the environment that runs Omnigent:
+
+```bash
+pip install 'omnigent[tracing]'
+```
+
+Then set both keys to export traces. Omnigent then sends spans for agent turns, tool
+calls, sub-agents, and policy checks to an OpenTelemetry backend that accepts
+OTLP, such as Jaeger, Tempo, or MLflow Traces. Without an endpoint, spans reach
+only a tracer provider that you install yourself. This is separate from
+[Usage Telemetry](/docs/deploy/telemetry).
+
+These environment variables adjust what the traces contain:
+
+- `OMNIGENT_OTEL_CAPTURE_CONTENT=true` adds message and tool-result content to
+  spans. It is off by default because content can hold PII or secrets.
+- `OMNIGENT_OTEL_FASTAPI_INSTRUMENTATION` traces incoming HTTP requests. It is
+  on when an endpoint is set. `true` forces it on, and any other value
+  forces it off.
+- `OMNIGENT_OTEL_HTTP_CLIENT_INSTRUMENTATION=false` stops spans for the internal
+  API calls between the server, runners, and harnesses.
+- `OTEL_RESOURCE_ATTRIBUTES` adds deployment identity, such as an environment or
+  region, to every span.
 
 ## Managed sandboxes
 

@@ -10,12 +10,17 @@ import {
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildLlmsFiles } from "../scripts/generate-llms-files.mjs";
+import {
+  convertMdx,
+  MdxConversionError,
+} from "../scripts/llms/mdx-to-markdown.mjs";
 import { discoverPages } from "../lib/routes";
 import { getBlogPosts } from "../lib/blog";
 import { getReleases } from "../lib/releases";
 import { productionSiteUrl } from "../lib/site";
 import { answers, answerPath } from "../lib/answers";
 import { docsSections, docsPages } from "../lib/docs-navigation";
+import { DESKTOP_DOWNLOADS } from "../components/links";
 
 const { llmsTxt, llmsFullTxt, pages, warnings } = await buildLlmsFiles();
 
@@ -73,9 +78,29 @@ test("each docs line carries the page's section names", () => {
       line.includes(`(${productionSiteUrl}/docs/interact/web-ui.md)`),
     );
   expect(webUi).toBeDefined();
+  expect(webUi).toContain("Browser-first mode");
   // H2s and H3s, so features documented as a section are findable by name.
-  for (const name of ["Canvas", "Inbox", "Side chats", "Nested agents"]) {
-    expect(webUi).toContain(name);
+  const shortcuts = docsPart
+    .split("\n")
+    .find((line) =>
+      line.includes(
+        `(${productionSiteUrl}/docs/workspace/keyboard-shortcuts.md)`,
+      ),
+    );
+  for (const name of ["Platform-aware modifiers", "Switch recent sessions"]) {
+    expect(shortcuts).toContain(name);
+  }
+  // A section moved to its own page is listed on that page's line.
+  const nested = docsPart
+    .split("\n")
+    .find((line) =>
+      line.includes(`(${productionSiteUrl}/docs/multi-ai/nested-agents.md)`),
+    );
+  expect(nested).toContain("Nested Agents");
+  expect(nested).toContain("Switching nested agents from the session title");
+  expect(webUi).not.toContain("Nested agents");
+  for (const name of ["Canvas", "Inbox", "Side chats"]) {
+    expect(webUi).not.toContain(name);
   }
   expect(webUi).toMatch(/ Sections: [^\n]+\.$/);
   const names = webUi.split(" Sections: ")[1].slice(0, -1).split("; ");
@@ -92,13 +117,12 @@ test("generic headings like Next steps aren't listed as section names", () => {
       expect(names).not.toContain(generic);
     }
   }
-  const harnesses = docsPart
+  // Software Factory's only heading is Next steps, so it lists no sections.
+  const automate = docsPart
     .split("\n")
-    .find((line) =>
-      line.includes(`(${productionSiteUrl}/docs/build/harnesses.md)`),
-    );
-  expect(harnesses).toBeDefined();
-  expect(harnesses).not.toContain("Sections:");
+    .find((line) => line.includes(`(${productionSiteUrl}/docs/automate.md)`));
+  expect(automate).toBeDefined();
+  expect(automate).not.toContain("Sections:");
 });
 
 test("a sidebar page that isn't MDX keeps its HTML link and description", () => {
@@ -129,9 +153,11 @@ test("blog posts and releases are in llms-full.txt, with releases summarized in 
 });
 
 test("llms.txt stays short while llms-full.txt carries the full text", () => {
-  // Section names make each docs line longer; the index still fits in a
-  // single small fetch.
-  expect(llmsTxt.length).toBeLessThan(40_000);
+  // Every docs line carries its description and section names, so the index
+  // grows with the docs. 80,000 characters (about 20,000 tokens) leaves room
+  // for several releases; past that, split llms.txt by section instead of
+  // trimming descriptions or section names.
+  expect(llmsTxt.length).toBeLessThan(80_000);
   expect(llmsFullTxt.length).toBeGreaterThan(llmsTxt.length * 10);
 });
 
@@ -266,5 +292,75 @@ test("canonical answers have one full opener each", () => {
       llmsFullTxt.split(`\n## ${productionSiteUrl}${href}\n`),
     ).toHaveLength(2);
     expect(llmsFullTxt.split(answer.answer)).toHaveLength(2);
+  }
+});
+
+test("links whose href is a components/links.js constant keep their URL", async () => {
+  const file = "app/docs/example/page.mdx";
+  const convert = (source) =>
+    convertMdx({ source, file, siteUrl: productionSiteUrl });
+  const { markdown } = await convert(
+    [
+      'import { MACOS_DOWNLOAD_URL, GITHUB_URL } from "@/components/links";',
+      'import { WINDOWS_DOWNLOAD_URL } from "../../../components/links";',
+      "",
+      "<p>",
+      "  <a href={MACOS_DOWNLOAD_URL}>Mac</a> · <a href={GITHUB_URL}>GitHub</a>",
+      '  · <a href={WINDOWS_DOWNLOAD_URL}>Windows</a> · <a href={"/docs"}>Docs</a>',
+      "</p>",
+    ].join("\n"),
+  );
+  expect(markdown).toContain(`[Mac](${productionSiteUrl}/download/mac)`);
+  expect(markdown).toContain(
+    "[GitHub](https://github.com/omnigent-ai/omnigent)",
+  );
+  expect(markdown).toContain(
+    `[Windows](${productionSiteUrl}/download/windows)`,
+  );
+  expect(markdown).toContain(`[Docs](${productionSiteUrl}/docs)`);
+
+  // The desktop page's Install table links every build.
+  const desktop = pages.find(
+    (p) => p.file === "app/docs/interact/desktop/page.mdx",
+  );
+  for (const build of [
+    "mac",
+    "mac-x64",
+    "linux-deb",
+    "linux-appimage",
+    "windows",
+  ]) {
+    expect(desktop.markdown).toContain(
+      `(${productionSiteUrl}/download/${build})`,
+    );
+  }
+
+  // Any other href expression fails loudly instead of dropping the link.
+  for (const source of [
+    'import { url } from "@/lib/site";\n\n<a href={url}>x</a>',
+    "<a href={MISSING_URL}>x</a>",
+    'import { GITHUB_URL } from "@/components/links";\n\n<a href={`${GITHUB_URL}/issues`}>x</a>',
+    'import { GITHUB_URL } from "@/components/links";\n\n<a href={GITHUB_URL + "/issues"}>x</a>',
+  ]) {
+    await expect(convert(source)).rejects.toThrow(MdxConversionError);
+  }
+});
+
+test("Install and Desktop App offer every desktop build in their Markdown", () => {
+  expect(DESKTOP_DOWNLOADS.map(({ href }) => href)).toEqual([
+    "/download/mac",
+    "/download/mac-x64",
+    "/download/windows",
+    "/download/linux-deb",
+    "/download/linux-appimage",
+  ]);
+  for (const route of ["/quickstart/install", "/docs/interact/desktop"]) {
+    const page = pages.find(({ href }) => href === route);
+    expect(page).toBeDefined();
+    for (const { label, href } of DESKTOP_DOWNLOADS) {
+      expect(page.markdown).toContain(
+        `[Download for ${label}](${productionSiteUrl}${href})`,
+      );
+    }
   }
 });

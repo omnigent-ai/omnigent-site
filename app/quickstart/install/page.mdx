@@ -1,12 +1,12 @@
 import { pageMeta } from "@/lib/og";
 import InstallCommand from "@/components/InstallCommand";
-import MacDownloadButton from "@/components/MacDownloadButton";
+import DesktopDownloadButtons from "@/components/DesktopDownloadButtons";
 
 export const metadata = pageMeta(
   "Install",
   "Install the Omnigent CLI with the installer script, or download the desktop app.",
   {
-    eyebrow: "Quickstart",
+    eyebrow: "Get Started",
     path: "/quickstart/install",
   },
 );
@@ -33,7 +33,7 @@ the same command to upgrade an existing installation.
 
 <InstallCommand />
 
-Available extras:
+These extras are available:
 
 | Category           | Extras                                                                                                                 |
 | ------------------ | ---------------------------------------------------------------------------------------------------------------------- |
@@ -54,7 +54,7 @@ omni setup
 
 ## Launch Debby
 
-Try your install with Debby, a built-in multi-AI agent that sends every
+Try your install with Debby, a built-in Multi-AI agent that sends every
 question to both Claude and GPT and lets them debate.
 
 ```
@@ -63,7 +63,7 @@ omni debby
 
 This launches a web UI and prints the server URL and port. Ask something
 like `What came first, the chicken or the egg?` and watch the models
-challenge each other. See the [Debby reference](/docs/use/builtin-agents/debby)
+challenge each other. See the [Debby reference](/docs/use/builtin-agents#debby)
 for more.
 
 ## Install the desktop app
@@ -71,7 +71,7 @@ for more.
 The desktop app gives you the full UI in a native window, and adds OS features a
 browser can't, like notifications and a dock badge.
 
-<MacDownloadButton />
+<DesktopDownloadButtons />
 
 {/* eslint-disable-next-line @next/next/no-img-element */}
 
@@ -87,8 +87,7 @@ browser can't, like notifications and a dock badge.
 3. **Start working.** The app connects and shows the same UI you'd see in a
    browser.
 
-See the [Desktop app](/docs/interact/desktop) reference for all platforms and
-details.
+See [Desktop App](/docs/interact/desktop) for details.
 
 ## Upgrade the CLI
 
@@ -100,6 +99,28 @@ omni upgrade
 
 Add `--check` to report whether a newer version is available and exit without
 changing anything.
+
+`omni upgrade` also takes these options:
+
+- `--dry-run` prints the detected installer, extras and upgrade command, then
+  exits without stopping sessions. With `--extra`, its extras line lists only
+  the extras you pass, though the upgrade command keeps the existing ones.
+- `--target-version <version>` upgrades to that version instead of the latest.
+  It can't be combined with `--nightly`.
+- `--pre` also considers pre-releases.
+- `--extra <name>` adds an extra to the ones the install already has. Repeat it
+  for several.
+- `--force` stops running sessions at once. Without it, `omni upgrade` waits
+  for sessions that are mid-turn to finish; press `Ctrl+C` to abort while it
+  waits.
+
+On a git install, `omni upgrade` ignores `--dry-run` and `--target-version` and
+re-pulls the tracked ref.
+
+A `uv tool` or `pipx` upgrade keeps the extras the install was made with. `pip`
+and `uv pip` don't record extras, so `omni upgrade` doesn't upgrade those
+installs. Instead, it prints the command to run yourself. `--check` still
+works for them.
 
 `omni update` is an alias for `omni upgrade`: it runs the same command with the
 same options, so either spelling works. The alias is not listed in
@@ -125,7 +146,7 @@ them to try the latest changes ahead of a tagged release.
 Building a nightly compiles the web UI, so it needs **git**, plus **Node.js 22**
 and **pnpm**, in addition to the base requirements.
 
-To move an existing install onto the newest nightly:
+To move an existing install onto the newest nightly, run:
 
 ```
 omni upgrade --nightly

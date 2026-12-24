@@ -1,0 +1,345 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Working with Sessions",
+  "Sessions are where you work with an agent. In the web UI you can find, rename, export and mute them, and pin the links you use in each one.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/working-with-sessions",
+  },
+);
+
+# Working with Sessions
+
+Sessions are where you work with an agent. In the web UI you can find, rename, export and mute them, and pin the links you use in each one.
+
+See all your sessions in one place. Resume any previous conversation, start new ones, switch
+between them. To continue a conversation on a different agent, fork it with **Fork session**
+and pick the new agent for the fork; a session's bound agent can't be changed in place.
+
+Sessions persist across browser refreshes and server restarts.
+
+## Start a session from a link
+
+Open the web UI's home page with a `prompt` query parameter to start a new session
+with that text in the composer. For example:
+
+```
+https://your-server/?prompt=Summarize%20the%20open%20pull%20requests
+```
+
+The prompt only fills the composer. It isn't sent, so review it and send it yourself.
+The parameter is removed from the address bar once the prompt is filled in.
+
+## Session titles
+
+New sessions get an automatic title based on the first message. Rename a
+session at any time from its `⋯` menu or header menu. To control the format of
+automatic titles, configure
+[`session_title_instructions`](/docs/reference/configuration#automatic-session-titles)
+on the server.
+
+To turn automatic titling off entirely, open **Settings → General → Sessions**
+and switch off **Automatically name new sessions**. When it's on (the default),
+Omnigent generates a concise title in the background after the first message of
+a new top-level session; turn it off to keep the default session name and
+rename sessions yourself. This is a per-user preference stored on the server, so
+it follows your account across browsers and devices.
+
+To set your own title format, open **Settings → General → Sessions**, enter
+guidance under **Title instructions**, and click **Save**. These apply on top
+of the server's instructions; see
+[Personal title instructions](/docs/reference/configuration#personal-title-instructions).
+
+## Export a session
+
+Save a conversation as a local file without leaving the browser: open the
+session's header menu and choose **Export**. The transcript downloads as
+`<session-id>.jsonl` — one JSON record per line:
+
+- The first line is the session metadata (`record_type: "session_meta"`).
+- Every following line is one committed conversation item
+  (`record_type: "item"`), in chronological order. Items keep their raw API
+  shape, so messages, code blocks, and links come through as they were stored.
+
+This is the same format the `omnigent session export` CLI command produces, so
+a file exported from the web UI round-trips through `omnigent session import`.
+Long conversations are exported in full — the UI pages through the whole
+history before saving. If the export can't be built, an **Export failed** toast
+appears and nothing is downloaded.
+
+## Stop a session
+
+**Stop session** ends a running session without deleting it. Open the session's
+row menu (`⋯`) in the sidebar and choose **Stop session**. Then confirm in the
+**Stop session?** dialog. Conversation histories are kept.
+
+The item appears only when Omnigent can stop the session's runner. Only the
+session owner can use it; for other people it's shown disabled.
+
+- A hosted session stops its runner, including any side chats running on it.
+- A hostless session stops only that conversation.
+
+**Stop session** is separate from the interrupt control in the composer, which
+cancels only the current turn.
+
+If the host that runs the session can't be reached, the stop fails. A toast
+reads **Couldn't stop the session:** followed by the reason, for example
+**Couldn't confirm the session's runner stopped. Please try again.**
+
+## Mute a session
+
+To stop a session from asking for your attention, open its menu in the sidebar
+(the `⋯` button, or right-click the row) or its card menu on the project Kanban
+board, and choose **Mute**. In the sidebar, the muted session's title dims. When
+the session is idle, its row shows a muted bell; status indicators for a running
+agent and unsent drafts still show in that spot instead.
+
+A muted session behaves like this:
+
+- sends no browser or desktop notifications
+- shows no unread dot in the sidebar, the Kanban board, or [Canvas](/docs/workspace/projects-and-worktrees#canvas)
+- doesn't count toward the app badge
+- stays out of the **Unread** status group and the Kanban **Unread** lane
+
+You can still mark a muted session as read, but not as unread. Its menus hide
+**Mark as unread**, a bulk **Mark as unread** skips it, the `⌘⌥U`
+(`Ctrl+Alt+U`) unread shortcut shows **Unmute the session to mark it as
+unread.** instead, and its Kanban card can't be dragged into **Unread**.
+Approval requests and questions from a muted session still appear under
+**Awaiting response**.
+
+When a muted session belongs to an [automation](/docs/automate/automations), its failed
+output stays out of **Unread** too. The failure still shows on the automation's
+card and in its run history. A failed run that never created a session still gets
+its own Inbox card.
+
+Muting only affects you. Collaborators on a [shared session](/docs/collaborate)
+keep their notifications and unread state, and a fork of a muted session starts
+unmuted. Choose **Unmute** from the same menu to undo it.
+
+**Mute** appears only when the server reports `session_mute` in `/v1/info`.
+Older servers don't offer it.
+
+## Pinned sessions
+
+Pin a session to keep it in the **Pinned** section at the top of the sidebar.
+Hover a session row and click its pin icon, or choose **Pin** from the row's `⋯`
+menu or the session's header menu. To unpin it, click the pin icon again or choose **Unpin**.
+
+A new pin goes to the bottom of the section. The order is saved on the server, so
+it follows you to other browsers.
+
+### Reorder pinned sessions
+
+To change the order, drag a pinned session onto another pinned session. A line
+shows where it will land. The new order is saved on the server. The number
+shortcuts for pinned sessions follow this order, so reordering also changes which
+session each shortcut opens. See [Keyboard shortcuts](/docs/workspace/keyboard-shortcuts).
+
+To pin a session at a specific place, drag an unpinned session onto a pinned
+session. It's pinned just above the row you dropped it on. Drop it on the
+**Pinned** section itself, not on a row, to pin it at the bottom.
+
+While a pin change is saving, the pin controls are disabled, and the pin icon's
+tooltip reads **Saving pins…**. If you try another pin action then, Omnigent
+shows **Still saving your pins. Try again in a moment.** If the new order fails to
+save, the sidebar returns to the order the server has, and shows
+**Couldn't save the pinned order.**
+
+## Pin session links
+
+Keep the links you return to while working in a session, such as a dev server
+the agent started, in the **Session links** menu. To open it, click the link
+button in the workspace bar above the composer. Once you have pins, the button
+shows how many there are. The menu lists only links you pinned, in the order
+you pinned them.
+
+- **Pin from a message** — every HTTP(S) link in a chat message has a pin
+  button next to it. Click it to pin the link, and click again to unpin it.
+- **Pin a typed address** — paste or type an address into **Paste a link to
+  pin** and click **Pin**. Without a scheme, `localhost`, `*.localhost`, and IP
+  addresses get `http://` (for example `localhost:3000` becomes
+  `http://localhost:3000/`), and other hosts get `https://`. A bare word with
+  no dot, like `dashboard`, is rejected. So are schemes other than `http` and
+  `https`, and addresses with a username or password in them. A `0.0.0.0`
+  address is saved as `localhost`.
+- **Open or unpin** — click a row to open its link in a new tab, or click the
+  row's unpin button to remove it.
+
+A session holds up to 8 pins. Once it has 8, you must unpin a link before you
+can pin another; older pins are never dropped to make room.
+
+Pins are stored in this browser for the signed-in user, so other browsers and
+devices don't see them. Each browser keeps pins for your 200 most recently
+pinned sessions; pinning in another session drops the oldest. Open windows of
+the same browser stay in sync. Pins are kept after you sign out and back in.
+You can't pin until you're signed in.
+
+## Sidebar filter menu
+
+The funnel button on the `Projects` header opens the sidebar's filter menu. The
+menu has four submenus and an **Archived** switch:
+
+- **Grouping**: **Default**, **Status**, **Harness**, **Created**, or **Updated**.
+  **Default** keeps the `Pinned`, `Projects`, `Shared with me`, and `Sessions`
+  sections. The other groupings replace `Projects`, `Shared with me`, and
+  `Sessions` with titled groups.
+  - **Status** sorts sessions into **Needs attention**, **Unread**, **Working**,
+    **Draft**, and **Done**. Read state is kept in your browser and copied to the
+    server, so read and unread marks usually carry over to your other browsers
+    and devices.
+  - **Harness** groups sessions under each harness name. Sessions with no harness
+    go under **Unknown harness**.
+- **Owner**: **Me** and **Others** checkboxes. **Owner** defaults to **Me**.
+  - **Me** lists your own sessions and project folders.
+  - **Others** lists sessions other people have
+    [shared with you](/docs/collaborate) in the `Shared with me` section, and
+    lists projects shared with you under `Projects`. A shared project is a
+    read-only link marked with a people icon. If there are more shared
+    projects than fit on one page, select **Show more projects**. If they fail
+    to load, select **Retry shared projects**. Sessions from
+    [automations shared with you](/docs/automate/automations#automations-shared-with-you)
+    go in the **Omnigent Automation** folder, wherever their owner filed them.
+  - Check both to list all the work you can access. If you clear both, the list
+    is empty.
+  - **Others** is offered only when the server has sharing available.
+    To remove a session someone shared with you, see
+    [Leave a shared session](/docs/collaborate#leave-a-shared-session).
+- **Archived**: an on/off switch. When it's on, the sidebar shows archived
+  sessions, still filtered by the **Owner** selection. This is separate from the
+  searchable archive list in Settings.
+- **Ordering**: **Updated**, **Created**, or **Custom**. To switch to **Custom**,
+  drag a session onto another row, or use **Move up** and **Move down** in the
+  row's menu. On touch screens, long-press a row to open its menu.
+- **Property visibility**: the metadata on each row: **Harness**, **Project**,
+  **Updated**, **Environment**, **Repo**, and **Branch**.
+
+The **Owner** and **Archived** choices are saved per device.
+
+**Select sessions** lets you select several rows at once.
+
+These options are a [release feature](/docs/deploy/overview#release-features),
+`sidebar_grouping_ui`, which is on by default. Set `-sidebar_grouping_ui` in
+`OMNIGENT_FEATURES` to turn these options off. The funnel then sits on the
+`Sessions` header and offers only **Owner** and **Archived**.
+
+## Profile menu and Settings
+
+The bottom of the sidebar shows your name (**Local user** on a local server) and
+the server you're connected to. Click it to open the profile menu:
+
+- **Settings** — opens Settings. The row shows the `⌘⌥,` (`Ctrl+Alt+,`) shortcut
+  in a browser and `⌘,` (`Ctrl+,`) in the desktop app.
+- **Server** — in a browser, the server this window is connected to. In the
+  [desktop app](/docs/interact/desktop#work-with-multiple-servers), the menu lists
+  your servers and lets you switch between them.
+- **Sign out** — appears only when `/v1/info` reports a `login_url`, which means
+  the server has a sign-in page.
+
+The settings button next to the profile opens Settings. In Settings, the same
+button is labeled **Home**.
+
+## Back and Forward
+
+The sidebar header has **Back** and **Forward** buttons. They appear once the app
+has in-app history. Each one is disabled when there is no page in its direction.
+Hovering a button shows its chord: `⌘[` / `⌘]` (`Ctrl+[` / `Ctrl+]`). The buttons
+are hidden on small screens. In the [desktop app](/docs/workspace/keyboard-shortcuts#go-back-and-forward),
+the same chords work.
+
+## Move through a long transcript with the navigation rail
+
+Once a session has two or more turns, a navigation rail runs down the left edge
+of the transcript, with one tick per turn. Hover a tick to preview that turn:
+your message and the start of the agent's reply. Click it to scroll the
+transcript to your message. The rail marks the turn in the middle of the view,
+fades at the top when there's more above, and loads older history as you
+scroll it up. It isn't shown on mobile.
+
+From the keyboard, press `⌘⌥↑` (`Ctrl+Alt+↑`) to go to the previous message and
+`⌘⌥↓` (`Ctrl+Alt+↓`) to go to the next one.
+
+## Switch between sessions without reconnecting
+
+Sessions you've opened stay connected in the background, up to a limit, so
+switching back to one shows it at once, without reloading the conversation. Press `⌘⌥\`
+(`Ctrl+Alt+\`) to switch between a session's chat and terminal views; the
+terminal is kept ready while the chat is shown, so it opens at once too.
+
+Omnigent keeps up to 30 live connections across all its tabs in a browser
+over HTTP/2 or HTTP/3. Over HTTP/1.1 it keeps 4 with session grids on, else 3.
+Past the limit, the session you viewed least recently is disconnected and
+reconnects when you open it again. When other tabs hold every connection, a tab shows **You have Omnigent open across a lot of browser tabs. If you
+experience any slowness, please close a few tabs.**, and its live updates can
+lag. Close some tabs to free connections, or dismiss the banner.
+
+## Copy from the terminal view
+
+The terminal view runs tmux in control mode, so text you copy in tmux goes to
+your browser's clipboard.
+
+## View up to four sessions in a grid
+
+A session grid shows up to four live sessions side by side, in at most two rows
+and two columns. To build one, drag a session from the sidebar onto the left,
+right, top or bottom edge of the open session. Or open a session row's menu,
+choose **Open in grid**, and pick where it goes, for example **Session · split
+right**. Grids aren't available on mobile.
+
+In a grid, you can:
+
+- Drag a pane by its handle (**Drag to another cell to swap positions**) to
+  swap it with another pane.
+- Use a pane's buttons to open its session full screen or remove it from the
+  grid.
+- Press `⌘⌥⇧[` (`Ctrl+Alt+Shift+[`) or `⌘⌥⇧]` (`Ctrl+Alt+Shift+]`) to focus
+  the previous or next pane.
+
+Grids are saved on this device and listed in the sidebar's **Grids** section.
+Open a grid's menu there to **Rename** it or choose **Delete grid**.
+
+Session grids are a [release feature](/docs/deploy/overview#release-features),
+`grid_sessions_display_ui`, which is on by default. Set
+`-grid_sessions_display_ui` in `OMNIGENT_FEATURES` to turn them off on the
+server.
+
+## Shell commands in the transcript
+
+A shell command the agent runs, such as Claude Code's `Bash` or Omnigent's
+`sys_os_shell`, shows in the transcript like a terminal. The collapsed row
+shows the command's first line, with any leading environment variables dimmed
+and a **+N lines** count for a longer script. Expand it to see:
+
+- the working directory, when the tool reports one;
+- the command after a `$` prompt (copying the command leaves the prompt out);
+- the output, with its ANSI colors;
+- a status line: **exit N**, **timed out**, **failed**, **cancelled**,
+  **running** or **no output recorded**.
+
+The exit code shows only when the tool reports it: always for `sys_os_shell`,
+and for Codex's `shell` when the command failed. Other shell tools show no
+exit code.
+
+The expanded view has buttons to turn word wrap on or off, **Copy command**,
+**Copy output** and **Raw**, which shows the call's **Input** and **Result**
+as the tool sent them.
+
+## Tool calls in the transcript
+
+Each tool call the agent makes shows as a row in the transcript. Expand a row to see
+its **Input** and **Result** as labeled fields instead of raw JSON. Field names read as
+words, so `file_path` shows as **File path**, and a list of records shows one row per
+item with its title, detail and status. Select **Raw** to see the exact JSON the tool
+sent and received. Shell commands have their own view; see
+[Shell commands in the transcript](#shell-commands-in-the-transcript).
+
+## Tasks tab
+
+The **Tasks** tab in the workspace rail lists the session's plan, with one row per step
+and each step's status, such as **Not started**, **Running**, **Waiting for you**,
+**Done** or **Failed**. If the session has no plan, the tab lists the agent's own task
+list. On a phone, the tab opens as a drawer.
+
+The tab appears when the session already has a task list. Otherwise it appears only
+when the server has workflows turned on, which is the default.

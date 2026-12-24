@@ -1,0 +1,292 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Files & Diffs",
+  "The file editor and code viewer let you read, edit and comment on the files an agent touches, and review its changes as diffs.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/files-and-diffs",
+  },
+);
+
+# Files & Diffs
+
+The file editor and code viewer let you read, edit and comment on the files an agent touches, and review its changes as diffs.
+
+## File editor
+
+A full markdown editor with syntax highlighting for browsing and editing every file your
+Omnigent touches.
+
+Your Omnigent drafts a documentation page. You open it in the editor, read it properly
+formatted, and make direct edits. Your Omnigent generates a config file. You review it with
+full syntax highlighting.
+
+Use cases: updating documentation sites, reviewing Omnigent-generated plans, editing configs.
+
+## Code viewer and diffs
+
+Review what your Omnigent changed before accepting. Syntax-highlighted diffs show exactly
+what was added, modified, or removed.
+
+![Omnigent file editor](/images/docs/file-editor.gif)
+
+### Attach a selection to the agent
+
+In a harness session, select lines in the code viewer or a diff and an
+`Attach to agent` button appears next to `Add comment`. Clicking it adds the
+selected line span to the end of your draft as an `@path:start-end` token (see
+[Mentioning sessions and files](/docs/workspace/composer#mentioning-sessions-and-files)), so you can ask
+the agent about an exact range without copy-pasting it into chat. The token is
+delivered to the agent at send time as a path reference — the agent reads the
+on-disk file directly (no upload). This button shows only for native
+harness sessions and Claude Code (SDK) sessions (`claude-sdk`), since those run in
+the workspace and resolve the referenced file themselves. It also shows for
+[custom ACP agents](/docs/build/harnesses/custom-acp-agents#workspace-file-mentions)
+that have `workspace_file_mentions: true` set on the session's host.
+
+### Open in VS Code or Cursor
+
+The Files panel header and the file viewer toolbar have an outlined **Open**
+split button. Click **Open** to open the current folder (from the Files panel)
+or file (from the viewer) in your preferred editor. Use the chevron
+(`Choose app to open in`) to pick **VS Code** or **Cursor**. Omnigent remembers
+the editor you picked last on this device and uses it for both buttons. When the
+file viewer toolbar is too narrow, its other actions collapse into the `⋯` menu
+but **Open** stays visible.
+
+The button works in the browser and the [desktop app](/docs/interact/desktop).
+The mobile apps hide it. Your browser or the desktop app may ask for permission
+the first time it opens the editor's link.
+
+- **Local files**: the desktop app opens the path directly when the session's
+  host is the machine it runs on. The menu also includes your file manager's
+  reveal action (for example `Open in Finder` for a folder or `Show in Finder`
+  for a file).
+- **Remote hosts**: for some managed sandbox hosts, the editor can open the
+  path over Remote SSH. Install the editor and its Remote SSH support on the
+  machine where you click the button, and make sure the host's SSH alias exists
+  in your local SSH config. The host must be online, and remote links support
+  POSIX paths only.
+
+Omnigent hides the remote options when it can't infer an SSH alias for the
+host, including for custom SSH aliases and offline hosts. The browser can't
+check whether the editor or the SSH alias is installed on your machine.
+
+### Data files as tables
+
+CSV (`.csv`), TSV (`.tsv`), Excel (`.xlsx`), and Parquet (`.parquet`) files
+open in the file viewer as a read-only table. This works from the Files panel
+(Explore or Changes), from a file link in an agent's reply, and from the path
+on a Read, Write, or Edit tool row. The table shows a summary and each
+column's inferred type. You can sort, filter each column, resize columns, use
+find, move between cells with the keyboard, and copy a cell or a row
+(tab-separated). **Download** always fetches the whole file.
+
+- **CSV and TSV**: the **Source** toggle switches to the raw text and back.
+- **Excel**: a workbook shows one tab per visible sheet. Hidden sheets are
+  skipped, and the arrow keys move between tabs. Dates show as ISO dates or
+  times, booleans as `TRUE`/`FALSE`, and formulas as their saved result. If
+  the file has no saved result, the formula text shows instead.
+- **Parquet**: the file is read in your browser, and the row count comes from
+  the file's footer. Only Snappy-compressed and uncompressed files can be
+  read. A file that uses another codec (for example ZSTD, the Polars default)
+  shows a message naming the codec, with a link to download it.
+- Excel and Parquet files always open as a table. They have no Source toggle,
+  diff, or line view, even when the file changed or the link points at a line.
+
+The preview keeps at most the first 1,000 rows and 500 columns, and caps the
+total cell count and text size, so a wide file shows fewer rows. A note tells
+you when rows, columns, or text were cut. Sorting and filtering apply only to
+the rows the preview kept. The server sends at most the first 10 MiB of a
+file. Past that limit, a CSV or TSV row count reads "At least N rows". An
+Excel or Parquet file over the limit can't be previewed, because the reader
+needs the end of the file, so the viewer offers Download instead. Older
+binary `.xls` workbooks and password-protected workbooks aren't supported and
+show a message.
+
+### 3D models
+
+STL (`.stl`), 3MF (`.3mf`), OBJ (`.obj`), glTF (`.gltf`), and GLB (`.glb`)
+files open in the file viewer as an interactive 3D preview that you can drag
+to orbit. A file with an unfamiliar extension also opens this way when the
+server reports one of these formats' MIME types, such as `model/stl`,
+`model/gltf+json`, or `model/gltf-binary`. STL files have no material of their
+own, so they take a surface color that follows your light or dark theme.
+
+- **Large files**: the server sends at most the first 10 MiB of a file. For a
+  bigger model, the viewer downloads the whole file instead and previews models
+  up to 256 MiB. A larger model shows "Model exceeds the 256 MiB preview
+  limit — download it to view."
+- **glTF and GLB**: only self-contained files can be previewed. Every buffer
+  and image must be embedded, either as a `data:` URI or, in a GLB, in the
+  file's binary chunk. A file that points to separate `.bin` or texture files
+  shows a message asking you to download it instead.
+- A model that can't be parsed, or that has nothing to draw, shows "Unable to
+  render 3D model."
+
+## Changed-file badges
+
+Files the session has changed show a status badge in the workspace browser, both
+in the folder tree and in the changed-files list. The badge is a letter, and the
+file's tooltip spells out the status.
+
+- **A** (green) is **Added**, a new file.
+- **M** (amber) is **Modified**.
+- **D** (red) is **Deleted**. In the folder tree the row is dimmed and can't be
+  opened. In the changed-files list it's struck through but still opens.
+
+A folder shows a colored dot (●) instead of a letter. The dot takes the color of
+the highest-ranked status among the files inside it: Added, then Modified, then
+Deleted.
+
+## Search workspace contents
+
+Press `⌘⇧F` (`Ctrl+Shift+F`) to open the **Content search** tab in the
+workspace sidebar and search the text of the files in the session's
+workspace. Type in **Search file contents** and press `Enter`. Turn on
+**Match case**, **Whole word** or **Regular expression** to narrow the search.
+To limit which files are searched, open **Filter files** and enter
+comma-separated globs under **Include** and **Exclude**; **Exclude** takes precedence.
+
+Results are grouped by file, for example **12 matching lines in 3 files for
+“retry”.** Click a line to open the file at that line. On mobile,
+**Content search** opens in a drawer, and the shortcut isn't offered.
+
+The search runs [ripgrep](https://github.com/BurntSushi/ripgrep) on the
+session's runner, so the runner host needs `rg` installed. Without it, the tab
+shows **Install ripgrep (rg) on the runner host to search contents.** If the
+runner is too old, it shows **Session runner does not support content search;
+update the host and restart the session**. Otherwise, if the search fails, for
+example because the runner is offline, the tab shows the server's error. The
+search follows these rules:
+
+- includes hidden files but skips `.git`, and respects ignore files unless an
+  include glob names the file;
+- returns at most 500 matching lines, and says **Showing the first N matching
+  lines. Narrow your query for more results.** when there are more;
+- accepts a query of up to 4,096 characters.
+
+Workspace content search is a
+[release feature](/docs/deploy/overview#release-features),
+`workspace_content_search`, which is on by default. Set
+`-workspace_content_search` in `OMNIGENT_FEATURES` to turn it off.
+
+## Line-range file links in chat
+
+A file citation in a chat message, such as `src/server.ts:10`,
+`src/server.ts:10:5`, `src/server.ts:10-20` or `src/server.ts#L10-L20`, is a
+link. Click it to open the file with the cited line or range highlighted and
+centered. A range taller than the view opens at its first line. A `:10-20`
+range is read only after a file name with an extension, so a link like
+`tel:555-1234` stays an ordinary link; a single line such as `Makefile:12`
+works without one. The link text shows only the file name and position, and
+the full path stays in its tooltip.
+
+## Files an agent opens for you with `ui_open_file`
+
+An agent can open a workspace file in your view of the session with the
+`ui_open_file` tool, for example to show you a file it just wrote. The tool
+takes a path relative to the workspace. It refuses absolute paths, `~`, `..`,
+`\` and `:`. It doesn't change the file or switch you to another session.
+
+The file opens only for people viewing the session at that moment, in the web
+UI, the desktop app or a mobile layout. In a grid, only the selected pane opens
+it. The
+request isn't replayed later, so someone who opens the session afterward
+doesn't see it. A successful result means the request was delivered, not that
+the file was displayed. Errors reading the file, and the prompt about unsaved
+edits, appear in the UI.
+
+## Open chat commands in a shell
+
+When the agent replies with a fenced shell code block (tagged `bash`, `sh`,
+`zsh`, `fish`, or `shell`), a play button labeled **Open in a new shell**
+appears in the block's header, next to the copy button. Clicking it starts a
+fresh shell for the session and pastes the block's exact contents at the
+prompt **without pressing Enter**, so you can review or edit the command before
+you run it.
+
+- **Where it opens.** On desktop the new shell opens as a tab in the
+  Workspace rail; on mobile it opens in the shells panel. Every click starts
+  a new shell; it never reuses one that's already open.
+- **Which shell.** If the block's language matches one of the agent's
+  declared terminals (for example, a `zsh` block and a `zsh` terminal), that
+  shell is used. Otherwise the agent's default shell is used.
+- **Multiline commands** are sent as a single bracketed paste, so the lines
+  don't run one at a time. Omnigent waits up to 5 seconds for the shell to
+  accept a bracketed paste. If the shell isn't ready by then, nothing is sent
+  and an error toast appears. A single-line command is pasted as soon as the
+  shell connects.
+- **Rejected input.** A block that contains terminal control characters is
+  never pasted. Nothing is sent if the shell disconnects first.
+
+The button appears only if you have owner access to the session and its
+agent declares at least one `bash`, `sh`, `zsh`, `fish`, or `shell` terminal.
+It isn't shown in the multi-session grid view. It's disabled while the message
+is still streaming, while the code block isn't closed yet, when the block is
+empty, or when a shell can't be launched right now.
+
+## Mermaid diagrams
+
+A fenced code block tagged `mermaid` draws as a diagram in these places:
+
+- **Chat messages**, including an agent's reasoning blocks.
+- **Preview** of a Markdown file, the read-only rendered view.
+- **Edit** of a Markdown file, the rich text editor. A large Markdown file opens
+  its Edit mode as raw source instead, so its diagrams show as code.
+- **Rendered Markdown diffs**, where a Markdown file's diff is shown as rendered
+  text. Past a per-diff limit, further diagrams show as code.
+
+A diagram that Mermaid can't draw shows an error card in its place. Diagrams
+can't hold a review comment. See
+[Commenting in Markdown Preview](#commenting-in-markdown-preview).
+
+## Inline comments and addressing
+
+Instead of typing in chat "change the third paragraph to be more concise," you click
+on that paragraph and leave a comment: "too verbose, tighten this up." The Omnigent
+sees exactly what you're referring to and revises it.
+
+**Addressing** closes the loop: resolve a comment and the Omnigent acts on the
+feedback. The workflow is: Omnigent proposes, you annotate, Omnigent revises.
+
+The comments panel (`Show comments` in the file viewer toolbar) sorts comments
+into two tabs, each with a count badge:
+
+- **Open** — comments you've left that haven't been sent to the Omnigent yet.
+- **Sent** — comments that have been dispatched to the Omnigent. Each card in
+  this tab carries a `Sent` status label. (This tab was previously labelled
+  **Addressed**; the underlying comment status is still `addressed`.)
+
+`Address All` sends every open comment to the Omnigent in a single message and
+moves them from **Open** to **Sent**. When a comment's status changes from
+elsewhere, its card moves tabs live — no reload needed.
+
+### Commenting in Markdown Preview
+
+You can comment on a Markdown file in its rendered **Preview**, as well as in
+the Edit and Source modes. Select rendered text and click the `Add comment`
+button that appears above the selection. The comment is anchored to the
+matching range of the file's raw Markdown, so it appears on the same text when
+you switch to Edit or Source. A selection can cross formatting, such as a bold
+word in the middle of a sentence.
+
+Preview highlights existing comments and the comment you're drafting. Click a
+highlighted passage to make its comment active in the comments panel. Picking a
+comment in the panel scrolls its text into view. Only users who can edit the
+session see `Add comment`.
+
+Some rendered content can't hold a comment: math, Mermaid diagrams, images,
+the generated titles of GitHub-style alerts (`> [!NOTE]`), and raw HTML blocks
+such as `<div>` or `<details>`. Large Markdown files don't support commenting
+in Preview. Instead, Preview shows a banner that switches the file to Source,
+where you can comment.
+
+Inline comments help most in these cases:
+
+- **Reviewing plans before execution.** Annotate the steps you want changed before the agent starts building.
+- **Editing drafted docs.** Leave line-level feedback instead of rewriting in chat.
+- **Iterating on configs.** Flag the fields that need adjustment.
+
+![An inline comment in the Open tab, with Open and Sent counts and the Address All button](/images/docs/address-comment.png)

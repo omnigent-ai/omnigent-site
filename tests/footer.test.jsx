@@ -34,7 +34,7 @@ test("footer profile links match the JSON-LD identity links", () => {
 test("footer keeps the trimmed link order without duplicating the header CTA", () => {
   const html = renderToStaticMarkup(<Footer />);
   const primaryHrefs = [
-    "/docs/use/coding-agents",
+    "/docs",
     "/answers",
     "/privacy",
     GITHUB_URL,

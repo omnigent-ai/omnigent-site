@@ -38,7 +38,7 @@ import { discoverPages } from "../lib/routes.js";
 import { productionSiteUrl } from "../lib/site.js";
 import { convertMdx } from "./llms/mdx-to-markdown.mjs";
 import { answers, answerPath, answerMarkdown } from "../lib/answers.js";
-import { docsSections } from "../lib/docs-navigation.js";
+import { docsSections, sectionPages } from "../lib/docs-navigation.js";
 
 const SITE_URL = productionSiteUrl;
 
@@ -108,20 +108,13 @@ function titleCase(segment) {
 const isDocsRoute = (route) =>
   route === "/docs" || DOCS_ROOTS.some((root) => route.startsWith(root));
 
-// Sidebar pages in sidebar order: each group's pages, then each subsection's
-// overview page and its pages. Hash links (`/docs/page#section`) point into a
-// page already listed, so they add nothing here.
+// Sidebar pages in sidebar order, with each collapsible set's pages in its
+// place. Hash links (`/docs/page#section`) point into a page already listed, so
+// they add nothing here.
 function sidebarPages() {
   const out = [];
   for (const section of docsSections) {
-    const entries = [
-      ...(section.pages ?? []),
-      ...(section.subsections ?? []).flatMap((sub) => [
-        ...(sub.href ? [{ href: sub.href, label: sub.title }] : []),
-        ...(sub.pages ?? []),
-      ]),
-    ];
-    for (const { href, label } of entries) {
+    for (const { href, label } of sectionPages(section)) {
       if (href.includes("#")) continue;
       if (out.some((page) => page.href === href)) continue;
       out.push({ href, label, section: section.title });

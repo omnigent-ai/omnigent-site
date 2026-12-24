@@ -529,6 +529,106 @@ pre code {
   border: none;
 }
 
+/* ---- Copy as menu by a docs page's title (components/CopyAsMenu.js) ---- */
+.docs-title {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.docs-title h1 {
+  min-width: 0;
+}
+.copy-as {
+  position: relative;
+  flex-shrink: 0;
+  margin-top: 0.45rem;
+}
+.copy-as-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--fg-soft);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s,
+    color 0.15s;
+}
+.copy-as-trigger:hover,
+.copy-as-trigger[aria-expanded="true"] {
+  border-color: var(--border-strong);
+  background: var(--bg-soft);
+  color: var(--fg);
+}
+.copy-as-trigger svg {
+  transition: transform 0.15s;
+}
+.copy-as-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.copy-as-panel {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  box-shadow: 0 8px 24px rgba(21, 19, 26, 0.12);
+}
+.copy-as-panel[hidden] {
+  display: none;
+}
+.docs-main .copy-as-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  background: none;
+  border: none;
+  border-radius: 6px;
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+}
+.docs-main .copy-as-item:hover {
+  background: var(--bg-soft);
+  color: var(--fg);
+}
+.copy-as-trigger:focus-visible,
+.docs-main .copy-as-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.copy-as-item svg {
+  flex-shrink: 0;
+  color: var(--fg-soft);
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-as-trigger,
+  .copy-as-trigger svg {
+    transition: none;
+  }
+}
+
 /* copy-able command block */
 .cmd {
   position: relative;

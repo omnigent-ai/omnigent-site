@@ -30,7 +30,7 @@ You can now run several sandbox providers side by side. The new `sandbox.provide
 
 On Kubernetes, runners now launch as Jobs, which means a crashed runner restarts automatically instead of leaving the session stranded. To get a cluster up quickly, there's an ArgoCD quick-start overlay you can deploy from.
 
-_Learn more in the [Cloud Sandbox Host](/docs/deploy/cloud-sandbox-host)._
+_Learn more on the [Cloud Sandboxes](/docs/deploy/cloud-sandbox-host) page._
 
 ## 2. Devin as a built-in harness, plus easier ACP and Copilot setup
 
@@ -52,6 +52,8 @@ A new Usage page gives you visibility into what your sessions cost. It tracks se
 
 For deployments, you can gate features — including the Usage page itself and web-driven harness setup — behind the `OMNIGENT_FEATURES` setting, letting you control which capabilities are exposed to your users.
 
+_Learn more in the [Usage & Cost](/docs/workspace/usage-and-cost) page._
+
 ## 4. Manage sessions from the web UI
 
 <video
@@ -68,7 +70,7 @@ Session management is now a full web-UI workflow. You can move a running session
 
 When it's time to clean up, you can bulk-move or bulk-delete sessions, with optional worktree-branch cleanup so leftover branches don't pile up behind you.
 
-_Learn more in the [Session management](/docs/interact/web-ui#session-management)._
+_Learn more in the [Session management](/docs/workspace/working-with-sessions)._
 
 ## 5. Instant conversation and terminal switching
 
@@ -85,6 +87,8 @@ _Learn more in the [Session management](/docs/interact/web-ui#session-management
 Switching between conversations and terminals is now instant. Background conversation streams stay open instead of tearing down and reconnecting, so jumping back into a session is immediate.
 
 Web terminals now attach over loopback when the runner is local, which cuts keystroke echo from around 250 ms down to under 10 ms — typing in a local session feels native again.
+
+_Learn more in the [Switch between sessions without reconnecting](/docs/workspace/working-with-sessions#switch-between-sessions-without-reconnecting) section of Working with Sessions._
 
 Full Changelog: https://github.com/omnigent-ai/omnigent/blob/main/CHANGELOG.md
 

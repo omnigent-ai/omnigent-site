@@ -1,0 +1,44 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Hermes",
+  "Hermes Agent, from Nous Research, runs in Omnigent as the hermes harness.",
+  {
+    eyebrow: "Agents & Harnesses",
+    path: "/docs/build/harnesses/hermes",
+  },
+);
+
+# Hermes
+
+Hermes Agent, from Nous Research, runs in Omnigent as the `hermes` harness.
+
+Hermes ships as a built-in harness with the id `hermes` and is offered directly
+in the web harness picker. Select it like any other built-in harness — in the picker, via
+`--harness hermes`, or in agent YAML:
+
+```yaml
+executor:
+  harness: hermes
+  model: hermes-4-405b
+```
+
+Like the ACP agents, Hermes brings **its own auth** — Omnigent stores no
+credential and injects none. Hermes reads credentials from its own file-based
+store (`auth.json` / `.env` under `HERMES_HOME`), so sign in and pick a model
+through its own CLI first:
+
+```bash
+hermes setup    # file-based auth under HERMES_HOME
+hermes model    # choose the model Hermes runs
+```
+
+Unlike the generic ACP agents, a `/model` pick **is** honored for Hermes: the
+model you declare in YAML or switch to mid-session threads through to the
+harness (via `HARNESS_HERMES_MODEL`). The workspace a session selects is
+threaded through as well. The Hermes adapter can't install OS process
+confinement, so it refuses to start when the agent's `os_env` requests a
+sandbox, including an `os_env` that relies on the platform default. Set
+`sandbox.type: none` only when you intend unrestricted execution, or pick a
+sandbox-capable harness (see
+[Harness worker containment](/docs/reference/configuration/os-sandbox#harness-worker-containment)).

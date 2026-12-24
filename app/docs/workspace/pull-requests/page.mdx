@@ -1,0 +1,398 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Pull Requests",
+  "The Pull Requests tab tracks the GitHub pull requests and GitLab merge requests linked to a harness session, with their checks, summary and review comments.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/pull-requests",
+  },
+);
+
+# Pull Requests
+
+The Pull Requests tab tracks the GitHub pull requests and GitLab merge requests linked to a harness session, with their checks, summary and review comments.
+
+For unattended reviews triggered by PR events, see
+[GitHub Actions](/docs/programmatic/github-actions). This panel tracks PRs during
+interactive sessions; it does not configure CI.
+
+Harness sessions have a **Pull Requests** tab in the right workspace rail. It
+tracks the pull requests associated with the session and shows the selected
+one's summary (reviewers, CI checks, and the PR description), its conversation
+comments and commit history, and the diff of all its changes with a file-tree
+navigator. For a stacked PR, you can narrow that diff to its own changes (see
+[Changes since a commit](#changes-since-a-commit)).
+Recording an association never touches the remote PR; only an explicit action,
+such as posting a [review reply or new conversation](#review-conversations),
+writes to GitHub.
+
+For GitHub PRs you can also act from the tab: edit the title and description,
+add or remove labels, request or withdraw reviewers, post comments, and merge
+or disable auto-merge. These actions need edit access to the session and run as
+the host's active `gh` account, or the account saved for that repository (in
+a sandbox, the sandbox's GitHub identity).
+GitLab merge requests and [Azure DevOps](#azure-devops) pull requests stay read-only.
+
+Server admins can make specific code hosts read-only with
+[`read_only_code_hosts`](/docs/reference/configuration#read-only-code-hosts).
+Pull requests still load, but server-side changes are refused.
+
+## Tracked pull requests
+
+Omnigent discovers a session's pull requests automatically by observing the
+agent's completed GitHub work — `gh` CLI commands and GitHub MCP tool calls that
+create, edit, review, merge, or comment on a PR. For Azure DevOps, it watches the
+`az repos pr` commands instead (see [Azure DevOps](#azure-devops)). Each association is tagged with
+how it was found:
+
+- **created** — the session opened the PR.
+- **worked_on** — the session edited, reviewed, merged, or otherwise acted on
+  it.
+- **attached** — you linked it manually (see below).
+- **inferred** — matched from the current branch when the session has no
+  recorded PR yet; shown as `(from branch)` in the list.
+
+Associations are stored on the host, independent of the current checkout, so
+they stay with the session even as its branch or worktree changes. Servers that
+store session pull requests also keep a copy of each session's linked PRs, so
+the tab still works while the host is offline (see
+[When the host is offline](#when-the-host-is-offline)).
+
+When a session tracks PRs, the tab opens on a list of them. Each row reads
+`owner/repo #number` (prefixed with the host for GitHub Enterprise) followed by
+the PR title, with an icon colored by state (open, merged, or closed) and a
+compact status on the right:
+
+- An open PR shows its passed, pending, and failed check counts (hover a count
+  for the checks behind it), `Draft`, `No checks`, or `Incomplete checks` when
+  some checks couldn't be loaded.
+- A closed or merged PR shows its status instead of checks.
+- When an open, non-draft PR is ready to merge and you can edit the session, the
+  row shows a **Merge** button. It asks you to confirm and pick a merge method
+  before merging.
+
+Open rows refresh about every 30 seconds while the tab is visible. Closed and
+merged rows stop refreshing, but **Refresh** still reloads them.
+
+Each row's **⋯** menu can **Unlink PR**, **Open in GitHub** (the provider's
+name), or **Copy PR link**. Click a row to open its details. **All pull
+requests (N)** at the top of the details takes you back to the list. The
+details, changed files, and diff are always the selected PR's, fetched from
+GitHub (fork PRs and renamed files included), so they match the PR's "Files
+changed" exactly.
+
+On a phone the tab opens in a drawer. **Refresh** and **Link a PR** sit next to
+**Close** in the drawer header, and in a PR's details the header title turns
+into the **All pull requests** back button.
+
+While the session's host is offline (or its sandbox is asleep), the list still
+shows each PR's stored title and status. Each row shows **Host offline** or
+**Sandbox asleep** instead of checks and **Merge**. Hover or focus that notice
+to see the last sync time and how to reconnect. Clicking a row opens the stored
+summary, and the row menu still opens, copies, or unlinks the PR. Linking a new
+PR needs the host online. Live checks and merge controls come back once the host
+reconnects.
+
+When a file diff is computed from the local checkout instead, Omnigent diffs
+`HEAD` against the merge base with the base branch. In a shallow or
+single-branch clone (for example one created under an admin's
+[`sandbox.git_clone`](/docs/reference/configuration/cloud-sandbox#git-clone-options)
+policy) a missing merge base or unfetched base branch produces an error naming
+the `git fetch` command to run, rather than a misleading branch-tip comparison.
+File content that cannot be read is also reported as an error, never shown as
+an added or deleted file.
+
+## Summary tab
+
+The **Summary** tab opens with a **Reviewers** section, followed by CI checks
+and the PR description. Each assigned reviewer is listed with its current review
+state — **Pending**, **Approved**, **Commented**, **Changes requested**, or
+**Dismissed**. Team reviewers are marked `(team)`. A reviewer whose review has
+been re-requested shows as **Pending** even if they approved earlier. A PR with
+no reviewers reads `No reviewers assigned.`
+
+Reviewer data comes from the same `gh pr view` call as the rest of the PR. If
+GitHub refuses the reviewer fields for the active token (or the host's `gh` is
+too old to know them), Omnigent re-fetches the PR without them: the Reviewers
+section is simply omitted and the summary, checks, and comments still load.
+
+## Comments tab
+
+In the **Comments** tab, each author's avatar initial gets a distinct color
+within the thread so you can follow who said what at a glance.
+
+For GitHub pull requests, the tab also shows the PR's commits and force pushes,
+sorted by time among the comments. A commit row reads "committed" after the
+author. A force-push row reads "force-pushed". Hover a relative time to see the
+exact time.
+
+If part of the commit or force-push history is unavailable, the tab shows
+`Some commit and push history is unavailable.` with a link to the pull request.
+
+## Changes tab in a pull request
+
+In the **Pull Requests** tab, a pull request's **Changes** tab lists the files it
+changes and shows each file's diff. Its toolbar narrows the diff, tracks which files you've reviewed, and
+switches to the pull request's commits.
+
+### Changes since a commit
+
+The **Changes since** menu shows only the changes made after one of the pull
+request's commits. It starts at **Since PR base**, which shows every change.
+
+1. Open **Changes since**. The menu lists the commits, newest first, with their
+   short SHA and title.
+2. Choose a commit. The tab shows the changes from that commit to the head, and
+   the menu reads `Since` followed by the SHA.
+3. Choose **PR base (all changes)** to return to the full diff.
+
+A commit that is also the head of another pull request, such as a stacked
+parent, is labeled **Head of #N**. Choose it to see only this PR's changes. The
+menu lists up to 250 commits and needs a host that reports commit history. While a
+commit is chosen, the diff has no **Viewed** checkboxes and no per-line comment
+controls.
+
+### Filter and mark files
+
+- **Filter files…** narrows the file list by path. Press `Esc` to clear it.
+  When the file list is hidden, **Show file filter** opens the field above the
+  list.
+- Each file header has a **Viewed** checkbox. If a file changes after you mark
+  it, its header shows **Changed since viewed**. Marks are saved in this browser,
+  per pull request.
+- The toolbar counts **N / M files viewed**. Turn on **Hide viewed** to hide the
+  marked files.
+
+### Commits and per-commit diffs
+
+In the toolbar's **Changes** / **Commits** control, choose **Commits** to list
+the pull request's commits, then select one to open its diff. In the commit's
+bar, **Previous commit** and **Next commit** move through the list, and **Back**
+returns to it. Choose **Changes** to return to the whole pull request.
+
+### Find in changes
+
+Press `⌘F` (`Ctrl+F` on Windows and Linux) while the **Changes** tab has focus to
+open **Find in changes**. You can also choose the search icon in the toolbar. The
+count covers visible files and notes matches in files the filters hide. The
+shortcut doesn't open the bar in the commit list.
+
+## Review conversations
+
+For GitHub pull requests, the **Changes** tab shows published inline review
+conversations beside the code they discuss, on old- and new-side lines in both
+diff layouts. Top-level PR comments stay in the **Comments** tab.
+
+- **Reading.** Multiline conversations are labeled with their line range, and a
+  line can hold several separate conversations. **Resolved** conversations start
+  collapsed; **Outdated** ones are marked. Use **Previous/Next unresolved
+  conversation** in the diff toolbar to jump between open threads. Conversations
+  that can't be placed on the current diff (outdated, hidden context,
+  file-level, or no diff available) are listed under **Earlier conversations and
+  unavailable diffs**, shown with their original code context — never attached
+  to an unrelated current line.
+- **Suggestions.** A fenced `suggestion` block renders as a **Suggested change**:
+  the referenced lines as removals and the replacement as additions, with line
+  numbers and syntax highlighting. Outdated threads use the saved snippet,
+  labeled **Original context**. Suggestions are display-only — applying them
+  isn't supported.
+- **Replying.** Focus an expanded conversation's **Write a reply…** input to open
+  the Markdown composer (with **Write**/**Preview** tabs); **Cancel** collapses
+  it but keeps the draft. **Reply** publishes immediately as the host's GitHub
+  account shown under the composer — there is no pending draft review.
+- **Starting a conversation.** Select a line number and click the gutter **+**
+  or **Comment on selected lines**. Drag across line numbers or Shift-click to
+  select a range; the range must be on one side and within one diff hunk. A
+  new conversation is posted immediately as a single-comment review on the
+  displayed commit and never appends to an existing thread, even on a line
+  that already has one. If the PR's head or base commit changes before you
+  post, the draft is kept but you must reselect its lines.
+
+Threads load separately from the rest of the PR (the first 25 conversations,
+with up to 20 comments each) and refresh every 10 seconds while **Changes** is
+visible; other tabs and the closed panel stop polling. **Load more
+conversations** and **Load more replies** fetch older history on demand. Reply
+and new-conversation drafts survive tab and layout switches within the app, but
+not a browser reload. Reading threads requires the same file-sharing permission
+as the diff; posting requires edit permission on the session. Resolving or
+reopening conversations isn't supported yet.
+
+## Comment for the agent in Changes
+
+In a pull request's **Changes** tab, select a line or a range on one side of the
+diff and start a comment. A toggle in the comment box sends it to **GitHub**, as
+a review comment on the pull request, or to **Agent**, as a comment for your
+agent in this session. Agent comments are saved with the session and are never
+posted to GitHub.
+
+The toggle needs edit access to the session and a server that supports
+`comment_anchor_metadata`. GitHub comments aren't available for GitLab merge
+requests or Azure DevOps pull requests. New comments use the destination you
+picked last in this browser. Press `⌘Enter` (`Ctrl+Enter`) to submit.
+
+A submitted agent comment becomes a chip in the composer. Hover a chip to preview
+it, click it to jump to the comment in **Changes**, or click its **X** to delete
+it. The agent receives the chips still in the composer when you send your message.
+The sent message shows the file and line, and an expandable **Comment reference**
+with the comment's ID and revisions.
+
+Comments stay pinned to the revisions they were written on. Earlier local comments
+and outdated GitHub threads are hidden by default. To show them, choose
+**Show earlier comments** from a file's overflow menu.
+
+## Link or unlink a PR
+
+Use the **+** (`Link a PR`) button to attach a pull request by URL — paste a
+`https://github.com/owner/repo/pull/123` link (GitHub Enterprise hosts work
+too). Omnigent recognizes the URL through its
+[git providers](/docs/deploy/community-git-providers): GitHub, GitLab, and
+Azure DevOps are built in, and a package can add another forge. The linked PR
+becomes an `attached` association and is selected. To
+remove an association, choose `Unlink PR` from the row's **⋯** menu, or use the
+**trash** (`Unlink PR`) button in the header while viewing that PR's details.
+An unlinked PR stays out of the list until you link it again, even if the agent
+keeps touching it. When a session tracks no PRs yet, the tab's empty state offers the same
+`Link a PR` action.
+
+The composer status line mirrors this: it shows `#123` for a single tracked PR
+or `N PRs` when several are tracked, and clicking it opens the **Pull Requests** tab.
+
+An open draft PR shows a **Draft** status badge next to its title.
+
+## When the host is offline
+
+If the server stores session pull requests, the **Pull Requests** tab keeps
+working when the session's runner and host are offline, or its sandbox is
+asleep. The selector lists the session's linked PRs as the server stored them,
+and the selected PR shows its title, link, and status (**Open**, **Draft**,
+**Merged**, or **Closed**). Below that, the tab shows a **Last sync time** and
+asks you to reconnect the session's host. For a sleeping sandbox, it asks you
+to send a message to start the sandbox instead. Reviewers, checks, comments,
+and the diff stay on the host, so they load once it's back.
+
+While the host is offline, the tab behaves like this:
+
+- **Link a PR** is disabled (`Link a PR (needs the host online)`), because
+  linking verifies the PR with the host's provider account.
+- **Unlink PR** still works. The server records the unlink.
+- If the server hasn't imported the session's PRs from its host yet, the tab
+  says the PRs haven't synced to the server yet instead of showing an empty
+  list.
+
+The session's sidebar tooltip and its [Canvas](/docs/workspace/projects-and-worktrees#canvas) card read the same
+stored PR, so the PR number, status, and link stay visible while the host is
+offline. When the stored status is more than five minutes old, their tooltips
+add its age, for example `#123 · Open (as of 2h ago)` in the sidebar. Sessions the server hasn't
+imported yet appear once it imports them.
+
+Against older servers that don't store session pull requests, the tab works as
+it did before: it needs the host online, and unlinking goes through the host.
+
+## GitLab merge requests
+
+The **Pull Requests** tab also shows GitLab merge requests. The execution host
+reads them with either its `glab` login or a GitLab token. The GitHub CLI (`gh`) is not
+required. To use a `glab` login, run:
+
+```sh
+glab auth login --hostname gitlab.com
+```
+
+If `glab` is not installed, the panel can read GitLab directly using an exported
+`GITLAB_TOKEN` with API read access. For a private instance, select its HTTPS
+host explicitly. When Omnigent launches a background host and runner, opt in to
+forwarding the token:
+
+```sh
+export GITLAB_HOST=git.example.com
+export GITLAB_TOKEN=<token>
+export OMNIGENT_RUNNER_ENV_PASSTHROUGH=GITLAB_TOKEN
+```
+
+Keep any existing names in the comma-separated
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH` list. `GLAB_HOST` and `GLAB_TOKEN` work too;
+if you use `GLAB_TOKEN`, put that name in the passthrough list instead. Restart
+the host and reconnect the session after setting these variables.
+
+- The token is used only for the selected host, including its HTTPS port. With
+  no `GITLAB_HOST` or `GLAB_HOST` set, it applies to GitLab.com. Other instances
+  use their saved `glab` login.
+- When `glab` is installed, its configuration still controls API routing.
+- `GITLAB_HOST` and `GLAB_HOST` are passed on to background hosts, runners, and
+  agent tools automatically, but the tokens are not. Agent tools need token
+  access granted to them separately.
+- SSH keys authenticate git fetch and push, but they cannot read merge request
+  details from the GitLab API.
+
+If a token is rejected, the panel shows an access hint rather than asking you
+to install a CLI. If Omnigent can't identify a remote's git provider, the panel
+suggests running `glab auth login --hostname <host>` (GitLab) or
+`gh auth login --hostname <host>` (GitHub Enterprise) on the execution host. For
+a GitHub SSH alias, it suggests `git config --local omnigent.gitprovider github`
+in the checkout.
+
+## Azure DevOps
+
+The **Pull Requests** tab also shows pull requests from Azure DevOps Services
+repositories. The workspace's git remote selects the provider. Azure DevOps pull
+requests are numbered with `!`, for example `!42`, in the panel and the composer
+status line.
+
+The panel recognizes these remote forms, with or without a `.git` suffix:
+
+- `https://dev.azure.com/{org}/{project}/_git/{repo}`, including the
+  `https://{org}@dev.azure.com/...` form from the clone dialog
+- `https://dev.azure.com/{org}/_git/{repo}`, for a project's default repository
+- `https://{org}.visualstudio.com/[DefaultCollection/]{project}/_git/{repo}`
+- `git@ssh.dev.azure.com:v3/{org}/{project}/{repo}`,
+  `ssh://git@ssh.dev.azure.com/v3/{org}/{project}/{repo}`, and the same SSH forms
+  on `vs-ssh.visualstudio.com`
+
+When a workspace has more than one Azure DevOps remote, the panel uses the first
+one, with `origin` checked first.
+
+### Azure DevOps sign-in on the host
+
+The panel calls the Azure DevOps REST API with the execution host's own
+credential. It uses the first of these it finds:
+
+1. `AZURE_DEVOPS_EXT_PAT`, a personal access token with **Code (Read)** scope.
+   It's the variable the `az devops` CLI extension reads, and it works without
+   the Azure CLI installed.
+2. An `az login` session. Omnigent runs `az account get-access-token` for Azure
+   DevOps and reuses the token until five minutes before it expires. It looks for
+   `az` on `PATH`, then at `/opt/homebrew/bin/az` and `/usr/local/bin/az`. When
+   nobody is signed in, it retries after a minute.
+
+The `az` call and other REST requests time out after 15 seconds by default. To
+change the limit, set `OMNIGENT_AZURE_DEVOPS_TIMEOUT_SECONDS`. The panel
+contacts only `https://dev.azure.com`, and it never looks up users by name or
+email.
+
+### Link an Azure DevOps pull request by URL
+
+Use **Link a PR** and paste the pull request's web URL, for example
+`https://dev.azure.com/{org}/{project}/_git/{repo}/pullrequest/{id}`. The
+`visualstudio.com` form works too. Omnigent drops any query string or fragment,
+uses `dev.azure.com` as the host, and stores the organization, project and
+repository in lowercase.
+
+Omnigent also tracks the Azure DevOps pull requests the agent creates or changes.
+It reads them from the JSON that `az repos pr create` and `az repos pr update`
+print, and from pull request URLs in tool output. Read commands such as `show`
+and `list` don't add an association.
+
+### Azure DevOps limits
+
+- The panel gives each request an 8-second budget and shows what loaded within
+  it. A failed lookup shows a warning. The panel shows the first 100 comments,
+  with a `+` count when more exist.
+- A managed sandbox has no Azure DevOps credential, so the panel works only on a
+  host where you signed in yourself.
+- The host's one credential reads every pull request. There's no account or
+  remote selector.
+- The whole-PR diff comes from local git, so it shows only for a pull request in
+  one of the workspace's remotes. Azure DevOps doesn't return line counts for
+  changed files.
+- Azure DevOps Server (on-premises) isn't supported.

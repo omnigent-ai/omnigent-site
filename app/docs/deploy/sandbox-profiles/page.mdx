@@ -4,7 +4,7 @@ export const metadata = pageMeta(
   "Sandbox Profiles",
   "Let a sandbox provider offer per-user, provider-authorized sandbox configurations that users pick when starting or cloning a managed session.",
   {
-    eyebrow: "Deploy",
+    eyebrow: "Sandboxes",
     path: "/docs/deploy/sandbox-profiles",
   },
 );
@@ -82,7 +82,7 @@ Settings has no sandbox profile page. The provider owns the catalog.
 | Side chat                                                        | Keeps the source session's profile and runner.                                                                                                                                                                                                    |
 | Restart or wake                                                  | Reauthorizes the exact saved revision. A session is never moved to a newer catalog revision.                                                                                                                                                      |
 | Missing sandbox replacement                                      | Reauthorizes the saved revision before allocating a replacement.                                                                                                                                                                                  |
-| Scheduled task on a fresh sandbox                                | Creating or updating the task fails if the default provider requires profiles. Use a connected host or a default provider without profiles.                                                                                                       |
+| Automation on a fresh sandbox                                    | Creating or updating the task fails if the default provider requires profiles. Use a connected host or a default provider without profiles.                                                                                                       |
 
 If your access is revoked, future launches and reuse are blocked, but sandboxes
 that are already running keep running. A fork checks the new owner's access. A

@@ -1,0 +1,109 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Fork to Another Agent",
+  "Fork a conversation into a new session, with the same agent or a different one, and continue independently from the fork point.",
+  {
+    eyebrow: "Multi-AI",
+    path: "/docs/multi-ai/fork-to-another-agent",
+  },
+);
+
+# Fork to Another Agent
+
+A fork copies a session's conversation into a new session, on the same agent or
+a different one.
+
+Clone a conversation and continue independently from the fork point. The original session is
+unaffected.
+
+In the [web UI](/docs/interact/web-ui), choose **Fork session** to open the **Clone session** dialog.
+
+When the fork targets a native harness with a model picker, such as Cursor
+(`cursor-native`), the dialog's **Model** row lists the chosen host's models. A
+model you pick is sent as the fork's model override. If you leave the row
+untouched, it sends no override, so a failed or missing catalog can't pin a
+model. For Cursor, the host lists base models, so the row shows the base of the
+model the source launched with, and the fork keeps the source's exact variant.
+
+The dialog also has an **Effort** row for harnesses that take a reasoning effort, such as
+Claude Code, Pi, Devin and Codex. For Codex and Devin, its choices depend on the model. Claude Code has a
+**Permissions** row for its permission modes. Codex has an **Approval** row with
+**Default**, **Ask for approval**, **Approve for me**, **Full Access**, **Read Only**
+and **Bypass approvals & sandbox**. Choosing **Bypass approvals & sandbox** shows a warning, because the
+fork then runs Codex without approvals or a command sandbox. As with **Model**, a row
+you leave untouched sends no override.
+
+To fork from the terminal, run:
+
+```bash
+omni run --fork <session_id>
+```
+
+Forking copies the full conversation history up to the fork point. From there, each session
+diverges independently.
+
+If you're only a **Viewer** of the source session and keep its agent, the fork runs on its own
+[redacted copy](/docs/collaborate#redacted-agent-bundle) of the agent. That copy keeps the agent's
+name, executor type, and harness, but none of the source agent's other
+configuration or files. As an **Editor**, the fork keeps the full agent.
+
+## Fork onto a cloud sandbox
+
+By default a fork is created **unbound**: it starts `idle` with no runner, and you attach
+compute afterwards the same way you would when resuming a session. If your server is
+configured with a [cloud sandbox provider](/docs/deploy/cloud-sandbox-host), you can instead
+have the fork land directly on a fresh server-provisioned sandbox host.
+
+In the web UI **Clone session** dialog, pick a sandbox target, such as **Modal Sandbox**,
+instead of an existing host. The server provisions the sandbox, starts the runner, and connects it back
+automatically — the same background launch a new sandbox session uses, so the clone appears
+before the sandbox has finished coming up. The sandbox is registered to you, the forking user,
+so it resolves your credentials rather than the source session owner's.
+
+The sandbox's working directory follows the source by default: leaving the workspace unset
+inherits every git repository the source session recorded, so cloning a sandbox session
+preserves all of its checkouts.
+
+When you pick a sandbox target, the dialog shows the repository list with the source's
+repositories already selected. Before cloning you can:
+
+- **Add repositories** by searching your connected GitHub repositories or pasting a repository
+  URL (`https://github.com/org/repo`).
+- **Choose a branch for each repository** independently. Leave it blank for the default branch.
+- **Remove repositories** the fork doesn't need. Removing all of them starts an empty sandbox.
+
+Each inherited repository is prefilled with the source workspace's current branch if that
+branch exists on the remote. If the branch hasn't been pushed, the fork falls back to the
+repository's original launch branch, and a note under the repository explains why. If the
+source workspace is unavailable, the original selections are kept.
+
+Providers that support [multiple repositories](/docs/deploy/cloud-sandbox-host) accept up to 10. Several repositories are cloned side by side, and the agent starts in the directory that
+contains them. If you switch to a provider that clones only one repository, the dialog keeps
+your selection and asks you to remove the extras before cloning. The same choices are
+available from the phone header's Fork action.
+
+If the provider offers [sandbox profiles](/docs/deploy/sandbox-profiles), the dialog
+also shows a **Sandbox profile** picker. Cloning to the same provider defaults to the
+source session's profile, and you must have an authorized profile selected before
+the clone can start.
+
+See the [fork endpoint](/reference) in the REST API reference for the `host_type`,
+`sandbox_provider`, `workspace`, and `workspaces` request fields. `workspace` takes a single
+repository URL (optionally `#<branch>`). `workspaces` takes a list of them, replaces the
+source's selection, and requires a server that reports `session_fork_workspaces: true` in
+`GET /v1/info`. The two fields are mutually exclusive, and both require
+`host_type: "managed"`. To get branch suggestions for a fork's repositories, call
+`GET /v1/sessions/{session_id}/resources/repository-branches`. It returns each managed
+repository's `url`, current `branch`, and `pushed` status. Here, `pushed` means the branch
+exists on the remote, not that every local commit has been pushed.
+
+To keep a single session but move it off its machine, see
+[Move an existing session into a sandbox](/docs/deploy/cloud-sandbox-host#move-an-existing-session-into-a-sandbox).
+
+## Promote a sub-agent to a top-level session
+
+Fork a [sub-agent](/docs/multi-ai/sub-agents) session to give it a session of
+its own. The fork is a new top-level session with its own owner, so it appears
+in the sidebar and outlives the parent. The sub-agent keeps running under its
+parent, and the fork doesn't take over the sub-agent's own sub-agents.

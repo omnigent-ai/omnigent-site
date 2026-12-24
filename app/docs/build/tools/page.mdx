@@ -1,7 +1,7 @@
 import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta("MCP & Tools", "Give your agent capabilities beyond conversation. Declare tools and MCP servers in your agent YAML, each with a name you choose.", {
-  eyebrow: "Build",
+  eyebrow: "Models, Skills & Tools",
   path: "/docs/build/tools",
 });
 
@@ -10,8 +10,8 @@ export const metadata = pageMeta("MCP & Tools", "Give your agent capabilities be
 Tools give your agent capabilities beyond conversation. They are declared under the
 `tools` key in your agent YAML, each identified by a name you choose.
 
-Omnigent supports MCP servers, built-in tools, Python functions, sub-agents, and inherited
-tools.
+Omnigent supports MCP servers, built-in tools, Python functions,
+[sub-agents](/docs/multi-ai/sub-agents), and inherited tools.
 
 ## MCP servers
 
@@ -22,15 +22,16 @@ from the web UI's **Agent info** panel — but only by the session's owner. Edit
 collaborators see the list read-only. See
 [Only the owner can change the agent](/docs/collaborate#owner-only-agent-changes).
 
-On a server that publishes an administrator-managed MCP registry, you can also
+On a server that publishes an admin-managed MCP registry, you can also
 turn on server-configured services for a single session from the new-chat
 composer's **MCPs** control, without declaring them in the agent YAML; credentials
 stay on the server. See
-[Choose MCP services before launch](/docs/interact/web-ui#choose-mcp-services-before-launch).
+[Choose MCP services before launch](#choose-mcp-services-before-launch). [MCP registry and gateway](/docs/reference/configuration#mcp-registry-and-gateway)
+covers the server setup.
 
 On a machine where Claude Code reads an enterprise `managed-mcp.json`, Claude
 Code sessions get Omnigent's tools only through an `omnigent` entry in that file.
-See [Enterprise `managed-mcp.json`](/docs/build/harnesses/configuration#enterprise-managed-mcpjson).
+See [Enterprise `managed-mcp.json`](/docs/build/harnesses/claude-code#enterprise-managed-mcpjson).
 
 Claude Code and Codex also inherit their CLI's configured MCP servers by default.
 See [Limit inherited MCP servers](/docs/build/harnesses/configuration#limit-inherited-mcp-servers)
@@ -97,6 +98,23 @@ tools:
 
 Omit `tools` to expose everything the server provides.
 
+### Working directory for stdio servers
+
+Set `cwd` to start a stdio server in a directory other than the default one. The
+key works inline and in [sidecar files](#sidecar-mcp-files):
+
+```
+tools:
+  notes:
+    type: mcp
+    command: notes-mcp
+    cwd: /opt/notes
+```
+
+`~` is expanded, and a relative path is resolved from the workspace. If the path
+isn't a directory, the runner logs a warning and starts the server in the default
+directory. `cwd` applies only to stdio servers. A `url` server ignores it.
+
 ### Sidecar MCP files
 
 Instead of declaring an MCP server inline under `tools` in `config.yaml`, you
@@ -115,7 +133,7 @@ args: [-y, server-github]
 tools: [search_issues, get_pull_request]   # only these two are exposed
 ```
 
-```
+```yaml
 # tools/mcp/docs.yaml
 name: docs
 transport: http
@@ -138,7 +156,7 @@ As shown in the examples above, custom MCP servers accept credentials through:
 - **`url`**: the remote server's endpoint also supports `${...}` expansion (e.g., `url: ${DOCS_API_URL}`), so the endpoint doesn't have to be hardcoded either
 - **`auth:` with `type: databricks`**: resolves an OAuth token from a profile in your `~/.databrickscfg`. `databricks` is the only supported `auth` type; inside it, `profile` is required. Other servers don't use `auth:` — they authenticate via `env` or `headers` above:
 
-```
+```yaml
 tools:
   internal-api:
     type: mcp
@@ -192,13 +210,19 @@ When you connect a server like this:
 Omnigent ships a set of built-in tools you can enable by name under `tools.builtins`,
 without writing any code.
 
+Every agent also gets other [built-in tools](/docs/build/builtin-tools) with no
+setup, such as timers, the journal and the session tools.
+
 ### `web_search`
 
 A unified web search tool whose backend is determined by your agent spec:
 
-- **OpenAI models** — passes through to OpenAI's native `web_search_preview`
-  (server-side, using the LLM API key). No `search_provider` needed.
-- **Other models** (Anthropic, Llama, Databricks-hosted, etc.) — set
+- **OpenAI models on the `openai-agents` and `codex` harnesses** — passes
+  through to OpenAI's native `web_search_preview` (server-side, using the LLM
+  API key). No `search_provider` needed. Models from other providers on those
+  harnesses, and Databricks-hosted models, never use this passthrough.
+- **Every other model and harness** (Anthropic, Llama, Databricks-hosted,
+  etc.) — set
   `search_provider` to name the engine explicitly. There is no default and no
   env var fallback, so the engine that runs is always explicit; with no
   `search_provider` set, the tool returns an error naming the options.
@@ -209,13 +233,17 @@ Supported backends:
 | --- | --- | --- |
 | `duckduckgo` | Keyless | No `api_key` required |
 | `keenable` | Optional | Keyless by default; supply `api_key` to lift rate limits |
+| `webrouter` | Optional | Keyless by default; needs `pip install 'omnigent[webrouter]'` |
 | `google` | Required | Also requires `engine_id` |
 | `perplexity` | Required | |
 | `nimble` | Required | |
 | `tavily` | Required | |
 
-Keyless backends run out of the box; keyed backends need credentials for a
-sturdier, higher-rate service.
+Keyless backends need no account or key, but you still set `search_provider`
+to choose one. Keyed backends need credentials for a sturdier, higher-rate
+service. Put the key in the spec as `api_key`, for example
+`${PERPLEXITY_API_KEY}`. The tool doesn't read search keys from the environment
+on its own.
 
 ```
 tools:
@@ -232,7 +260,7 @@ keyless public endpoint and runs out of the box; supplying an `api_key`
 switches to the authenticated endpoint and lifts rate limits. Set the optional
 `max_results` to control how many results are returned (1–20, default 5):
 
-```
+```yaml
 tools:
   builtins:
     - name: web_search
@@ -240,6 +268,25 @@ tools:
       # api_key is optional — omit it to use the keyless free tier:
       # api_key: ${KEENABLE_API_KEY}
       # max_results: 5            # 1-20 (default 5)
+```
+
+#### WebRouter
+
+WebRouter runs one search through a chain of search backends and falls back to
+the next one when a backend fails or is rate-limited. Install the extra with
+`pip install 'omnigent[webrouter]'`. With no credentials in the spec, it uses
+only WebRouter's keyless backends. To put one keyed backend first in the chain,
+set `webrouter_backend` and its `api_key`. The optional `max_results` works as
+it does for Keenable (1–20, default 5):
+
+```
+tools:
+  builtins:
+    - name: web_search
+      search_provider: webrouter
+      # max_results: 5            # 1-20 (default 5)
+      # webrouter_backend: tavily
+      # api_key: ${TAVILY_API_KEY}
 ```
 
 ### Hindsight long-term memory
@@ -255,17 +302,17 @@ anything an agent retains stays available in every future run.
 | `hindsight_recall` | Search memory for relevant facts before answering. Takes a `query` string. |
 | `hindsight_reflect` | Synthesize a reasoned summary from memory, rather than returning raw facts. Takes a `query` string. |
 
-The Hindsight client SDK is an optional dependency. Install the `memory` extra
+The Hindsight client SDK is an optional dependency. Install the `hindsight` extra
 and provide an API key:
 
 ```
-pip install 'omnigent[memory]'
+pip install 'omnigent[hindsight]'
 export HINDSIGHT_API_KEY=hsk_...    # https://ui.hindsight.vectorize.io
 ```
 
 Enable the tools by name under `tools.builtins`:
 
-```
+```yaml
 tools:
   builtins:
     - name: hindsight_recall
@@ -317,7 +364,7 @@ parsed result as structured JSON.
 
 `nimble_research` needs the optional `nimble` extra:
 
-```
+```bash
 pip install 'omnigent[nimble]'
 ```
 
@@ -360,12 +407,20 @@ Delete those entries, enable `tool_groups.files`, and update policy selectors
 an old builtin gets no file tools and logs a warning; combining an old name
 with `tool_groups.files: true` is an error.
 
+## Images returned by MCP and browser tools
+
+Claude Code and Codex sessions receive images from MCP tools, and from the built-in
+browser's `browser_screenshot`, as native images next to the tool's text. GitHub
+Copilot sessions get text only. Only PNG, JPEG, GIF, and WebP images that decode
+cleanly and fit the attachment size and pixel limits are passed through. Other
+images stay in the text result.
+
 ## Python function tools
 
 Expose any Python callable as a tool. The function is referenced by its fully qualified
 import path:
 
-```
+```yaml
 tools:
   summarize_file:
     type: function
@@ -384,7 +439,7 @@ auto-generates the schema from the function's type annotations and signature.
 
 
 Python function tools run in the server process, so they only work for agents
-the server operator registers. Agent bundles uploaded over HTTP cannot use them —
+the server admin registers. Agent bundles uploaded over HTTP cannot use them —
 see [Uploaded agents](#uploaded-agents).
 
 ### Uploaded agents
@@ -401,14 +456,14 @@ before any of their code is imported. An uploaded bundle cannot declare:
 - Absolute working directories, or working directories that escape the workspace.
 
 An uploaded bundle also cannot declare absolute, `~`, or `..` entries in
-`os_env.sandbox` `read_paths`, `write_paths`, or `write_files`. Host operators
+`os_env.sandbox` `read_paths`, `write_paths`, or `write_files`. Host admins
 can grant outside paths through
 [`runner.sandbox_grants`](/docs/reference/configuration/os-sandbox#host-sandbox-grants).
 
 These checks also apply to terminals and nested agents in the bundle. They run
 on multi-user servers and, starting in 0.19.0, on local single-user servers
 too, including bundles that `omnigent run` uploads. Loopback requests can come
-from agents as well as the operator, so a local server doesn't treat them as
+from agents as well as the admin, so a local server doesn't treat them as
 trusted.
 
 An invalid upload is rejected with HTTP 400. Existing uploaded agents that use
@@ -436,11 +491,11 @@ To migrate an existing uploaded agent:
 4. Make later MCP configuration changes on the migrated agent. Removing an MCP
    server from an old agent does not get it past validation.
 
-For trusted in-process tools, register the agent as the operator instead of
-uploading it:
+For trusted in-process tools, the server admin registers the agent at startup
+instead of uploading it:
 
-```
-omnigent server --agent ./my-agent           # operator-registered agent
+```bash
+omnigent server --agent ./my-agent           # admin-registered agent
 omnigent run ./my-agent --no-session         # dedicated local server, trusted startup registration
 ```
 
@@ -448,68 +503,6 @@ omnigent run ./my-agent --no-session         # dedicated local server, trusted s
 registers the agent at startup and creates its session from that registration,
 so nothing is uploaded over HTTP. Changing a tool's declared runtime alone is
 not a migration: client tools need a client-provided implementation.
-
-## Sub-agent tools
-
-Declare agents as tools so a supervisor agent can delegate work to them. You can define a
-sub-agent inline, or keep it in its own directory and reference it by name.
-
-### Inline definition
-
-Define the sub-agent's full spec directly in the `tools` block:
-
-```
-tools:
-  reviewer:
-    type: agent
-    description: Review proposed code changes.
-    prompt: |
-      You are a careful code reviewer. Focus on correctness,
-      tests, security, and maintainability.
-    executor:
-      harness: claude-sdk
-      model: claude-sonnet-4-6
-    os_env: inherit
-    pass_history: true
-    max_sessions: 2
-```
-
-### External directory
-
-For a sub-agent that is complex, shared across parents, or maintained
-independently, give it its own directory under the parent's `agents/`
-folder and list it by name under `tools.agents`. Omnigent discovers every
-`agents/<name>/config.yaml` at load time:
-
-```
-# Parent config.yaml
-tools:
-  agents:
-    - reviewer
-
-# agents/reviewer/config.yaml — a standard agent config
-spec_version: 1
-name: reviewer
-description: Review proposed code changes.
-prompt: |
-  You are a careful code reviewer. Focus on correctness,
-  tests, security, and maintainability.
-executor:
-  type: omnigent
-  config:
-    harness: claude-sdk
-  model: claude-sonnet-4-6
-```
-
-Entries under `tools.agents` are just names (strings) matching a
-subdirectory of `agents/`. Each referenced file is a full agent config that
-can define its own tools, skills, harness, and policies.
-
-A sub-agent (inline or external) can have its own
-[harness](/docs/build/harnesses), model, tools, and
-[policies](/docs/policies/overview). On an inline sub-agent the
-`pass_history` flag controls whether the parent's conversation history is
-forwarded, and `max_sessions` limits concurrent invocations.
 
 ## Tool inheritance
 
@@ -541,7 +534,7 @@ that gives an agent long-term memory. Three tools are available:
 These tools ship in an optional extra. Install it and set your Hindsight API
 key before declaring them:
 
-```
+```bash
 pip install 'omnigent[hindsight]'
 export HINDSIGHT_API_KEY=hsk_...        # https://ui.hindsight.vectorize.io
 ```
@@ -550,7 +543,7 @@ Declare them by their reserved names under `builtins`, passing the API key and
 an optional `bank_id` (omit `bank_id` and the memory bank defaults to the agent
 id):
 
-```
+```yaml
 tools:
   builtins:
     - name: hindsight_recall
@@ -569,7 +562,7 @@ tools:
 A single agent can mix all tool types. The `tools` block is a flat map of names
 to definitions:
 
-```
+```yaml
 tools:
   github:
     type: mcp
@@ -584,3 +577,141 @@ tools:
     type: agent
     config: agents/reviewer.yaml
 ```
+
+## Choose MCP services before launch
+
+On a server whose admin publishes an MCP registry, the new-chat composer
+lets you pick server-configured MCP servers for the session before you launch
+it. Open **MCPs** (the plug icon) in the workspace bar above the composer — the
+same bar as the working-directory and worktree chips — and the **Tools for this
+session** panel lists the catalog. Turn a service on or off with its switch; the
+chip reads `MCPs · N` while services are selected. When the bar runs out of
+room the label collapses and only the plug icon remains.
+
+Each row shows the service's connection state:
+
+- **Ready** — the service needs no account and can be used as-is.
+- **Connected** — your account is already linked.
+- **Needs sign-in** — turning the service on opens a sign-in popup; the service
+  is selected only once authorization succeeds, and the **Send** button stays
+  disabled (**Finish signing in to the MCP service…**) until then. Cancelling
+  leaves it off.
+- **Connect your account in settings** — bearer-token services can't be turned
+  on until you connect them under **Settings → MCP**, reachable from the
+  **Manage MCP accounts** link at the bottom of the panel.
+- **A custom server already uses this name** — the agent's own MCP
+  configuration already declares a server with this id, so the registry entry
+  can't be added.
+
+Turning a service off removes it from this session only; the saved account stays
+connected. The selected ids ride along on session creation as
+`mcp_registry_services`, so the first turn can use the tools without a second
+attach or restart step. Selection is per session, not a host- or sandbox-wide
+default.
+
+**Remembered selections.** The composer remembers your explicit choices in this
+browser and applies them to the next new session — including choosing none. An
+unsent draft takes precedence over the remembered set. The preference applies
+across projects on the same browser origin, stores service IDs only (never
+credentials), and a fresh browser starts with nothing selected. Existing
+sessions keep their own selection; changing the remembered set never touches
+them. Working-directory `.mcp.json` files are not read for automatic selection.
+
+When remembered selections are restored, launch waits for the catalog to load
+(**Loading MCP services…**). If the catalog can't be loaded, sending is blocked
+with **Could not load MCP services. Open MCPs to retry.**; open the panel and
+choose **Retry**. IDs that are no longer in the catalog are filtered out of the
+launch request without clearing your stored preference, and the panel lists them
+as **No longer available · turn off to remove**. A restored service whose
+connection has expired is called out in amber: the chip appends
+**· N needs sign-in**, and the row offers **Reconnect** — reconnect it or turn
+it off before launching.
+
+The **MCPs** control appears, and the catalog is requested, only when the server
+advertises the `mcp` connection capability; on other servers the composer shows
+no picker.
+
+An automation can save its own selection, which every run starts with. See
+[MCP servers for automation runs](/docs/automate/automations#mcp-servers-for-automation-runs).
+A session an agent starts with `sys_session_create` inherits the calling
+session's MCP servers unless it selects its own, and starts without them when it
+can't use them.
+
+### Attach MCP services from the CLI
+
+To start a session with registry services from the CLI, pass `--mcp-service` once
+for each service ID:
+
+```bash
+omni session create --agent claude --mcp-service github --mcp-service jira -m "Triage"
+```
+
+The service IDs come from the catalog that `GET /v1/mcp-registry/services` lists.
+The command fails if an ID isn't in the catalog or you can't use it.
+
+## Check MCP connections with `/mcp`
+
+Type `/mcp` in the composer to list the session's MCP servers and whether each
+one is connected.
+
+In a `claude-sdk` session whose agent is running, each row also shows the
+connection that agent holds in this session, as **In this session:** followed
+by one of:
+
+- **Connected**
+- **Failed** — followed by the error the harness reported, when there is one.
+- **Needs sign-in**
+- **Connecting…** — the panel refreshes until the connection settles.
+- **Disabled**
+- **Not loaded** — the agent reported its connections but didn't include this
+  server.
+
+The panel also lists servers that only the Claude CLI loaded, even though
+Omnigent doesn't manage them. Before the session's first turn the panel shows
+**Live connection status appears once this session's agent is running; send a
+message to start it.** If the agent can't be asked, the panel shows **Couldn't
+read this session's live MCP connections** with the reason.
+
+A **Failed** or **Needs sign-in** row offers **Reconnect** once the server's
+account needs no sign-in (rows that do need sign-in ask you to sign in first).
+Reconnect retries that one server inside the running agent without starting a
+new session. The button reads **Reconnecting…** while it runs, and only one
+server reconnects at a time. The row then shows the refreshed state, or
+**Reconnect failed:** with the agent's reason. Read-only viewers of a shared
+session see the live state but not **Reconnect**.
+
+### Enable, disable, and reconnect in `claude-native` sessions
+
+In a `claude-native` session whose Claude Code pane is running, the panel shows
+whether each server is on in this session:
+
+- **Enabled** — Claude Code loaded the server. Claude Code doesn't report
+  connection state outside its own `/mcp` menu, so this row shows no
+  connection details.
+- **Disabled** — Claude Code has the server turned off.
+- **Not loaded** — the server is turned off in Omnigent's Settings.
+
+**Enabled** rows offer **Disable** and **Reconnect**. **Disabled** rows offer
+**Enable**. These buttons type Claude Code's own `/mcp disable <name>`,
+`/mcp enable <name>`, or `/mcp reconnect <name>` into the pane and show the
+result. While they run, the buttons read **Disabling…**, **Enabling…**, or
+**Reconnecting…**, and the panel runs only one action at a time. If an action
+fails, the row shows **Enable failed:** or **Disable failed:** with the reason.
+
+As in Claude Code, enabling or disabling a server is saved for the session's
+project folder. In a git repository that's the repository root, and a linked
+worktree uses its main checkout. The panel says so: **Enable and Disable run
+Claude Code's /mcp in this session and are saved for this project folder.**
+
+Omnigent types nothing while Claude Code is working on a turn or waiting for an
+answer. Instead you see **Claude Code is working on a turn or waiting for an
+answer. Try again once the session is idle.** These controls never start a
+stopped pane. If the agent isn't running, the request fails with **This
+session's agent isn't running yet. Send a message to start it, then try
+again.** Read-only viewers of a shared session see the state but not the
+controls.
+
+Live status is available only for `claude-sdk` and `claude-native` sessions;
+other harnesses show the server list without it. The panel's **Go to Settings** link opens the
+harness settings for the session's host and keeps that host selected, even when
+it is a sandbox host that the host picker otherwise hides.

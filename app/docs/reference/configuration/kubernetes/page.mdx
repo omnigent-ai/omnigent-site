@@ -1,15 +1,15 @@
 import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
-  "Kubernetes Sandbox Configuration",
+  "Kubernetes Sandbox Settings",
   "Configure storage and Secret mounts for Kubernetes managed sandbox runner Pods.",
   {
-    eyebrow: "Reference",
+    eyebrow: "Sandboxes",
     path: "/docs/reference/configuration/kubernetes",
   },
 );
 
-# Kubernetes sandbox configuration
+# Kubernetes Sandbox Settings
 
 The `kubernetes` managed sandbox provider starts a dedicated runner Pod for
 each managed session. Configure it under `sandbox.kubernetes` in the
@@ -193,6 +193,40 @@ See `deploy/kubernetes/README.md` and
 `deploy/kubernetes/overlays/sandbox-runners/README.md` in the repo for the full
 guide.
 
+## Runner restarts and Job limits
+
+With the `kubernetes` provider, each runner Pod runs as a Kubernetes Job with `restartPolicy: OnFailure`. When
+the host process crashes, the kubelet restarts the same Pod, with exponential
+backoff from 10 seconds up to 5 minutes. The init container and the host
+container share one retry budget.
+
+These Job limits are fixed, and no setting changes them.
+
+| Job field                 | Value              | Effect                                                         |
+| ------------------------- | ------------------ | -------------------------------------------------------------- |
+| `backoffLimit`            | `6`                | Retries allowed before the Job is marked failed.               |
+| `activeDeadlineSeconds`   | `604800` (7 days)  | The Job stops after 7 days, even if nothing has terminated it. |
+| `ttlSecondsAfterFinished` | `86400` (24 hours) | The Job and its Pod are deleted 24 hours after they finish.    |
+
+After a restart, the host reconnects its tunnel to the server. An interrupted
+turn recovers from the runner's checkpoint when the session starts again.
+
+## Runner Pod labels
+
+Omnigent stamps labels on each managed runner Pod, its Job, and its token
+Secret. Use them to select these objects in an admission policy, a selector, or
+a cleanup job.
+
+| Object          | Labels                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
+| Runner Pod, Job | `app.kubernetes.io/managed-by=omnigent`, `omnigent.ai/role=sandbox-host`, and `omnigent.ai/agent=<agent>` |
+| Token Secret    | `app.kubernetes.io/managed-by=omnigent` and `omnigent.ai/role=sandbox-host`                               |
+
+The agent label holds the built-in agent name that the server resolved for the
+session. Omnigent sets it only when the name is a valid Kubernetes label value,
+and it never rewrites the name to fit. A name that isn't valid leaves the label
+off, and the server logs a warning.
+
 ## Rotation-friendly credentials (`secret_mounts`)
 
 Under `sandbox.kubernetes`, an optional `secret_mounts` list projects Kubernetes
@@ -223,7 +257,7 @@ init container), so a Secret volume has no `read_only` knob. Entries are
 validated at server startup: `secret_name` must be a DNS-1123 subdomain and
 `mount_path` an absolute, normalized path that isn't reserved and doesn't
 duplicate, nest with, or overlap another `secret_mounts` or `pvc_mounts` path —
-an operator typo fails startup, not the first launch. A missing Secret keeps
+a typo fails startup, not the first launch. A missing Secret keeps
 the Pod from starting.
 
 ## Native warm pools for `agent_sandbox` (`warm_pool`)
@@ -297,7 +331,7 @@ kubectl --context YOUR_CONTEXT apply -f warm-pool.yaml
 kubectl --context YOUR_CONTEXT apply -k deploy/kubernetes/overlays/sandbox-runners/warm-pool
 ```
 
-Generator options:
+The generator takes these options:
 
 - **`--config PATH`** (required) — the server config; it must enable
   `sandbox.provider: agent_sandbox`.

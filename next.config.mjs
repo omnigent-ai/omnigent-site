@@ -29,14 +29,9 @@ const nextConfig = {
   pageExtensions: ["js", "jsx", "md", "mdx"],
   async redirects() {
     return withMarkdownRedirects([
-      // Section roots have no page of their own. Redirect here rather than with
+      // /quickstart has no page of its own. Redirect here rather than with
       // redirect() in a page: a prerendered redirect() page answers 307 with
       // no Location header, which Search Console reports as a redirect error.
-      {
-        source: "/docs",
-        destination: "/quickstart/install",
-        permanent: false,
-      },
       {
         source: "/quickstart",
         destination: "/quickstart/install",
@@ -58,6 +53,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/docs/build/harnesses",
+        destination: "/docs/build/harnesses/supported",
+        permanent: true,
+      },
+      {
         source: "/docs/collaborate/overview",
         destination: "/docs/collaborate",
         permanent: true,
@@ -66,6 +66,26 @@ const nextConfig = {
         source: "/docs/build/scheduled-tasks",
         destination: "/docs/automate/automation-api",
         permanent: true,
+      },
+      // Polly and Debby are sections of Built-in Multi-AI Agents. Links to a
+      // section that moved to another page are redirected in the browser by
+      // lib/section-redirects.js, because a server redirect never sees `#`.
+      {
+        source: "/docs/use/builtin-agents/polly",
+        destination: "/docs/use/builtin-agents#polly",
+        permanent: true,
+      },
+      {
+        source: "/docs/use/builtin-agents/debby",
+        destination: "/docs/use/builtin-agents#debby",
+        permanent: true,
+      },
+      {
+        // No /download page yet. The desktop Install section lists every
+        // platform's download.
+        source: "/download",
+        destination: "/docs/interact/desktop#install",
+        permanent: false,
       },
       {
         source: "/download/mac",

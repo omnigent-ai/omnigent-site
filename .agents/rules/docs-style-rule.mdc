@@ -40,6 +40,7 @@ product repo (`omnigent-ai/omnigent`, `web/src`) before you add one.
 | mobile app, mobile web UI                | Mobile App                                     | The store labels are **iOS App** and **Android App**.                           |
 | terminal                                 | terminal UI, CLI UI                            | Omnigent's own terminal interface. A harness's own interface is its native TUI. |
 | admin, server admin                      | administrator, operator                        | The person who runs the server. Settings has an **Admin** section.              |
+| macOS                                    | Mac (for the OS), MacOS, OS X                  | Labels read **macOS (Apple silicon)**. "A Mac" (the computer) is fine.          |
 | sign in, sign out                        | log in, login (as a verb), log out             | Keep a vendor's own command, such as `bl login`.                                |
 | pull request; PR after the first mention | Pull Request (in prose)                        | The UI tab is **Pull Requests**. For GitLab, write merge request.               |
 | **Settings → General → Sessions**        | Settings > General, Settings › General         | Menu paths are bold, separated by → with a space on each side.                  |
@@ -91,15 +92,15 @@ UI. Don't write Claude code, Opencode, Open Code, JCode, Kimi CLI or Grok CLI.
 
 | Preferred                             | Avoid                                                          | Notes                                                                                                                                                                                              |
 | ------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Software Factory                      | software factory                                               | The docs group for work that runs without a person driving each session. The live group is still titled "Workflows & Automations"; keep that title until the restructure PR that renames it lands. |
+| Software Factory                      | software factory                                               | The docs group for work that runs without a person driving each session. Don't name the group "Workflows & Automations".                                                                           |
 | Factory project, ticket board, ticket | factory board, kanban                                          | The UI tab is **Board**.                                                                                                                                                                           |
 | workflow                              | playbook, recipe, saved plan                                   | A saved plan you can run again.                                                                                                                                                                    |
 | automation                            | scheduled task, cron job, scheduled session                    | `scheduled_task` stays in the API reference. The UI page is **Automations**.                                                                                                                       |
-| trigger                               | hook, watcher, listener                                        | Makes an automation act on new items in Jira, Slack, GitHub and others.                                                                                                                            |
+| trigger                               | hook, watcher, listener                                        | Makes an automation act on new items in Jira, Slack, GitHub and others. A watcher is a different feature: `sys_watch_set` wakes a session when a check command's result changes or succeeds.                                                                                                                            |
 | policy, Contextual Policies           | guardrail (as the feature name), context-aware policies, rules | "Contextual Policies" names the feature in titles and headings. "Guardrail" may describe what a policy does.                                                                                       |
 | built-in policies, custom policies    | builtin policies (in prose)                                    | The page titles are Built-in Policies and Custom Policies.                                                                                                                                         |
 | sandbox                               | container, VM (for a sandbox)                                  |                                                                                                                                                                                                    |
-| Omnibox                               | omnibox, OS-level sandbox (as the name)                        | Omnigent's OS sandbox. Its configuration reference is the OS Sandbox page.                                                                                                                         |
+| Omnibox                               | omnibox, OS-level sandbox (as the name)                        | Omnigent's OS sandbox. Its configuration reference is the Omnibox Settings page.                                                                                                                   |
 | cloud sandbox, cloud sandbox host     | Cloud Sandbox (in prose), remote sandbox, managed host         | Title case only as page titles.                                                                                                                                                                    |
 | Kubernetes sandbox                    | k8s sandbox                                                    |                                                                                                                                                                                                    |
 | sandbox profile                       | Sandbox Profile (in prose), sandbox preset                     | The picker reads **Sandbox profile**.                                                                                                                                                              |
@@ -112,7 +113,7 @@ UI. Don't write Claude code, Opencode, Open Code, JCode, Kimi CLI or Grok CLI.
 Group and page names come from the restructure plan. Use them exactly in the
 sidebar, page titles and link text to a page. Don't invent new names for them.
 They apply once the restructure PR for that group lands. Until then, use the
-page's current title, for example "Workflows & Automations".
+page's current title.
 
 The plan's 11 groups, in sidebar order:
 
@@ -138,6 +139,11 @@ running prose, the feature takes its glossary form: "open a side chat", not
 "open a Side Chat".
 
 Use `&` in group and page names as the plan does. In prose, write "and".
+
+A page's `pageMeta` `eyebrow`, the label on its social card, is the title of
+its sidebar group in `lib/docs-navigation.js`, exactly as written there. The
+deliberate exceptions are `/releases`, whose eyebrow is "Releases", and
+`/reference`, which has none.
 
 ## Brevity
 
@@ -203,6 +209,41 @@ its section covers without the page around it.
 - Link to a prerequisite instead of assuming the reader saw it earlier.
 - Put anything important in text. Images and videos illustrate; their alt text
   says what they show.
+
+### Lead-ins are full sentences
+
+A sentence that introduces a list, table, code block or steps has a subject and
+a verb. Don't end a headline-style fragment or a stack of noun phrases with a
+colon. An imperative counts as a full sentence.
+
+- "There are five ways to combine agents using Omnigent:", not "Five ways to
+  combine agents in Omnigent, and the page for each:".
+- "To fork from the terminal, run:", not "From the terminal:". A "To …" phrase
+  needs its action: "To migrate an agent, follow these steps:", not "To migrate
+  an existing uploaded agent:".
+- "These rules apply when an agent organizes sessions:", not "A few things to
+  know:".
+- "OpenCode sessions have these limits:", not "Known limits:". The same goes
+  for "Notes:", "Examples:", "Common options:" and "Supported providers:".
+
+"For example:" directly before an example is fine.
+
+### Describe the product, not the docs
+
+State facts about the product, and let the links say where to read more. Cut
+text that describes the docs instead: "and the page for each", "and the pages
+that support them", "this page covers", "the sections below explain", "to learn
+how" and the like.
+
+- "There are five ways to combine agents using Omnigent:", not "Five ways to
+  combine agents in Omnigent, and the page for each:". The table's links
+  already name the pages.
+- "Omnigent has three components: the server, the runner and the UI.", not
+  "This page covers Omnigent's architecture, the options for hosting the
+  server, and the options for hosting the runner."
+- "You can build your own Multi-AI agent the same way with [Custom
+  Agents](…).", not "You can build your own Multi-AI agent the same way. See
+  [Custom Agents](…) to learn how."
 
 ### Steps are numbered and concrete
 

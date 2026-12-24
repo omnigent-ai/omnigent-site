@@ -4,7 +4,7 @@ export const metadata = pageMeta(
   "Coding Agents",
   "Run Claude Code or Codex through Omnigent with one command and get a web UI, persistent sessions, collaboration, mobile, and policies.",
   {
-    eyebrow: "Use Cases",
+    eyebrow: "Get Started",
     path: "/docs/use/coding-agents",
   },
 );
@@ -16,7 +16,7 @@ You get the full platform on top of the coding agent you already use: web UI,
 persistent sessions, team collaboration, mobile access, and
 [contextual policies](/docs/policies/overview).
 
-```
+```bash
 omni claude    # Claude Code
 omni codex     # Codex
 omni goose     # Goose
@@ -29,8 +29,8 @@ Each command launches a built-in agent — no registration step required. Goose,
 Hermes, and Devin boot their own native terminal UI in a pane, wrapped with
 Omnigent's web UI, collaboration, and policy layer. `omni copilot` is shorthand
 for `omni run --harness copilot` and needs the Copilot SDK (`copilot` extra); see
-[GitHub Copilot](/docs/build/harnesses/configuration#github-copilot) for launch
-and auth details. See [Harnesses](/docs/build/harnesses) for the full list of
+[GitHub Copilot](/docs/build/harnesses/github-copilot) for launch
+and auth details. See [Harnesses](/docs/build/harnesses/supported) for the full list of
 coding agents and their harness ids.
 
 Under the hood, each coding agent runs as a **harness**: the runtime that
@@ -39,6 +39,26 @@ everything a single harness can't provide on its own.
 
 **[Follow the Coding Agent tutorial](/quickstart/coding-agent)** to get started
 in under a minute.
+
+## Start a session in a project
+
+`omni claude` and `omni codex` accept `--project NAME` to file the new session
+into your [project](/docs/workspace/projects-and-worktrees#projects) with that name when the
+session is created. If you have no project with that name, Omnigent creates it
+and prints `omnigent: created project '<name>'.` The directory you launch from
+stays the session's workspace.
+
+```
+omni claude --project "factory workers"
+omni codex --project "factory workers"
+```
+
+Leading and trailing spaces are trimmed, and a blank name is rejected.
+`--project` only applies to new sessions, so you can't combine it with
+`--resume` or the deprecated `--session`. To move an existing session into a
+project, use the web UI instead. `--project` needs Omnigent server 0.22.0 or
+later. On an older server, or one that doesn't report its version, the launch
+stops before it creates a project or session.
 
 ## Import existing chats
 
@@ -50,7 +70,7 @@ be imported once unless you pass `--force` to replace the previous import.
 
 Import a single chat by its harness-native session ID:
 
-```
+```bash
 omnigent import --harness claude --session <session-id>
 omnigent import --harness codex --session <session-id>
 ```
@@ -70,7 +90,7 @@ To pull recent chats from every supported harness at once, pass
 single global recency order and imports the `N` most recent sessions in total
 (not `N` per harness), each tagged with its own source:
 
-```
+```bash
 omnigent import --harness all --last 25
 ```
 
@@ -82,9 +102,12 @@ Pass `--force` to replace the previous import instead — Omnigent deletes the o
 conversation and re-imports the transcript in place, keeping the same session
 ID:
 
-```
+```bash
 omnigent import --harness claude --session <session-id> --force
 ```
+
+The new transcript is validated before the old conversation is replaced. If
+validation fails, the previous conversation stays in place.
 
 By default an imported session keeps the title the source harness gave it. Pass
 `--title` to set your own instead. `--title` requires `--session`, since one
@@ -138,8 +161,15 @@ in **Archived** instead of the main session list. Re-importing a thread without
 
 One imported session is capped at 100,000 items. A Codex thread over that cap,
 or over the server's size limit for one session, imports from its last
-compaction onward instead. A thread that was never compacted can't be trimmed,
-so its import fails.
+compaction onward instead. A thread with no compaction isn't trimmed this way.
+
+Any history still over 100,000 items, compacted or not, imports its first items
+instead of failing, from the CLI or the web UI. The imported session ends with a
+notice titled "Later history not imported" that says how many items were kept
+and how many were left out. `omnigent import` reports the same trim as
+`Imported <count> item(s) (later <left-out> left out: too long to import in full)`.
+If the read stops early, the notice and output say later history was left out
+without a count.
 
 A proxy in front of the server can also reject large requests. If
 `omnigent import` gets an HTTP 413 (or an "exceeds maximum allowed content
@@ -150,7 +180,7 @@ compaction to fall back to, the import still fails.
 ### Import from the web UI
 
 You can also import from the web UI without touching the terminal. Open
-**Settings › Import sessions** and pick one of your online machines. The
+**Settings → Import sessions** and pick one of your online machines. The
 **Import** selector offers two modes:
 
 - **Recent sessions** — choose a harness (or **All harnesses**) and how many
@@ -165,7 +195,13 @@ happens on that connected machine over its tunnel — the server never sees your
 local files. Sessions already imported are skipped, and each newly imported
 session is linked in the result so you can jump straight into it. Codex threads
 you archived in Codex are imported into **Archived**, so the session list can
-show fewer sessions than the import count.
+show fewer sessions than the import count. If you lose access to the machine
+during an import, the import goes on and records each affected session as
+failed with "This session's host is no longer available to you."
+
+**Settings → Import sessions** imports session transcripts only. To see the
+MCP servers, skills and plugins a machine's harnesses load, open
+[Settings → Harnesses](/docs/build/harnesses/configuration#inspect-a-harness-in-settings).
 
 A brand-new account with no sessions yet also gets a one-click **Import your 25
 most recent sessions** button on the empty home screen (importing across all

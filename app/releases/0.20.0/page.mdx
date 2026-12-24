@@ -14,7 +14,7 @@ When your agent opens a pull request, the last steps shouldn't send you off to a
 
 Open the Pull Requests tab, pick the PR you're working on, and use the controls there to finish the job. Everything from a quick label change to the final merge happens next to the session that wrote the code.
 
-_Learn more in the [Tracked pull requests](/docs/interact/web-ui#tracked-pull-requests)._
+_Learn more in the [Tracked pull requests](/docs/workspace/pull-requests#tracked-pull-requests)._
 
 ## 2. Databricks Sandboxes as managed hosts
 
@@ -32,7 +32,7 @@ When a tool call fails, you shouldn't have to guess whether the MCP server behin
 
 If a service or host server needs you to sign in, a Sign in button appears inline. You can fix the connection right there and get back to the conversation.
 
-_Learn more in the [Authentication](/docs/build/tools#authentication) section of MCP & Tools._
+_Learn more in the [Check MCP connections with `/mcp`](/docs/build/tools#check-mcp-connections-with-mcp) section of MCP & Tools._
 
 ## 4. Composer shortcuts: `/clear`, Shift+Tab, and `?prompt=` links
 
@@ -40,7 +40,7 @@ Several common actions are now quicker from the composer. In Claude Code and Cod
 
 To start a new chat with text already filled in, use a link with a `?prompt=` parameter. This is handy for bookmarks, docs, or sharing a ready-to-run request with your team.
 
-_Learn more in the [Keyboard shortcuts](/docs/interact/web-ui#keyboard-shortcuts) section of the Web UI docs._
+_Learn more in the [Keyboard shortcuts](/docs/workspace/keyboard-shortcuts) section of the Web UI docs._
 
 ## 5. Terminal-style shell calls and line-range file links
 
@@ -49,6 +49,8 @@ _Learn more in the [Keyboard shortcuts](/docs/interact/web-ui#keyboard-shortcuts
 Long agent sessions are easier to follow now. Shell calls look like a terminal: you see `$ command`, then its output and exit status, so you can scan what ran and whether it worked.
 
 File links can point to a line range such as `file.ts:10-20` and open straight to it. Agents can also use `ui_open_file` to open a workspace file in your session, so they can show you the code they're discussing instead of only describing it.
+
+_Learn more in the [Shell commands in the transcript](/docs/workspace/working-with-sessions#shell-commands-in-the-transcript) section of Working with Sessions, and in the [Line-range file links in chat](/docs/workspace/files-and-diffs#line-range-file-links-in-chat) and [Files an agent opens for you](/docs/workspace/files-and-diffs#files-an-agent-opens-for-you-with-uiopenfile) sections of Files & Diffs._
 
 Full Changelog: https://github.com/omnigent-ai/omnigent/blob/main/CHANGELOG.md
 

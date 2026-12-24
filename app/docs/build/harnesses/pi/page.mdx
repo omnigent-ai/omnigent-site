@@ -1,0 +1,191 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Pi",
+  "Pi runs in Omnigent as the pi-native harness, or headless as pi, against the model provider you set up with omni setup.",
+  {
+    eyebrow: "Agents & Harnesses",
+    path: "/docs/build/harnesses/pi",
+  },
+);
+
+# Pi
+
+Pi runs in Omnigent as the `pi-native` harness, or headless as `pi`, against the model provider you set up with `omni setup`.
+
+The native Pi harness (`pi-native`, alias `native-pi`) runs the Pi CLI against the
+provider you configured with `omni setup`. For a provider that Omnigent manages, it
+writes a managed `models.json` and per-session Pi settings, so Pi authenticates with
+the provider's key rather than its own credential env vars. To use Pi's own
+credentials instead, see [Use Pi's own credentials](#use-pis-own-credentials).
+
+## Use Pi's own credentials
+
+With **Pi — original auth**, Omnigent uses Pi's auth in `~/.pi/agent` as it is and
+doesn't manage a provider for Pi.
+
+1. Install the Pi CLI, and make sure Pi has its own credentials in `~/.pi/agent`.
+2. Run `omni setup`.
+3. In the add menu, choose **Pi — original auth**.
+4. Check that Omnigent lists the credential as **Pi original auth**.
+
+## Project trust and `APPEND_SYSTEM.md`
+
+For `pi-native`, Omnigent doesn't pass `--approve` by default, so Pi decides
+on its own whether to trust the workspace. The headless `pi` harness passes
+`--approve` on Pi 0.79 and newer. Pi may ask you to trust a project folder that
+contains `.pi/` resources. Answer that prompt in the session's terminal. To
+decide ahead of time, pass `--approve` (`-a`) or `--no-approve` (`-na`) as a pass-through
+arg or in
+[`harness.pi-native.args`](/docs/build/harnesses/configuration#override-the-harness-binary-and-launch-args):
+
+```yaml
+# ~/.omnigent/config.yaml
+harness:
+  pi-native:
+    args: [--approve]
+```
+
+In the default `append` system-prompt mode, Omnigent adds the agent's authored
+instructions to the end of Pi's prompt after Pi has resolved trust. A trusted
+project's `.pi/APPEND_SYSTEM.md` therefore applies. When the project isn't
+trusted, or that file is missing, Pi falls back to the global
+`APPEND_SYSTEM.md` in its agent directory. If you pass your own
+`--append-system-prompt`, or use `replace` mode, Omnigent passes the authored
+instructions as Pi CLI args instead.
+
+## Pi system prompt and context files
+
+Two `executor` settings control the Pi system prompt and context files for `pi`
+and `pi-native` sessions.
+
+Set `system_prompt_mode` to `append` (the default) or `replace`. With `append`, Pi keeps
+its base prompt, and Omnigent adds your instructions after it. With `replace`, your
+instructions become the base prompt. Pi's built-in coding prompt, any `SYSTEM.md`, and
+any `APPEND_SYSTEM.md` are skipped. Replace mode needs non-empty instructions.
+
+Set `context_files: false` to stop Pi from loading context files such as `AGENTS.md`
+and `CLAUDE.md` from the workspace, its parent folders, and Pi's global agent directory.
+The default is `true`, and the value must be a YAML boolean. Your `prompt` or
+`instructions` still reach Pi. The option doesn't disable skills, extensions, or
+`SYSTEM.md`.
+
+```yaml
+name: support-agent
+executor:
+  harness: pi
+  system_prompt_mode: replace
+  context_files: false
+prompt: |
+  You are a customer-support assistant.
+```
+
+## Tool approvals in Pi
+
+Pi has no tool approval prompts of its own, so by default Pi never stops to ask
+before a tool runs. Your [contextual policies](/docs/policies/overview) still
+apply to its tool calls.
+
+## Curated `/model` shortlist
+
+A gateway provider family can declare a `models:` map of named tiers. When that
+map contains **more than one distinct model id**, Omnigent registers every tier
+with Pi and scopes Pi's `/model` picker to exactly that set, listed under the
+`omnigent` provider:
+
+```yaml
+# ~/.omnigent/config.yaml
+providers:
+  bifrost:
+    kind: gateway
+    default: true
+    openai:
+      base_url: http://bifrost.example.com/v1
+      api_key: <your-gateway-key>
+      wire_api: chat
+      models:
+        default: GLM-5.3-Flash
+        opus: GLM-5.3
+        pro: deepseek-v4-pro
+```
+
+With this config, `/model` in a Pi session shows `GLM-5.3-Flash`, `GLM-5.3`,
+and `deepseek-v4-pro` (each once — tiers that resolve to the same id collapse
+into a single row) and hides Pi's built-in provider catalogs. The scope is a
+picker preference written to the session's managed Pi settings as
+`enabledModels`, so you can still toggle the picker back to all models from
+inside Pi.
+
+Omnigent resolves tier values with two extra rules:
+
+- **Aliases.** A tier value may name another tier — for example
+  `default: deepseek-pro` alongside `deepseek-pro: deepseek-v4-pro`. Omnigent
+  follows the alias to the concrete id, so the session launches with
+  `deepseek-v4-pro` and the alias never appears as a picker row of its own.
+- **Bracket suffixes.** A `[...]` suffix on a tier value (e.g. `GLM-5.3[16m]`)
+  is stripped before the id reaches the gateway or the picker, matching how the
+  launch model is handled.
+
+The shortlist only comes from a configured `models:` map. A family with no map,
+a map that resolves to a single id, or a `--model` override on a default-only
+setup does **not** scope the picker, and a catalog discovered live from the
+endpoint never does — in those cases any `enabledModels` preference you already
+keep in your own Pi settings is left as-is.
+
+## Keep other harnesses' credentials out of Pi
+
+Pi activates a built-in provider's whole catalog when it merely sees that
+provider's credential variable in its environment — whatever the value. A
+deployment that exports a placeholder token for another harness (for example
+`ANTHROPIC_AUTH_TOKEN` so `claude-code` can talk to a gateway) would therefore
+see Pi's picker flooded with built-in entries that bypass the managed provider.
+
+A provider that Omnigent manages authenticates through the managed `models.json` key
+and needs none of those variables. Name the ones to strip from the Pi terminal's
+environment with `OMNIGENT_PI_ENV_UNSET`, a comma-separated list of variable names:
+
+```bash
+OMNIGENT_PI_ENV_UNSET=ANTHROPIC_AUTH_TOKEN,OPENAI_API_KEY
+```
+
+Names are trimmed and de-duplicated; when the variable is unset or blank, nothing
+is stripped. Set it in the environment where `omnigent host` runs — the variable
+carries **names only**, so it is forwarded through both the host daemon and the
+spawned runner without forwarding the named secrets themselves, and the Pi
+terminal removes those variables before launching `pi`. Other harnesses in the
+same deployment are unaffected.
+
+## MCP servers from Claude Code, Codex, and Cursor
+
+Pi sessions that Omnigent manages (`omnigent pi` with an Omnigent provider,
+and the Pi gateway executor) also get the MCP servers you've configured for
+Claude Code (`~/.claude.json`), Codex (`config.toml`), and Cursor
+(`~/.cursor/mcp.json`). You don't need to repeat them in Pi's own
+`~/.pi/agent/mcp.json`; run `/mcp` in the session to see them listed and
+connected. Pi's built-in MCP support requires Pi 0.99 or newer.
+
+- **Your Pi config wins.** If an entry in `~/.pi/agent/mcp.json` has the same
+  name and defines a transport (`command`, `url`, or `type`), it replaces the
+  host server. If it sets only `enabled`, `exposure`, or `toolExposure`, it
+  adjusts the host server instead. For example, `{"name": {"enabled": false}}`
+  turns that server off for Pi. Pi treats `-` and `_` in server names as the
+  same, so `search-docs` and `search_docs` clash.
+- **Your agent dir is never written.** When the host servers aren't already in
+  your file, the session's managed agent dir gets a merged copy of
+  `mcp.json`, readable only by its owner (`0600`). When your file already
+  defines every host server, the session links your file directly.
+- **Order on name clashes.** When more than one harness defines the same
+  name, Claude Code wins over Codex, and Codex wins over Cursor.
+- **Skipped servers.** Omnigent leaves out (and logs) any server that Pi can't
+  load: SSE transports, names with characters other than letters, digits,
+  `-`, and `_`, Cursor substitutions other than `${env:NAME}` and
+  `${userHome}`, and commands or URLs that reference an unset variable.
+- **Variables.** Claude Code and Cursor `${VAR}` placeholders in `command`,
+  `args`, and `url` resolve when the session launches. Placeholders in `env`
+  and `headers` stay as variables that Pi reads when it starts the server, so
+  the session's copy doesn't hold those secrets. A server that uses
+  `${VAR}` in its env or headers connects only if the runner has that
+  variable, for example through `OMNIGENT_RUNNER_ENV_PASSTHROUGH=VAR`. Codex
+  values are copied literally. Codex `env_http_headers`,
+  `bearer_token_env_var`, `tool_timeout_sec`, and `enabled_tools` /
+  `disabled_tools` are carried over.

@@ -155,12 +155,13 @@ test("harness pages nest under Supported Harnesses, closed until visited", () =>
   const harnesses = docsSections.find((s) => s.title === "Agents & Harnesses");
   expect(harnesses.pages.map((entry) => entry.href)).toEqual([
     "/docs/use/custom-agents",
+    "/docs/use/company-knowledge",
     "/docs/build/harnesses/supported",
     "/docs/build/harnesses/configuration",
     "/docs/build/harnesses/custom-acp-agents",
     "/docs/build/harnesses/community",
   ]);
-  const supported = harnesses.pages[1];
+  const supported = harnesses.pages[2];
   expect(supported.collapsed).toBe(true);
   expect(supported.pages.map((p) => p.label)).toEqual([
     "Claude Code",

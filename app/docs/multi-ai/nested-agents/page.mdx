@@ -1,0 +1,75 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Nested Agents",
+  "Start another agent alongside a session, on the same compute or separate compute, and keep the agents grouped as one session family.",
+  {
+    eyebrow: "Multi-AI",
+    path: "/docs/multi-ai/nested-agents",
+  },
+);
+
+# Nested Agents
+
+Nested agents let several agents work side by side on the same task.
+
+Open a session's header `⋯` menu and choose **Add nested agent** to start
+another agent alongside it, either on the same compute or on separate compute.
+Nested agents and the session they came from form a **session family**, which
+is grouped under one row in the sidebar. Use the row's chevron to **Collapse
+session family** or **Expand session family**. Agents can also create
+private worker sessions, and those are grouped into the same family.
+
+- A family holds at most 100 retained members, archived members included.
+- People you share a session with see its family members as flat rows.
+
+## Switching nested agents from the session title
+
+By default, a session family's members are listed in the sidebar. To switch
+between them from the header instead, open **Settings → Appearance** and, in the
+**Sidebar** group, set **Nested agents** to **In the session title** (the other
+choice, **In the sidebar**, is the default). The choice is saved on this device.
+
+On desktop, **In the session title** changes how session families appear:
+
+- The sidebar lists each family as just its head row, with no family chevron.
+  This applies to every sidebar list, including archived sessions. When a nested
+  agent is open, its family's head row is highlighted.
+- Clicking the title of any family member opens a menu showing the family as a
+  tree: the head first, then its nested agents. Pick a member to open it. Each
+  entry shows the details chosen under the sidebar's **Property visibility**.
+  When you can add to the family, the menu also has **New nested agent**.
+- Clicking the title no longer renames the session, but the rename keyboard
+  shortcut and the header `⋯` menu's rename still work.
+- If a collapsed project folder holds the open nested agent, the folder shows
+  only the family's head row, highlighted, with a +N count.
+- Unsent nested-agent drafts stay in the sidebar, so you can resume them or
+  choose **Delete draft**.
+
+Phones hide the session title, so they always list nested agents in the sidebar,
+whatever this setting says.
+
+## Moving sessions into and out of a nest
+
+You can also move an existing session you own into a nest, or take one out:
+
+- **Menu:** open the session's sidebar `⋯` menu (or right-click the row), choose
+  `Move session` → **Nests**, then pick a destination. **Search nests** filters
+  by a nest's or member's title. Choose **Remove from nest** to detach just that
+  session; the rest of the family stays together.
+- **Drag:** drop a session onto the center of a nest's row to join it. To remove
+  a nested session, drag it into the session list above or below the nest, or
+  onto the floating **Remove from nest** target over the sidebar footer.
+
+Only active, independent sessions can move: archived sessions, sub-agent
+sessions, and side chats can't. Both the moved session and the destination nest
+must be yours. A session that joins a nest takes on the nest's project and pin
+placement; one removed from a nest becomes a standalone session again.
+Other rows keep their pin and custom ordering.
+
+Nested agents are on by default. A server admin can turn off new nested creation
+and same-sandbox fork selection with `OMNIGENT_FEATURES=-sibling_sessions` (see
+[Release features](/docs/deploy/overview#release-features)), then reload the UI.
+Existing families stay visible, and sessions can still be removed from a nest,
+but moving a session into a nest is unavailable. A saved **Add nested agent** link opened while
+the feature is off, or against an older server, shows an unavailable message.

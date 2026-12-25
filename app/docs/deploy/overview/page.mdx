@@ -11,11 +11,11 @@ export const metadata = pageMeta(
 
 # Shared Server
 
-Everything in the previous sections runs on your laptop. That's the fastest way to get
-started, but when you want your Omnigent accessible from your phone, shareable with
-teammates, or running while your laptop sleeps, you need to deploy.
+Deploy a shared Omnigent server to reach your agents from your phone, share them with
+teammates, and keep them running while your laptop sleeps. Without one, Omnigent runs
+only on your laptop.
 
-This section covers Omnigent's architecture, the options for hosting the server, and the
+This page covers Omnigent's architecture, the options for hosting the server, and the
 options for hosting the runner.
 
 Omnigent has three components: the server, the runner, and the UI.
@@ -24,7 +24,7 @@ Omnigent has three components: the server, the runner, and the UI.
   {/* eslint-disable-next-line @next/next/no-img-element */}
   <img
     src="/images/architecture.svg"
-    alt="Omnigent architecture: CLI agents and custom agents run through a runner (on your machine, Modal, or Daytona), then a server that adds policies and history, reachable from a terminal, the web, native and mobile apps, and a REST API."
+    alt="Omnigent architecture: harnesses and custom agents run through a runner (on your machine, Modal, or Daytona), then a server that adds policies and history, reachable from a terminal, the web, native and mobile apps, and a REST API."
     width={1541}
     height={700}
   />
@@ -40,6 +40,7 @@ The **server** is the central coordinator. It manages:
 - **MCP proxy & policies.** Proxies MCP tool calls with server-side policy enforcement.
 - **Skills.** Skill definitions that Omnigent can load.
 - **Auth & accounts.** User authentication (built-in accounts or OIDC/SSO).
+- **Branding.** Your own [app name, heading, and logos](/docs/deploy/branding) in the web UI.
 
 There are a few options for hosting the server on the cloud:
 
@@ -48,7 +49,7 @@ There are a few options for hosting the server on the cloud:
 Deploy the Omnigent server with Docker Compose. The stack includes the server and a Postgres
 database.
 
-```
+```bash
 cd deploy/docker
 ./bootstrap.sh          # generates DB password + cookie secret into .env
 docker compose up -d    # Omnigent server + Postgres
@@ -181,12 +182,13 @@ The setting only changes what the session view displays:
 
 Deploy the server to a cloud platform with managed infrastructure.
 
-| Platform                | Database           | Deploy method                                                                              |
-| ----------------------- | ------------------ | ------------------------------------------------------------------------------------------ |
-| **Railway**             | Managed Postgres   | Import repo from GitHub                                                                    |
-| **Render**              | Managed Postgres   | [One-click deploy](https://render.com/deploy?repo=https://github.com/omnigent-ai/omnigent) |
-| **Fly.io**              | SQLite on volume   | `fly deploy` from CLI                                                                      |
-| **Hugging Face Spaces** | SQLite (ephemeral) | Docker Space                                                                               |
+| Platform                  | Database                  | Deploy method                                                                              |
+| ------------------------- | ------------------------- | ------------------------------------------------------------------------------------------ |
+| **Railway**               | Managed Postgres          | Import repo from GitHub                                                                    |
+| **Render**                | Managed Postgres          | [One-click deploy](https://render.com/deploy?repo=https://github.com/omnigent-ai/omnigent) |
+| **Fly.io**                | SQLite on volume          | `fly deploy` from CLI                                                                      |
+| **Hugging Face Spaces**   | SQLite (ephemeral)        | Docker Space                                                                               |
+| **Cloudflare Containers** | D1 (SQLite), R2 artifacts | `wrangler deploy` from `deploy/cloudflare`                                                 |
 
 **Railway & Render.** On Railway, import the repo and add a Postgres plugin.
 Adding the plugin does **not** wire its `DATABASE_URL` into the app on its own:
@@ -200,7 +202,7 @@ Both default to built-in `accounts` auth, so multi-user works out of the box.
 **Fly.io.** Deploy with `fly deploy` using SQLite on a persistent
 volume. Configuration files are in `deploy/fly/` in the repo.
 
-```
+```bash
 cd deploy/fly
 fly deploy
 ```
@@ -223,6 +225,9 @@ every restart. Use this for demos only.
 
 </div>
 
+**Cloudflare Containers.** The server runs in a scale-to-zero container and needs a
+Workers Paid plan. See the [`deploy/cloudflare` README](https://github.com/omnigent-ai/omnigent/blob/main/deploy/cloudflare/README.md).
+
 ### Databricks
 
 On a Databricks workspace there are two paths, and most users want the
@@ -231,7 +236,7 @@ managed one.
 **Managed (recommended).**
 [Omnigent on Databricks](https://docs.databricks.com/aws/en/omnigent/)
 (Beta) is a fully managed service: Databricks operates the Omnigent server
-for you, already wired to workspace identity, Foundation Models, AI Gateway,
+for you, already wired to workspace identity, Foundation Models, Unity Gateway,
 and MLflow Tracing. There is no deploy tooling, Lakebase bootstrap, or
 bundle to maintain. Enable the **Omnigent** preview in your workspace
 settings and follow the quickstart there.
@@ -258,6 +263,16 @@ API-only and ignore the Canvas opt-in. To ship additional extensions, pass
 repeatable `--extension-wheel` arguments; every extension wheel must also fit
 under the 10 MB Databricks Apps source-file cap.
 
+To offer cloud sandbox hosts from a self-managed app, point the optional
+`OMNIGENT_CONFIG` environment variable at a server config YAML (the same file
+the branding and title keys come from) and add a
+[`sandbox:` section](/docs/deploy/cloud-sandbox-host#3-configure-a-provider)
+to it. The app parses the section exactly as `omnigent server` does, so
+everything on the
+[Cloud Sandbox Settings](/docs/reference/configuration/cloud-sandbox) page
+applies unchanged. Without a `sandbox:` section, cloud sandbox hosts stay off. A
+malformed section stops the app at startup.
+
 ### Kubernetes
 
 Deploy the Omnigent server to a Kubernetes cluster with the kustomize manifests
@@ -272,16 +287,66 @@ image variant — the standard server image plus the `kubernetes` client extra
 (`OMNIGENT_EXTRAS=kubernetes`). No self-built image is required; the overlay's
 `images:` block already points at it.
 
-```
+```bash
 kubectl apply -k deploy/kubernetes/overlays/sandbox-runners
 # then create the omnigent-creds harness Secret (see the overlay README)
 ```
 
-See the [Kubernetes sandbox configuration reference](/docs/reference/configuration/kubernetes)
+See [Kubernetes Sandbox Settings](/docs/reference/configuration/kubernetes)
 for Pod-start timeouts, persistent storage, rotation-friendly Secret mounts,
 and — for the `agent_sandbox` provider — opt-in
 [native warm pools](/docs/reference/configuration/kubernetes#native-warm-pools-for-agentsandbox-warmpool)
 that keep spare Pods ready before a session arrives.
+
+#### Multiple server replicas
+
+The `deploy/kubernetes/` manifests run one server replica. To run more, the
+ingress must send a host, its runners, and the browser to the same replica,
+because a host's WebSocket tunnels belong to the replica that accepted them.
+Shared Postgres gives every replica the saved sessions, not each other's open
+tunnels. With host routing on, every client sends the host's `host_id` as a
+routing key, and the ingress hashes it onto one replica.
+
+Host routing is off by default on a self-hosted server. Turn it on in two
+places:
+
+- **Host.** Start `omni host` with `OMNIGENT_HOST_SLICE_KEY_ENABLED=1`. The
+  host passes the setting to its runners, which then send the host ID in the
+  `X-Databricks-Omnigent-Slice-Key` header and on tunnel connections.
+
+  ```
+  OMNIGENT_HOST_SLICE_KEY_ENABLED=1 omni host <server-url>
+  ```
+
+- **Web UI.** Build it with `VITE_OMNIGENT_HOST_ROUTING=true` (the server
+  Dockerfile's build arg, default `false`). The browser then sends the same
+  header on HTTP requests and `?omnigent_slice_key=<host_id>` on WebSockets,
+  which can't carry custom headers.
+
+Only the exact value `1` turns host routing on for a self-hosted server.
+`OMNIGENT_HOST_SLICE_KEY_ENABLED=0` turns the routing header off everywhere,
+including Databricks workspace deployments, where it's on by default.
+
+The `deploy/kubernetes/multi_replica/` example in the repo runs two server
+pods behind F5 NGINX Ingress Controller OSS 5.2.1 (`nginx/nginx-ingress`) on a
+local [kind](https://kind.sigs.k8s.io/) cluster. Its README explains the
+hashing, the rolling-update settings that make clients reconnect to one
+replica, and why the community `ingress-nginx` controller isn't a drop-in
+replacement. `run.sh up` serves the app at `http://localhost:18081` by default (set
+`PROTOTYPE_PORT` to change the port),
+`run.sh verify` replaces both server pods during an agent turn and checks
+recovery, and `run.sh down` removes everything.
+
+<div className="note">
+
+The example is a local experiment: authentication is off, and its
+`ReadWriteOnce` artifact volume works only because both pods share one node. A
+multi-node deployment needs shared artifact storage (S3 or a `ReadWriteMany`
+volume), authentication, TLS, and shared auth secrets. Managed-host startup,
+scheduled and background jobs, other ingress controllers, and abrupt node loss
+aren't validated with host routing.
+
+</div>
 
 ### Release features
 
@@ -297,7 +362,7 @@ argument). Each feature has a default, and the value overrides those defaults:
 Unknown names, including unknown `-name` overrides, fail startup, so a typo
 can't silently change what's rolled out.
 
-```
+```bash
 OMNIGENT_FEATURES=usage_page,harness_install,-claude_osc_status
 ```
 
@@ -306,17 +371,51 @@ features in `GET /v1/info` under `features`. Redeploy or restart every replica
 after you change the value, then reload the web app. To roll a feature back,
 add `-feature_name` and redeploy the same image.
 
+#### Set release features on each platform
+
+- **Docker Compose.** Set `OMNIGENT_FEATURES` in `.env`, recreate the server
+  container, and check the result:
+
+  ```
+  docker compose up -d
+  curl -s http://localhost:8000/v1/info | jq '.features'
+  ```
+
+- **Kubernetes.** Set `OMNIGENT_FEATURES` in `base/configmap.yaml`, apply your
+  kustomize target, and restart the Deployment so every pod starts with the
+  same set:
+
+  ```
+  kubectl kustomize deploy/kubernetes/base/ | kubectl apply -f -
+  kubectl rollout restart deployment/omnigent
+  kubectl rollout status deployment/omnigent
+  ```
+
+- **Railway.** Set `OMNIGENT_FEATURES` in the Omnigent service's **Variables**
+  tab. Railway redeploys the service.
+- **Render.** Set the `OMNIGENT_FEATURES` environment variable on the service
+  (`render.yaml` leaves it empty), then redeploy.
+- **Databricks (self-managed).** Pass the list to `deploy.py` as
+  `--features`, for example `--features usage_page,harness_install`.
+
+The old `OMNIGENT_HARNESS_INSTALL_ENABLED` variable is removed. A truthy value
+stops the server at startup with a hint to use
+`OMNIGENT_FEATURES=harness_install` instead.
+
 Most release features (such as `usage_page`, `harness_install`, and
-[`canvas`](/docs/interact/web-ui#canvas), and
+[`canvas`](/docs/workspace/projects-and-worktrees#canvas), and
 [`sandbox_profiles`](/docs/deploy/sandbox-profiles)) are off by default.
-[`sibling_sessions`](/docs/interact/web-ui#nested-agents) is a server feature
+`harness_install` lets the web UI install and configure supported harnesses on
+a connected host. While it's off, those routes return 404 and the web UI points
+to `omni setup` instead.
+[`sibling_sessions`](/docs/multi-ai/nested-agents) is a server feature
 that is **on** by default. It allows nested agent creation, moving existing
 sessions into a nest, and same-sandbox fork selection. Set
 `OMNIGENT_FEATURES=-sibling_sessions` to turn off new nested creation and
 moves into a nest. Existing session families stay readable, and sessions can
 still be removed from a nest, while it's off.
 
-[`scripted_sessions`](/docs/programmatic#start-a-session-on-a-connected-host)
+[`scripted_sessions`](/docs/multi-ai/agent-to-agent-sessions#start-a-session-on-a-connected-host)
 is also a server feature that is **on** by default. It lets
 `sys_session_create` place a session on a connected host the caller owns, with
 an absolute `workspace`, an optional git worktree, and a `project_id`. It also
@@ -325,10 +424,15 @@ refuse these requests. The feature isn't listed under `features` in
 `GET /v1/info`; instead, the `scripted_sessions` capability there reports
 whether it's on.
 
-These features are on by default:
-[`custom_agents_settings_ui`](/docs/use/custom-agents#edit-an-agent-in-the-web-ui),
-`sidebar_grouping_ui`, `workflows`, `claude_osc_status`, and
-`peer_session_messaging`. Turn one off with `-feature_name`.
+These features are on by default: `sidebar_grouping_ui`, `workflows`,
+`claude_osc_status`, `peer_session_messaging`, `automations`,
+[`user_inbox`](/docs/workspace/inbox#inbox-items-your-agents-post), and
+[`project_repository_creation`](/docs/workspace/projects-and-worktrees#create-a-project-from-a-repository).
+Turn one off with `-feature_name`.
+
+Set `OMNIGENT_FEATURES=-automations` to turn automations off; saved automations and
+their run history are kept. See
+[Turn off automations on a server](/docs/automate/automations#turn-off-automations-on-a-server).
 
 `workflows` is a server feature that gates saved workflows, session journals,
 workflow run steps, the workflow UI, and the `sys_workflow_*` /
@@ -369,7 +473,7 @@ serve them under a path prefix instead — behind code-server's port proxy at
 `https://<host>/proxy/6767/`, or an nginx/Traefik `location /omnigent/` block —
 set the base path. The environment variable and the CLI flag are equivalent:
 
-```
+```bash
 OMNIGENT_WEB_BASE_PATH=/proxy/6767 omni server
 # or
 omni server --base-path /proxy/6767
@@ -385,7 +489,7 @@ prefix, so one value covers both kinds of proxy:
   `location` block without a rewrite) forward the full `/proxy/6767/v1/...` —
   the server strips the configured prefix before routing.
 
-Server-issued redirects stay under the prefix too: login and logout, magic-link
+Server-issued redirects stay under the prefix too: sign-in and sign-out, magic-link
 sign-in, the device-code consent page used by `omni login`, and the GitHub /
 Databricks connection callbacks all return to the prefixed app instead of the
 origin root.
@@ -407,7 +511,7 @@ start with a value that:
 
 **Auth behind a subpath.** For built-in accounts, also set
 `OMNIGENT_ACCOUNTS_BASE_URL` to the full public URL including the prefix (e.g.
-`https://<host>/proxy/6767`) so login and invite redirects and cookies resolve
+`https://<host>/proxy/6767`) so sign-in and invite redirects and cookies resolve
 correctly. For [OIDC](/docs/collaborate/auth#single-sign-on-oidc), set
 `OMNIGENT_OIDC_REDIRECT_URI` to the full public callback URL including the
 prefix (e.g. `https://<host>/proxy/6767/auth/callback`).
@@ -422,6 +526,41 @@ an explicitly different value triggers a respawn. Browser links the CLI opens or
 prints for that local server (the auto-opened web UI and `/c/<id>` session
 links) include the prefix; links to a remote `--server` are never rewritten.
 
+### Embedding the web UI in a frame
+
+The server limits which pages can embed the web UI in a frame. By default,
+web UI HTML responses, including `304` revalidations, carry this header:
+
+```
+Content-Security-Policy: frame-ancestors 'self' vscode-webview: vscode-file:
+```
+
+Static files under `assets/` don't get the header.
+
+To let another site embed the UI, list its sources in
+`OMNIGENT_FRAME_ANCESTORS` on the server process, separated by spaces or
+commas. They're added after the defaults, and duplicates are skipped:
+
+```
+OMNIGENT_FRAME_ANCESTORS="https://embed.example.com, https://*.example.org" omni server
+```
+
+- **No framing header.** If any entry is `*` or `off` (case-insensitive), the
+  server sends no `frame-ancestors` header. This is the only way to allow
+  `file://` pages and sandboxed iframes, which a CSP `*` source doesn't match.
+- **Ignored entries.** The server ignores, with one warning each, any entry
+  that contains `;`, a character outside printable ASCII, or a single quote
+  that doesn't wrap the whole entry. Quoted keywords such as `'self'` are fine.
+- **When it applies.** The server reads the variable at startup and logs
+  `Web UI frame-ancestors policy: ...`. Restart the server after you change it.
+
+**Local managed server.** The local background server remembers its framing
+value. A command run with a different `OMNIGENT_FRAME_ANCESTORS` respawns it
+with that value, and an explicitly empty value restores the default. Commands
+that leave the variable unset reuse the running server. A host background
+service copies its environment when it's installed, so reinstall and restart
+the service to change the value.
+
 ## Runner
 
 The **runner** is the per-session process that executes Omnigent loops. It
@@ -435,6 +574,9 @@ By default, the host is your laptop. Register it with:
 omni login <server-url>  # if auth is enabled
 omni host <server-url>
 ```
+
+To keep a host running as a background service on macOS or Linux, see
+[Run the host as a background service](/docs/interact/terminal#run-the-host-as-a-background-service).
 
 This is why your local Claude Code or Codex installation "just works." Runners
 started on your laptop have direct access to your machine's tools, files, and
@@ -452,11 +594,11 @@ We currently support the
 [Databricks](https://docs.databricks.com/aws/en/compute/serverless/sandbox),
 [Modal](https://modal.com), [Daytona](https://www.daytona.io), and
 [Blaxel](https://blaxel.ai) platforms, with more integrations on the way. Check out the
-[Cloud Sandbox Host](/docs/deploy/cloud-sandbox-host) page for more detailed setup instructions.
+[Cloud Sandboxes](/docs/deploy/cloud-sandbox-host) page for more detailed setup instructions.
 
 ## UI
 
-The [web UI](/docs/interact/web-ui), [terminal UI](/docs/interact/terminal), and
+The [web UI](/docs/interact/web-ui), [terminal](/docs/interact/terminal), and
 [mobile UI](/docs/interact/mobile) all talk to the server. They never talk
 to the runner directly. This means:
 
@@ -465,8 +607,7 @@ to the runner directly. This means:
 
 ## Collaboration
 
-Once the server is cloud-hosted, Omnigent is multi-user: share a live session with a link,
-let a teammate co-drive your Omnigent, or fork a conversation so someone can continue
-independently. This has moved to its own page — see
-[Pair Programming](/docs/collaborate) for co-drive, sharing as a Viewer or
-Editor, and forking.
+Once the server is cloud-hosted, Omnigent is multi-user: you can
+[share a session](/docs/collaborate) with a link as a Viewer or Editor, let a
+teammate co-drive your Omnigent, or fork a conversation so someone can continue
+independently.

@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Connect Databricks",
-  "Wire a Databricks OAuth app so signed-in users can connect their workspace and their managed sandboxes reach the Databricks AI Gateway as them.",
+  "Wire a Databricks OAuth app so signed-in users can connect their workspace and their managed sandboxes reach the Databricks Unity Gateway as them.",
   {
     eyebrow: "Deploy",
     path: "/docs/deploy/databricks-connect",
@@ -15,8 +15,8 @@ Omnigent supports **per-user Databricks connect**: once a server admin registers
 a Databricks OAuth app, a signed-in user can go to **Settings → Sandbox
 Integrations → Connect Databricks**, supply their workspace URL, and authorize
 their Databricks workspace. Their managed sandboxes then reach the workspace's
-**AI Gateway** (MCP + model serving) as them, using a short-lived, per-user
-OAuth token instead of a shared personal access token.
+Unity Gateway (formerly AI Gateway; MCP and model serving) as them, using a
+short-lived, per-user OAuth token instead of a shared personal access token.
 
 This mirrors [Connect GitHub](/docs/deploy/github-connect): same short-lived,
 user-bound token model, same **Settings → Sandbox Integrations** entry point.
@@ -59,7 +59,7 @@ obtain a client id / secret and register the callback URL. This is an account
 action and cannot be done from Omnigent (the same way the GitHub App is
 registered externally).
 
-```
+```bash
 databricks account custom-app-integration create --json '{
   "name": "omnigent-connect",
   "redirect_urls": ["https://<your-omnigent-origin>/v1/connections/databricks/callback"],
@@ -72,7 +72,7 @@ databricks account custom-app-integration create --json '{
   (or the value Omnigent derives from `OMNIGENT_DOMAIN`, which is exactly this
   shape).
 - `offline_access` is required to receive a refresh token for server-side
-  refresh. `all-apis` covers the AI Gateway surface — narrow it once you confirm
+  refresh. `all-apis` covers the Unity Gateway surface — narrow it once you confirm
   the specific scopes your gateway needs.
 - `confidential: true` yields a client secret, which Omnigent requires.
 
@@ -82,7 +82,7 @@ Set these on the **server**. The feature enables itself once a client id +
 secret + a resolvable redirect URI are present (and the credential store is
 configured):
 
-```
+```bash
 # Required.
 OMNIGENT_DATABRICKS_CLIENT_ID=<custom-app-integration id>
 OMNIGENT_DATABRICKS_CLIENT_SECRET=<generated secret>
@@ -125,4 +125,4 @@ and the Docker image read the same env vars.
    Omnigent. The panel now shows **Connected to `<workspace>` as `<user>`**.
    **Disconnect** removes the stored token.
 3. Start a sandbox session and confirm the agent's Databricks calls (model
-   serving / MCP) route through the workspace's AI Gateway as you.
+   serving / MCP) route through the workspace's Unity Gateway as you.

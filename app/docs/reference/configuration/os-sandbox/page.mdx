@@ -1,15 +1,15 @@
 import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
-  "OS Sandbox Configuration",
+  "Omnibox Settings",
   "Omnibox is Omnigent's secure OS sandbox: restrict filesystem and network access and hide credentials for unattended, locked-down agents.",
   {
-    eyebrow: "Reference",
+    eyebrow: "Sandboxes",
     path: "/docs/reference/configuration/os-sandbox",
   },
 );
 
-# OS sandbox configuration
+# Omnibox Settings
 
 Omnibox is Omnigent's secure OS sandbox for any agent. On Linux and macOS, it restricts
 filesystem and network access at the OS level, and it hides credentials from the agent and brokers
@@ -128,6 +128,18 @@ sandbox:
     - config/production.key
     - ~/.config/private
 ```
+
+#### Host temporary directory in write grants
+
+Don't put the host's temporary directory (`/tmp`, or wherever `$TMPDIR`
+points), or a directory that contains it, in `write_paths` or `write_files`
+for a sandboxed harness CLI. Omnigent writes the sandbox launcher script
+there, so the launch is rejected with "Sandbox write grant `<path>` exposes the
+host launcher directory. Grant a dedicated scratch directory instead of the
+host temporary root." Sandboxed harness CLIs don't get a write grant to the
+host's `/tmp` either. A sandboxed Pi, for example, creates its session scratch
+directory under the Omnigent data directory (`~/.omnigent/pi-native/` by
+default).
 
 ### Disposable copy-on-write writes (Linux)
 
@@ -258,9 +270,66 @@ When `egress_rules` is set, all HTTP(S) traffic goes through a MITM proxy with
 default-deny. Only requests matching a rule are allowed. Requires a hardened backend
 (`linux_bwrap` or `darwin_seatbelt`).
 
-Each rule is `"METHODS host/path-glob"`: comma-separated HTTP verbs (or
-`*` for any), a hostname (or `*.domain` for subdomains), and a path
-glob where `**` matches any depth.
+Each rule is `"METHODS host[:port]/path-glob"`: comma-separated HTTP verbs (or
+`*` for any), a hostname (or `*.domain` for subdomains), an optional exact port
+(1–65535; omit it to match any port), and a path glob where `**` matches any
+depth. A request whose path contains a `.` or `..` segment, including
+percent-encoded forms such as `%2e%2e` or an encoded `/` or `\`, never matches a
+path glob.
+
+```
+sandbox:
+  egress_rules:
+    - "POST cache.internal.example.com:444/pkg.Svc/**"   # port 444 only
+```
+
+The proxy inspects HTTP/2 as well as HTTP/1.1. It checks every HTTP/2 stream
+against the rules separately, and each request's `:authority` must match the
+host and port the client connected to.
+
+HTTP/2 inspection needs the `h2` package, which the base `omnigent` install
+doesn't include. Install the extra for your backend (the `all` extra includes it
+too):
+
+```
+pip install 'omnigent[linux-bwrap]'      # Linux
+pip install 'omnigent[darwin-seatbelt]'  # macOS
+```
+
+Without `h2`, the proxy logs a warning and offers only HTTP/1.1. A client that
+sends HTTP/2 anyway gets `403 Forbidden` naming the extras to install, and the
+proxy never connects upstream. [gRPC rules](#grpc-rules) need HTTP/2, so they
+need `h2` too.
+
+#### gRPC rules
+
+To allow specific gRPC methods, add an object entry with a `grpc` target and a
+`methods` list instead of a rule string:
+
+```
+sandbox:
+  egress_rules:
+    - "* pypi.org/**"
+    - grpc: cache.internal.example.com:444      # host[:port]; port defaults to 443
+      methods:
+        - build.bazel.remote.asset.v1.Fetch/*   # Service/Method, * globs allowed
+        - google.bytestream.ByteStream/Read
+```
+
+- `grpc` is `host[:port]` with no scheme or path. The host can be an exact name
+  or `*.domain`. The port defaults to `443`.
+- `methods` is a non-empty list. Each entry is `Service/Method` without a
+  leading `/`, and either part can use `*` globs. Use `"*"` to allow every
+  method on the target.
+- A gRPC rule matches only HTTP/2 `POST` requests with a
+  `content-type: application/grpc*` header and a `/<service>/<method>` path.
+  Streaming calls and trailers pass through.
+- A denied gRPC call gets HTTP `403` with `grpc-status: 7` (`PERMISSION_DENIED`),
+  and the proxy never connects upstream.
+
+The proxy points `GRPC_DEFAULT_SSL_ROOTS_FILE_PATH` at its CA bundle, along with
+the other CA variables it sets, so gRPC clients that read that variable trust
+the proxy.
 
 By default, the proxy also blocks connections to private IPs (RFC1918, loopback, cloud
 metadata like `169.254.169.254`). Set
@@ -269,6 +338,9 @@ metadata like `169.254.169.254`). Set
 `egress_rules` covers HTTP(S) only. To let a sandboxed `git` reach a repository over
 SSH without handing it the private key, use [`git_ssh`](#git-over-ssh) — it isolates
 the sandbox network the same way `egress_rules` does, and the two can be combined.
+
+For other opaque TCP protocols (databases, SSH, and so on), use
+[`tcp_egress`](#named-tcp-egress).
 
 ### Environment
 
@@ -287,7 +359,7 @@ provider — is stripped, and only reaches the agent if you name it in
 An ambient key that used to reach the CLI implicitly now has to be declared. Two cases
 are worth knowing:
 
-- **A generic ACP agent** (`type: acp`) gets no vendor family at all, because Omnigent
+- **A custom ACP agent** (`type: acp`) gets no vendor family at all, because Omnigent
   cannot know which vendor an arbitrary agent belongs to. Gemini via ACP needs
   `env_passthrough: ["GEMINI_API_KEY"]`.
 - **Goose** owns `GOOSE_*` only. Goose configured through Omnigent's provider/gateway
@@ -319,7 +391,8 @@ configures a credential proxy. Select a different agent.`
 
 Each entry has a `type`. The host-keyed types — `https_bearer`, `https_basic`,
 `git_https`, and `gh_basic` — bind a credential to a `target`/`targets` host and
-resolve the secret from a `source`.
+resolve the secret from a `source`. The `mtls` type binds a
+[client certificate](#mtls-client-certificates) to a `host[:port]` target.
 
 ```
 sandbox:
@@ -330,6 +403,97 @@ sandbox:
       target: api.github.com
       source: { env: GH_TOKEN }
 ```
+
+#### mTLS client certificates
+
+The `mtls` type presents a TLS client certificate on the proxy's upstream
+connection to a server that requires mutual TLS. The trusted parent loads the
+certificate and private key, so neither enters the sandbox. The sandbox talks to
+the proxy as usual, and the proxy adds the certificate only on handshakes to
+the bound `host:port`.
+
+```
+sandbox:
+  type: linux_bwrap            # or darwin_seatbelt
+  egress_rules:
+    - "POST cache.internal.example.com:444/build.bazel.remote.asset.v1.Fetch/**"
+  credential_proxy:
+    - type: mtls
+      target: cache.internal.example.com:444   # host[:port]; port defaults to 443
+      cert_file: /etc/example/client.crt
+      key_file: /etc/example/client.key        # omit if cert_file holds cert + key
+      ca_file: /etc/example/upstream-ca.pem    # optional upstream server CA
+      allowed_cidrs: [10.0.0.0/8]              # optional private ranges for this target
+```
+
+- Declare exactly one of `target` or `targets`. Each target is an exact
+  hostname (no wildcards) with an optional port, and each `host:port` can be
+  bound by only one `mtls` entry. One host can have different certificates on
+  different ports.
+- Declare exactly one of `cert_file` or [`identity`](#host-configured-mtls-identities).
+  `cert_file`, `key_file`, and `ca_file` must be absolute paths. `mtls` doesn't
+  accept `source`, `env`, `username`, `profiles`, or `default`.
+- Without `key_file`, `cert_file` must be a combined certificate-and-key PEM.
+  Encrypted private keys aren't supported.
+- `ca_file` verifies the upstream server certificate. Without it, the proxy's
+  normal upstream CA store is used. It must sit outside sandbox-writable paths
+  and must not be hard-linked.
+- `allowed_cidrs` lists the address ranges the target must resolve to. It lets
+  that target reach a private range without `egress_allow_private_destinations`,
+  and it refuses any address outside the list. Loopback, link-local, metadata,
+  and other blocked ranges are rejected.
+- As with the other types, the target still needs a matching `egress_rules`
+  entry. Requests to a bound target must use HTTPS. Plain HTTP is refused.
+
+The proxy rereads the certificate, key, and CA files when they change on disk,
+so short-lived certificates that rotate during a long session keep working. You
+can rotate through a symlink, for example `/opt/certs/current -> /opt/certs/v1`.
+The link must live in its own directory outside broad system roots, your home,
+the temp directory, and every sandbox grant, because the sandbox is denied that
+whole directory. If the files go missing or become invalid while the session
+runs, requests to the target fail with `502` (`mTLS credential source
+unavailable`) instead of going out without the certificate. Bad files at
+startup stop the sandbox from launching.
+
+##### Host-configured mTLS identities
+
+[Uploaded agent bundles](/docs/build/tools#uploaded-agents) can't declare
+`cert_file`, `key_file`, or `ca_file`. Instead, they reference a named `identity`
+that the host operator defines in the host's `config.yaml`
+(`$OMNIGENT_CONFIG_HOME/config.yaml`, default `~/.omnigent/config.yaml`):
+
+```
+# Host config.yaml
+runner:
+  credential_sources:
+    mtls:
+      build-cache:
+        cert_file: /etc/example/client.crt
+        key_file: /etc/example/client.key
+        ca_file: /etc/example/upstream-ca.pem
+        allowed_cidrs: [10.0.0.0/8]
+        targets: [cache.internal.example.com:444]
+```
+
+```
+# Agent config.yaml
+sandbox:
+  credential_proxy:
+    - type: mtls
+      target: cache.internal.example.com:444
+      identity: build-cache
+```
+
+- An identity name is 1–64 ASCII characters (letters, digits, `_`, `.`, `-`),
+  starting with a letter or digit. It can't be combined with `key_file` or
+  `ca_file`.
+- On the host, `cert_file` is required, and every path must be absolute.
+  `targets` is a required, non-empty list of `host[:port]` values.
+- When the runner loads the agent, it fails if the identity isn't configured on
+  the host, or if the agent's target isn't in the identity's `targets`.
+- The agent can narrow the identity's `allowed_cidrs` but not widen it. With no
+  host `allowed_cidrs`, the target is limited to public addresses, even if the
+  agent sets `egress_allow_private_destinations: true`.
 
 #### Databricks CLI
 
@@ -517,6 +681,70 @@ Like `egress_rules`, `git_ssh` isolates the sandbox network — only the broker 
 (and the egress proxy, if `egress_rules` is also set) is reachable — and it is
 incompatible with `allow_sandbox_override: true` on a terminal, since an override to
 `none` would drop the enforcement.
+
+</div>
+
+### Named TCP egress
+
+`tcp_egress` lets a sandbox open an opaque TCP stream to one named, exact host and
+port without general network access. The trusted parent resolves DNS on each
+connection, checks every returned address against the route's policy, and dials a
+pinned address; the sandbox can't choose the dialed IP or port. The route supplies
+no credentials and doesn't verify the server's identity, so configure TLS or
+host-key verification in the client.
+
+```
+os_env:
+  type: caller_process
+  cwd: .
+  sandbox:
+    type: auto                      # linux_bwrap or darwin_seatbelt
+    allow_network: false
+    tcp_egress:
+      - name: analytics_db
+        host: db.internal.example
+        port: 5432
+        allowed_cidrs: [10.42.0.0/16]
+      - name: git_host
+        host: github.com
+        port: 22
+```
+
+- A name that resolves to a private address is denied unless every returned address
+  falls in the route's `allowed_cidrs`. Loopback, link-local, and metadata addresses
+  stay denied.
+- `tcp_egress` can't be combined with `egress_rules` in the same sandbox, and routes
+  on ports 80 and 443 are rejected. It can be combined with `git_ssh`.
+- Clients that support a stdin/stdout proxy can run
+  `omnigent-egress-connect <name>`, for example
+  `ssh -o 'ProxyCommand=omnigent-egress-connect git_host' git@github.com`.
+
+#### Direct TCP egress connections on Linux
+
+On `linux_bwrap`, hostname routes on unprivileged ports (`>= 1024`) also work for
+clients that connect directly to `host:port`, with no `HTTP(S)_PROXY` or
+`omnigent-egress-connect` wrapper. With the route above, a plain
+`psql -h db.internal.example` reaches `analytics_db`.
+
+- Each distinct hostname gets its own loopback IPv4 address from `127.254.0.0/16`
+  in a read-only `/etc/hosts` overlay, and an in-sandbox TCP relay listens on each
+  granted port. The overlay is a launch-time snapshot that keeps the host's original
+  `/etc/hosts` entries (or just `127.0.0.1 localhost` if `/etc/hosts` is unreadable).
+- Several hostnames can share a port, and several ports on one hostname share its
+  loopback IP. Traffic isn't intercepted, so TLS SNI and server certificate
+  verification work end to end.
+- Inside the sandbox, a redirected hostname resolves to loopback for every port, not
+  only the granted ones. The broker's stream limits still apply.
+- Raw IP routes, privileged ports (`< 1024`), duplicate routes for the same
+  `(host, port)` (skipped with a warning), and `darwin_seatbelt` (macOS) still need
+  `omnigent-egress-connect`.
+
+<div className="note">
+
+`tcp_egress` requires `linux_bwrap` or `darwin_seatbelt`; other backends and native
+Codex workers reject it rather than silently dropping the route. Upgrade the server,
+host, and session runner together before using it, and keep `allow_network: false`
+explicit so an older build that ignores `tcp_egress` still denies direct networking.
 
 </div>
 
@@ -757,7 +985,7 @@ uv tool upgrade --reinstall --link-mode copy omnigent
 
 [Uploaded agent bundles](/docs/build/tools#uploaded-agents) can't declare
 absolute, `~`, or `..` entries in `read_paths`, `write_paths`, or `write_files`.
-If agents on a host need to reach paths outside the workspace, the host operator
+If agents on a host need to reach paths outside the workspace, whoever runs the host
 lists those paths in the host's own `config.yaml` instead
 (`$OMNIGENT_CONFIG_HOME/config.yaml`, default `~/.omnigent/config.yaml`):
 
@@ -828,10 +1056,11 @@ Omnigent errors instead of quietly running unsandboxed. The only opt-out is
 | `cwd_hidden_scan_max_entries`       | int                  | `50000`          | Max entries for dotfile mask walk (recursive mode)                                                                                                                                                 |
 | `cwd_hidden_scan_overflow`          | string               | `warn`           | `error`, `warn`, or `unlimited`                                                                                                                                                                    |
 | `env_passthrough`                   | string[]             | minimal set      | Env vars the agent can see                                                                                                                                                                         |
-| `egress_rules`                      | string[]             | none             | HTTP(S) allow-list. Default-deny when set.                                                                                                                                                         |
+| `egress_rules`                      | (string or object)[] | none             | HTTP(S) allow-list. Default-deny when set. Object entries are [gRPC rules](#grpc-rules) (`grpc`, `methods`).                                                                                       |
 | `egress_allow_private_destinations` | bool                 | `false`          | Allow connections to private/metadata IPs                                                                                                                                                          |
 | `credential_proxy`                  | block[]              | none             | Secretless auth entries; requires `egress_rules`                                                                                                                                                   |
 | `git_ssh`                           | block[]              | none             | Repository-scoped [Git-over-SSH](#git-over-ssh) bindings brokered by the parent; requires `linux_bwrap` or `darwin_seatbelt`                                                                       |
+| `tcp_egress`                        | block[]              | none             | [Named TCP routes](#named-tcp-egress) brokered by the parent; can't be combined with `egress_rules`; requires `linux_bwrap` or `darwin_seatbelt`                                                   |
 
 ### `os_env.sandbox.git_ssh[]`
 
@@ -849,3 +1078,14 @@ with the same `host`, `port`, `username`, and `repository` are rejected as dupli
 | `known_hosts_file` | string   | required  | Absolute path to a file with one exact host key entry for `host`; `~` is not expanded                          |
 | `allowed_cidrs`    | string[] | `[]`      | Address ranges the resolved host must fall in. Empty allows only public addresses.                             |
 | `allow_loopback`   | bool     | `false`   | Permit a loopback destination. Requires a loopback IP literal `host` and exactly its `/32` in `allowed_cidrs`. |
+
+### `os_env.sandbox.tcp_egress[]`
+
+Each entry is one [named TCP route](#named-tcp-egress).
+
+| Field           | Type     | Default  | Description                                                                                                          |
+| --------------- | -------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| `name`          | string   | required | Route name passed to `omnigent-egress-connect`. Unique, lowercase: a letter, then letters, digits, `_` or `-` (≤ 64) |
+| `host`          | string   | required | Exact ASCII DNS name or IP address                                                                                   |
+| `port`          | int      | required | TCP port (1–65535). Ports 80 and 443 are rejected.                                                                   |
+| `allowed_cidrs` | string[] | `[]`     | Address ranges every resolved address must fall in. Empty allows only public addresses.                              |

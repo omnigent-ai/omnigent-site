@@ -4,12 +4,16 @@ export const metadata = pageMeta(
   "Supported Harnesses",
   "See every harness available in Omnigent, including its ids, aliases, execution modes, and support status.",
   {
-    eyebrow: "Harnesses",
+    eyebrow: "Agents & Harnesses",
     path: "/docs/build/harnesses/supported",
   },
 );
 
 # Supported Harnesses
+
+A harness is the runtime that executes your agent loop. Tools, policies,
+prompts and models stay the same across harnesses; only the runtime underneath
+changes.
 
 Every harness on this page is supported. The Support column describes how the
 integration is maintained and how urgently the Omnigent team responds when it
@@ -54,7 +58,7 @@ tmux badge appears only once the CLI itself is ready. New sessions can't start
 on that harness, and [Smart Routing](/docs/build/routing) doesn't pick it,
 until tmux is fixed.
 
-To fix it:
+To fix it, follow these steps:
 
 1. Open **Set up tmux** on the harness in **Settings → Harnesses**, or use the
    setup action in the new-chat picker.
@@ -93,12 +97,12 @@ tmux step.
 | Rovo Dev | `rovo` (`rovo-cli`) | Yes | No | Community-supported | [shbhmrzd/omnigent-rovo](https://github.com/shbhmrzd/omnigent-rovo) |
 | ZCode | `zcode` (`z-code`) | Headless print mode | No | Community-supported | [anxkhn/omnigent-zcode](https://github.com/anxkhn/omnigent-zcode) |
 
-Pi is a headless multi-model worker that runs on any gateway model — ideal for
+Pi is a headless worker that runs on any gateway model — ideal for
 review, exploration, and read-heavy tasks delegated by a supervisor agent.
 
 Genie Code runs the Databricks Genie Code CLI headlessly. It uses the workspace,
 credential, and model that the CLI's own sign-in chose. See
-[Genie Code](/docs/build/harnesses/configuration#genie-code).
+[Genie Code](/docs/build/harnesses/genie-code).
 
 ZCode requires the separate [community plugin](https://github.com/anxkhn/omnigent-zcode)
 and a configured ZCode CLI. See the plugin README for installation, supported
@@ -115,7 +119,7 @@ than having a separate support designation.
 | Grok Build | `grok` (`grok-build`) | Yes | No |
 | Jcode | `jcode` | Yes | No |
 
-See [Custom ACP agents](/docs/build/harnesses/configuration#custom-acp-agents)
+See [Custom ACP agents](/docs/build/harnesses/custom-acp-agents)
 for ACP configuration details.
 
 See [Configuration](/docs/build/harnesses/configuration) to set up and run one

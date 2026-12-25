@@ -4,14 +4,14 @@ export const metadata = pageMeta(
   "Smart Routing",
   "Let a router pick the best harness and model for each session automatically, using the built-in judge or an external routing API.",
   {
-    eyebrow: "Build",
+    eyebrow: "Multi-AI",
     path: "/docs/build/routing",
   },
 );
 
 # Smart Routing
 
-Smart routing lets the server pick the best harness and model for a session
+Smart Routing lets the server pick the best harness and model for a session
 **automatically**, based on the first message. Instead of committing to one model
 up front, the server asks a router, "given this task, which harness and model
 fit?", and applies the answer for the rest of the session.
@@ -33,9 +33,9 @@ Two routers are available:
 - **External routing API**: the server delegates the decision to an external
   `routes:select` service that you point it at.
 
-## Enable smart routing
+## Enable Smart Routing
 
-Smart routing is enabled by configuration alone:
+Smart Routing is enabled by configuration alone:
 
 - Configure a server `llm:` block and the server uses the **built-in judge** backed
   by it, with no `routing:` block required.
@@ -57,7 +57,7 @@ for custom endpoints, Databricks profiles, and fallback models.
 
 Start the server with your config file:
 
-```
+```bash
 omni server -c path/to/config.yaml
 ```
 

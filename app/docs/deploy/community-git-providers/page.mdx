@@ -1,0 +1,155 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Community Git Providers",
+  "Teach Omnigent to recognize repository and pull request URLs on another git forge by installing a provider through the omnigent.git_providers entry-point group.",
+  {
+    eyebrow: "Deploy",
+    path: "/docs/deploy/community-git-providers",
+  },
+);
+
+# Community Git Providers
+
+A git provider tells Omnigent which forge owns a git remote or pull request
+URL. GitHub, GitLab, and Azure DevOps are built in. A third-party Python package
+can add another forge through the `omnigent.git_providers` entry-point group, so
+Omnigent records its pull requests with the right provider, host, repository,
+and number.
+
+A provider descriptor only recognizes URLs. Keep it to the Python standard
+library and free of network calls, so any Omnigent process can resolve a URL
+cheaply. Connections, credentials, pull request access, and policy are optional
+facets, imported only by the code that needs them.
+
+## Add a git provider package
+
+Install the package into the same Python environment as the Omnigent host and
+server, and declare an entry point in the `omnigent.git_providers` group:
+
+```toml
+# pyproject.toml
+[project]
+name = "omnigent-example-forge"
+dependencies = ["omnigent"]
+
+[project.entry-points."omnigent.git_providers"]
+example = "example_forge:PROVIDER"
+```
+
+The entry point exposes a descriptor object or a zero-argument factory that
+returns one. The `GitProvider` protocol in `omnigent.git_providers` defines the
+contract:
+
+```python
+# example_forge.py
+from omnigent.git_providers import (
+    FacetModules,
+    Instances,
+    ParsedPullRequest,
+    ParsedRemote,
+)
+
+
+class ExampleProvider:
+    id = "example"  # stored with each reference
+    display_name = "Example Forge"
+    default_hosts = ("example-forge.com",)
+    request_name = "merge request"  # optional; default "pull request"
+    number_prefix = "!"  # optional; default "#"
+    facets = FacetModules()  # module paths of optional facets
+
+    def matches_host(self, host: str, instances: Instances) -> bool:
+        return host in self.default_hosts or host in instances.hosts_for(self.id)
+
+    def parse_remote_url(self, url: str, instances: Instances) -> ParsedRemote | None:
+        ...  # ParsedRemote(provider=self.id, host=..., repository=...)
+
+    def parse_pr_url(self, url: str, instances: Instances) -> ParsedPullRequest | None:
+        ...  # ParsedPullRequest(provider=self.id, host=..., repository=...,
+        #                        number=..., url=<canonical URL>)
+
+
+PROVIDER = ExampleProvider()
+```
+
+### Git provider descriptor contract
+
+- `id` is a stable identifier matching `[a-z][a-z0-9_-]*`. It's stored with
+  every reference, so don't change it after release. A plugin can't reuse an
+  ID that's already loaded, including the built-in `github`, `gitlab`, and
+  `azure_devops`.
+- `display_name` is a non-empty, human-readable name.
+- `default_hosts` lists the lower-cased hosts the provider owns without
+  configuration.
+- `facets` is a `FacetModules` value with optional module paths for
+  `connection`, `credential`, `pull_requests`, and `policy`. An unset facet
+  means the capability is unavailable. A facet module exposes the facet as an
+  upper-case attribute, such as `PULL_REQUESTS`.
+- `matches_host(host, instances)` reports whether a lower-cased host belongs to
+  the provider. `instances.hosts_for(id)` returns the hosts configured for it.
+- `parse_remote_url(url, instances)` returns a
+  `ParsedRemote(provider, host, repository)`, or `None`.
+- `parse_pr_url(url, instances)` returns a
+  `ParsedPullRequest(provider, host, repository, number, url)`, or `None`.
+  `number` must be a positive `int`, and `url` is the canonical URL to store.
+- `request_name` and `number_prefix` are optional labels for the web UI.
+
+A parse result must name the descriptor's own `id`, with a non-empty host and
+repository. Treat URLs as untrusted input: reject credentials embedded in pull
+request URLs, and keep the full repository path.
+
+### Self-hosted instances
+
+`OMNIGENT_GIT_PROVIDER_<ID>_HOSTS` adds a self-hosted instance for the provider
+whose ID is `<ID>`, upper-cased. Set it to the instance's host, which is trimmed
+and lower-cased. The variable takes a comma-separated list, but one host per
+provider is the supported case today.
+
+```bash
+OMNIGENT_GIT_PROVIDER_EXAMPLE_HOSTS=git.example.internal
+```
+
+The built-in GitHub provider also claims `GH_HOST` and the hosts the `gh` CLI is
+signed in to. GitLab also claims `GITLAB_HOST`, `GLAB_HOST`, and the hosts in the
+`glab` CLI's config.
+
+## How git provider URLs resolve
+
+Omnigent asks the providers that claim the URL's host first, then the rest, in
+registration order. The first provider that parses the URL wins. A descriptor
+that raises is logged and treated as not recognizing the URL, so one broken
+plugin doesn't stop the others.
+
+Discovery runs once per process, so restart Omnigent after you install or
+upgrade a provider. Built-in providers load first, then installed entry points
+sorted by name. A contribution that fails to import, isn't a valid descriptor,
+or reuses a loaded ID is logged with the warning
+`Failed to load git provider <name>; skipping` and skipped.
+
+## Verify a git provider
+
+From the Python environment where the provider is installed, run:
+
+```python
+from omnigent.git_providers import providers, resolve_pr_url, resolve_remote
+
+print([p.id for p in providers()])
+print(resolve_remote("git@example-forge.com:group/project.git"))
+print(resolve_pr_url("https://example-forge.com/group/project/-/merge_requests/7"))
+```
+
+If your provider is missing from `providers()`, confirm the package is installed
+in that environment, the entry-point group is exactly `omnigent.git_providers`,
+and the process restarted since the install. Then check the log for the
+`Failed to load git provider` warning.
+
+<div className="note">
+
+Provider descriptors run Python in Omnigent processes. Install only provider
+packages you trust.
+
+</div>
+
+To work with pull requests in a session, see
+[Pull Requests](/docs/workspace/pull-requests).

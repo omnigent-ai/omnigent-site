@@ -1,4 +1,4 @@
-import { MACOS_DOWNLOAD_URL, MACOS_X64_DOWNLOAD_URL } from "@/components/links";
+import { DESKTOP_DOWNLOADS } from "@/components/links";
 
 function AppleLogo() {
   return (
@@ -16,17 +16,21 @@ function AppleLogo() {
   );
 }
 
-export default function MacDownloadButton() {
+// One button per desktop build. Apple silicon, the first build, is the primary
+// button.
+export default function DesktopDownloadButtons() {
   return (
     <p style={{ display: "flex", flexWrap: "wrap", gap: "0.6rem" }}>
-      <a href={MACOS_DOWNLOAD_URL} className="btn btn-primary">
-        <AppleLogo />
-        Download for Apple silicon
-      </a>
-      <a href={MACOS_X64_DOWNLOAD_URL} className="btn">
-        <AppleLogo />
-        Download for Intel
-      </a>
+      {DESKTOP_DOWNLOADS.map(({ os, label, href }, i) => (
+        <a
+          key={href}
+          href={href}
+          className={i === 0 ? "btn btn-primary" : "btn"}
+        >
+          {os === "mac" && <AppleLogo />}
+          Download for {label}
+        </a>
+      ))}
     </p>
   );
 }

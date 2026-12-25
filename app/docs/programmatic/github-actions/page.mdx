@@ -4,16 +4,16 @@ import { githubActionsFlow } from "@/lib/github-actions-diagram";
 
 export const metadata = pageMeta(
   "Configure Omnigent in GitHub Actions",
-  "Run Omnigent with Databricks AI Gateway in GitHub Actions for pull request review.",
-  { eyebrow: "Programmatic Usage", path: "/docs/programmatic/github-actions" },
+  "Run Omnigent with Databricks Unity Gateway in GitHub Actions for pull request review.",
+  { eyebrow: "Software Factory", path: "/docs/programmatic/github-actions" },
 );
 
 # Configure Omnigent in GitHub Actions
 
-Run Omnigent agents as automated steps in your software development lifecycle.
-This page covers the Omnigent-specific parts of a GitHub Actions setup and
-includes a complete pull request (PR) review workflow. Omnigent runs the coding
-agents; your workflow supplies their context and acts on their responses.
+Run Omnigent agents as automated steps in your software development lifecycle,
+for example to [review every pull request (PR)](#complete-pr-review-workflow).
+Omnigent runs the coding agents; your workflow supplies their context and acts
+on their responses.
 
 ## How it works
 
@@ -31,8 +31,8 @@ headlessly, without an interactive chat.
 
 Triggers, GitHub permissions, context collection, validation, and publication
 are standard GitHub Actions configuration. The Omnigent-specific setup is below.
-Omnigent supports different coding-agent runtimes (**harnesses**). Choose one
-for your task; the complete workflow below uses Databricks AI Gateway.
+Omnigent supports several [harnesses](/docs/build/harnesses/supported). Choose one
+for your task; the complete workflow below uses Databricks Unity Gateway.
 
 ## Before you start
 
@@ -62,7 +62,7 @@ See [Installation](/quickstart/install) for other installation methods.
 ### Configure credentials
 
 [Add an Actions secret][github-secrets] named `DATABRICKS_TOKEN` with access to
-your Databricks AI Gateway endpoint. Set [repository variables][github-variables]
+your Databricks Unity Gateway endpoint. Set [repository variables][github-variables]
 `DATABRICKS_HOST` to your workspace URL and `OMNIGENT_REVIEW_MODEL` to the endpoint name.
 Bind them to the agent step:
 
@@ -101,9 +101,14 @@ omnigent run .github/omnigent/reviewer --model "$OMNIGENT_MODEL" \
 ```
 
 `context.txt` contains the task input collected by the workflow. The agent
-definition reads `MODEL_API_KEY` and `LLM_BASE_URL` to connect to Databricks AI Gateway.
+definition reads `MODEL_API_KEY` and `LLM_BASE_URL` to connect to Databricks Unity Gateway.
 
 `--no-session` uses a fresh temporary local session store, keeping one-off CI tasks out of saved conversation history.
+
+A `-p` run waits up to 30 minutes by default. To change that, set
+`OMNIGENT_HEADLESS_TIMEOUT_S` in the step's `env`, and keep it within the job's
+`timeout-minutes`. The workflow example below sets `timeout-minutes: 15`, so
+GitHub ends its job before the 30-minute default applies.
 
 Omnigent starts a local server and runner automatically. **No hosted or remote
 Omnigent server is required.** Common options:
@@ -111,7 +116,7 @@ Omnigent server is required.** Common options:
 | Option            | Purpose                                                 |
 | ----------------- | ------------------------------------------------------- |
 | `-p`, `--prompt`  | Supply task text and print the response to stdout.      |
-| `--harness`       | Select or override the coding-agent runtime.            |
+| `--harness`       | Select or override the harness.                         |
 | `--model`         | Select or override the model.                           |
 | `--system-prompt` | Supply agent instructions.                              |
 | `--no-session`    | Use a disposable local session; requires an agent path. |
@@ -132,7 +137,7 @@ publication steps, not the agent step. See GitHub's
 ## Complete PR review workflow
 
 With the credentials above configured, add both files to the PR's base branch.
-Tested with Omnigent 0.20.0 and Databricks AI Gateway.
+Tested with Omnigent 0.20.0 and Databricks Unity Gateway.
 
 Save as `.github/workflows/review.yml`:
 

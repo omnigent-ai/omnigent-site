@@ -12,7 +12,7 @@ import {
   remarkHeadingIds,
   slugify,
 } from "../lib/heading-ids.mjs";
-import { docsSections } from "../lib/docs-navigation";
+import { docsSections, sectionPages } from "../lib/docs-navigation";
 import { discoverPages } from "../lib/routes";
 import nextConfig from "../next.config.mjs";
 
@@ -70,12 +70,11 @@ test("every sidebar section link points at a heading on its page", () => {
     discoverPages().map(({ route, file }) => [route, file]),
   );
   const links = docsSections.flatMap((section) =>
-    [
-      ...(section.pages ?? []),
-      ...(section.subsections ?? []).flatMap((sub) => sub.pages ?? []),
-    ].filter(({ href }) => href.includes("#")),
+    sectionPages(section).filter(({ href }) => href.includes("#")),
   );
-  expect(links.length).toBeGreaterThan(0);
+  // The restructure makes every sidebar row a page, so today this list is
+  // empty (tests/docs-navigation.test.jsx asserts that). The check stays in
+  // case a section link comes back.
   for (const { href } of links) {
     const [route, id] = href.split("#");
     const ids = idsOf(readFileSync(files.get(route), "utf8"));

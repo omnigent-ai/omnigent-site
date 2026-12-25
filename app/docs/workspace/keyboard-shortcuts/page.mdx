@@ -1,0 +1,230 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Keyboard Shortcuts",
+  "Keyboard shortcuts work across the web UI and the desktop app, and the desktop app adds a few of its own.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/keyboard-shortcuts",
+  },
+);
+
+# Keyboard Shortcuts
+
+Keyboard shortcuts work across the web UI and the desktop app, and the desktop app adds a few of its own.
+
+The web UI ships a set of global keyboard shortcuts. Press `⌘/` (`Ctrl+/` on
+Windows/Linux) at any time to open the in-app shortcuts overlay, which lists the
+current bindings for your platform. Many controls also show their shortcut
+inline: hover the sidebar's collapse, **Back**, **Forward**, **Search**, or
+**Settings** button or a
+Workspace tab, or open the Workspace rail's **+** menu, and the keycaps appear
+in the tooltip or menu row.
+
+## Platform-aware modifiers
+
+Each global shortcut is bound to a single command modifier per platform, and
+only that modifier fires it:
+
+- On **macOS** the shortcuts use **⌘**, and only ⌘ triggers them. The Ctrl
+  variant — and a combined ⌘+Ctrl chord — is inert, so Ctrl-based
+  readline/emacs editing keys (`Ctrl+A`, `Ctrl+K`, …) keep working in the
+  composer and terminal.
+- On **Windows/Linux** the shortcuts use **Ctrl**, and only Ctrl triggers them.
+
+Exceptions: `Ctrl+Shift+M` (model picker), `Ctrl+Shift+L` (focus chat input), ``Ctrl+` `` (new shell), `Ctrl+Tab` (desktop recent sessions), and `Ctrl+B` ([run a Claude Code task in the background](/docs/workspace/composer#move-a-running-task-to-the-background)) use Control on every platform.
+
+What you see in the shortcuts overlay is what fires: the overlay shows ⌘ on
+macOS and Ctrl elsewhere.
+
+## Go back and forward
+
+Step back and forward through the pages you've visited in the app, as in a
+browser:
+
+- **Go back** — `⌘[` (`Ctrl+[`)
+- **Go forward** — `⌘]` (`Ctrl+]`)
+
+In the desktop app, the **Go** menu's **Back** and **Forward** items, trackpad
+swipes (macOS) and the mouse back and forward buttons do the same. The sidebar's
+[**Back** and **Forward** buttons](/docs/workspace/working-with-sessions#back-and-forward)
+also work.
+
+Back stops at the first page you opened in the app. When the web UI is embedded
+in another page, Back stops at the page the app opened on.
+
+The bracket chords fire even while the composer is focused. Inside a terminal,
+the code editor, or the command palette, the shortcut goes to that surface
+instead.
+
+To switch to a specific session, use the [session picker](#find-a-session-by-name).
+In the [desktop app](#desktop-app-shortcuts), `Ctrl+Tab`
+switches between your five most recent sessions.
+
+## Find a session by name
+
+Press `⌘⌥S` (`Ctrl+Alt+S` on Windows/Linux) to jump straight to the
+**Switch session** picker — a name-only search over your sessions. Type part of
+a session's title and the list fuzzy-matches it (for example, `fxprs` finds
+“Fix the parser”); press `Enter` to open the top match. The chord fires even
+while the composer is focused and leaves any unsent draft untouched when you
+`Escape` out; inside a terminal it yields to that surface.
+
+This picker lists sessions only — no commands or actions. It complements the
+command palette (`⌘K`), which searches sessions _and_ runs commands. The
+search loads more sessions as you narrow the query; when there are more matches
+than fit, a **Search older sessions** control pulls in older pages.
+
+## Search settings and shortcuts from the command palette
+
+Choose **Search settings…** in the command palette (`⌘K`) to open Settings with
+the search field focused. Type part of a setting's name to find it.
+Type a key combination, such as `⌘⌥S` or `option s`, to find the shortcut that
+uses it.
+
+## Workspace sidebar and tabs
+
+`⌘⌥]` (`Ctrl+Alt+]` on Windows/Linux) opens and closes the right
+**Workspace** rail in a browser. The desktop app uses `⇧⌘B` (`Ctrl+Shift+B`)
+instead. When the shortcut opens the rail, focus moves into the rail's tab
+strip, on the selected tab. If the rail is covered by another panel,
+the shortcut brings it back with the file you last had selected.
+
+To show one of the [pinned](/docs/workspace/appearance#pin-workspace-tabs)
+tabs, press `⌃1`–`⌃9` on macOS or `Alt+1`–`Alt+9` on Windows/Linux. The
+shortcut works from anywhere in the app. Tabs are numbered in the order they
+appear in the strip: your
+[Default Workspace tab](/docs/workspace/appearance#default-workspace-tab)
+first when it's available, then **Files**, **Changes**, **Pull Requests**,
+**Agents** and **Tasks**, with **Content search** last. Tabs that aren't
+available in the session (Files, Changes, Pull Requests and Content search
+without an on-disk workspace, or Tasks without a task list or a session
+journal) or that you've unpinned are skipped, so the numbers stay contiguous.
+Hover a tab to see its shortcut in the tooltip. **Content search** can't be
+unpinned, and its tooltip shows `⌘⇧F` (`Ctrl+Shift+F`). On Windows/Linux,
+`Alt`+digit typed in a terminal stays with the terminal.
+
+## Other global shortcuts
+
+| Action                                      | Shortcut                                                        |
+| ------------------------------------------- | --------------------------------------------------------------- |
+| Open the command palette                    | `⌘K` (`Ctrl+K`)                                                 |
+| Find a session by name                      | `⌘⌥S` (`Ctrl+Alt+S`)                                            |
+| New session                                 | `⌘⇧O` (`Ctrl+Shift+O`)                                          |
+| Open Settings                               | `⌘⌥,` (`Ctrl+Alt+,`)                                            |
+| Open the model picker                       | `⌃⇧M` (`Ctrl+Shift+M` on every platform)                        |
+| Focus the chat input                        | `⌃⇧L` (`Ctrl+Shift+L` on every platform)                        |
+| Toggle the left (Conversations) sidebar     | `⌘⌥[` (`Ctrl+Alt+[`); `⌘B` (`Ctrl+B`) in the desktop app        |
+| Open or close the right (Workspace) sidebar | `⌘⌥]` (`Ctrl+Alt+]`); `⇧⌘B` (`Ctrl+Shift+B`) in the desktop app |
+| Select a Workspace tab                      | `⌃1`–`⌃9` (`Alt+1`–`Alt+9`)                                     |
+| Open a new browser tab (desktop app only)   | `⌘T` (`Ctrl+T`)                                                 |
+| Open a new shell                            | ``⌃` `` (``Ctrl+` `` on every platform)                         |
+| Toggle voice dictation                      | `⌘⌥V` (`Ctrl+Alt+V`)                                            |
+| Approve a pending request                   | `⌘↵` (`Ctrl+Enter`)                                             |
+| Interrupt the agent and send now            | `⌘⌥↵` (`Ctrl+Alt+Enter`)                                        |
+| Go to the previous or next message          | `⌘⌥↑` / `⌘⌥↓` (`Ctrl+Alt+↑` / `Ctrl+Alt+↓`)                     |
+| Switch between chat and terminal views      | `⌘⌥\` (`Ctrl+Alt+\`)                                            |
+| Search workspace contents                   | `⌘⇧F` (`Ctrl+Shift+F`)                                          |
+| Focus the previous or next grid pane        | `⌘⌥⇧[` / `⌘⌥⇧]` (`Ctrl+Alt+Shift+[` / `Ctrl+Alt+Shift+]`)       |
+| Show the shortcuts overlay                  | `⌘/` (`Ctrl+/`)                                                 |
+
+`⌘⇧O` (`Ctrl+Shift+O` on Windows/Linux) opens a clean, focused new-session
+composer from any page — the same destination as the command palette's
+new-session action. Inside a conversation, typing
+[`/new`](/docs/workspace/projects-and-worktrees#new-session-with-new) in the composer does the same while keeping the
+new session in the current project. It fires even while the composer is
+focused, and any unsent draft in the session you left is kept. The chord matches the `O` character your
+keyboard layout types, so it follows the key labeled O on non-QWERTY layouts.
+The [desktop app](#desktop-app-shortcuts) uses `⌘N`
+(`Ctrl+N`) for this action instead. When the web UI is embedded in another
+page, the shortcut only fires while focus is inside the Omnigent app, so the
+host page keeps its own keys. `⌘⌥,` jumps straight to **Settings** from anywhere in the app. `⌘T` (the
+desktop menu's **New Browser Tab**) is available only in the
+[desktop app](#desktop-app-shortcuts), where the built-in
+browser lives; the shortcuts overlay and the Workspace rail's **+ → Browser**
+row list it only there.
+
+``⌃` `` (``Ctrl+` ``) opens a new shell of your remembered default type in the
+Workspace rail — the keyboard path for the rail's **+** menu. It uses Control on every
+platform and also works while a terminal has focus. It does nothing while the
+host is offline, the session can't be reached, or a shell is still being
+created.
+
+`Ctrl+Shift+M` is the keyboard equivalent of typing `/model` in the composer: it opens
+the model picker without leaving the keyboard. It works both in an existing
+session's composer and on the new-chat screen, where it opens the agent/model
+picker and drills straight into the selected harness's model submenu. The chord
+fires only when a model picker is available to open (it stays inert while the
+composer is read-only, the session is unreachable, or config is busy), and it
+yields to surfaces that own their own keys, such as the terminal and the code
+editor.
+
+`⌘⌥V` toggles the composer's microphone button and does nothing when the
+button isn't shown. In the desktop app, dictation depends on the connected
+server and your OS — see
+[Voice dictation](/docs/workspace/composer#voice-dictation).
+
+Jump straight to a pinned session with the command modifier plus a digit
+(`1`–`9` for the first nine, `0` for the tenth). In a browser tab — where plain
+⌘/Ctrl+digit is reserved for native tab-switching — the binding adds Alt
+(`⌘⌥1`…, `Ctrl+Alt+1`…); the installed desktop app uses the plain `⌘1`… chord.
+
+## Desktop app shortcuts
+
+The desktop app supports every
+[web UI shortcut](/docs/workspace/keyboard-shortcuts) and adds some of
+its own. The recent-session switcher and the new-browser-tab shortcut appear in
+the in-app shortcuts overlay (`⌘/` / `Ctrl+/`) only when you're running the
+desktop app. Close and Close Window are in the **File** menu.
+
+### Switch recent sessions
+
+Hold **Control** and press **Tab** (`⌃Tab` on macOS, `Ctrl+Tab` on
+Windows/Linux — this chord uses Control, not ⌘, on every platform) to open a
+switcher listing your **five most recent sessions**, ordered by last activity,
+each with its agent name. With the switcher open, you can:
+
+- press `Tab` again to move down the list, or `Shift+Tab` to move up (the
+  selection wraps);
+- release Control to switch to the highlighted session;
+- press `Esc` to cancel and stay where you are.
+
+The highlight starts on the session just after the one you're viewing, so a
+quick `Ctrl+Tab`-and-release jumps back to the session you used before this
+one. Archived sessions aren't listed. The gesture also works while a built-in
+[Browser](/docs/workspace/built-in-browser-and-annotation) page has keyboard focus — the app forwards it to
+the switcher instead of letting the page handle it.
+
+### Open a new browser tab
+
+Press `⌘T` (`Ctrl+T` on Windows/Linux) — the menu's **New Browser Tab** — to
+open a new **Browser** soft tab in the Workspace rail. It's the same action as
+**+ → Browser** in the rail's menu, which shows the keycaps next to the Browser
+row. If the rail is collapsed or hidden behind the Terminal panel, it's
+revealed with the new tab selected. The shortcut is only available where the
+built-in browser is. Older desktop builds without the **New Browser Tab** menu
+command have no browser-tab shortcut; use **+ → Browser** instead.
+
+Starting a new session is `⌘N` (`Ctrl+N`). This differs from the browser web UI, which uses `⌘⇧O`
+(`Ctrl+Shift+O`); the shortcuts overlay and the sidebar's **New session**
+button show the chord for whichever app you're in.
+
+### Close a tab
+
+`⌘W` (`Ctrl+W` on Windows/Linux), the **File → Close** menu item, closes the
+selected tab in the Workspace rail. The shortcut closes a tab only when focus is
+in the Workspace rail or in the built-in browser. With focus elsewhere in the
+conversation, `⌘W` leaves the conversation.
+
+- **File tabs** ask you to confirm before discarding unsaved edits.
+- **Side chat tabs** close only that side chat. The parent and sibling chats keep
+  running.
+
+If the rail has focus and no closable tab is selected, `⌘W` hides the rail when
+the layout supports hiding. Otherwise it leaves the conversation.
+
+On the new-session page, `⌘W` asks for confirmation and then closes the window.
+On other pages outside a conversation, it goes to the new-session page, after the
+unsaved-file check.
+
+`⌘⇧W` (`Ctrl+Shift+W`), **File → Close Window**, closes the window.

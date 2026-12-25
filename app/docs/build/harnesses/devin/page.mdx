@@ -1,0 +1,96 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Devin",
+  "Devin, from Cognition, runs in Omnigent as the devin-native harness, launched by omni devin.",
+  {
+    eyebrow: "Agents & Harnesses",
+    path: "/docs/build/harnesses/devin",
+  },
+);
+
+# Devin
+
+Devin, from Cognition, runs in Omnigent as the `devin-native` harness, launched by `omni devin`.
+
+Devin (Cognition) ships as a built-in **native TUI** harness with the id
+`devin-native`. `omni devin` boots the resident Devin CLI in a runner-owned pane
+and mirrors it into an Omnigent conversation, so you get
+[contextual policies](/docs/policies/overview), approval cards, resume, cost
+tracking, and Devin's sub-agents as Omnigent sub-agent sessions on top of the native
+experience.
+
+```bash
+curl -fsSL https://cli.devin.ai/install.sh | bash
+devin auth login
+omni devin
+```
+
+Devin brings **its own auth** — Omnigent stores no credential. The CLI writes its
+own credential file and reads it back at launch, and `devin auth status` is a
+live probe, so `omni setup` reports the real sign-in state.
+
+Approvals surface two ways: Omnigent policies gate each request, tool call, and
+tool result, and Devin's own consent prompt is republished as a Chat approval
+card (answerable in the web UI or the embedded terminal).
+
+When Devin asks you a question with its `ask_user_question` tool, Omnigent
+shows the question form in Chat and Inbox under **Devin needs your input**,
+even in `bypass` permission mode. Pick an option (or several, when the question
+allows multiple selections), or type a custom answer, and Omnigent passes the
+answer back to the running tool. A pending question is still there after a page
+reload. Your contextual policies run first, so a policy denial blocks the
+question. If Omnigent can't deliver the form or the request times out, Devin
+opens its own picker in the terminal instead. Dismissing the form cancels the
+question.
+
+## Model and effort
+
+Devin encodes reasoning effort as a suffix on the model id. Omnigent keeps model
+and effort as separate axes and recombines them at launch. Pass a model family
+slug or alias from `devin models list`, and optionally an effort rung:
+
+```bash
+omni devin --model opus --effort xhigh
+omni devin --model gemini --effort max
+```
+
+`--effort` accepts `low`, `medium`, `high`, `xhigh`, or `max`; a family with no
+matching rung falls back to its default variant, so a mismatched pair costs
+effort, not the session. You can also switch models mid-session with `/model`.
+
+## Launch options
+
+- `--permission-mode` — one of `normal` (default), `accept-edits`, `smart`,
+  `dangerous`, or `bypass`.
+- `--sandbox` — enable Devin's OS-level process sandbox for its `exec` tool.
+- `-p`, `--prompt` — send an initial chat input when the TUI starts.
+- `--resume [CONVERSATION]` — resume a prior Omnigent conversation; with no value
+  it opens a picker scoped to `devin-native` sessions.
+
+Devin's own `--resume`/`-c`/`--config`/`--export` flags are reserved for
+Omnigent, which owns resume and hook wiring; use `omni devin --resume` instead.
+
+## Workspace trust
+
+Omnigent launches Devin with `--respect-workspace-trust true`, so Devin applies
+its own workspace-trust check to the session's workspace. Answer a trust prompt
+in the session's terminal. To turn the check off, pass the flag yourself — as a
+pass-through arg or in
+[`harness.devin-native.args`](/docs/build/harnesses/configuration#override-the-harness-binary-and-launch-args).
+Omnigent then doesn't add its own copy:
+
+```yaml
+# ~/.omnigent/config.yaml
+harness:
+  devin-native:
+    args: [--respect-workspace-trust, "false"]
+```
+
+Both `--respect-workspace-trust false` and `--respect-workspace-trust=false`
+work.
+
+The `devin` and `native-devin` spellings both resolve to `devin-native`. The
+former built-in ACP row `devin-acp` was **removed in 0.14** and its id now
+aliases onto the native wrap, so existing sessions and scripts keep resolving. A
+user-configured [`acp:` agent](/docs/build/harnesses/custom-acp-agents) for Devin is unaffected.

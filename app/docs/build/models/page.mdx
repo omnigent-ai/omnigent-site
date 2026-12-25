@@ -3,7 +3,7 @@ import GatewayLogos from "@/components/GatewayLogos";
 import ProviderKeyTable from "@/components/ProviderKeyTable";
 
 export const metadata = pageMeta("Models & Credentials", "Declare your model in agent YAML and let Omnigent manage the credentials that authenticate to each provider.", {
-  eyebrow: "Build",
+  eyebrow: "Models, Skills & Tools",
   path: "/docs/build/models",
 });
 
@@ -16,7 +16,7 @@ your agent YAML, and Omnigent manages the credentials that authenticate to each 
 
 Declare the model in your agent YAML:
 
-```
+```yaml
 executor:
   harness: claude-sdk
   model: claude-sonnet-4-6
@@ -24,7 +24,7 @@ executor:
 
 Override it at runtime without editing the file:
 
-```
+```bash
 omni run agent.yaml --model claude-sonnet-4-6
 ```
 
@@ -35,12 +35,12 @@ The agent keeps its conversation history and tool state – only the underlying 
 
 For the Pi harness, a gateway provider's `models:` tier map can scope the
 `/model` picker to a curated shortlist — see
-[Pi configuration](/docs/build/harnesses/configuration#pi).
+[Pi configuration](/docs/build/harnesses/pi).
 
-ACP agents (`acp:<slug>` and builtin ACP harnesses) list the deployment's
+ACP agents (`acp:<slug>` and built-in ACP harnesses) list the deployment's
 curated models when there are any. Otherwise they list the models the agent
 itself offers, available after its first successful turn. See
-[ACP model picker](/docs/build/harnesses/configuration#model-picker).
+[ACP model picker](/docs/build/harnesses/custom-acp-agents#model-picker).
 
 ## Reasoning effort
 
@@ -66,10 +66,10 @@ dispatch that doesn't pass its own effort. Precedence, highest first:
 2. `executor.reasoning_effort` from the spec.
 3. The harness CLI default.
 
-In the Web UI, `claude-sdk` and `codex` sessions also expose an in-session
+In the web UI, `claude-sdk` and `codex` sessions also expose an in-session
 **Effort** dial that overrides the spec default for that session and applies on
 the next turn without losing history — see
-[Change reasoning effort mid-session](/docs/interact/web-ui#change-reasoning-effort-mid-session).
+[Change reasoning effort mid-session](/docs/workspace/models-and-permissions#change-reasoning-effort-mid-session).
 
 <div className="note">
 
@@ -84,7 +84,7 @@ lifted to `executor.reasoning_effort` when the spec is parsed. Prefer
 
 Omnigent needs credentials to talk to a model provider.
 
-```
+```bash
 omni setup
 ```
 
@@ -99,6 +99,7 @@ logged-in CLIs, and local servers) so you can confirm them with one tap.
 | **API key** | A first-party provider key (Anthropic, OpenAI, OpenRouter, and more) |
 | **Subscription** | A Claude Pro/Max or ChatGPT Plus/Pro plan, via the official `claude` / `codex` CLIs |
 | **Gateway** | Bring your own proxy or local model. Just paste a base URL and key. |
+| **AWS Bedrock** | An AWS Bedrock API key for Claude Code (`claude-native`) sessions, including `omni claude` |
 | **Databricks** | A Databricks workspace profile, routing through the [Foundation Model API](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/) — or, for native Antigravity, the workspace's native Gemini API |
 
 ### API key
@@ -112,9 +113,9 @@ Supported providers:
 
 If you have a **Claude Pro/Max** or **ChatGPT Plus/Pro** plan,
 Omnigent can use your existing CLI login. No API key needed. Just make sure you're
-logged in:
+signed in:
 
-```
+```bash
 claude auth login    # for Claude Pro/Max
 codex login          # for ChatGPT
 ```
@@ -124,7 +125,7 @@ codex login          # for ChatGPT
 For Codex, a `~/.codex/config.toml` that selects a self-authenticating built-in
 provider (Amazon Bedrock, Ollama, LM Studio) also works with no login and no
 Omnigent provider — see
-[Codex configuration](/docs/build/harnesses/configuration#codex).
+[Codex configuration](/docs/build/harnesses/codex).
 
 ### Gateway
 
@@ -136,7 +137,7 @@ For the native Antigravity harness (`omni agy`), a gateway must instead serve
 the **native Gemini API** — OpenAI-compatible routes are not accepted, even
 when they serve Gemini models. Add one under `omni setup` → **Antigravity** →
 **Configure native agy API key / gateway**; see
-[Antigravity](/docs/build/harnesses/configuration#antigravity) for the URL
+[Antigravity](/docs/build/harnesses/antigravity) for the URL
 rules and compatibility requirements.
 
 `omni setup` asks for a **base URL** and a **key**. The base URL differs depending on the agent:
@@ -154,6 +155,31 @@ endpoint (`.../api`, **not** `.../api/v1`); for Codex
 and the OpenAI-agents harness, use the OpenAI-compatible `.../api/v1`.
 
 </div>
+
+#### Local Ollama detection
+
+When Omnigent detects model providers, in `omni setup` and when a session
+starts, it checks for a local Ollama server at `127.0.0.1:11434`. Before it uses
+a listener on that port, it checks which account owns the listening socket. Set
+`OMNIGENT_OLLAMA_LISTENER_CHECK` in the environment where Omnigent runs to
+choose the check:
+
+| Value              | Behavior                                                                                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `strict` (default) | Use the listener only when its owner is you, root, or the `ollama` service account. Skip it when the owner is another account or can't be determined. |
+| `foreign`          | Skip a listener that another account owns. Use one whose owner can't be determined.                                                                   |
+| `off`              | Use any listener on the port without checking its owner.                                                                                              |
+
+An unset or unrecognized value means `strict`.
+
+Under `strict`, Omnigent can't verify the owner on macOS without root, on
+Windows, or in rootless user namespaces, so it skips Ollama there. If the server
+is yours, set `OMNIGENT_OLLAMA_LISTENER_CHECK=foreign`. You can also add
+Ollama as a gateway instead, with the base URL `http://localhost:11434/v1`.
+
+Omnigent sends model requests to a loopback base URL (`localhost`, `127.0.0.1`
+or `::1`) directly, not through `HTTP_PROXY`. A proxy doesn't see them, even
+when `NO_PROXY` lists only `localhost`.
 
 #### Cost tracking for self-hosted models
 
@@ -201,7 +227,7 @@ long-context premium, so none is applied. When a new variant isn't in the
 catalog, Omnigent falls back to the model family's pricing only within the same
 version: `claude-sonnet-4-<date>` doesn't pick up `claude-sonnet-4-5` rates.
 
-If your deployment can't price sessions accurately, a server operator can hide
+If your deployment can't price sessions accurately, a server admin can hide
 USD cost in the session view with
 [`OMNIGENT_HIDE_COST`](/docs/deploy/overview#hiding-cost-in-the-session-view).
 
@@ -213,13 +239,32 @@ default may not be priced with these rates.
 
 </div>
 
+### AWS Bedrock
+
+AWS Bedrock lets Claude Code (`claude-native`) sessions, including `omni claude`, run Claude
+models through your AWS account. Only Claude Code can use a Bedrock provider; `claude-sdk`,
+`omni run`, Codex and Pi can't.
+
+1. Run `omni setup`.
+2. Choose **AWS Bedrock — API key**.
+3. Enter a name for the provider, which defaults to `bedrock`, and the Bedrock base URL.
+   The default is the `us-east-1` runtime endpoint, `https://bedrock-runtime.us-east-1.amazonaws.com`.
+   A Bedrock-compatible gateway URL also works.
+4. If `AWS_BEARER_TOKEN_BEDROCK` is set in your environment, confirm that Omnigent
+   should use it. Otherwise, paste the Bedrock API key (bearer token), and Omnigent
+   stores it in the keychain.
+5. Enter a default model: a Bedrock inference-profile ID or ARN, such as
+   `us.anthropic.claude-opus-4-5-20251101-v1:0`. Pin an explicit ID, because Claude's
+   own default is usually not enabled on a Bedrock account.
+6. Start Claude Code with `omni claude`.
+
 ### Databricks
 
 Route models through your Databricks workspace using the
 [Foundation Model API](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/).
 Omnigent resolves credentials from your `~/.databrickscfg` profile.
 
-```
+```yaml
 executor:
   harness: claude-sdk
   model: databricks-claude-sonnet-4-6
@@ -233,9 +278,33 @@ workspace automatically. See the
 [Databricks Foundation Model API docs](https://docs.databricks.com/aws/en/machine-learning/foundation-model-apis/supported-models)
 for the full list of available models.
 
+#### Codex on Databricks
+
+When the `codex` harness uses a Databricks provider, Omnigent never gives the
+Codex CLI a workspace token. A per-session signer signs each model request for
+the workspace's Unity Gateway Codex route. It has these requirements and effects:
+
+- **Codex version.** Codex must be a stable release, 0.146.0 or newer.
+  Omnigent checks `codex --version` before launch and refuses older,
+  pre-release, post-release and unparseable versions with
+  `unsupported Codex wire version <version>; brokered authentication requires a stable Codex 0.146.0 or newer`.
+- **Sandbox always on.** With no `os_env.sandbox`, or with `type: none`, Codex
+  runs in the
+  [platform default sandbox](/docs/reference/configuration/os-sandbox#choosing-or-disabling-the-backend).
+  A spec that declares `os_env` has its sandbox updated in place, so its OS
+  tools share Codex's sandbox. A spec without `os_env` gains no OS tools.
+- **No worker egress.** `os_env.sandbox.egress_rules` and `tcp_egress` are
+  rejected at launch. Use `model_egress` for model routes.
+- **Default model route.** Without `model_egress`, the signer allows only
+  `POST <workspace-host>/ai-gateway/codex/v1/responses`, the most it ever
+  signs. Set `model_egress` only to narrow it.
+- **Profile and setup required.** The Databricks provider needs an explicit
+  `profile`, and the provider's Codex setup must have run. Setting
+  `HARNESS_CODEX_GATEWAY_AUTH_COMMAND` is an error.
+
 To route the native Antigravity harness (`omni agy`) through a workspace's
 native Gemini API, add the profile with **Databricks — profile** under
 `omni setup` → **Antigravity** → **Configure native agy API key / gateway**
 instead; the resulting provider carries `native_gemini: true` and serves only
 the Gemini surface. See
-[Antigravity → Databricks](/docs/build/harnesses/configuration#databricks).
+[Antigravity → Databricks](/docs/build/harnesses/antigravity#databricks).

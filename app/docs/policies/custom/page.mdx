@@ -4,14 +4,14 @@ export const metadata = pageMeta(
   "Custom Policies",
   "Extend Omnigent with custom policy logic — use cel_policy for most cases, or write a Python policy when CEL's non-Turing-complete expressions aren't enough.",
   {
-    eyebrow: "Policies",
+    eyebrow: "Contextual Policies",
     path: "/docs/policies/custom",
   },
 );
 
 # Custom Policies
 
-When the [builtin policies](/docs/policies/builtin) don't cover your use case, you have two
+When the [built-in policies](/docs/policies/builtin) don't cover your use case, you have two
 options:
 
 1. **`cel_policy`** — write a [CEL](https://cel.dev) expression directly in your config. No
@@ -22,14 +22,28 @@ options:
 
 ## Using `cel_policy`
 
-`cel_policy` is a [builtin policy](/docs/policies/builtin) that evaluates a
+`cel_policy` is a [built-in policy](/docs/policies/builtin) that evaluates a
 [CEL](https://cel.dev) expression against every event. CEL is a safe, sandboxed expression
 language — no loops, no I/O, no side effects — which makes it the right default for most
 custom rules.
 
 The expression receives an `event` object with `type` and `data` fields (the same
-[`PolicyEvent`](#reference-policyevent) every policy sees). Return `true` to deny the
-action.
+[`PolicyEvent`](#reference-policyevent) every policy sees). To decide, it returns a map whose
+`result` is `"DENY"`, `"ASK"` or `"ALLOW"`, for example
+`{'result': 'DENY', 'reason': 'Shell access is blocked.'}`. The map can also have a `reason`
+and a `state_updates` list. When a `DENY` or `ASK` map has no `reason`, the policy's
+`reason` parameter is used.
+
+The policy abstains, and doesn't block the event, when the expression returns:
+
+- `null`.
+- A map without `result`, or with a `result` other than `DENY`, `ASK` or `ALLOW`.
+- Anything that isn't a map, including a bare `true` or `false`.
+
+Other policies still apply to an event that `cel_policy` abstains on. For a value that
+isn't a map, or an unknown `result`, Omnigent also logs a warning. An expression that fails
+to evaluate denies the event instead; see
+[Guard type-specific fields](#guard-type-specific-fields).
 
 ### Examples
 
@@ -39,9 +53,11 @@ action.
 policies:
   no_dangerous_tool:
     type: function
-    handler: omnigent.policies.builtins.safety.cel_policy
+    handler: omnigent.policies.builtins.cel.cel_policy
     factory_params:
-      expression: "event.type == 'tool_call' && event.data.name == 'dangerous_tool'"
+      expression: >
+        event.type == 'tool_call' && event.data.name == 'dangerous_tool'
+          ? {'result': 'DENY'} : null
       reason: "dangerous_tool is not allowed in this session."
 ```
 
@@ -51,12 +67,13 @@ policies:
 policies:
   confine_writes:
     type: function
-    handler: omnigent.policies.builtins.safety.cel_policy
+    handler: omnigent.policies.builtins.cel.cel_policy
     factory_params:
       expression: >
         event.type == 'tool_call' &&
         event.data.name in ['sys_os_write', 'sys_os_edit'] &&
         !event.data.arguments.path.startsWith('/home/user/project/')
+          ? {'result': 'DENY'} : null
       reason: "Writes are only allowed inside /home/user/project/."
 ```
 
@@ -70,7 +87,7 @@ via `event.session_state`.
 policies:
   track_tool_calls:
     type: function
-    handler: omnigent.policies.builtins.safety.cel_policy
+    handler: omnigent.policies.builtins.cel.cel_policy
     factory_params:
       expression: >
         event.type == 'tool_call'
@@ -83,7 +100,26 @@ policies:
 ```
 
 State persists across the whole session. A companion policy can read
-`event.session_state.tool_count` to gate on the accumulated total.
+`event.session_state.tool_count` to gate on the accumulated total. The key doesn't exist
+until the first increment, so check it with `has()` before you read it:
+
+```yaml
+policies:
+  cap_tool_calls:
+    type: function
+    handler: omnigent.policies.builtins.cel.cel_policy
+    factory_params:
+      expression: >
+        event.type == 'tool_call' &&
+        has(event.session_state.tool_count) &&
+        event.session_state.tool_count >= 50
+          ? {'result': 'DENY', 'reason': 'This session has used its 50 tool calls.'}
+          : null
+```
+
+Without `has()`, the expression fails to evaluate while the key is missing, which denies
+every tool call. The server also rejects it when you create the policy through the API or
+upload it in a bundle.
 
 <span id="guard-type-specific-fields" />
 
@@ -111,7 +147,7 @@ with HTTP 400. Expressions are limited to 16,384 characters and bounded nesting
 and evaluation work. Validation is not a proof for every possible input; keep
 optional-field checks in the expression.
 
-Use `cel_policy` whenever your rule can be expressed as a boolean over the event fields. You
+Use `cel_policy` whenever your rule can be written as a condition on the event fields. You
 get the same policy lifecycle (ALLOW / ASK / DENY) without writing or deploying any code.
 
 ### Validation when you upload a bundle
@@ -258,7 +294,7 @@ before the handler is imported. See
 
 ### 3. Use it
 
-Once registered, your custom policy works the same as any builtin. See
+Once registered, your custom policy works the same as any built-in policy. See
 [Adding a policy](/docs/policies/overview#adding-a-policy) for all the
 ways to apply it (chat, Omnigent YAML, or server config).
 
@@ -275,6 +311,11 @@ filter which events you care about:
 | `response`    | Omnigent is about to deliver an assistant message | The assistant message text                                                               |
 
 Return `None` for event types you don't handle.
+
+At launch, `tool_call` policies also see one synthetic call named
+`sys_agent_start`, so a transform policy such as `enforce_sandbox` can change the
+sandbox. A `DENY` or `ASK` on that call is logged and ignored. See
+[Force a sandbox at agent start](/docs/policies/builtin#force-a-sandbox-at-agent-start).
 
 For `request` events, text/code attachments (e.g. a CSV) carry their decoded
 content in `text`. Archives, Office documents, databases, and MP4 videos
@@ -293,16 +334,26 @@ Every event also carries:
 
 `event["context"]` is a dict with the following fields:
 
-| Field                  | Type          | Description                                                                                |
-| ---------------------- | ------------- | ------------------------------------------------------------------------------------------ |
-| `actor.run_as`         | `str`         | Authenticated user email, e.g. `"alice@example.com"`. Empty string when unknown.           |
-| `actor.client_id`      | `str`         | OAuth client ID. Empty string when unknown.                                                |
-| `usage.input_tokens`   | `float`       | Cumulative input tokens consumed this session.                                             |
-| `usage.output_tokens`  | `float`       | Cumulative output tokens consumed this session.                                            |
-| `usage.total_cost_usd` | `float`       | Cumulative LLM cost in USD. `0.0` until the first LLM call or when pricing is unavailable. |
-| `model`                | `str \| None` | Active model, e.g. `"databricks-claude-sonnet-4-6"`. `None` when unknown.                  |
-| `harness`              | `str \| None` | Active harness, e.g. `"codex-native"`. `None` on web / API paths.                          |
-| `labels`               | `dict`        | Read-only snapshot of the conversation's guardrail labels.                                 |
+| Field                  | Type           | Description                                                                                                         |
+| ---------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `actor.run_as`         | `str`          | Authenticated user email, e.g. `"alice@example.com"`. Empty string when unknown.                                    |
+| `actor.client_id`      | `str`          | OAuth client ID. Empty string when unknown.                                                                         |
+| `usage.input_tokens`   | `float`        | Cumulative input tokens consumed this session.                                                                      |
+| `usage.output_tokens`  | `float`        | Cumulative output tokens consumed this session.                                                                     |
+| `usage.total_cost_usd` | `float`        | Cumulative LLM cost in USD. `0.0` until the first LLM call or when pricing is unavailable.                          |
+| `model`                | `str \| None`  | Active model, e.g. `"databricks-claude-sonnet-4-6"`. `None` when unknown.                                           |
+| `harness`              | `str \| None`  | Active harness, e.g. `"codex-native"`. `None` on web / API paths.                                                   |
+| `labels`               | `dict`         | Read-only snapshot of the conversation's guardrail labels.                                                          |
+| `conversation_id`      | `str \| None`  | ID of the session this event belongs to, e.g. `"conv_abc123"`. Use it to key policy state per session.              |
+| `turn_final`           | `bool \| None` | On `response` events, `True` for the final text segment of a successful turn, else `False`. `None` on other events. |
+
+### Run a response policy once per turn
+
+In a runner-relayed session, a `response` policy runs before each nonempty text segment
+is persisted, including progress text sent before a tool call. Use
+`event["context"]["turn_final"]` to do work once per turn, such as a completion summary.
+Skip the work only when the value is `False`. Paths that don't track segments set
+`None`, and the policy should still run there.
 
 <span id="reference-policyresponse" />
 
@@ -353,13 +404,13 @@ The engine applies updates to `event["session_state"]` so subsequent policy eval
 State keys must be strings. Some keys are **reserved** for the runtime: every
 key that begins with `_policy_`, plus `subagent_cost_ask_approved_usd` and
 `subagent_cost_over_budget_approved_usd`. These hold approval checkpoints and
-the counters behind builtin policies, and ordinary policies can't freely write
+the counters behind built-in policies, and ordinary policies can't freely write
 them:
 
 - A policy may include a reserved key in `state_updates` only on an `ASK`
   result. The update is applied only after a human approves the ask.
-- The builtin counters `_policy_tool_call_count`, `_policy_loop_recent_hashes`,
-  and `_policy_spawn_bounds_dispatches` can be written only by their builtin
+- The built-in counters `_policy_tool_call_count`, `_policy_loop_recent_hashes`,
+  and `_policy_spawn_bounds_dispatches` can be written only by their built-in
   policies (`max_tool_calls_per_session`, `detect_loop`, and `spawn_bounds`).
 - If a policy breaks either rule, or uses a non-string key, Omnigent treats the
   result as a policy error and the event is **denied**.

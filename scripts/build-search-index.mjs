@@ -9,46 +9,16 @@
 // Only the article content is indexed: the docs/quickstart layouts mark their
 // <article> with data-pagefind-body, so nav, sidebar, and search UI are skipped.
 
-import { readFile, readdir } from "node:fs/promises";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import * as pagefind from "pagefind";
+import { fileToUrl, searchHtmlFiles } from "../lib/search-files.mjs";
 
 const APP_DIR = path.join(".next", "server", "app");
-// Route prefixes whose prerendered HTML should be searchable.
-const SEARCH_PREFIXES = ["docs", "quickstart"];
 const OUTPUT_DIR = path.join("public", "pagefind");
 
-async function htmlFilesUnder(dir) {
-  const out = [];
-  let entries;
-  try {
-    entries = await readdir(dir, { withFileTypes: true });
-  } catch {
-    return out; // prefix not present in this build
-  }
-  for (const entry of entries) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
-      out.push(...(await htmlFilesUnder(full)));
-    } else if (entry.isFile() && entry.name.endsWith(".html")) {
-      out.push(full);
-    }
-  }
-  return out;
-}
-
-// .next/server/app/docs/collaborate.html -> /docs/collaborate
-function fileToUrl(file) {
-  const rel = path.relative(APP_DIR, file).replace(/\\/g, "/");
-  return "/" + rel.replace(/\.html$/, "").replace(/\/index$/, "");
-}
-
 async function main() {
-  const files = (
-    await Promise.all(
-      SEARCH_PREFIXES.map((p) => htmlFilesUnder(path.join(APP_DIR, p))),
-    )
-  ).flat();
+  const files = await searchHtmlFiles(APP_DIR);
 
   if (files.length === 0) {
     console.error(
@@ -63,7 +33,7 @@ async function main() {
 
   for (const file of files) {
     const content = await readFile(file, "utf8");
-    await index.addHTMLFile({ url: fileToUrl(file), content });
+    await index.addHTMLFile({ url: fileToUrl(APP_DIR, file), content });
   }
 
   await index.writeFiles({ outputPath: OUTPUT_DIR });

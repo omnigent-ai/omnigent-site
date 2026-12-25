@@ -4,7 +4,7 @@ export const metadata = pageMeta(
   "Terminal",
   "Omnigent's keyboard-first default interface, with streaming output and real-time tool execution for people who live in the terminal.",
   {
-    eyebrow: "Interact",
+    eyebrow: "Interfaces & Collaboration",
     path: "/docs/interact/terminal",
   },
 );
@@ -25,7 +25,7 @@ shareable session, so you can start work in one place and keep going anywhere.
 The terminal interface requires `tmux` 3.3 or newer, so install it first if you
 don't have it:
 
-```
+```bash
 # macOS
 brew install tmux
 
@@ -35,7 +35,7 @@ apt install tmux
 
 Then launch an agent:
 
-```
+```bash
 omni claude                          # Claude Code
 omni codex                           # Codex
 omni goose                           # Goose (native TUI)
@@ -52,7 +52,7 @@ coding agent with Omnigent's UI. No YAML needed. `omni copilot` is shorthand for
 the Copilot SDK (`copilot` extra) and appears in `omni --help` only when that
 SDK is installed. See the
 [Coding Agent tutorial](/quickstart/coding-agent) and the full harness list in
-[Harnesses](/docs/build/harnesses).
+[Harnesses](/docs/build/harnesses/supported).
 
 `omni run` starts a custom omnigent from a YAML config. See
 [Custom Agents](/docs/use/custom-agents) for how to write one.
@@ -67,7 +67,7 @@ prints `--help` instead of blocking on a sign-in prompt.
 
 Override executor values at runtime without editing the YAML:
 
-```
+```bash
 omni run agent.yaml --harness codex --model gpt-4.1-mini
 ```
 
@@ -76,9 +76,24 @@ you reuse the same config across different LLM backends.
 
 From here, the agent streams its output as it thinks and acts. Tool calls run in real time,
 so you watch file writes, shell commands, and API calls land as they happen. The session also
-stays in sync with the [Web UI](/docs/interact/web-ui) both ways: run the
+stays in sync with the [web UI](/docs/interact/web-ui) both ways: run the
 agent in your terminal and glance at the browser whenever you want file diffs or inline
 comments.
+
+### Sign in to a Databricks App with a profile
+
+Pass `--profile NAME` to `omni run` to authenticate a remote `--server` with a
+profile from `~/.databrickscfg`. Use it for headless service-principal access to
+a Databricks App, without a prior `omni login`:
+
+```bash
+omni run --server https://<app>.databricksapps.com --profile my-sp -p "hi"
+```
+
+The flag sets `DATABRICKS_CONFIG_PROFILE` for that one `omni run` process. The
+Databricks SDK then authenticates with the profile's credentials, whether
+service-principal M2M, a personal access token, or OAuth. A `--profile` value
+overrides a `DATABRICKS_CONFIG_PROFILE` already set in your shell.
 
 ### Forward shell variables to one session
 
@@ -87,7 +102,7 @@ shell, so your terminal's variables don't reach the agent by default. To forward
 specific ones to the session you're launching, list their names in
 `OMNIGENT_SESSION_ENV_PASSTHROUGH`, comma-separated:
 
-```
+```bash
 OMNIGENT_SESSION_ENV_PASSTHROUGH=TERMINAL_PANE_SOCKET,TOOL_TOKEN omni claude
 ```
 
@@ -129,7 +144,7 @@ New sessions get an automatic title generated from your first message, so your
 session list stays readable without manual naming. You can steer the style or
 format of those titles with natural-language guidance in your Omnigent config:
 
-```
+```bash
 omni config set --global \
   'session_title_instructions=Prefix titles with the current date as lowercase mon-dd. Use PR-number-short-name for pull requests, issue-number-short-description for issues, and a short snake_case activity otherwise.'
 ```
@@ -167,7 +182,7 @@ session_title_instructions: |
 
 <div className="note">
 
-**Deployed servers.** On a shared server, an operator sets the same
+**Deployed servers.** On a shared server, a server admin sets the same
 `session_title_instructions` key in the YAML passed to `omni server --config`;
 it then applies to every session on that server. Invalid values (non-string, or
 longer than 4,000 characters) are ignored and fall back to the default title
@@ -175,6 +190,56 @@ prompt. Users can add their own requirements on top; see
 [Personal title instructions](/docs/reference/configuration#personal-title-instructions).
 
 </div>
+
+## Diagnose an install with `omni diagnose`
+
+`omni diagnose` prints a snapshot of your install to include when you report a
+problem. It prints these fields, and no keys, tokens or config values:
+
+- `cli` and `server`: the CLI and server versions. `server` shows
+  `(pass --server to report)` when no server URL is known, and `(unreachable)`
+  when the server doesn't answer.
+- `url`: the server URL, without user name, password or fragment. On a
+  Databricks workspace server, the text view shows the workspace's `/omnigent`
+  URL, with `?o=<org>` when it's known. `--json` keeps the API URL.
+- `auth`: the server's auth mode (`accounts`, `single_user`, `oidc`, `header` or
+  `unknown`), and whether the server reported it (`server`) or it came from this
+  machine's environment (`local-env`).
+- `os` and `python`: the operating system and Python version.
+
+Add `--json` for JSON output. Without `--server`, it uses the `server` in your
+config or a local server that's already running. It reads that server's
+`/v1/info`, the configured one or the one you pass, and can attach your stored
+credentials, so use it only with a server you trust.
+
+## Run the host as a background service
+
+On macOS or Linux, `omni host enable` installs your host as a per-user service
+that starts with your login session, and `omni host disable` stops and removes
+it:
+
+```
+omni host enable --server <server-url>
+```
+
+Without `--server`, it uses the `server` in your config, or runs a local host.
+If a host for that server is already running, `omni host enable` waits for its
+running sessions to finish, then replaces it; `--force` replaces it at once.
+If the server uses Databricks sign-in and you aren't signed in, it opens the
+browser sign-in first. With `--non-interactive`, or with no terminal, it stops
+with an error that says to run `omnigent login <server>` instead.
+
+On success it prints `Enabled the Omnigent host user service for <server>.` and
+the service definition's path:
+
+- **macOS:** `~/Library/LaunchAgents/ai.omnigent.host.plist`, logging to
+  `~/.omnigent/logs/host/service.log` (under `OMNIGENT_DATA_DIR` when set).
+- **Linux:** `~/.config/systemd/user/omnigent-host.service` (under
+  `$XDG_CONFIG_HOME` when set). Its output goes to the systemd journal:
+  `journalctl --user -u omnigent-host.service`.
+
+Other operating systems get the error
+`Host services are supported on macOS and Linux, not <OS>.`
 
 ## When to use the terminal
 

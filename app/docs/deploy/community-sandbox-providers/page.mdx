@@ -6,7 +6,7 @@ export const metadata = pageMeta(
   "Community Sandbox Providers",
   "Implement, package, and test a third-party sandbox provider for Omnigent using the launcher API and Python entry-point registry.",
   {
-    eyebrow: "Deploy",
+    eyebrow: "Sandboxes",
     path: "/docs/deploy/community-sandbox-providers",
   },
 );
@@ -21,7 +21,7 @@ the server, it can serve managed sessions from the web UI or API.
 A sandbox provider controls **where the runner executes**. It is separate from
 [Omnibox](/docs/omnibox), which restricts what agent commands can access inside
 that environment. To use an existing provider rather than build one, start with
-[Cloud Sandbox Host](/docs/deploy/cloud-sandbox-host).
+[Cloud Sandboxes](/docs/deploy/cloud-sandbox-host).
 
 ## Choose a launcher model
 
@@ -314,13 +314,13 @@ string so it need not load during entry-point discovery.
 host launch-token lifetime in seconds. If omitted, it currently defaults to
 25 hours. Choose a positive value appropriate for your sandbox lifetime: this
 is an authentication lifetime, not a provider-side timeout or an instruction to
-delete compute. Server operators can override it with
+delete compute. Server admins can override it with
 [`sandbox.token_ttl_s`](/docs/reference/configuration/cloud-sandbox#host-token-expiry).
 
 ## 5. Install and configure
 
 Install the plugin into the **same Python environment as the Omnigent server**.
-From your plugin checkout:
+From your plugin checkout, run:
 
 ```bash
 uv pip install -e .
@@ -347,7 +347,8 @@ host receives a separate server-minted launch token. Keep provider control
 credentials out of the guest, and use a secure environment or secret mechanism
 for the host token rather than logging it or putting it in process arguments.
 
-Once the launcher is implemented, select **New Sandbox** in the web UI. The
+Once the launcher is implemented, select your provider's sandbox row in the web
+UI host picker. It's named for the provider, such as **Modal Sandbox**. The
 diagram shows the normal managed lifecycle alongside failure cleanup, idle
 resume, deletion, and stale-sandbox reaping.
 
@@ -407,6 +408,20 @@ The reaper can reuse one launcher per workspace and provider. Override
 `reaper_identity(workspace_id)` with a context manager if background termination
 requires workspace-scoped credentials. Termination must still succeed when the
 sandbox has already disappeared.
+
+To support [`stop_on_archive`](/docs/deploy/cloud-sandbox-host#stop-sandboxes-of-archived-sessions-optional),
+implement these:
+
+- Declare `resume_stopped`.
+- Implement `stop(sandbox_id)`. It stops compute without deleting the sandbox,
+  and it treats an already stopped sandbox as success. If it raises
+  `SandboxCapabilityError`, the sandbox keeps running.
+- Optionally override `stop_when_archived(*, owner, configured)`. The server
+  calls it before stopping. `owner` is the session creator and `configured` is
+  the setting, which is also the default return value. Override it to decide per
+  owner, for example from a feature flag, without a server restart. It runs in a
+  worker thread after the archive request returns, and an exception leaves the
+  sandbox running.
 
 ### Adding CLI bootstrap
 

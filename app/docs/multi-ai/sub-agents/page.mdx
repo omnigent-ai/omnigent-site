@@ -1,0 +1,79 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Sub-agents",
+  "Declare agents as tools so a supervisor agent can delegate work to them, inline or from their own directory.",
+  {
+    eyebrow: "Multi-AI",
+    path: "/docs/multi-ai/sub-agents",
+  },
+);
+
+# Sub-agents
+
+A sub-agent is an agent that a supervisor agent calls as a tool, so the
+supervisor can hand part of a task to an agent with its own prompt, harness or
+model.
+
+Declare agents as tools so a supervisor agent can delegate work to them. You can define a
+sub-agent inline, or keep it in its own directory and reference it by name.
+
+## Inline definition
+
+Define the sub-agent's full spec directly in the `tools` block:
+
+```yaml
+tools:
+  reviewer:
+    type: agent
+    description: Review proposed code changes.
+    prompt: |
+      You are a careful code reviewer. Focus on correctness,
+      tests, security, and maintainability.
+    executor:
+      harness: claude-sdk
+      model: claude-sonnet-4-6
+    os_env: inherit
+    pass_history: true
+    max_sessions: 2
+```
+
+## External directory
+
+For a sub-agent that is complex, shared across parents, or maintained
+independently, give it its own directory under the parent's `agents/`
+folder and list it by name under `tools.agents`. Omnigent discovers every
+`agents/<name>/config.yaml` at load time:
+
+```yaml
+# Parent config.yaml
+tools:
+  agents:
+    - reviewer
+
+# agents/reviewer/config.yaml — a standard agent config
+spec_version: 1
+name: reviewer
+description: Review proposed code changes.
+prompt: |
+  You are a careful code reviewer. Focus on correctness,
+  tests, security, and maintainability.
+executor:
+  type: omnigent
+  config:
+    harness: claude-sdk
+  model: claude-sonnet-4-6
+```
+
+Entries under `tools.agents` are just names (strings) matching a
+subdirectory of `agents/`. Each referenced file is a full agent config that
+can define its own tools, skills, harness, and policies.
+
+A sub-agent (inline or external) can have its own
+[harness](/docs/build/harnesses/supported), model, tools, and
+[policies](/docs/policies/overview). On an inline sub-agent the
+`pass_history` flag controls whether the parent's conversation history is
+forwarded, and `max_sessions` limits concurrent invocations.
+
+To continue a sub-agent's work in a session of its own,
+[fork it](/docs/multi-ai/fork-to-another-agent#promote-a-sub-agent-to-a-top-level-session).

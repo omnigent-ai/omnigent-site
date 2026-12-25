@@ -1,0 +1,81 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Usage & Cost",
+  "The Usage page shows what your Omnigent sessions cost: total and daily spend, cost by harness and by model, and a table of sessions.",
+  {
+    eyebrow: "Sessions & Workspace",
+    path: "/docs/workspace/usage-and-cost",
+  },
+);
+
+# Usage & Cost
+
+The Usage page shows what your Omnigent sessions cost: total and daily spend, cost by harness and by model, and a table of sessions. To cap or warn about spend, use the [cost budget policy](/docs/policies/builtin#make-spend-visible-before-you-restrict-it).
+
+## Turn on the Usage page
+
+The Usage page is a [release feature](/docs/deploy/overview#release-features),
+`usage_page`, which is off by default. A server admin turns it on for the whole
+deployment:
+
+1. Add `usage_page` to the server's `OMNIGENT_FEATURES` variable, for example
+   `OMNIGENT_FEATURES=usage_page`. On a self-managed Databricks deploy, pass
+   `--features usage_page` instead.
+2. Restart or redeploy every server replica.
+3. Reload the web UI.
+
+People can't turn it on for themselves. With the feature off, the sidebar has
+no **Usage** entry, but the
+[`omnigent usage`](#see-usage-from-the-terminal-with-omnigent-usage) command
+still works.
+
+## Open the Usage page
+
+Click **Usage** in the sidebar. The page lists your sessions and sessions
+shared with you. A session's cost includes the cost of its sub-agents.
+
+Pick the time range at the top: **7 days**, **30 days** (the default),
+**90 days**, **All time**, or **Custom**, which takes a start and an end date.
+Days are calendar days in UTC.
+
+## What the Usage page shows
+
+- **Total cost**, the sum of **Daily cost** over the range, with the number of
+  sessions in the range. When that sum is 0, it's the sum of the listed
+  sessions' costs instead.
+- **Daily cost**, a bar chart of what you spent on each day. Spend is counted
+  on the day it happened and goes to the session's owner, so a session shared
+  with you adds to its owner's **Daily cost**, not yours.
+- **Cost by harness** and **Cost by model**, for the sessions active in the
+  range.
+- **Sessions**, a table with each session's **Session** title, **Harness**,
+  **Cost** and **Last active** time. Click a column header to sort by it. A
+  session with no title shows as **Untitled**.
+
+**Cost by harness**, **Cost by model** and the table count each listed session
+active in the range at its full cost, so they can include spend from before the
+range. **Daily cost** counts only what was spent inside the range.
+
+Per-model costs may not add up to a session's total. A native harness reports
+one running total for the session and attributes it to the model in use, so a
+session that switched models shows a snapshot per model.
+
+If the report can't be loaded, the page shows **Failed to load usage data**
+and a **Retry** button.
+
+## See usage from the terminal with `omnigent usage`
+
+`omnigent usage` prints the same report in the terminal: your spend summary,
+then the most recent sessions with each one's total and per-model cost. It
+works whether or not the Usage page is turned on.
+
+```bash
+omnigent usage              # summary and the 10 most recent sessions
+omnigent usage --limit 25   # show 25 sessions
+omnigent usage --json       # the raw report as JSON
+```
+
+Pass `--server <url>` to read usage from a server other than the configured
+one. The report comes from `GET /v1/usage`, which returns the caller's sessions and
+sessions shared with them.

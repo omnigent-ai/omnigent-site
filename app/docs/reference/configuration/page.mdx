@@ -21,7 +21,7 @@ from the [REST API](/reference).
 | --------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | Project         | `.omnigent/config.yaml` or `omni config set KEY=VALUE`            | Defaults for the current project. Project values override user values, except [user-level-only settings](#user-level-only-settings). |
 | User            | `~/.omnigent/config.yaml` or `omni config set --global KEY=VALUE` | Defaults shared across projects and settings owned by the local server.                                                              |
-| Deployed server | `omni server --config /path/to/config.yaml`                       | Server-wide settings for every user and session on that deployment.                                                                  |
+| Deployed server | `omni server --config /path/to/config.yaml`                       | Server-wide settings for every user and session on that deployment. See [Server config file](#server-config-file).                   |
 
 Run `omni config list` to inspect the effective user and project configuration.
 Use `omni config unset KEY` or `omni config unset --global KEY` to remove a
@@ -29,6 +29,15 @@ value from the corresponding scope.
 
 Not every key is valid in every scope. Each setting below identifies its scope,
 type, default, and validation behavior.
+
+### Server config file
+
+`omni server` reads the server config from the file passed with `--config`. If
+you start it without `--config`, it reads the file that the `OMNIGENT_CONFIG`
+environment variable names. If that variable is not set, it reads
+`<data_dir>/config.yaml` (`/data/config.yaml` in Docker), if that file exists.
+Server-scoped keys, such as `branding`, are read from the same file. Changes
+take effect on the next server start.
 
 ### User-level-only settings
 
@@ -81,20 +90,25 @@ These requirements apply both to titles generated from the first message in a
 session and to later agent-initiated renames through the `sys_session_rename`
 tool:
 
-```
+```bash
 omni config set --global \
   'session_title_instructions=Prefix pull request titles with the PR number and use a short snake_case name.'
 ```
 
 This setting belongs to the server, not an agent's portable instructions. It
 must use the global scope for a local server. On a deployed server, set the same
-key in the YAML passed to `omni server --config`:
+key in the [server config file](#server-config-file):
 
 ```yaml
 session_title_instructions: |
   Prefix pull request titles with the PR number.
   Use a short snake_case name for other work.
 ```
+
+The server config takes precedence over `~/.omnigent/config.yaml`: the user
+value is used only when the server config doesn't set the key, and setting the
+key to `null` there turns that fallback off. A server started with `--config`
+reads only that file and never uses the user value.
 
 The generator receives the current date as `YYYY-MM-DD` along with the first
 message. Default generated titles are limited to 100 characters; output beyond
@@ -155,6 +169,70 @@ rejected at startup. For the full list of reserved segments, the auth variables
 to pair with it, and how the local managed server remembers the prefix, see
 [Serving under a subpath](/docs/deploy/overview#serving-under-a-subpath).
 
+## Web UI framing
+
+| Setting | Value                                                                        |
+| ------- | ---------------------------------------------------------------------------- |
+| Key     | `OMNIGENT_FRAME_ANCESTORS` environment variable                              |
+| Scope   | Server process only (environment); not a `config.yaml` key                   |
+| Type    | Space- or comma-separated CSP `frame-ancestors` sources, or `*` / `off`      |
+| Default | Unset — `frame-ancestors 'self' vscode-webview: vscode-file:` on web UI HTML |
+
+Sets the `Content-Security-Policy: frame-ancestors` header on web UI HTML
+responses, which decides which pages may embed the UI in a frame. Listed
+sources are added after the defaults. If any entry is `*` or `off`, the server
+sends no header. Entries that contain `;`, non-printable or non-ASCII
+characters, or a stray single quote are ignored with a warning. The server
+reads the value at startup. For examples and how the local managed server
+remembers the value, see
+[Embedding the web UI in a frame](/docs/deploy/overview#embedding-the-web-ui-in-a-frame).
+
+## WebSocket origin allowlist
+
+| Setting | Value                                                                                                |
+| ------- | ---------------------------------------------------------------------------------------------------- |
+| Key     | `OMNIGENT_WS_ALLOWED_ORIGINS` environment variable                                                   |
+| Scope   | Server process only (environment); not a `config.yaml` key                                           |
+| Type    | Comma-separated origins, such as `https://app.example.com`. A host may start with `*.` as a wildcard |
+| Default | Unset. A local server accepts loopback origins only. A server with auth accepts any origin.          |
+
+The server checks the browser's `Origin` header on WebSocket handshakes and
+file-upload POSTs. Add an origin when the web UI is reached through a proxy, a
+tunnel, or a domain the server doesn't know about. The scheme and port must
+match the entry.
+
+A `*.` entry matches every subdomain at any depth, but not the bare domain.
+`https://*.example.com` matches `https://a.b.example.com`, not
+`https://example.com`. Don't use a bare `https://*.ts.net`, because every
+Tailscale tailnet shares that suffix. Use `https://*.<tailnet>.ts.net` to trust
+only your tailnet.
+
+On a server with auth, setting the list refuses every origin that isn't on it,
+including the server's own. Add the server's own origin to the list. A rejected
+connection gets WebSocket close code `4403` and an HTTP `403`. A malformed
+wildcard never matches, and the server logs a warning for it.
+
+## Host routing for multiple server replicas
+
+| Setting | Value                                                                                                               |
+| ------- | ------------------------------------------------------------------------------------------------------------------- |
+| Keys    | `OMNIGENT_HOST_SLICE_KEY_ENABLED` environment variable (host); `VITE_OMNIGENT_HOST_ROUTING` build variable (web UI) |
+| Scope   | `omni host` process, passed to the runners it starts; web UI build time. Not a `config.yaml` key                    |
+| Type    | `OMNIGENT_HOST_SLICE_KEY_ENABLED`: `1` or `0`; `VITE_OMNIGENT_HOST_ROUTING`: `true` or `false`                      |
+| Default | Off on a self-hosted server; on for hosts connected to a Databricks workspace                                       |
+
+Host routing makes the host, its runners, and the browser send the host's
+`host_id` as a routing key, so an ingress in front of several server replicas
+can hash it onto the replica that holds that host's tunnels.
+`OMNIGENT_HOST_SLICE_KEY_ENABLED=1` adds the `X-Databricks-Omnigent-Slice-Key`
+header to the host's and runners' requests; any other value leaves a
+self-hosted server unrouted, and `0` turns the header off everywhere.
+`VITE_OMNIGENT_HOST_ROUTING=true` makes the browser send the same key, as the
+header on HTTP and as `?omnigent_slice_key=` on WebSockets. The ingress picks
+the replica; the server needs no setting. See
+[Multiple server replicas](/docs/deploy/overview#multiple-server-replicas) for
+the NGINX example and its limits.
+
 ## Attachment limits
 
 | Setting | Value                                                                                                                                                    |
@@ -167,7 +245,7 @@ Uploads of ZIP archives, Office documents, SQLite databases, and MP4 videos are
 admitted by filename extension and stored without extraction; the harness reads a
 local copy outside the working checkout (see [Attach archives, Office documents,
 databases, and MP4
-videos](/docs/interact/web-ui#attach-archives-office-documents-databases-and-mp4-videos)).
+videos](/docs/workspace/composer#attach-archives-office-documents-databases-and-mp4-videos)).
 MP4 videos also need a host and runner that advertise
 `filesystem_attachment_delivery`; older builds refuse them with an update
 message.
@@ -339,6 +417,33 @@ opt in. A server embedded by calling `create_app` directly must also pass
 `host_session_recovery=True`, or a callable that returns `True`. Without it,
 recovery stays off.
 
+## Host launch timeout
+
+| Setting | Value                                                              |
+| ------- | ------------------------------------------------------------------ |
+| Key     | `OMNIGENT_HOST_LAUNCH_TIMEOUT_S` environment variable              |
+| Scope   | Server process environment; not a `config.yaml` key                |
+| Type    | Number of seconds, `1` to `3600`; fractions such as `2.5` are fine |
+| Default | `30`                                                               |
+
+Sets how long the server waits for a host to answer a launch request before it fails
+the launch. The default covers a launch that only starts a runner process.
+Raise it for a host that creates a container, pulls an image, or first starts an
+app for the agent to test:
+
+```bash
+OMNIGENT_HOST_LAUNCH_TIMEOUT_S=300 omni server
+```
+
+The value applies to both ways a host launch starts. When a session is created
+on a host, the server logs `host launch timed out after <N>s`. The session is
+still created, but no runner starts. The dedicated host launch route returns
+HTTP 504 and clears the session's host binding. Both messages name this
+variable. An unset, blank, or invalid value (not a number, outside `1` to
+`3600`, or `nan` or `inf`) falls back to `30` and logs a warning. The server
+reads the value at its first host launch and keeps it until restart, so restart
+the server after a change.
+
 ## Read-only code hosts
 
 Set `read_only_code_hosts` in the server config (`omni server --config`) to
@@ -362,11 +467,103 @@ This restricts the server's pull-request routes. It does not restrict an agent
 running `gh` or other provider tools directly; use [policies](/docs/policies/overview)
 for those calls.
 
+## MCP registry and gateway
+
+The MCP registry is a catalog of MCP services that you configure on the server.
+Users turn services on per session, and the server holds their credentials.
+
+| Setting | Value                                               |
+| ------- | --------------------------------------------------- |
+| Key     | `OMNIGENT_MCP_REGISTRY` environment variable        |
+| Scope   | Server process environment; not a `config.yaml` key |
+| Type    | Path to a YAML catalog file                         |
+| Default | Unset: the server publishes no registry             |
+
+The server reads the catalog only at startup, so restart it after each change. An
+invalid catalog stops the server from starting. Write the catalog with a `services` list,
+and add `public_url` when a service uses OAuth:
+
+```yaml
+public_url: https://omni.example.com
+services:
+  - id: docs
+    title: Docs search
+    description: Search the team's documentation.
+    url: https://mcp.example.com/mcp
+    auth: bearer
+    tools: [search_docs]
+    allowed_users: [alice@example.com]
+```
+
+Each service accepts these fields:
+
+| Field           | Purpose                                                                                                                                                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`            | The service's ID, used with `--mcp-service`. Starts with a lowercase letter, up to 40 characters, and can't contain `__`.                                                                                                               |
+| `title`         | The name users see in the catalog.                                                                                                                                                                                                      |
+| `description`   | Optional text shown with the service.                                                                                                                                                                                                   |
+| `url`           | HTTPS URL of the upstream MCP server. Set `allow_http: true` to allow `http://` for local development.                                                                                                                                  |
+| `auth`          | `none`, `bearer` (the default), `oauth`, `github`, or `databricks`.                                                                                                                                                                     |
+| `oauth`         | Required with `auth: oauth` and not allowed otherwise. Holds `authorize_url`, `token_url`, `client_id`, `client_secret_env`, `scopes`, and `resource`. `client_secret_env` names the environment variable that holds the client secret. |
+| `tools`         | Required. The tool names the service exposes.                                                                                                                                                                                           |
+| `allowed_users` | Optional list of users who can see and use the service. Omit it to allow every user.                                                                                                                                                    |
+| `timeout`       | Timeout in seconds, from `1` to `300`. Default `60`.                                                                                                                                                                                    |
+
+Services with `bearer` or `oauth` auth store each user's account in the
+server's credential store, so the server needs a credential cipher. Set
+`OMNIGENT_CREDENTIAL_CIPHER` to `kms` or `vault`, and set its key variable:
+`OMNIGENT_CREDENTIAL_KMS_KEY_ID` for `kms` or `OMNIGENT_CREDENTIAL_VAULT_KEY` for
+`vault`. Without a cipher, a catalog with these services makes the server fail to start. A
+catalog with an `oauth` service also needs `public_url` and the
+`OMNIGENT_MCP_OAUTH_STATE_SECRET` environment variable, set to at least 32
+characters.
+
+The main routes are under `/v1`. `GET /v1/mcp-registry/services` lists
+the services a user can use and whether each one is connected. Users connect their
+accounts in **Settings → MCP**. `POST /v1/mcp/{service_id}` is the gateway that a
+runner calls for each tool call. The server adds the user's credential, calls the
+upstream server over HTTPS, and applies the session's tool-call and result policies
+to the call. Runners never receive the credentials.
+
+## OpenTelemetry tracing
+
+| Setting | Value                                                                                          |
+| ------- | ---------------------------------------------------------------------------------------------- |
+| Keys    | `OMNIGENT_TELEMETRY_ENABLED` (master switch) and `OTEL_EXPORTER_OTLP_ENDPOINT` (collector URL) |
+| Scope   | Environment variables for each Omnigent process; not a `config.yaml` key                       |
+| Type    | Switch: `true`, `1`, or `yes`. Endpoint: an OTLP URL                                           |
+| Default | Off. With the switch off, Omnigent creates no spans.                                           |
+
+The exporters are an optional extra that the default images don't include. Install
+it in the environment that runs Omnigent:
+
+```bash
+pip install 'omnigent[tracing]'
+```
+
+Then set both keys to export traces. Omnigent then sends spans for agent turns, tool
+calls, sub-agents, and policy checks to an OpenTelemetry backend that accepts
+OTLP, such as Jaeger, Tempo, or MLflow Traces. Without an endpoint, spans reach
+only a tracer provider that you install yourself. This is separate from
+[Usage Telemetry](/docs/deploy/telemetry).
+
+These environment variables adjust what the traces contain:
+
+- `OMNIGENT_OTEL_CAPTURE_CONTENT=true` adds message and tool-result content to
+  spans. It is off by default because content can hold PII or secrets.
+- `OMNIGENT_OTEL_FASTAPI_INSTRUMENTATION` traces incoming HTTP requests. It is
+  on when an endpoint is set. `true` forces it on, and any other value
+  forces it off.
+- `OMNIGENT_OTEL_HTTP_CLIENT_INSTRUMENTATION=false` stops spans for the internal
+  API calls between the server, runners, and harnesses.
+- `OTEL_RESOURCE_ATTRIBUTES` adds deployment identity, such as an environment or
+  region, to every span.
+
 ## Managed sandboxes
 
-- [Kubernetes sandbox configuration](/docs/reference/configuration/kubernetes)
-- [OS sandbox configuration](/docs/reference/configuration/os-sandbox)
-- [Cloud sandbox configuration](/docs/reference/configuration/cloud-sandbox)
+- [Kubernetes Sandbox Settings](/docs/reference/configuration/kubernetes)
+- [Omnibox Settings](/docs/reference/configuration/os-sandbox)
+- [Cloud Sandbox Settings](/docs/reference/configuration/cloud-sandbox)
 
 ## Routing
 

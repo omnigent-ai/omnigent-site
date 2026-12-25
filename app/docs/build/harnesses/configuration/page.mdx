@@ -838,6 +838,90 @@ to that timeout plus 15 seconds, up to the same 7215-second limit.
 Without a managed file, `claude-sdk` runs Omnigent's tools in-process, where
 this relay budget doesn't apply.
 
+### Project `.mcp.json` servers
+
+Claude Code asks before it starts a project's MCP servers, and that "New MCP
+server found" dialog would stall a terminal that Omnigent started. So by default,
+`claude-native` sessions (from `omni claude` or the web UI) approve the project
+servers of the folder they launch in. These are the servers in a `.mcp.json` in
+that folder or any folder above it, and the MCP servers of plugins in those
+folders' `.claude/skills` folders. A repository can ship these files, so opening
+a checkout starts the servers its author committed.
+
+To have Omnigent decline project servers instead, set this variable in the
+environment of the Omnigent runner. A host passes it on to the runners it
+starts.
+
+```bash
+export OMNIGENT_CLAUDE_PROJECT_MCP_SERVERS=decline
+```
+
+Unset, `approve`, or any other value keeps the default; an unrecognized value
+logs a warning. `IS_SANDBOX` doesn't change this setting.
+
+In decline mode, Omnigent lists each project server in Claude Code's
+`disabledMcpjsonServers`, so the session starts without asking. It also turns
+`enableAllProjectMcpServers` off in a way that the repository's own
+`.claude/settings.json` can't turn back on. Servers from your user config,
+installed plugins and Omnigent's own tools aren't project servers, so they
+still start.
+
+Decline mode still starts the project servers that you approved in your own
+files:
+
+- An `enabledMcpjsonServers` list or `enableAllProjectMcpServers: true` in the
+  `projects` entry of `~/.claude.json` for the launch folder or its checkout
+  root. A linked worktree uses its main checkout's entry.
+- The same keys in your user `~/.claude/settings.json`.
+- Approvals recorded with `--approve-project-mcp` (see below).
+- Servers in your own `~/.mcp.json`, unless a project config declares the same
+  name or the session launches in your home folder itself.
+
+A project's `.claude/settings.local.json` doesn't count as an approval, because
+a repository can commit one. This includes the file where Claude Code's dialog
+saves a "Use this MCP server" answer. That file can only narrow an approval
+Omnigent recorded: a name it no longer lists stays declined.
+
+#### Approve a declined server
+
+When a session declines project servers, Omnigent names them. Claude Code's
+terminal shows a warning at session start, `omni claude` prints it too, and
+web UI sessions get a notice with the approval command under **Try this**. A
+server you turned off yourself in `disabledMcpjsonServers` is declined without
+a notice. Plugin servers are named `plugin:<plugin>:<server>`.
+
+To approve a declined server, run this command in the checkout:
+
+```bash
+omni claude --approve-project-mcp build-helper
+```
+
+Repeat the flag for each server, and pass no other arguments. The command
+records the approval and exits without starting Claude Code. It records only
+names that the checkout's project configs declare now, and it fails when none of
+the names is declared there. The approval covers every folder of the checkout
+from the next launch. Omnigent keeps it in
+`~/.omnigent/claude-project-mcp-approvals.json`, or in that file under
+`OMNIGENT_DATA_DIR` when that's set.
+
+#### When decline mode stops a launch
+
+In decline mode, Omnigent doesn't start Claude Code when it can't tell which
+project servers a launch would load. The error names what to fix:
+
+- **A config it can't read.** Omnigent can't read a project MCP config or
+  plugin manifest to find its servers, or the file is over Omnigent's limits of
+  2 MiB per file and 64 config files per plugin manifest. Fix or remove the file
+  named in the error.
+- **Declined folder trust.** `~/.claude.json` records the folder's trust as
+  declined, and Omnigent doesn't accept it for you. Open Claude Code in the
+  folder once, answer its trust prompt, and start the session again. A folder
+  Claude Code has only recorded, for example with `claude mcp add`, reads as
+  declined.
+- **An `env` wrapper.** The launch command is a nested `env` or uses an `env`
+  option that could start Claude Code in a folder Omnigent can't find. Launch it
+  without the nested `env` or the unsupported option.
+
 ## Codex
 
 The native Codex harness (`codex-native`, launched by `omni codex`) decides how

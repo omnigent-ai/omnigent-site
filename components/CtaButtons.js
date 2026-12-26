@@ -5,19 +5,18 @@ import {
   AndroidIcon,
   DiscordIcon,
 } from "@/components/icons";
+import DesktopAppMenu from "@/components/DesktopAppMenu";
 import { DISCORD_URL } from "@/components/links";
 
-// Get Started (purple, primary) · macOS App (white) · iOS App (white) · Android App (white) · Join Discord (white).
-// The macOS button links to the desktop app reference page (/docs/interact/desktop).
+// Get Started (purple, primary) · Desktop App (white) · iOS App (white) · Android App (white) · Join Discord (white).
+// The Desktop App button opens a menu with the download for each platform.
 export default function CtaButtons() {
   return (
     <div className="hero-cta">
       <Link href="/quickstart/install" className="btn btn-primary">
         <RocketIcon size={16} /> Get Started
       </Link>
-      <Link href="/docs/interact/desktop" className="btn">
-        <AppleIcon size={16} /> macOS App
-      </Link>
+      <DesktopAppMenu />
       <Link href="/docs/interact/mobile#ios-app" className="btn">
         <AppleIcon size={16} /> iOS App
       </Link>

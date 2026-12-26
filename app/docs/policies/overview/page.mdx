@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/og";
 
 export const metadata = pageMeta(
   "Contextual Policies",
-  "Policies control what your Omnigent can do, intercepting every action to allow, ask for approval, or deny it in real time.",
+  "Policies evaluate requests, model calls, responses, and tool activity.",
   {
     eyebrow: "Contextual Policies",
     path: "/docs/policies/overview",
@@ -11,8 +11,8 @@ export const metadata = pageMeta(
 
 # Contextual Policies
 
-Policies control what your Omnigent can and cannot do. They intercept every
-action (tool calls, LLM requests, file operations) and decide in real time
+Policies evaluate requests, model calls, responses, and tool activity,
+including file operations made through tools. They decide in real time
 whether to **allow**, **ask for approval**, or **deny**.
 
 ## Why “contextual”?
@@ -29,10 +29,9 @@ This is what enables policies that static systems simply cannot express:
 - **Risk scoring.** Accumulate a risk score from sensitive operations (accessing credentials, modifying production data). Escalate to human approval once the score crosses a threshold.
 - **Model routing.** Classify tasks as trivial or complex and redirect trivial ones away from expensive models, based on conversation context.
 
-Every policy evaluation receives the full session context: cumulative cost,
-tool call history, data classification labels, and custom state you define.
-This makes Omnigent's policy system fundamentally more powerful than the
-static security controls built into individual coding agents.
+Each policy receives the current event and selected session data, such as
+cumulative cost, labels, and custom state. The full conversation and tool call
+history aren't included automatically.
 
 ## What you can enforce
 

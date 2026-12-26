@@ -1199,8 +1199,9 @@ with a message of 1–8000 characters. Admins can turn this off with
 Sharing the calling session with edit access doesn't block these tools. An
 editor can already steer that session, so it can still message the owner's
 other sessions, start new sessions, and organize sessions and projects. Agent
-tools that write the owner's private data, such as saved workflows and memory,
-still refuse a calling session shared with edit access.
+tools that reach the owner's private data, such as saved workflows, memory,
+Slack forwarding and the browser, still refuse a calling session shared with
+edit access.
 
 ### Start a session on a connected host
 
@@ -1230,9 +1231,11 @@ For example:
 ```
 
 If you leave out these fields, the session is placed the usual way (as a child,
-on the same host, or in a managed sandbox). Source privacy, host ownership,
-workspace validation, and destination policy checks still apply. Linking a PR
-with `sys_session_link_pr` also requires edit access to the target session.
+on the same host, or in a managed sandbox). Source ownership, host ownership,
+workspace validation, and destination policy checks still apply: the calling
+session must be one you own, though sharing it doesn't block these options.
+Linking a PR with `sys_session_link_pr` also requires that you own the target
+session, since the link runs as its host's GitHub account.
 
 These options are on by default. Deployments can turn them off with the
 `scripted_sessions` [release feature](/docs/deploy/overview#release-features).

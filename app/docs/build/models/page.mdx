@@ -213,6 +213,36 @@ default may not be priced with these rates.
 
 </div>
 
+#### Gateway-reported cost
+
+When the OpenAI Agents SDK harness (`openai-agents`) runs through an
+OpenAI-compatible gateway (LiteLLM, OpenRouter, vLLM and others), Omnigent
+prices each turn from the cost the gateway reports for its replies. Omnigent
+reads that cost from two places:
+
+- **`usage.cost` on the completed response.** The gateway computes it after the
+  stream ends, so it's exact. Omnigent reads it on the Responses API path.
+- **The `x-litellm-response-cost` response header.** On a streamed reply this
+  is at best an estimate made before the stream starts. Chat-completions turns
+  use the header when the gateway sends it.
+
+When a reply carries both, `usage.cost` wins. A gateway-reported cost takes
+precedence over a provider's `pricing` block and the catalog, so a gateway
+model alias the catalog doesn't know still shows a session cost. If any model
+call in a turn reports no usable cost, Omnigent prices the whole turn from the
+`pricing` block or the catalog instead. A turn's cost also includes an empty
+attempt that Omnigent retried, because the gateway still billed it.
+
+LiteLLM reports an exact cost for streamed replies only when
+`include_cost_in_streaming_usage` is on. To turn it on, set it in the proxy's
+`litellm_settings`:
+
+```yaml
+# LiteLLM proxy config
+litellm_settings:
+  include_cost_in_streaming_usage: true
+```
+
 ### Databricks
 
 Route models through your Databricks workspace using the

@@ -30,7 +30,7 @@ enabled by default with built-in accounts.
 For non-Docker deploys, enable built-in accounts manually:
 
 ```bash
-OMNIGENT_AUTH_ENABLED=1 omni server start
+OMNIGENT_AUTH_ENABLED=1 omni server --background
 ```
 
 1. Create the first admin.
@@ -220,8 +220,9 @@ choice — the options above never enable it for you.
 
 If your server sits behind an existing SSO proxy (e.g. OAuth2 Proxy, Cloudflare Access) that
 injects a trusted header, Omnigent can read the user identity directly from
-`X-Forwarded-Email`. No additional auth configuration is needed on the Omnigent
-side.
+`X-Forwarded-Email`. Set `OMNIGENT_AUTH_PROVIDER=header` on the server. If the
+proxy uses a different header, set `OMNIGENT_AUTH_HEADER` to its name. Use
+`OMNIGENT_AUTH_HEADER_STRIP_PREFIX` to remove a fixed prefix from its value.
 
 ## Access control
 
@@ -419,7 +420,7 @@ The **sharing mode** has four tiers:
 | `off`                  | Sharing is disabled. No new grants can be created and the **Share** control is hidden.                                                   |
 
 ```bash
-OMNIGENT_SHARING_MODE=read_only omni server start
+OMNIGENT_SHARING_MODE=read_only omni server --background
 ```
 
 An unset or unrecognized value fails open to `on`. Under
@@ -437,7 +438,7 @@ is independent of the sharing mode — you can keep normal user-to-user sharing
 on while disabling public links.
 
 ```bash
-OMNIGENT_PUBLIC_SHARING=off omni server start
+OMNIGENT_PUBLIC_SHARING=off omni server --background
 ```
 
 Public access is enabled unless the value is explicitly falsy
@@ -455,7 +456,7 @@ maximum public permission to `edit`, so that every signed-in user can co-drive a
 shared session:
 
 ```
-OMNIGENT_PUBLIC_SHARING_MAX_LEVEL=edit omni server start
+OMNIGENT_PUBLIC_SHARING_MAX_LEVEL=edit omni server --background
 ```
 
 The value is `read` (default) or `edit`. An unset or unrecognized value resolves
@@ -501,7 +502,7 @@ sessions start with public read access instead. It has three options:
 | `all`     | All sessions public           | Every new session starts with public read access.                                                                                                  |
 
 ```bash
-OMNIGENT_DEFAULT_PUBLIC_SESSIONS=sandbox omni server start
+OMNIGENT_DEFAULT_PUBLIC_SESSIONS=sandbox omni server --background
 ```
 
 Like the maximum public permission, this setting fails **closed**: an unset or

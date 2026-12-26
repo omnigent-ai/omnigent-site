@@ -22,7 +22,7 @@ shareable session, so you can start work in one place and keep going anywhere.
 
 ## Start a session
 
-The terminal interface requires `tmux` 3.3 or newer, so install it first if you
+Native TUI harnesses require `tmux` 3.3 or newer, so install it first if you
 don't have it:
 
 ```bash
@@ -135,7 +135,7 @@ continuous thread. Sessions are the core unit of work in Omnigent, and three pro
 them useful:
 
 - **Agent-independent.** A session belongs to you, not to a specific agent. Fork it at any point to continue on a copy (`omni run --fork <conversation_id>`). To continue on a different agent, use **Clone session** in the web UI or pass `agent_id` to `POST /v1/sessions/{id}/fork`. A session's bound agent can't be changed in place.
-- **Persistent.** Every session has a conversation ID and lives beyond the current terminal window. Close your laptop, come back tomorrow, resume where you left off: `omni resume <conversation_id>`
+- **Persistent.** Every session has a conversation ID and lives beyond the current terminal window. Use `omni resume <conversation_id>` for native terminal sessions. For other runtimes, follow the printed `omni run --resume` command.
 - **Shared.** Any omnigent can read the history of other sessions you have access to. When you spin up a new task, the agent already has context from previous work.
 
 ### Customize automatic session titles

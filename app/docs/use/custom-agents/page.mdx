@@ -152,7 +152,8 @@ instructions: AGENTS.md
 
 ### [MCP & Tools](/docs/build/tools)
 
-Wire in MCP servers, Python functions, or sub-agents.
+Declare MCP servers and sub-agents under `tools`. For trusted local Python tools,
+see [Python function tools](/docs/build/tools#python-function-tools).
 
 ```yaml
 tools:
@@ -160,9 +161,6 @@ tools:
     type: mcp
     command: uv
     args: [run, python, -m, github_mcp]
-  summarize:
-    type: function
-    callable: my_package.tools.summarize_file
 ```
 
 ### [Policies](/docs/policies/overview)
@@ -170,12 +168,13 @@ tools:
 Declarative guardrails in YAML.
 
 ```yaml
-policies:
-  rate_limit:
-    type: function
-    handler: omnigent.policies.builtins.safety.max_tool_calls_per_session
-    factory_params:
-      limit: 50
+guardrails:
+  policies:
+    rate_limit:
+      type: function
+      handler: omnigent.policies.builtins.safety.max_tool_calls_per_session
+      factory_params:
+        limit: 50
 ```
 
 ## Install a custom agent on a server
@@ -273,15 +272,11 @@ os_env:
     write_paths: [.]
     allow_network: true
 
-tools:
-  repo_search:
-    type: function
-    callable: my_package.tools.repo_search
-
-policies:
-  rate_limit:
-    type: function
-    handler: omnigent.policies.builtins.safety.max_tool_calls_per_session
-    factory_params:
-      limit: 50
+guardrails:
+  policies:
+    rate_limit:
+      type: function
+      handler: omnigent.policies.builtins.safety.max_tool_calls_per_session
+      factory_params:
+        limit: 50
 ```

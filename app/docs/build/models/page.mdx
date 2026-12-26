@@ -2,15 +2,16 @@ import { pageMeta } from "@/lib/og";
 import GatewayLogos from "@/components/GatewayLogos";
 import ProviderKeyTable from "@/components/ProviderKeyTable";
 
-export const metadata = pageMeta("Models & Credentials", "Declare your model in agent YAML and let Omnigent manage the credentials that authenticate to each provider.", {
+export const metadata = pageMeta("Models & Credentials", "Configure models and credentials for your chosen harness.", {
   eyebrow: "Models, Skills & Tools",
   path: "/docs/build/models",
 });
 
 # Models & Credentials
 
-Every harness needs a model to run and credentials to reach it. You declare the model in
-your agent YAML, and Omnigent manages the credentials that authenticate to each provider.
+For Omnigent-managed models, declare the model in your agent YAML and configure
+provider credentials in Omnigent. Some harnesses, such as [Grok Build](/docs/build/harnesses/grok-build),
+use the vendor CLI's login and model selection instead.
 
 ## Choose a model
 
@@ -18,7 +19,9 @@ Declare the model in your agent YAML:
 
 ```yaml
 executor:
-  harness: claude-sdk
+  type: omnigent
+  config:
+    harness: claude-sdk
   model: claude-sonnet-4-6
 ```
 
@@ -30,7 +33,7 @@ omni run agent.yaml --model claude-sonnet-4-6
 
 ### Switch models mid-session
 
-Use the `/model` command inside any running session to switch models on the fly.
+Use `/model` to switch models if the harness supports it. Grok Build rejects `/model`.
 The agent keeps its conversation history and tool state – only the underlying model changes.
 
 For the Pi harness, a gateway provider's `models:` tier map can scope the
@@ -48,7 +51,9 @@ Set a default reasoning level for the agent alongside the model:
 
 ```
 executor:
-  harness: claude-sdk
+  type: omnigent
+  config:
+    harness: claude-sdk
   model: claude-sonnet-4-6
   reasoning_effort: high    # low | medium | high | xhigh
 ```
@@ -266,7 +271,9 @@ Omnigent resolves credentials from your `~/.databrickscfg` profile.
 
 ```yaml
 executor:
-  harness: claude-sdk
+  type: omnigent
+  config:
+    harness: claude-sdk
   model: databricks-claude-sonnet-4-6
   auth:
     type: databricks

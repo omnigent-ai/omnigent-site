@@ -192,3 +192,13 @@ export function CodeIcon({ size = 17 }) {
 export function ChevronDownIcon({ size = 17 }) {
   return strokeIcon(size, <path d="m6 9 6 6 6-6" />);
 }
+
+export function MonitorIcon({ size = 17 }) {
+  return strokeIcon(
+    size,
+    <>
+      <rect x="2" y="3" width="20" height="14" rx="2" />
+      <path d="M8 21h8M12 17v4" />
+    </>,
+  );
+}

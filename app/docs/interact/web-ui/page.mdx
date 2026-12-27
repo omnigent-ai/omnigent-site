@@ -1651,6 +1651,26 @@ the box so you can try again. That includes a reply a policy blocked, or one
 sent while the session's host was offline. Wait for the host to reconnect, then
 send again.
 
+### Competing answers to a prompt
+
+One approval request or question can get answers from more than one place at
+once, such as Chat and the Inbox in two tabs, the approval page, a collaborator,
+or the terminal. Only one answer settles the request. When you answer while
+another answer is being delivered, the server waits up to five seconds for that
+answer to finish. If it fails, yours is delivered instead. If it succeeds,
+yours isn't applied.
+
+Chat, the Inbox and the approval page keep the card pending with your answer
+kept, refresh the list of pending requests and show **Another answer to this
+prompt is being delivered. Reload if it's still pending.** The card clears once
+the other answer goes through. If it's still pending, answer again.
+
+In the terminal, Omnigent shows **Another answer is being delivered. Please
+answer again.** and asks the question again, up to three times. After the last
+attempt, or for an answer the terminal sent without asking you, it leaves the request pending and
+shows **Another answer is being delivered. Check the web UI if the request is
+still pending.**
+
 ### Interrupted runs
 
 If a host or runner disconnect stops a session's turn before the agent

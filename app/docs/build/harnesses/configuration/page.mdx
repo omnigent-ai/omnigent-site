@@ -673,6 +673,34 @@ falling back to ambient credentials.
   remove that saved provider too — changing the environment alone does not
   replace it.
 
+### Models
+
+The native harness (`antigravity-native`, with the aliases `agy-native` and
+`native-antigravity`) passes a session's or a dispatch's `model` straight to
+`agy --model`. It accepts any id that the signed-in account's `agy models`
+catalog lists. That includes Gemini ids and any Claude or GPT ids that the
+account's own quota offers. Reasoning effort still uses Gemini's effort
+vocabulary.
+
+Omnigent applies these rules to a model chosen for a native agy sub-agent:
+
+- A `sys_session_send` dispatch override is rejected only when it is a
+  Databricks-served id: one that starts with `system.ai.`, `databricks-` or
+  `databricks/`. Use an agy model id instead, or a Claude Code, Codex or Pi
+  worker for gateway models.
+- Omnigent never rewrites an agy id to a Databricks spelling, even when a
+  Databricks provider is your default.
+- A native agy sub-agent doesn't inherit the model of a parent on another
+  harness, including the `antigravity` SDK harness. It runs its own default,
+  because the parent's id may not be in the agy account's catalog.
+
+A [Databricks profile](#databricks) configured for native agy
+(`native_gemini: true`) serves only Gemini models, under agy's model names. It
+doesn't serve Claude or GPT ids.
+
+The in-process `antigravity` SDK harness stays Gemini-only. It rejects
+Claude and GPT ids and any `databricks-` gateway id.
+
 ### MCP servers
 
 Each agy session (`omni agy` and web-started sessions) runs with its own

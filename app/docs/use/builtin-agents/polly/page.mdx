@@ -36,7 +36,7 @@ implementer opens its own PR. Polly never merges. The human decides.
 | `opencode`    | `opencode-native`    | OpenCode                         |
 | `cursor`      | `cursor-native`      | Cursor                           |
 | `hermes`      | `hermes-native`      | Hermes Agent (Nous Research)     |
-| `agy`         | `antigravity-native` | Google Antigravity CLI (Gemini)  |
+| `agy`         | `antigravity-native` | Google Antigravity CLI           |
 | `pi`          | `pi`                 | Pi (headless, any gateway model) |
 
 `claude_code`, `codex`, `opencode`, `cursor`, `hermes`, and `agy` are the primary
@@ -45,12 +45,14 @@ can open in the UI's Subagents panel to watch or take over. `pi` runs headless
 as the review/explore specialist. Seven distinct vendors means any implementer's
 diff can be reviewed by a different one — the cross-vendor check is the point.
 
-`agy` is Gemini-native: it authenticates through its own Google account (via
-`~/.gemini`) or a Gemini credential configured in `omni setup` (a Google API
-key, native Gemini gateway, or Databricks profile — see
-[Antigravity configuration](/docs/build/harnesses/configuration#antigravity)),
-and does not run Claude- or GPT-family models, which makes it a natural third
-vendor for cross-review. Each worker needs its CLI on `PATH` —
+`agy` authenticates through its own Google account (via `~/.gemini`) or a
+Gemini credential configured in `omni setup` (a Google API key, native Gemini
+gateway, or Databricks profile — see
+[Antigravity configuration](/docs/build/harnesses/configuration#antigravity)).
+It runs the models its `agy models` catalog lists: Gemini, plus Claude and GPT
+ids when the account offers them. It doesn't run gateway models; see
+[Antigravity models](/docs/build/harnesses/configuration#models). Each worker
+needs its CLI on `PATH` —
 `agy` requires the `agy` binary, joining `claude`, `codex`, `opencode`,
 `cursor-agent`, `hermes`, and `pi` in Polly's roster preflight.
 

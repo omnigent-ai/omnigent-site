@@ -100,7 +100,7 @@ By default, `sys_session_list` leaves out archived sessions. With
 row carries an `archived` field.
 
 To reach a session this session did not create, the agent uses `sys_session_message`
-with a message of 1–8000 characters. Admins can turn this off with
+with a message of 1–32,000 characters (8,000 on older servers). Admins can turn this off with
 [**Message other sessions**](/docs/collaborate/auth#agent-messaging) under
 **Settings → Sharing**. Deployments can turn it off with the
 `peer_session_messaging` [release feature](/docs/deploy/overview#release-features).
@@ -142,7 +142,8 @@ For example:
 If you leave out these fields, the session is placed the usual way (as a child,
 on the same host, or in a managed sandbox). Source privacy, host ownership,
 workspace validation, and destination policy checks still apply. Linking a PR
-with `sys_session_link_pr` also requires edit access to the target session.
+with `sys_session_link_pr` requires that you own the target session, because the
+link runs as its host's GitHub account.
 
 These options are on by default. Deployments can turn them off with the
 `scripted_sessions` [release feature](/docs/deploy/overview#release-features).
@@ -180,8 +181,7 @@ These rules apply when an agent organizes sessions:
   An agent cannot archive its own session or a session it runs under.
 - Sub-agent sessions follow their parent, and sessions in a family share their
   representative's project; the tool names the session to update instead.
-- Agents cannot delete projects. When renaming a project, any session that could
-  not be moved is reported back in `sessions_not_moved`.
+- Agents cannot delete projects.
 - A session shared with you but owned by someone else is refused. Sharing the
   calling session, with read or edit access, leaves every tool available: it
   still acts only on the owner's sessions and projects.

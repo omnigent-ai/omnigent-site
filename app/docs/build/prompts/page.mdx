@@ -12,8 +12,8 @@ reusable instruction sets the agent can load on demand.
 
 ## System prompt
 
-Set your agent's system prompt with either `prompt` or `instructions`. Both take
-inline text; `instructions` also accepts a file path.
+Set your agent's system prompt with either `prompt` or `instructions`. Both accept
+inline text or a path to a file inside the agent directory.
 
 ```yaml
 # Inline text (either field):
@@ -22,7 +22,7 @@ prompt: You are a concise coding assistant.
 # Or equivalently:
 instructions: You are a concise coding assistant.
 
-# From a file (instructions only):
+# From a file:
 instructions: prompts/system.md
 ```
 

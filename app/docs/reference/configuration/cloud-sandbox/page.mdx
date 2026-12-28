@@ -545,6 +545,8 @@ sandbox:
     image: docker.io/me/omnigent-host:latest
     env: [OPENAI_API_KEY, GIT_TOKEN]
     disk_size_gb: 100
+    cpus: 2
+    memory_mib: 4096
     cloud:
       endpoint: https://boxlite.example.com:8100
 ```
@@ -552,6 +554,14 @@ sandbox:
 - `image` defaults to the official Omnigent host image.
 - `env` lists server environment variables copied into each sandbox.
 - `disk_size_gb` must be a positive integer. Omit it to use the SDK default.
+- `cpus` sets each sandbox's vCPU count and defaults to `2`.
+- `memory_mib` sets each sandbox's RAM in MiB and defaults to `4096`.
+
+`cpus` and `memory_mib` must be positive integers; any other value stops server
+startup with an error that names the setting. Raise `memory_mib` for workloads
+that need more than 4096 MiB, such as large test suites. When a sandbox runs out
+of memory, its processes are killed inside the guest and the session only
+appears to stall.
 
 Provide one mode: `cloud.endpoint` selects cloud mode and uses
 `BOXLITE_API_KEY`; `local.home_dir` and `local.registry` configure local mode.

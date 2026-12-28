@@ -210,9 +210,10 @@ diff layouts. Top-level PR comments stay in the **Comments** tab.
   post, the draft is kept but you must reselect its lines.
 
 Threads load separately from the rest of the PR (the first 25 conversations,
-with up to 20 comments each) and refresh every 10 seconds while **Changes** is
-visible; other tabs and the closed panel stop polling. **Load more
-conversations** and **Load more replies** fetch older history on demand. Reply
+with up to 20 comments each) and refresh about every 30 seconds while
+**Changes** is visible, less often while the window is idle. Other tabs, the
+closed panel and a background window stop polling. **Load more conversations**
+and **Load more replies** fetch older history on demand. Reply
 and new-conversation drafts survive tab and layout switches within the app, but
 not a browser reload. Reading threads requires the same file-sharing permission
 as the diff; posting requires edit permission on the session. Resolving or

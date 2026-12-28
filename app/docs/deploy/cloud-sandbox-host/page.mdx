@@ -54,9 +54,9 @@ machine staying awake.
 
 |                          | [Databricks Sandbox](https://docs.databricks.com/aws/en/compute/serverless/sandbox) | [Modal](https://modal.com)         | [Daytona](https://www.daytona.io)                                                                                              | [Blaxel](https://blaxel.ai)              | [Islo](https://islo.dev)                       |
 | ------------------------ | ----------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------- | ---------------------------------------------- |
-| **Runner lifetime**      | Idle-stops after configurable `inactivity_timeout_s`, resumed on next turn          | 24 hours (platform cap)            | No cap (runs until deleted; optional idle stop via [`auto_stop_minutes`](/docs/reference/configuration/cloud-sandbox#daytona)) | 24h max age by default (raise via `ttl`) | No cap (idle-paused after 15 min when managed) |
+| **Runner lifetime**      | Idle-stops after configurable `inactivity_timeout_s`, resumed on next turn          | 24 hours (platform cap)            | Stops (keeping its disk) 24 hours after the last keepalive by default; shorten via [`auto_stop_minutes`](/docs/reference/configuration/cloud-sandbox#daytona-sandbox-lifetime) | 24h max age by default (raise via `ttl`) | No cap (idle-paused after 15 min when managed) |
 | **Credential injection** | Owner's own Databricks OAuth token                                                  | Named secrets (Modal secret store) | Env vars copied from server / [Daytona secrets](/docs/reference/configuration/cloud-sandbox#daytona)                           | Env vars copied from server              | Env vars copied from server / gateway profile  |
-| **Free-tier egress**     | Full egress (not configurable)                                                      | Full egress                        | Allowlisted domains only                                                                                                       | Full egress                              | Gateway profile controls egress                |
+| **Free-tier egress**     | Full egress (not configurable)                                                      | Full egress                        | Full egress                                                                                                                    | Full egress                              | Gateway profile controls egress                |
 
 ## Server-managed (recommended)
 
@@ -97,15 +97,19 @@ app integration configured on the server; see
 **Modal:** run `modal setup` to authenticate, or set
 `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` on the server.
 
-**Daytona:** create an API key in the [Daytona dashboard](https://app.daytona.io)
-(Dashboard > Keys) and set it on the server:
+**Daytona:** Omnigent runs on the Daytona v2 platform. Create an API key in the
+[Daytona dashboard](https://app.daytona.com/dashboard/keys) with the
+[permissions it needs](/docs/reference/configuration/cloud-sandbox#daytona) and
+set it on the server:
 
 ```
 export DAYTONA_API_KEY=dtn_…
 ```
 
-Optionally set `DAYTONA_OUTBOUND_PROXY_URL` for new sandboxes' HTTP(S)
-traffic; see [Daytona settings](/docs/reference/configuration/cloud-sandbox#daytona).
+Optionally set `DAYTONA_OUTBOUND_PROXY_URL` for new sandboxes' web traffic;
+see [Daytona outbound proxy](/docs/reference/configuration/cloud-sandbox#daytona-outbound-proxy).
+If you ran managed sandboxes on Omnigent 0.26 or earlier, follow
+[Upgrading from Daytona v0](/docs/reference/configuration/cloud-sandbox#upgrading-from-daytona-v0).
 
 The Daytona launcher connects only to Daytona Cloud. Self-hosted Daytona
 isn't supported; see [Daytona settings](/docs/reference/configuration/cloud-sandbox#daytona).
@@ -296,10 +300,10 @@ flow but not these CLI bootstrap commands.
 For Microsandbox, use `--provider microsandbox` and pass a `--server` URL
 reachable from the VM; see [Microsandbox settings](/docs/reference/configuration/cloud-sandbox#microsandbox).
 
-On Daytona Tier 1 and 2 organizations, the `--server` URL must be on Daytona's
-egress allowlist, or the host inside the sandbox can't connect back. See
-[Daytona settings](/docs/reference/configuration/cloud-sandbox#daytona) for
-your options.
+A Daytona sandbox created this way stops, keeping its disk, 24 hours after
+`create` or the last `connect`. The next `connect` starts it again and gives it
+another 24 hours; see
+[Daytona sandbox lifetime](/docs/reference/configuration/cloud-sandbox#daytona-sandbox-lifetime).
 
 For a Blaxel CLI launch, list any credentials the host or agent needs in
 `OMNIGENT_BLAXEL_SANDBOX_ENV` before `create`. Never include `BL_API_KEY` or

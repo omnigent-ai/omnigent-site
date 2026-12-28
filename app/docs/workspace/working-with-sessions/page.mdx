@@ -43,8 +43,8 @@ To turn automatic titling off entirely, open **Settings → General → Sessions
 and switch off **Automatically name new sessions**. When it's on (the default),
 Omnigent generates a concise title in the background after the first message of
 a new top-level session; turn it off to keep the default session name and
-rename sessions yourself. This is a per-user preference stored on the server, so
-it follows your account across browsers and devices.
+rename sessions yourself. This preference is stored in each browser, so turning
+it off in one browser doesn't change the others.
 
 To set your own title format, open **Settings → General → Sessions**, enter
 guidance under **Title instructions**, and click **Save**. These apply on top
@@ -191,8 +191,9 @@ menu has four submenus and an **Archived** switch:
     and devices.
   - **Harness** groups sessions under each harness name. Sessions with no harness
     go under **Unknown harness**.
-- **Owner**: **Me** and **Others** checkboxes. **Owner** defaults to **Me**.
-  - **Me** lists your own sessions and project folders.
+- **Owner**: choose **All**, **Mine** or **Others**. The default is **Mine**; some deployments default to **All**.
+  - **All** lists everything you can access, including sessions and projects shared with you.
+  - **Mine** lists your own sessions and project folders.
   - **Others** lists sessions other people have
     [shared with you](/docs/collaborate) in the `Shared with me` section, and
     lists projects shared with you under `Projects`. A shared project is a
@@ -201,9 +202,7 @@ menu has four submenus and an **Archived** switch:
     to load, select **Retry shared projects**. Sessions from
     [automations shared with you](/docs/automate/automations#automations-shared-with-you)
     go in the **Omnigent Automation** folder, wherever their owner filed them.
-  - Check both to list all the work you can access. If you clear both, the list
-    is empty.
-  - **Others** is offered only when the server has sharing available.
+  - **Others** is offered only when sharing is available.
     To remove a session someone shared with you, see
     [Leave a shared session](/docs/collaborate#leave-a-shared-session).
 - **Archived**: an on/off switch. When it's on, the sidebar shows archived

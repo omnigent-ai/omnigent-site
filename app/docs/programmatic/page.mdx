@@ -852,9 +852,9 @@ curl --fail-with-body -X PATCH "$SERVER_URL/v1/agents/$AGENT_ID" \
   }' | jq
 ```
 
-A request without `If-Match` returns `428`; a stale tag returns `412`
+`If-Match` is optional. With it, a stale tag returns `412`
 (`precondition_failed`). Reload the configuration and reapply your change
-before retrying.
+before retrying. Without it, the update saves without that check.
 
       </td>
     </tr>
@@ -920,12 +920,12 @@ You can create the same automation in three ways:
 - **Web UI:** use the **Automations** page. See
   [Automations](/docs/automate/automations).
 
-Each automation belongs to the user who created it, and you can see only your
-own. Whichever way you create one, a host must be online when the automation
-runs, or the automation must use a fresh
-[cloud sandbox](/docs/deploy/cloud-sandbox-host) for each run. The agent also
-needs credentials and tool permissions that work without a person approving
-requests.
+Each automation belongs to the user who created it. You see your own
+automations and any that others share with you. Whichever way you create one,
+a host must be online when the automation runs, or the automation must use a
+fresh [cloud sandbox](/docs/deploy/cloud-sandbox-host) for each run. The agent
+also needs credentials and tool permissions that work without a person
+approving requests.
 
 Each run sends your prompt followed by a short note that tells the agent no one
 is watching. See [Automation Tools & API](/docs/automate/automation-api) for the full
@@ -1173,7 +1173,7 @@ with an agent ID from `GET /v1/agents`.
 | `GET`    | `/v1/agents/{id}`        | Read one agent's summary                                           |
 | `DELETE` | `/v1/agents/{id}`        | Remove one of your agents                                          |
 | `GET`    | `/v1/agents/{id}/config` | Read an owned agent's editable configuration and its `ETag`        |
-| `PATCH`  | `/v1/agents/{id}`        | Update only the supplied configuration fields; requires `If-Match` |
+| `PATCH`  | `/v1/agents/{id}`        | Update only supplied configuration fields. `If-Match` is optional. |
 | `GET`    | `/v1/hosts`              | List your hosts and their IDs                                      |
 | `GET`    | `/v1/projects`           | List your projects and their IDs                                   |
 

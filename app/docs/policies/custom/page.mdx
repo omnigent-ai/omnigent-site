@@ -192,8 +192,9 @@ accumulated state across calls, a database lookup, or control flow that CEL cann
 
 ### 1. Write a policy function
 
-A policy is a Python function that receives an event and returns `ALLOW`,
-`ASK`, `DENY`, or `None` (no opinion):
+A policy is a Python function that receives an event and returns `None` (no opinion)
+or a [`PolicyResponse`](#reference-policyresponse) dict. Its `result` is `ALLOW`, `ASK`
+or `DENY`, and it can include a `reason`:
 
 ```python
 from omnigent.policies.schema import PolicyEvent, PolicyResponse
@@ -287,7 +288,7 @@ select them when you ask it to add a policy in chat, and they show up in the UI 
 panel.
 
 Agent bundles uploaded over HTTP can only reference registered handlers. Starting
-in 0.19.0 this applies on local single-user servers too. A bundle whose
+in 0.20.0 this applies on local single-user servers too. A bundle whose
 `type: function` policy names an unregistered handler is rejected with HTTP 400
 before the handler is imported. See
 [Uploaded agents](/docs/build/tools#uploaded-agents).

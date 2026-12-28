@@ -266,128 +266,241 @@ sandbox:
 
 ## Daytona
 
+Omnigent runs Daytona sandboxes on the Daytona v2 platform.
+
 ```yaml
 sandbox:
   provider: daytona
   server_url: https://your-server.example.com
   daytona:
-    image: docker.io/you/omnigent-host:latest
+    image: docker.io/you/omnigent-host:v0.27.0
     env: [OPENAI_API_KEY, ANTHROPIC_API_KEY]
     cpu: 4
     memory: 8
     disk: 20
     auto_stop_minutes: 60
     auto_delete_interval: 60
-    secrets: { MY_API_KEY: my-secret-name }
+    secrets: { MY_API_KEY: MY_API_KEY }
 ```
 
-| Setting                | Default             | Purpose                                                                                                         |
-| ---------------------- | ------------------- | --------------------------------------------------------------------------------------------------------------- |
-| `image`                | official host image | Registry image with Omnigent pre-installed.                                                                     |
-| `env`                  | none                | Server environment variable names copied into each sandbox. A listed variable that is not set fails the launch. |
-| `cpu`                  | `2`                 | vCPUs per sandbox. Positive integer.                                                                            |
-| `memory`               | `4`                 | Memory per sandbox, in GiB. Positive integer.                                                                   |
-| `disk`                 | Daytona's default   | Disk per sandbox, in GiB. Positive integer. Your Daytona account's per-sandbox limit still applies.             |
-| `auto_stop_minutes`    | disabled            | Idle minutes before Daytona stops a sandbox. Unset or `0` disables idle auto-stop. Non-negative integer.        |
-| `auto_delete_interval` | never               | Minutes a **stopped** sandbox is kept before Daytona deletes it. `0` deletes on stop. Non-negative integer.     |
-| `secrets`              | none                | Map of a sandbox variable name to the name of an existing Daytona secret. String values.                        |
+| Setting                | Default             | Purpose                                                                                                                 |
+| ---------------------- | ------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `image`                | official host image | Registry image with Omnigent pre-installed. Omnigent registers it as a Daytona image on first use.                      |
+| `snapshot`             | none                | Name of an image already registered in the Daytona project, used instead of `image`. Setting both stops server startup. |
+| `env`                  | none                | Server environment variable names copied into each sandbox. A listed variable that is not set fails the launch.         |
+| `cpu`                  | `2`                 | CPU cores per sandbox. Positive integer.                                                                                |
+| `memory`               | `4`                 | Memory per sandbox, in GiB. Positive integer.                                                                           |
+| `disk`                 | Daytona's default   | Disk per sandbox, in GiB. Positive integer. Your Daytona account's per-sandbox limit still applies.                     |
+| `auto_stop_minutes`    | 24 hours            | Minutes without a keepalive before Daytona stops a sandbox. Unset or `0` uses 24 hours. Non-negative integer.           |
+| `auto_delete_interval` | never               | Minutes a **stopped** sandbox is kept before Daytona deletes it. `0` deletes it when it stops. Non-negative integer.    |
+| `secrets`              | none                | Map of a sandbox variable name to the name of an existing Daytona project secret. String values.                        |
 
 Any other key under `sandbox.daytona`, or a value of the wrong type or range,
 stops server startup. A misspelled key fails instead of quietly keeping the
 default size.
 
-`auto_delete_interval` counts only from when a sandbox stops. It does not stop
-a running sandbox, and it does not clean up after a failed delete request. With
-`sandbox.stop_on_archive: true`, archived sandboxes can also expire. Resuming a
-session whose sandbox was auto-deleted creates a fresh workspace, so
-uncommitted changes are lost.
+Create an API key in the
+[Daytona dashboard](https://app.daytona.com/dashboard/keys). A key synced from
+Daytona v0 works on v2 unchanged. The key needs these permissions:
 
-Sizing and `auto_delete_interval` apply only to newly created sandboxes. A
+- `write:sandboxes`
+- `delete:sandboxes`, to delete sandboxes, including through
+  `auto_delete_interval`
+- `write:images`, to register the host image
+- `read:secrets`, when you set `secrets`
+
+A key that lacks one fails the launch with
+`Daytona sandbox creation failed: … forbidden`.
+
+Daytona v2 sandboxes have open egress by default, so the host in the sandbox
+can reach any public `server_url` and model endpoint.
+
+The `omnigent[daytona]` extra installs Daytona SDK 2.8 or later, and Omnigent
+uses its v2 client, which connects only to Daytona Cloud. If `DAYTONA_API_URL`
+(or the older `DAYTONA_SERVER_URL`) is set to anything other than
+`https://app.daytona.io/api`, the launch stops with an error rather than sending
+your API key to Daytona Cloud. To stay on Daytona v0 until Daytona retires it,
+pin Omnigent 0.26, the last release on Daytona v0. For a self-hosted Daytona,
+use Omnigent 0.25, the last release on Daytona SDK 0.x, which honors
+`DAYTONA_API_URL`:
+
+```
+pip install 'omnigent[daytona]>=0.26,<0.27'   # Daytona v0
+pip install 'omnigent[daytona]>=0.25,<0.26'   # self-hosted Daytona
+```
+
+`DAYTONA_TARGET` sets the region ID, such as `us` or `eu`, for new sandboxes
+and registered images.
+
+### Upgrading from Daytona v0
+
+Omnigent 0.26 and earlier ran on Daytona v0. Later releases run on Daytona v2
+only, and Omnigent can't reach sandboxes it created on v0:
+
+- A managed session recorded on a v0 sandbox gets a fresh v2 sandbox on its
+  next message. The new workspace starts empty, so uncommitted changes in the
+  v0 sandbox are not carried over.
+- The v0 sandbox keeps running, and billing, until you delete it.
+
+To upgrade, follow these steps:
+
+1. Finish or archive the managed sessions you still need, and push any work
+   you want to keep from their sandboxes.
+2. Delete their v0 sandboxes from the [v0 dashboard](https://app.daytona.io)
+   or with `daytona-v0 delete <id>`. Omnigent labels each one `omnigent-name`.
+3. Create the secrets you reference in `sandbox.daytona.secrets` again as
+   Daytona v2 project secrets. v2 secret names use only letters, digits and
+   underscores.
+4. Move outbound proxy credentials out of `DAYTONA_OUTBOUND_PROXY_URL` into a
+   project secret (see [Daytona outbound proxy](#daytona-outbound-proxy)).
+5. Upgrade every server replica at once.
+
+A server on one platform can't find sandboxes created on the other. While old
+and new replicas run side by side, each replaces the other's sandboxes with
+fresh ones, and the replaced sandboxes keep billing. The same happens if you
+roll back to 0.26: sessions get fresh v0 sandboxes, so delete the v2 sandboxes
+labelled `omnigent-name` from the [dashboard](https://app.daytona.com) or with
+`daytona sandbox delete <id>`.
+
+Daytona syncs v0 API keys, registries and snapshots into the organization's
+default project. A v0 snapshot becomes an image with the same name, so
+`sandbox.daytona.snapshot` keeps working there. Daytona can also import an
+archived v0 sandbox as a new v2 sandbox (see
+[Migrate from Daytona v0](https://www.daytona.com/docs/migrate-from-v0)), but
+Omnigent does not reattach an imported sandbox to its session.
+
+### Daytona sandbox lifetime
+
+Every Daytona v2 sandbox has a lifetime timer that can't be disabled. Omnigent
+creates persistent sandboxes that stop, keeping their disk, when the timer
+fires: `auto_stop_minutes` after the last keepalive, or 24 hours when it is
+unset. 24 hours is the longest Daytona's base plan allows, and the value can't
+exceed your plan's session length. A stopped sandbox still bills for its disk.
+
+While the sandbox is
+[kept warm](/docs/deploy/cloud-sandbox-host#how-long-a-sandbox-stays-warm),
+each keepalive (every 10 minutes by default, set by
+`OMNIGENT_MANAGED_KEEPALIVE_INTERVAL_S`) restarts the timer. A positive
+`auto_stop_minutes` must be at least twice the keepalive interval, rounded up
+to whole minutes, which is 20 with the default; a smaller one fails server
+config validation.
+
+The next message starts a stopped managed sandbox in place, preserving its
+filesystem and workspace; the start waits up to 15 minutes. A sandbox that is
+mid-transition (starting or stopping) is waited on rather than replaced.
+Omnigent deletes the sandbox when its session is deleted. Only when the sandbox
+has been deleted does Omnigent create a replacement with a fresh workspace.
+
+`auto_delete_interval` makes Daytona delete a sandbox that has stayed stopped
+for that many minutes. Omnigent sets it as Daytona's idle-delete action, timed
+from the last keepalive or other activity; a stopped sandbox has no activity.
+With `sandbox.stop_on_archive: true`, `auto_stop_minutes` or the default
+24-hour timer, stopped sandboxes can expire this way. Resuming a session whose
+sandbox was auto-deleted creates a fresh workspace, so uncommitted changes are
+lost.
+
+Sizing, lifecycle and proxy settings apply only to newly created sandboxes. A
 resumed sandbox keeps the settings it was created with.
 
-The `omnigent[daytona]` extra installs Daytona SDK 2.x, and Omnigent uses its
-v0 namespace, which connects only to Daytona Cloud. If `DAYTONA_API_URL` (or
-the older `DAYTONA_SERVER_URL`) is set to anything other than
-`https://app.daytona.io/api`, the launch stops with an error rather than sending
-your API key to Daytona Cloud. For a self-hosted Daytona, use Omnigent 0.25,
-the last release on Daytona SDK 0.x, which honors `DAYTONA_API_URL`:
+A sandbox created with `omni sandbox create --provider daytona` stops 24 hours
+after `create` or the last `connect`. The next `connect` starts it again and
+gives it another 24 hours.
 
+### Launch from a registered image
+
+By default Omnigent registers the configured registry image in the Daytona
+project, under a name derived from the reference. The first launch from a new
+image waits about a minute for Daytona to import it; later launches reuse the
+image and start in seconds. A moving tag such as `:latest` stays at the content
+first imported until you delete the registered image
+(`daytona image delete <name>`), so prefer version tags.
+
+To manage the image yourself, register it in the Daytona project and region the
+server uses. Set `HOST_SHA` to the short commit hash from a published Omnigent
+host image tag:
+
+```sh
+daytona image create "omnigent-host-${HOST_SHA}" \
+  --ref "ghcr.io/omnigent-ai/omnigent-host:sha-${HOST_SHA}"
 ```
-pip install 'omnigent[daytona]>=0.25,<0.26'
-```
 
-Daytona has no platform lifetime cap. Unless `auto_stop_minutes` is set,
-Omnigent disables Daytona's 15-minute idle auto-stop when it provisions a
-sandbox, so a host survives gaps between turns. Omnigent deletes the sandbox
-when its session is deleted. If a managed sandbox is stopped or archived
-out-of-band, the next message resumes the same sandbox in place, preserving its
-filesystem and workspace; an archived sandbox may first need a restore, so the
-wake waits up to 15 minutes (the same budget as a cold create). A sandbox that is mid-transition (starting, stopping, or
-archiving) is waited on rather than replaced. Only when the sandbox has been
-deleted does Omnigent create a replacement with a fresh workspace; a sandbox
-that is still being deleted, or a provider error during the wake, fails the
-turn with a retryable error and leaves the existing sandbox binding intact.
+Then set `sandbox.daytona.snapshot` to the registered name, for example
+`snapshot: omnigent-host-a1b2c3d`, and omit `image`. `cpu`, `memory` and `disk`
+still apply. When upgrading, register a new image from the new tag and update
+the configured name. Daytona v2 images never go inactive.
 
-With `auto_stop_minutes` set, Daytona stops a sandbox after that many idle
-minutes, and the next message resumes it in place with its workspace. While the
-sandbox is [kept warm](/docs/deploy/cloud-sandbox-host#how-long-a-sandbox-stays-warm),
-each keepalive (every 10 minutes by default, set by
-`OMNIGENT_MANAGED_KEEPALIVE_INTERVAL_S`) restarts the idle timer. A positive
-value must be at least twice the keepalive interval, rounded up to whole
-minutes, which is 20 with the default; a smaller one fails server config
-validation. A sandbox gets the configured value when it is created and keeps
-that timer, except when a slower keepalive interval raises the minimum above it;
-the next keepalive then extends the timer to the new minimum. A stopped sandbox
-is still subject to `auto_delete_interval`.
-
-Daytona Tier 1 and 2 organizations restrict outbound traffic to a
-[fixed allowlist](https://www.daytona.io/docs/en/network-limits). The
-`server_url` and model endpoints must be reachable from Daytona. A private or
-gateway endpoint set as `OPENAI_BASE_URL` or `ANTHROPIC_BASE_URL` is blocked,
-and the allowlist doesn't include Tailscale `ts.net` addresses. You have two
-options:
-
-- **Tier 3 and higher** lift the restriction entirely, so `server_url` can
-  point at your real server and the agent can use any model endpoint.
-- **On Tier 1 or 2**, contact [Daytona support](mailto:support@daytona.io)
-  with the hosts your sandboxes must reach: your `server_url`, plus any model
-  endpoint that isn't on the allowlist. Daytona can lift the restriction for
-  legitimate use.
+### Daytona secrets
 
 Use `env` for values the sandbox must read directly, and `secrets` for
-credentials that must not be readable as plaintext inside it. Create each secret
-in your Daytona organization first; Omnigent references it by name. In the
-sandbox, the mapped variable holds an opaque placeholder, and Daytona's egress
-proxy substitutes the real value only in HTTPS request headers sent to hosts on
-the secret's allowlist (any host if the secret has none), never in request
-bodies, query strings, or plain HTTP. When `secrets` or
-`DAYTONA_OUTBOUND_PROXY_URL` is set, Omnigent adds the proxy variables
-(`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` and their lowercase forms) and the CA
-bundle variables (`SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`, `REQUESTS_CA_BUNDLE`,
-`CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`) to `OMNIGENT_RUNNER_ENV_PASSTHROUGH` in the
-sandbox. The in-sandbox host forwards the standard credential variables
-(`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GIT_TOKEN`, and so on) to runners; name
-any other mapped variable, such as `MY_API_KEY`, in
-`OMNIGENT_RUNNER_ENV_PASSTHROUGH` too. Give every secret a host allowlist in
-Daytona: without one, code in the sandbox could send its value to a host it
-controls. Values from `env` are sent to Daytona's API as plaintext sandbox
+credentials that must not be readable as plaintext inside it. Create each
+secret as a Daytona project secret first, with the domains it may be sent to,
+using the [dashboard](https://app.daytona.com/dashboard/secrets), the SDK, the
+API or the CLI. For example:
+
+```bash
+printf %s 'secret-value' | daytona secret set MY_API_KEY --stdin \
+  --allowed-domain api.example.com
+```
+
+Omnigent references each secret by name. In the sandbox, the mapped variable
+holds an opaque placeholder, and Daytona's egress proxy substitutes the real
+value in HTTPS requests (the request line, headers and the first 1 MiB of the
+body) sent to the secret's allowed domains. Plain HTTP and other hosts get the
+placeholder.
+
+Once a secret is attached, all of the sandbox's traffic on ports 80 and 443
+passes through that proxy, which speaks HTTP/1.1 only and terminates TLS with
+its own certificate authority. Clients that pin certificates, or require HTTP/2
+or HTTP/3, fail in such a sandbox.
+
+When `secrets` or `DAYTONA_OUTBOUND_PROXY_URL` is set, Omnigent adds the proxy
+variables (`HTTP_PROXY`, `HTTPS_PROXY`, `NO_PROXY` and their lowercase forms)
+and the CA bundle variables (`SSL_CERT_FILE`, `NODE_EXTRA_CA_CERTS`,
+`REQUESTS_CA_BUNDLE`, `CURL_CA_BUNDLE`, `GIT_SSL_CAINFO`) to
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH` in the sandbox, so harnesses such as OpenCode
+that filter their environment still verify the proxy's certificate. The
+in-sandbox host forwards the standard credential variables
+(`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GIT_TOKEN`, and so on) to runners;
+name any other mapped variable, such as `MY_API_KEY`, in
+`OMNIGENT_RUNNER_ENV_PASSTHROUGH` too.
+
+Keep each secret's allowed domains narrow: a secret allowed for `*` is
+substituted for any host, so code in the sandbox could send its value to a host
+it controls. Values from `env` are sent to Daytona's API as plaintext sandbox
 environment variables and stored in sandbox metadata.
 
-To route a sandbox's outbound HTTP(S) traffic through a proxy, set
-`DAYTONA_OUTBOUND_PROXY_URL` in the environment of the process that launches
-the sandbox (the server for managed sandboxes, or the machine running
-`omni sandbox create`). It is an environment variable rather than a config key
-because the URL usually embeds credentials:
+### Daytona outbound proxy
 
-```
-export DAYTONA_OUTBOUND_PROXY_URL=https://user:pass@proxy.example.com:28431
+To send sandbox web traffic through a forward proxy your organization runs,
+set `DAYTONA_OUTBOUND_PROXY_URL` in the environment of the process that
+launches the sandbox (the server for managed sandboxes, or the machine running
+`omni sandbox create`). Daytona v2 refuses credentials in the URL, and Omnigent
+stops the launch if the URL embeds them. If the proxy needs credentials, store
+`username:password` in a project secret whose allowed domains include the proxy
+host (`["*"]` when the host is an IP address), use an `https` proxy URL, and set
+`DAYTONA_OUTBOUND_PROXY_CREDENTIALS_SECRET` to the secret's name:
+
+```bash
+printf %s 'proxy-user:proxy-password' | daytona secret set PROXY_CREDENTIALS \
+  --stdin --allowed-domain proxy.example.com
+export DAYTONA_OUTBOUND_PROXY_URL=https://proxy.example.com:3128
+export DAYTONA_OUTBOUND_PROXY_CREDENTIALS_SECRET=PROXY_CREDENTIALS
 ```
 
-Daytona sets `HTTP_PROXY` and `HTTPS_PROXY` inside the sandbox from this value,
-so only processes that honor those variables use the proxy. An empty value is
-treated as unset. The proxy is fixed when the sandbox is created: a resumed
-sandbox keeps the proxy it was created with, so changing the proxy takes effect
-only for newly created (or replacement) sandboxes.
+Setting `DAYTONA_OUTBOUND_PROXY_CREDENTIALS_SECRET` without
+`DAYTONA_OUTBOUND_PROXY_URL` stops the launch.
+
+The proxy must be publicly reachable: Daytona refuses proxy addresses in
+private or reserved ranges, so an internal-only proxy does not work. Daytona
+routes the sandbox's traffic on ports 80 and 443 through the proxy
+transparently. For other ports, it sets `HTTP_PROXY` and `HTTPS_PROXY` in the
+sandbox to its own egress endpoint, never to your proxy, and Omnigent passes
+those variables and Daytona's CA variables through to runners. The proxy
+credentials never enter the sandbox.
+
+The proxy is fixed when the sandbox is created: a resumed sandbox keeps the
+proxy it was created with, so changing the proxy takes effect only for newly
+created (or replacement) sandboxes.
 
 ## Islo
 

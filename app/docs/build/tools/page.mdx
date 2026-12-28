@@ -272,10 +272,19 @@ tools:
 
 ### Hindsight long-term memory
 
-Three built-in tools give an agent memory that survives across runs and sessions,
+Three deprecated built-in tools give an agent memory that survives across runs and sessions,
 backed by [Hindsight](https://github.com/vectorize-io/hindsight), an open-source
 agent-memory system. Unlike conversation history — which is lost between sessions —
 anything an agent retains stays available in every future run.
+
+An agent that declares them keeps them, but Omnigent logs a deprecation warning and
+turns off `tool_groups.memory` for it. Setting `tool_groups.memory: true` as well is
+rejected. To use Hindsight, start the server with
+`omnigent server --memory-backend hindsight` and use the
+[memory tools](/docs/build/builtin-tools#memory) instead. That backend reads `api_key`
+(a secret reference such as `env:HINDSIGHT_API_KEY`) and `api_url` from the
+`memory.hindsight` block of the server config. The other keys below apply only to the
+deprecated tools.
 
 | Tool | What it does |
 | --- | --- |
@@ -442,7 +451,7 @@ can grant outside paths through
 [`runner.sandbox_grants`](/docs/reference/configuration/os-sandbox#host-sandbox-grants).
 
 These checks also apply to terminals and nested agents in the bundle. They run
-on multi-user servers and, starting in 0.19.0, on local single-user servers
+on multi-user servers and, starting in 0.20.0, on local single-user servers
 too, including bundles that `omnigent run` uploads. Loopback requests can come
 from agents as well as the admin, so a local server doesn't treat them as
 trusted.
@@ -506,11 +515,15 @@ same tools, prompt, and configuration as the parent agent.
 ## Hindsight integration
 
 Omnigent ships [Hindsight](https://github.com/vectorize-io/hindsight) integration
-that gives an agent long-term memory. Three tools are available:
+that gives an agent long-term memory. Three deprecated tools are available:
 
 - `hindsight_retain` — persist a durable fact across runs.
 - `hindsight_recall` — retrieve relevant memories before answering.
 - `hindsight_reflect` — reason over everything stored in the bank.
+
+Use the [memory tools](/docs/build/builtin-tools#memory) with
+`omnigent server --memory-backend hindsight` instead, as described under
+[Hindsight long-term memory](#hindsight-long-term-memory).
 
 These tools ship in an optional extra. Install it and set your Hindsight API
 key before declaring them:

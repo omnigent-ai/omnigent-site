@@ -272,19 +272,19 @@ tools:
 
 ### Hindsight long-term memory
 
-Three deprecated built-in tools give an agent memory that survives across runs and sessions,
-backed by [Hindsight](https://github.com/vectorize-io/hindsight), an open-source
-agent-memory system. Unlike conversation history — which is lost between sessions —
-anything an agent retains stays available in every future run.
+Three deprecated built-in tools give an agent memory that survives across runs
+and sessions, backed by [Hindsight](https://github.com/vectorize-io/hindsight),
+an open-source agent-memory system. Unlike conversation history — which is lost
+between sessions — anything an agent retains stays available in every future run.
 
-An agent that declares them keeps them, but Omnigent logs a deprecation warning and
-turns off `tool_groups.memory` for it. Setting `tool_groups.memory: true` as well is
-rejected. To use Hindsight, start the server with
+An agent that declares them keeps them, but Omnigent logs a deprecation warning
+and turns off `tool_groups.memory` for it. Setting `tool_groups.memory: true` as
+well is rejected. To use Hindsight, start the server with
 `omnigent server --memory-backend hindsight` and use the
-[memory tools](/docs/build/builtin-tools#memory) instead. That backend reads `api_key`
-(a secret reference such as `env:HINDSIGHT_API_KEY`) and `api_url` from the
-`memory.hindsight` block of the server config. The other keys below apply only to the
-deprecated tools.
+[memory tools](/docs/build/builtin-tools#memory) instead. That backend reads
+`api_key` (a secret reference such as `env:HINDSIGHT_API_KEY`) and `api_url` from
+the `memory.hindsight` block of the server config. The other keys below apply
+only to the deprecated tools.
 
 | Tool | What it does |
 | --- | --- |

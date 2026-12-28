@@ -175,8 +175,8 @@ policies:
 omnigent server -c config.yaml
 ```
 
-Server-wide policies use the `function: {path, arguments}` format (not
-`handler` / `factory_params`). Restart the server after editing.
+Server-wide policies accept either the `function: {path, arguments}` format or
+the `handler` and `factory_params` format. Restart the server after editing.
 
 Admins can also manage server-wide policies without touching config files from
 the **Settings** page at `/settings/policies`. Changes take effect immediately

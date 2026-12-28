@@ -45,27 +45,29 @@ issue in words is slower than screenshotting it.
 
 Besides images, PDFs, and text/code files, the composer accepts ZIP archives
 (`.zip`), Office documents (`.docx`, `.xlsx`, `.pptx`), SQLite databases
-(`.db`, `.sqlite`, `.sqlite3`), and MP4 videos (`.mp4`). Drop them on the composer or pick them with the
-attach button — the file picker filter includes these extensions. They appear as
-ordinary file cards showing an icon, filename, type, and size; images keep their
-thumbnail and preview.
+(`.db`, `.sqlite`, `.sqlite3`), and MP4, MOV and WebM videos (`.mp4`, `.mov`,
+`.webm`). Drop them on the composer or pick them with the attach button — the
+file picker filter includes these extensions. They appear as ordinary file
+cards showing an icon, filename, type, and size; images keep their thumbnail
+and preview.
 
 These formats are classified by filename extension, not by the MIME type the
 browser reports, so a `.docx` that the browser labels as a ZIP still attaches
-correctly. Anything outside the supported set (audio, other video formats such
-as `.webm`, unrecognised binaries) is rejected with an inline error.
+correctly. Anything outside the supported set (audio, other video formats,
+unrecognised binaries) is rejected with an inline error.
 
-MP4 videos are delivered as files, without decoding or frame extraction. The
-agent can inspect them with local tools such as `ffmpeg`; Claude Code's `Read`
-tool cannot read the video directly.
+MP4, MOV and WebM videos are delivered as files, without decoding or frame
+extraction. The agent can inspect them with local tools such as `ffmpeg`;
+Claude Code's `Read` tool cannot read the video directly.
 
 **Harness requirement.** These files require an updated host/runner and a native
 Claude Code, Codex, Pi, Cursor, Kiro, Goose, Antigravity, Qwen Code, Kimi,
 Hermes, or Devin agent. OpenCode and API/SDK harnesses do not support them;
 use images, PDFs, or text/code instead. Forking sessions containing these
-files requires Claude Code or Codex. MP4 videos additionally need a host and runner new enough
-to deliver formats beyond the original archive, Office, and database
-extensions; older builds refuse them with an update message.
+files requires Claude Code or Codex. MP4, MOV and WebM videos additionally need a
+host and runner new enough to deliver formats beyond the original archive,
+Office, and database extensions; older builds refuse them with an update
+message.
 
 **Size limits.** The web composer caps each of these files at 50 MiB. Server
 admins can lower the per-file limit, cap the number and combined size of such

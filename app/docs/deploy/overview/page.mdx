@@ -249,17 +249,18 @@ service is not available in your region, or when you need something it does
 not expose yet — custom YAML policies, bring-your-own provider API keys, or
 custom egress controls.
 
-The first-party **Canvas** extension is disabled by default. To enable it for
-a specific self-managed app, set the `OMNIGENT_ENABLE_CANVAS=true` deployment
-environment variable when invoking `deploy/databricks/deploy.py`:
+The **Canvas** page is off by default. To show it on a specific self-managed
+app, include `canvas` in the `--features` list passed to
+`deploy/databricks/deploy.py`. Each deploy replaces the previous list, so
+include every feature the app should keep:
 
 ```bash
-OMNIGENT_ENABLE_CANVAS=true uv run python deploy/databricks/deploy.py \
-    --app-name <canvas-enabled-app> ...
+uv run python deploy/databricks/deploy.py \
+    --app-name <canvas-enabled-app> --features usage_page,canvas ...
 ```
 
-Leave the variable unset for every other app. `--skip-web-ui` deploys stay
-API-only and ignore the Canvas opt-in. To ship additional extensions, pass
+An API-only deploy with `--skip-web-ui` has no web UI, so it doesn't show
+Canvas even with `canvas` in `--features`. To ship additional extensions, pass
 repeatable `--extension-wheel` arguments; every extension wheel must also fit
 under the 10 MB Databricks Apps source-file cap.
 

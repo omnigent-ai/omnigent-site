@@ -28,8 +28,9 @@ connect time.
 This feature is only wired when the [Credential Store](/docs/deploy/credential-store)
 is configured (`OMNIGENT_CREDENTIAL_*` / KMS). Tokens are persisted encrypted at
 rest by the credential store, reusing the existing connection storage — no new
-table or migration. Without a KMS key (`OMNIGENT_CREDENTIAL_KMS_KEY_ID`),
-Databricks connect logs an error and stays disabled.
+table or migration. Without a credential-store cipher
+(`OMNIGENT_CREDENTIAL_KMS_KEY_ID` for KMS or `OMNIGENT_CREDENTIAL_VAULT_KEY` for
+Vault), Databricks connect logs an error and stays disabled.
 
 </div>
 

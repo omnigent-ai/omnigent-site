@@ -92,6 +92,7 @@ Example:
 ```
 
 The server restores any configured `model_prefix`, then matches the selected
-model and harness to an offered `route_options` entry. A selection that was not
+model to an offered `route_options` entry. Any harness on the selection is
+ignored; the harness is derived from the model. A selection that was not
 offered is rejected. HTTP errors, malformed responses, and empty selections
 surface an error and fall back to the session's default harness.

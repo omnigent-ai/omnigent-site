@@ -55,10 +55,11 @@ executor:
 
 `executor.reasoning_effort` is optional. When unset, the harness CLI's own
 default applies. The accepted values depend on the harness. Claude harnesses
-accept `low`, `medium`, `high`, `xhigh`, and `max`. OpenAI and Codex harnesses
-accept `none`, `minimal`, `low`, `medium`, `high`, and `xhigh`. The value is
-validated against the harness's effort vocabulary at launch (an unknown value
-is also rejected up front when the spec is validated).
+accept `low`, `medium`, `high`, `xhigh`, and `max`. `codex` and the other OpenAI
+harnesses accept `none`, `minimal`, `low`, `medium`, `high`, and `xhigh`;
+`codex-native` also accepts `max` and `ultra`. The value is validated against
+the harness's effort vocabulary at launch (an unknown value is also rejected up
+front when the spec is validated).
 
 The spec-level default applies to the main session **and** to every sub-agent
 dispatch that doesn't pass its own effort. Precedence, highest first:

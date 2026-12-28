@@ -402,6 +402,38 @@ written to the conversation's private `AGENTS.md` once per launch, after your
 own global `~/.config/opencode/AGENTS.md` if you have one. OpenCode 2.x reads
 that file, not the config's `instructions` key.
 
+### Model variant
+
+`executor.variant` pins an OpenCode model variant, such as `max`, for the
+agent. Omnigent sends it to OpenCode as the model id's suffix,
+`provider/model#variant`, so setting it does the same as writing
+`model: <provider>/<model>#max`:
+
+```yaml
+executor:
+  type: omnigent
+  model: anthropic/<model-id>
+  variant: max                  # optional
+  config:
+    harness: opencode-native
+```
+
+The variant applies at launch in these cases:
+
+- **The agent names a model.** The variant is pinned on that model. If the
+  model id already has a different `#variant` suffix, `executor.variant`
+  replaces it and the runner logs a warning.
+- **The agent names no model.** The variant is pinned on your configured
+  default OpenCode model. With no default model, the variant isn't applied and
+  the runner logs a warning.
+- **Something else picks the model.** A model override for the session, such
+  as one set from the CLI, drops the pin. So does a model that a bound gateway
+  or the host's managed Databricks configuration puts in place of the agent's.
+  The session then uses that model as is.
+
+The value must be a bare variant name. Validation rejects an empty value, one
+with leading or trailing spaces, and one that contains `#`.
+
 ### Approvals and policies
 
 Every OpenCode tool call asks for approval first. The runner writes an ask-all

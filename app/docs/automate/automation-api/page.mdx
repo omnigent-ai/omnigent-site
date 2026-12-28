@@ -125,9 +125,10 @@ Claude SDK, the session's runner confirms the mode of its running worker.
 
 In these sessions, a `sys_scheduled_task_update` to a task you own runs without
 a prompt when it changes only routine settings: the name, prompt, schedule,
-timezone, state, reasoning effort, model, session mode and session, or workflow.
-Omnigent compares the update with the saved task, including settings the call
-leaves out, both when it decides whether to ask and when it saves.
+timezone, state, reasoning effort, model, session mode and session, workflow,
+max retries, or overlap mode. Omnigent compares the update with the saved task,
+including settings the call leaves out, both when it decides whether to ask and
+when it saves.
 
 - **Pausing or renaming** a task with unchanged instructions and permissions
   runs without a prompt.

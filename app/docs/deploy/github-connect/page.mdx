@@ -21,7 +21,7 @@ short-lived, per-user token instead of a shared personal access token.
 
 This feature is only wired when the [Credential Store](/docs/deploy/credential-store)
 is configured (`OMNIGENT_CREDENTIAL_*` / KMS). Tokens are persisted encrypted at
-rest by the credential store; without it, GitHub connect logs a warning and
+rest by the credential store; without it, GitHub connect logs an error and
 stays disabled.
 
 </div>

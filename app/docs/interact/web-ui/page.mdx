@@ -1197,6 +1197,38 @@ It isn't shown in the multi-session grid view. It's disabled while the message
 is still streaming, while the code block isn't closed yet, when the block is
 empty, or when a shell can't be launched right now.
 
+## Open file paths from a terminal
+
+In the agent's terminal and in your own shells, a workspace file path that a
+program prints becomes a link when you hover it. Click it to open the file in
+the file viewer at the line it cites.
+
+Omnigent recognizes paths in common output formats. For example:
+
+```text
+src/app.ts:12:5: error: Cannot find name 'config'.
+./lib/run.py:7:    return main()
+  File "lib/run.py", line 7, in <module>
+diff --git a/src/app.ts b/src/app.ts
+```
+
+These rules decide what becomes a link:
+
+- **Positions.** A `path:line`, `path:line:column` or `path:start-end` citation
+  opens at that line or range. A `grep -Hn` hit or a compiler diagnostic links
+  only its path and position, not the message after it. A Python traceback's
+  `File "…", line N` opens at line N.
+- **Quoted paths.** A path in backticks or in double or single quotes can
+  contain spaces.
+- **Diff headers.** In `diff --git`, `---` and `+++` lines, the `a/` and `b/`
+  prefixes are dropped, and `/dev/null` stays plain text.
+- **Relative paths** are read against the workspace root, not the shell's
+  current directory. A leading `./` is accepted.
+- **Only existing workspace files link.** A path becomes a link only after the
+  workspace's file listing confirms the file exists. Missing files and paths
+  outside the workspace stay plain text. Nothing is checked until you hover a
+  line.
+
 ## GitHub
 
 For unattended reviews triggered by PR events, see

@@ -172,3 +172,37 @@ most recent sessions** button on the empty home screen (importing across all
 harnesses from your online machine), plus a **Choose what to import** link into
 the Settings picker. Importing from the web UI requires an online machine —
 start one with `omnigent host` from your terminal if none are connected.
+
+### Resume an imported session from the terminal
+
+An imported session has no runner until you choose where it runs. In the web UI,
+open the session and pick a host and working directory in the **Resume on a
+machine** dialog. To do the same from a terminal or a script, run
+`omnigent host attach`:
+
+```
+omnigent host attach <session-id> --workspace ~/proj
+omnigent host attach <session-id> --workspace /srv/proj --host <host-id>
+```
+
+The command binds the session to an online host and asks that host to launch a
+runner in the `--workspace` directory. It works for any session that has no
+runner, not only imported ones. When it succeeds, it prints
+`Runner <runner-id> is launching for session <session-id>.` The first message you
+send waits for that runner to start.
+
+`omnigent host attach` takes these options:
+
+- `--workspace` (required) — the directory the session runs in. Without
+  `--host`, the path is resolved on this machine, so `~` and relative paths
+  work. With `--host`, give an absolute path on that host (POSIX or Windows);
+  it is sent as given.
+- `--host <host-id>` — the host to run the session on. It defaults to this
+  machine's host, so run `omnigent host` on this machine first or pass `--host`.
+- `--server <url>` — the server that owns the session. Without it, the command
+  uses your configured server, then a local server that is already running. It
+  never starts a server.
+
+A session that already has a runner is refused, and its runner is left in
+place. Once that runner's host is online, sending the session a message resumes
+it there.

@@ -143,6 +143,36 @@ and leave inline comments.
 
 {/* TODO: Add screenshot of mobile file browser view */}
 
+## Terminal key bar
+
+A phone's on-screen keyboard has no Esc, Tab, arrow or Ctrl keys. On a touch device,
+Omnigent shows a key bar under the agent terminal and under each shell (**Shells → New
+shell** in the header menu) with these keys:
+
+- **Esc** and **Tab.**
+- **Ctrl**, a one-shot modifier. Tap **Ctrl**, then type a letter on the keyboard, and the
+  terminal receives that chord: **Ctrl**, then `b`, sends `Ctrl+B` (for example, to
+  [move a running Claude Code task to the background](/docs/interact/web-ui#move-a-running-task-to-the-background)).
+- **Left**, **Up**, **Down** and **Right** arrows.
+
+The key bar behaves like a physical keyboard in these ways:
+
+- **Ctrl applies to one character.** Ctrl turns off after the next typed character, so
+  **Ctrl**, `b`, `c` sends `Ctrl+B` and then a plain `c`. Tapping **Ctrl** again, or tapping
+  another key on the bar, turns it off without sending a chord. Pasted text is never
+  turned into a chord.
+- **Ctrl chords.** Letters, a space, and the symbols `@`, `[`, `\`, `]`, `^`, `_` and `?`
+  have Ctrl chords. Any other character is sent unchanged.
+- **Ctrl opens the keyboard.** Tapping **Ctrl** brings up the on-screen keyboard so you can
+  type the chord's letter. The other keys leave the keyboard as it is, so you can send Esc
+  or an arrow while watching output with the keyboard dismissed.
+- **Arrows follow the program.** Arrow keys send the same sequences a physical keyboard
+  would in the program's current cursor key mode.
+
+The key bar isn't shown when you use a mouse or when you view a terminal read-only. Its
+keys are disabled while the terminal is not connected, and Ctrl turns off when the terminal
+reconnects.
+
 ## Deep links
 
 On the native iOS app, an `omnigent://` link opens a specific session on a

@@ -212,7 +212,9 @@ Some things to know about the failure feed:
   record of every past failure. A newer run replaces the previous item.
 - **Session-linked failures aren't duplicated.** If a failed run already created
   a session, the failure stays on that session's own Inbox entry, and no
-  separate automation item is added.
+  separate automation item is added. A run that its agent
+  [reported as blocked or failed](#runs-the-agent-reports-as-blocked-or-failed)
+  is the exception: it gets an automation item even though it has a session.
 - **Older tasks are checked page by page.** The Inbox checks your tasks 50 at a
   time, newest-created first. When older tasks haven't been checked yet, the
   sidebar Inbox badge shows a **+** after the count, and **Check more
@@ -228,3 +230,38 @@ Some things to know about the failure feed:
 The failure feed needs a server that reports the `scheduled_task_inbox`
 capability. Against older servers, the Inbox works as before, without
 automation items.
+
+### Runs the agent reports as blocked or failed
+
+A run can end its turn normally without doing its job, for example when the
+agent has no access to a system it needs. The run's agent can report this with
+the `sys_scheduled_run_report` tool, which every agent has. The tool takes two
+arguments:
+
+- `outcome` — `blocked` when the run is waiting on something outside the
+  agent's control, such as access or a missing input, or `failed`.
+- `reason` — one line of 1 to 200 characters that you can act on, for example
+  `No read access to the team's tracker`.
+
+When the turn ends, Omnigent saves the run as failed with the agent's reason
+and the error code `agent_reported_blocked` or `agent_reported_failed`. If the
+agent reports more than once in a run, the last report wins. The task's card
+shows the **Last run failed** warning, and the Inbox shows an **Automation
+failed** item even though the run has a session. The item's reason is the
+agent's own line, after **Blocked** for a blocked run or **Agent** for a failed
+one, for example **Blocked · No read access to the team's tracker**.
+
+The tool records nothing in these cases, and its result says why:
+
+- **Outside a scheduled run**, it returns `no_running_run`.
+- **In a run that continues an existing session**, it returns
+  `continued_session_not_supported`. A task set to
+  [continue in the same session](/docs/automate/automation-api#continuing-in-the-same-session)
+  ends each run when its prompt is delivered, before the agent can report. The
+  first run, which creates the session, can still report.
+- **On a server that doesn't support reports**, it returns
+  `server_unsupported`.
+
+Native Claude Code and Codex sessions run `sys_scheduled_run_report` without
+their own permission prompt, so an unattended run isn't held up. See
+[Omnigent tools that run without a prompt](/docs/build/harnesses/configuration#omnigent-tools-that-run-without-a-prompt).

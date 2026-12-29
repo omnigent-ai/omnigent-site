@@ -176,6 +176,66 @@ prompt. Users can add their own requirements on top; see
 
 </div>
 
+### Delete sessions
+
+`omni session delete` deletes sessions you own. Deleting a session stops it and
+its sub-agents and removes its history and files. To delete specific sessions,
+pass their IDs:
+
+```
+omni session delete conv_abc123 conv_def456
+```
+
+Without IDs, the command lists your sessions that match every filter you give,
+then asks before deleting them. You can't combine session IDs with filters. The
+command takes these options:
+
+| Option | Effect |
+| --- | --- |
+| `--project NAME` | Only sessions in this project. `""` matches sessions in no project. |
+| `--status STATUS` | Only sessions with this status: `idle`, `waiting`, `failed` or `running`. Repeat for more than one. Running sessions match only when you name `running`. |
+| `--older-than AGE` | Only sessions with no activity for `AGE`, such as `30m`, `12h`, `7d` or `2w`. |
+| `--title TEXT` | Only sessions whose title contains this text. |
+| `--include-archived` | Also match archived sessions. |
+| `--delete-branch` | Also remove the git worktree and branch the server created for each session. |
+| `--pick` | Choose which matching sessions to delete from a checkbox list. |
+| `--dry-run` | List the matching sessions without deleting them. |
+| `--yes`, `-y` | Delete the matching sessions without asking. |
+| `--server URL` | Omnigent server to use. Defaults to the configured server, or a local server already running. |
+
+For example:
+
+```
+omni session delete --status failed --older-than 7d
+omni session delete --project "Nightly runs" --status failed --yes
+omni session delete --older-than 30d --dry-run
+```
+
+### Pick sessions to delete
+
+To choose sessions one by one instead of deleting every match, add `--pick`:
+
+```
+omni session delete --pick --status failed
+```
+
+`--pick` opens a full-screen checkbox list of your sessions that match the
+filters. Each row shows the session's ID, status, time since its last activity
+and title. `--pick` needs no filter: on its own, it lists all your sessions
+except running and archived ones. Press Space to tick a session and Tab to move
+to the buttons. Nothing is deleted until you choose **Delete**, which deletes
+only the ticked sessions. If you cancel, or choose **Delete** with nothing
+ticked, the command prints `Nothing deleted.`
+
+These rules apply to `--pick`:
+
+- It needs an interactive terminal, so it fails when stdin or stdout isn't a
+  terminal.
+- It can't take session IDs or `--yes`.
+- With `--dry-run`, it lists the sessions you ticked without deleting them.
+- With `--delete-branch`, it also removes each ticked session's worktree and
+  branch.
+
 ## When to use the terminal
 
 The terminal shines when you want to stay close to the command line:

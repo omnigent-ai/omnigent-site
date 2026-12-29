@@ -37,7 +37,9 @@ Some settings are read only from `~/.omnigent/config.yaml`. A project's
 
 - **`server`**: which server the CLI connects to. Setting it without `--global`
   is rejected, and a `server` value in a project file is ignored. To use a
-  different server for one command, pass `--server`.
+  different server for one command, pass `--server`. The `OMNIGENT_SERVER`
+  environment variable also overrides it; see
+  [Server selection order](#server-selection-order).
 - **`default_agent`**: the agent `omni run` launches when you don't name one.
   Setting it without `--global` is rejected; use
   `omni config set --global default_agent=examples/hello_world.yaml` instead. A
@@ -66,6 +68,26 @@ Claude Code and Codex MCP servers. See
 appear as `# ignored user-level-only setting(s): ... (set with --global)`, and
 per-harness launch entries appear as
 `# ignored project harness launch overrides: ...`.
+
+### Server selection order
+
+The CLI picks the server it connects to in this order:
+
+1. The `--server` option on the command. An empty value (`--server ""`)
+   selects local mode.
+2. The `OMNIGENT_SERVER` environment variable, when it's set and not empty.
+3. The `server` key in `~/.omnigent/config.yaml`.
+
+A project's `.omnigent/config.yaml` never selects the server. To point every
+command in a shell or wrapper script at one server without adding `--server`
+to each command, export the variable:
+
+```bash
+export OMNIGENT_SERVER=https://omnigent.example.com
+```
+
+`omni config list` shows the values saved in your config files, so it doesn't
+show an `OMNIGENT_SERVER` override.
 
 ## Automatic session titles
 

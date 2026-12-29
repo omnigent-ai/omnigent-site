@@ -906,6 +906,51 @@ and a malformed selector — a missing value, a repeated `--profile`, or an
 invalid profile name — is reported by launch-arg validation when the session
 starts rather than during routing.
 
+### Wrap the Codex app-server
+
+You can run every Codex process the host starts in the background through a
+wrapper command of your own. Set `harness.codex-native.app_server` in your
+user-level `~/.omnigent/config.yaml`, with a `command` and optional `args`:
+
+```yaml
+# ~/.omnigent/config.yaml
+harness:
+  codex-native:
+    app_server:
+      command: team-codex
+      args: [-c, 'model_provider="team"']
+```
+
+The wrapper wraps Codex, not the terminal. Omnigent starts these processes
+through it:
+
+- Each native Codex session's app-server.
+- The model probe that lists Codex's models for the model picker.
+- The account probe that reads which Codex account is signed in.
+- Background session titles.
+
+Omnigent appends the Codex arguments after the wrapper's own `args`:
+`app-server …` for sessions and probes, and `exec …` for background titles. The
+`-c` (`--config`) overrides go before the subcommand, next to any the wrapper
+passes. The wrapper must pass its arguments through to Codex.
+
+These rules apply to the wrapper:
+
+- It is read only from your user-level config. A project's
+  `.omnigent/config.yaml` can't set it, and no environment variable overrides
+  it.
+- An entry without a `command` is ignored with a warning. When
+  `app_server` is unset, Omnigent runs Codex directly.
+- The wrapper chooses which Codex it runs, but `OMNIGENT_CODEX_PATH` still
+  names the binary Omnigent version-checks and keys the model catalog on, so
+  point both at the same Codex.
+- Changing the wrapper or its `args` invalidates the cached Codex model list,
+  so the next probe lists the models again.
+- Only native Codex (`codex-native`) sessions start through the wrapper. While
+  a wrapper is configured, other workers that read the probed Codex catalog,
+  such as the in-process `codex` harness, show its models as unverified,
+  because the wrapper can change which models Codex lists.
+
 ## Genie Code
 
 The `genie` harness runs the Databricks Genie Code CLI (`genie`) headlessly.

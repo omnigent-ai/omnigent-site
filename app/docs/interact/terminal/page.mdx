@@ -176,6 +176,59 @@ prompt. Users can add their own requirements on top; see
 
 </div>
 
+### Delete sessions
+
+`omnigent session delete` deletes sessions you own, either by ID or by filter.
+Deleting a session stops it and its sub-agents and removes its history and
+files. To delete specific sessions, pass their IDs:
+
+```
+omnigent session delete conv_abc123 conv_def456
+```
+
+To delete every session that matches a set of filters, pass the filters
+instead of IDs. For example, this command deletes failed sessions with no
+activity in the last seven days:
+
+```
+omnigent session delete --status failed --older-than 7d
+```
+
+The command lists the matching sessions (ID, status, time since last activity
+and title) and asks before deleting them. A session must match every filter
+you pass. It only matches your own top-level sessions. The command accepts
+these options:
+
+| Option                 | What it does                                                                                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--project NAME`       | Only sessions in this project. `--project ""` matches sessions in no project.                                                                                         |
+| `--status STATUS`      | Only sessions with this status: `idle`, `waiting`, `failed` or `running`. Repeat it to match more than one.                                                           |
+| `--older-than AGE`     | Only sessions with no activity for `AGE`: a whole number followed by `s`, `m`, `h`, `d` or `w`, such as `30m`, `12h`, `7d` or `2w`.                                   |
+| `--title TEXT`         | Only sessions whose title contains this text, ignoring case.                                                                                                          |
+| `--include-archived`   | Also match archived sessions. Without it, archived sessions are left out.                                                                                             |
+| `--delete-branch`      | Also remove the git worktree and branch the server created for each session.                                                                                          |
+| `--dry-run`            | List the sessions that would be deleted, and delete nothing.                                                                                                          |
+| `--yes`, `-y`          | Delete the matching sessions without asking.                                                                                                                          |
+| `--server URL`         | The Omnigent server to use. Defaults to the configured server, otherwise the local server.                                                                            |
+
+These rules apply when the command deletes sessions:
+
+- **IDs or filters.** Pass session IDs or filters, not both. With neither, the
+  command exits with a usage error.
+- **Running sessions.** Filters match running sessions only when you pass
+  `--status running`, so a broad filter such as `--older-than 30d` never stops
+  live work.
+- **Results.** The command prints a line for each session and then a total of
+  sessions deleted, skipped and failed. A session the server no longer has is
+  skipped. If any delete fails, for example on a session you don't own, the
+  command exits with an error after trying the rest.
+
+To clean up a project's failed runs without a prompt, run:
+
+```
+omnigent session delete --project "Nightly runs" --status failed --yes
+```
+
 ## When to use the terminal
 
 The terminal shines when you want to stay close to the command line:

@@ -485,6 +485,14 @@ omni run ./my-agent/ --fork "<conversation_id>"
 `--fork` cannot be combined with `-p`. For scripted forks, archiving, or
 cancellation, use the Python or REST tab.
 
+To delete sessions by ID, or every session that matches filters such as
+status and age, run
+[`omnigent session delete`](/docs/interact/terminal#delete-sessions):
+
+```bash
+omnigent session delete --status failed --older-than 7d
+```
+
   </div>
   <div>
 

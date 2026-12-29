@@ -1,0 +1,112 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Host Extensions",
+  "Run host-local background work from an installed Python package with the HostExtension interface and the omnigent.host_extension entry-point group.",
+  {
+    eyebrow: "Deploy",
+    path: "/docs/deploy/host-extensions",
+  },
+);
+
+# Host Extensions
+
+A host extension adds background work that runs inside `omni host` on the
+machine where the host runs. It comes from a trusted, installed Python package.
+Host extensions are separate from the server and web UI extensions a server
+ships, and the host loads one only when you select it.
+
+## Register a host extension
+
+A host extension is a no-argument class that implements `HostExtension` from
+`omnigent.host.extension`. To register it, add it to the
+`omnigent.host_extension` entry-point group in the package's `pyproject.toml`:
+
+```toml
+[project.entry-points."omnigent.host_extension"]
+example = "example_host.extension:ExampleHostExtension"
+```
+
+`HostExtension` has these members:
+
+| Member                  | Kind                  | What it does                                                                                        |
+| ----------------------- | --------------------- | --------------------------------------------------------------------------------------------------- |
+| `start()`               | Async, required       | Starts the extension's host-local work.                                                             |
+| `stop()`                | Async, required       | Releases its resources after a failed start or during a graceful host shutdown.                     |
+| `owned_pids`            | Property, required    | Returns the PIDs of direct child processes whose exit status the extension collects.                |
+| `before_runner_spawn()` | Synchronous, optional | Prepares host-local state just before the host starts a session's runner. The default does nothing. |
+
+The host leaves the PIDs in `owned_pids` to the extension: its orphan reaper
+skips them. If reading `owned_pids` raises an error, the host skips that pass of
+orphan reaping so it can't collect a child the extension still owns.
+
+## Select a host extension
+
+To load a host extension, set `OMNIGENT_HOST_EXTENSION` to its entry-point name
+before you start the host:
+
+```bash
+OMNIGENT_HOST_EXTENSION=example omni host
+```
+
+The host passes the variable on to its background daemon too, so the same
+selection works when the CLI starts the host as a daemon. It doesn't pass the
+variable to the runners it starts.
+
+The host follows these rules when it loads an extension:
+
+- Without `OMNIGENT_HOST_EXTENSION`, the host doesn't read the entry-point group
+  or load an extension.
+- The name must match exactly one installed entry point. If no entry point or
+  more than one matches, the host logs a warning and runs without an extension.
+- If the entry point can't be imported or constructed, or the object isn't a
+  `HostExtension`, the host logs the error and runs without an extension.
+- Finding, importing and constructing the extension happen synchronously before
+  the host's event loop starts. Keep the package's imports and constructor
+  light; the start time limit below doesn't cover them.
+
+## Extension lifecycle
+
+The host calls `start()` once, before it connects to the server, and allows it
+one second. A `start()` that runs longer is logged and cancelled, and the host
+connects anyway. If `start()` raises an error or cancels itself, the host calls
+`stop()` in the background to clean up, without delaying its connection.
+
+During a graceful in-process shutdown, such as Ctrl-C, the host calls `stop()`
+and allows it five seconds. A `stop()` that runs longer is logged and cancelled,
+and the host finishes shutting down. The host calls `stop()` at most once.
+
+<div className="note">
+
+SIGTERM, including the signal `omni host stop` sends, ends the host process
+without calling `stop()`. Design the extension's child processes and OS
+resources to handle that exit.
+
+</div>
+
+The time limits are asyncio timeouts, so callbacks must keep the event loop
+responsive and honor cancellation at their `await` points. A timeout can't
+interrupt blocking synchronous work.
+
+## Prepare a runner launch
+
+The optional `before_runner_spawn()` callback runs on the host's runner-spawn
+worker thread, just before the runner starts. It receives these keyword
+arguments:
+
+| Argument     | Value                                                |
+| ------------ | ---------------------------------------------------- |
+| `session_id` | The session ID from the server, or `None`.           |
+| `harness`    | The session's canonical harness id, or `None`.       |
+| `workspace`  | The validated workspace path.                        |
+| `runner_id`  | The runner's ID, which is bound to its launch token. |
+| `server_url` | The URL of the server the host is connected to.      |
+
+Keep `before_runner_spawn()` short and local, with no network calls. If it
+raises an error, the host logs it and starts the runner anyway.
+
+The callback can run while a `start()` that ran past its time limit is still
+finishing, or while `stop()` cleans up after a failed start. It also runs
+alongside the event-loop callbacks and reads of `owned_pids`. Make it tolerate
+an extension that has only partly started, and guard any state it shares with
+them.

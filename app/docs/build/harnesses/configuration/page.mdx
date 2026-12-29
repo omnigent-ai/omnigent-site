@@ -731,6 +731,46 @@ credential. See
 [Claude Code containment](/docs/reference/configuration/os-sandbox#claude-code-claude-sdk-containment)
 for requirements and limits.
 
+### Sandboxed `claude-native` terminals
+
+When a `claude-native` agent's `os_env` sets a sandbox other than
+`type: none`, the Claude terminal that Omnigent opens for the session runs in
+that sandbox. Omnigent pins the session's own transcript folder before Claude
+starts, and reads only that session's transcripts from it. The folder is
+`<config dir>/projects/<project name>`. The config dir is `CLAUDE_CONFIG_DIR`
+or `$HOME/.claude`. The project name is the launch directory with each
+character other than an ASCII letter or digit replaced by `-`, shortened with a
+hash when it's over 200 characters. When `CLAUDE_CONFIG_DIR` is set,
+`CLAUDE_CODE_PROJECT_DIR_NAME` replaces the project name.
+
+A sandboxed terminal starts only when its launch meets these requirements:
+
+- **The launch command resolves to `claude`.** Use the default launch, or a
+  `command` (from `harness.claude-native.command` or `OMNIGENT_CLAUDE_PATH`)
+  that runs `claude` directly or through an `env` wrapper. Omnigent refuses
+  other wrapper scripts, because they can change Claude's working directory or
+  config dir without Omnigent seeing it.
+- **Write grants leave out the bridge folder.** The sandbox's `write_paths`
+  and `write_files` can't include the host's Claude bridge folder or a folder
+  that contains it.
+- **A symlinked transcript folder stays in the sandbox.** If the path to the
+  transcript folder crosses a symlink, its real path must be inside a
+  directory write grant, outside every masked path, and not under a hidden
+  (dot-prefixed) folder that the sandbox hides. The folder can't overlap a
+  masked path in any case.
+- **`CLAUDE_CODE_PROJECT_DIR_NAME` is portable.** When `CLAUDE_CONFIG_DIR` is
+  set, a `CLAUDE_CODE_PROJECT_DIR_NAME` value must be 1 to 64 ASCII letters,
+  digits, underscores or hyphens, and can't be a Windows device name such as
+  `con` or `nul`.
+
+A launch that misses one of these is refused with an error that names the
+problem.
+
+Claude's `EnterWorktree` and `ExitWorktree` tools are blocked in sandboxed
+sessions, because a worktree move takes the transcript outside the pinned
+folder. Claude reports "Worktree moves aren't available in sandboxed sessions
+yet." when it tries one.
+
 ### Enterprise `managed-mcp.json`
 
 An organization can pin Claude Code's MCP servers with an enterprise

@@ -193,7 +193,11 @@ When the sessions in a project tend to run the same way, a project can store its
 own default session settings so you don't re-pick them every time. Open the
 project folder's `⋯` menu and choose `Project settings`, then set any of:
 
-- **Host** the new session runs on.
+- **Host** the new session runs on. When the server can launch
+  [cloud sandboxes](/docs/deploy/cloud-sandbox-host), the list has one entry
+  for each sandbox provider the server offers, such as **Modal Sandbox** or
+  **Daytona Sandbox** (**New Sandbox** when the server names no provider).
+  The project saves the provider you pick.
 - **Working directory** the agent starts in.
 - **Default agent** for the session.
 - **Default model**, shown only when the default agent is a native coding
@@ -206,6 +210,14 @@ project folder's `⋯` menu and choose `Project settings`, then set any of:
   direction: turn it on to force worktrees for the project, or off to opt out
   even when the global default is on. Left unset, the project inherits the
   global default.
+
+A project whose saved sandbox names no provider shows the server's default
+provider in the **Host** field. It saves no provider until you pick one. If the
+server no longer offers a project's saved provider, the field shows it as
+`<Provider> Sandbox (unavailable)`. Saving the dialog keeps that provider until
+you pick another host. A sandbox saves no working directory, because each sandbox
+creates its own workspace. Picking a connected machine or **None, choose for
+each session** clears the saved provider.
 
 New sessions started in that project pre-fill the composer from these defaults.
 Nothing is locked in: every field is still editable before you send, any default

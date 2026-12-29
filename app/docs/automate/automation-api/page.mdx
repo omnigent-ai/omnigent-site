@@ -605,6 +605,9 @@ timers: false
   timer on a server that doesn't save timers. The tool's result then reports
   `durable: false`. The timer is lost if the runner stops before it fires.
 
+To wake a session only when something changes, use a
+[watch](/docs/automate/watches) instead of a repeating timer.
+
 ### Approval in native Claude Code and Codex sessions
 
 Timer wake-ups and workflow runs often have no one watching, so a default

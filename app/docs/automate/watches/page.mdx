@@ -1,0 +1,107 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Watches",
+  "Let an agent wake its session only when a check command's output changes or the command succeeds, with no model calls while it waits.",
+  {
+    eyebrow: "Workflows & Automations",
+    path: "/docs/automate/watches",
+  },
+);
+
+# Watches
+
+A watch runs a check command in the session's runner on an interval and wakes
+the session only when the check triggers. A [timer](/docs/automate/automation-api#timers)
+wakes the model on a fixed clock even when nothing changed. A watch makes no
+model calls while it waits, so an agent can wait on a pull request, a build or
+a deploy without spending tokens.
+
+## The watch tools
+
+Agents have two watch tools:
+
+| Tool               | What it does                                                 |
+| ------------------ | ------------------------------------------------------------ |
+| `sys_watch_set`    | Attach a watch to the calling session. Returns a `watch_id`. |
+| `sys_watch_cancel` | Cancel a watch by its `watch_id`.                            |
+
+The tools are on with the timer tools, so `timers: false` in the agent YAML
+removes them too.
+
+`sys_watch_set` takes these fields:
+
+- **`command`** (required) — the shell command to run on each check, for
+  example `gh pr view 123 --json state,reviewDecision,statusCheckRollup`.
+- **`mode`** — `on_change` (default) wakes the session when the command's
+  stdout differs from the baseline. `on_exit_zero` wakes it when the command
+  exits with status 0.
+- **`interval_seconds`** — seconds between checks, from 5 to 86400 (default 60).
+- **`timeout_seconds`** — the timeout for each check, from 1 to 300 seconds
+  (default 30).
+- **`ttl_seconds`** — the watch's maximum lifetime, from 10 seconds to 7 days
+  (default 24 hours).
+- **`repeat`** — with `on_change` only. When `true`, the watch updates its
+  baseline after each wake and keeps watching until its lifetime ends or it is
+  cancelled. By default a watch ends when it wakes the session.
+- **`baseline`** — the starting stdout for `on_change`. Without it, the runner
+  runs the command once when the watch is set to capture the baseline.
+- **`max_consecutive_errors`** — failed checks in a row before the watch wakes
+  the session with an error and stops, from 1 to 50 (default 5).
+- **`notify_on_timeout`** — whether the watch wakes the session once when its
+  lifetime ends without a match (default `true`).
+- **`note`** — context returned to the agent when the watch wakes the session.
+
+A watch lives in the runner's memory. It is lost if the runner restarts, and
+it keeps the runner active until it triggers, expires or is cancelled. A
+session can run up to 16 watches at once; cancel one with `sys_watch_cancel` to
+set another.
+
+The runner runs the command on the host without a sandbox, so it sets a watch
+only for an agent whose spec explicitly sets `os_env.sandbox.type: none`.
+
+## Approval for watches
+
+A watch runs a command on the host, so `sys_watch_set` asks for your approval
+before the watch starts. The prompt shows the watch's mode, interval, lifetime,
+repeat setting and note, and the exact command. Once you approve, each check
+runs only that command. A malformed call is refused without a prompt.
+
+### Watches that skip the prompt
+
+A valid watch runs without the prompt in these sessions:
+
+- **A session a person started** in a mode that doesn't ask a person. These
+  are the same sessions as in
+  [Sessions that don't ask a person](/docs/automate/automation-api#sessions-that-dont-ask-a-person).
+- **A Claude SDK session a person started** whose running worker uses the
+  `auto` or `bypassPermissions` mode. Only the session's own runner can report that mode,
+  so a watch set any other way still asks.
+- **A session another agent started**, as a sub-agent or as a top-level
+  session another session created, when its chain qualifies.
+
+A session another agent started skips the prompt only when its whole chain of
+creators, back to the session a person started, meets these rules:
+
+- The session a person started runs in a mode that doesn't ask a person.
+- One owner runs every session in the chain.
+- Every session in the chain runs in the same mode as that first session, or
+  in a stricter one that asks a person or only reads.
+- No session in the chain is a Claude SDK, Pi or ACP session, or was started by
+  an automation.
+- Omnigent can trace every link in the chain. A chain longer than 8 sessions,
+  or a session whose parent and creator records disagree, keeps the prompt.
+
+A watch that any of these rules turns down asks for approval as usual.
+
+### Watch limit without approval
+
+A session can run 5 watches without approval. Once it runs 5, the next
+`sys_watch_set` asks, even in a session that would otherwise skip the prompt,
+and the prompt says how many watches the session already runs. Watch calls sent
+at the same time also count the calls still waiting for review ahead of them,
+so a burst of calls can't pass the limit.
+
+The session's runner reports the count. When a call arrives without a count
+(Pi sends its tools straight to the server), a Claude SDK session asks, and
+other sessions are held only to the runner's limit of 16 watches.

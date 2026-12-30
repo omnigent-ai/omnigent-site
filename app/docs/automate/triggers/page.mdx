@@ -70,7 +70,8 @@ The Jira, GitHub, and Linear templates have these events and scopes:
 - **Jira tickets** — the **Ticket created** and **Assignee changed** events. The
   scope is a project key.
 - **GitHub** — the **Issue opened**, **Pull request opened**, **Issue or pull
-  request opened**, and **Review requested** events. The scope is `owner/repo`.
+  request opened**, **Review requested**, and **New pull request comment**
+  events. The scope is `owner/repo`.
 - **Linear issues** — the **Issue created** event. The scope is a team key, such
   as `ENG`.
 
@@ -144,6 +145,48 @@ Two events fire when an existing item changes:
 Both change events record a `Watching since:` time on their first run. They don't
 search before that time, so changes made before the automation existed don't
 count.
+
+### Pull request comments
+
+The GitHub **New pull request comment** event runs the automation each time a
+matching pull request gets new conversation comments, line comments, or reviews
+with a comment. The new comments that one check finds on a pull request go to
+one session, titled `GitHub owner/repo#12 comments <newest comment time>`. With
+[one task session](#one-task-session-for-every-trigger-match), each pull request
+with new comments arrives as one message instead.
+
+The event's conditions work in two ways:
+
+- **Commenter** (equals or doesn't equal) filters the comments. The value is a
+  GitHub username, or `me` for the automation's owner. Several **equals** rows
+  match a comment by any of those people, and each **doesn't equal** row
+  excludes one person. The Commenter condition appears only on this event.
+- The other GitHub conditions, such as label, author, and assignee, filter the
+  pull requests. **Author** equals `me` watches comments on your own pull
+  requests.
+
+These rules decide which comments count:
+
+- Like the [change events](#change-events), the event records a
+  `Watching since:` time on its first run, so comments posted before the
+  automation existed don't count.
+- A review counts only if it has a body. A review's time is when it was
+  submitted.
+- Comments and reviews that end with a `Sent with Omnigent` line don't count,
+  so the automation's link-backs and its sessions' replies don't trigger it
+  again.
+- Comments from the same second as the run's start wait for the next run. A
+  later run drops comments at or before the time in the pull request's latest
+  session title, so no comment is handed off twice.
+
+Link-back is off by default for this event. When you turn it on, the session
+link is commented on each pull request that gets a session. Anyone who can
+comment on a pull request in the watched repository can direct the agent.
+
+A run that can't read every matching pull request and its comments starts no
+sessions and keeps its previous check time. That includes a search with more
+than 100 matching pull requests created and updated in the same second; add
+conditions to narrow the search.
 
 ### One task session for every trigger match
 

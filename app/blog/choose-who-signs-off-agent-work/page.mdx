@@ -1,0 +1,52 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Decide which agent work needs a human sign-off, and who gives it",
+  "Factory project owners can now write their own approval rules: pick which tickets need a sign-off, whether it comes before work starts or before it is done, and which people or roles can give it.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/choose-who-signs-off-agent-work",
+  },
+);
+
+export const meta = {
+  title: "Decide which agent work needs a human sign-off, and who gives it",
+  date: "2026-12-22",
+  category: "Governance",
+  author: "omnigent",
+  heroArt: "",
+};
+
+<BlogPostHeader slug="choose-who-signs-off-agent-work" />
+
+If you run a team of agents in a Factory project, you can now decide which of
+their tickets need a person to approve them, and which people are allowed to
+give that approval.
+
+Until now, the sign-offs on a Factory board followed fixed defaults, and the
+project owner was the one who had to give them. Now each approval is a rule you
+write yourself. A rule says which tickets it covers, whether the agent must wait
+before it starts the work or before it marks the work complete, and who can sign.
+A bug fix can run straight through while a risky change waits for your tech lead,
+and every decision is recorded on the ticket.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: in Config → Approvals, add an approval for one ticket kind with a label filter, set it to ask before completing, pick a named Manager as approver, then open a matching ticket and show the pending sign-off under its Approvals. */}
+
+To set one up, open your Factory project, select **Config**, then
+**Approvals**, and choose **Add approval** (or **Edit** on a saved rule). Give
+the approval a name, then use **+ Add** under **Conditions** to match tickets by
+kind, by who requested them, or by label. Every filter in a group must match,
+and **+ Add OR group** adds another way for a ticket to qualify. Choose whether
+to ask before starting or before completing, pick the roles or named Editors and
+Managers who can approve under **Approvers**, and **Save**. Any one of the
+selected people can sign, and the signer or the owner can withdraw a decision
+later. If you have no approvals yet, preview the software
+development template and choose **Apply template** to start from a ready-made set
+of approvals and the ticket kinds they need.
+
+Open any ticket's **Approvals** to see which rules apply to it and who has
+already signed.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

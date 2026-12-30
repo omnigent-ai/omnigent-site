@@ -1,0 +1,60 @@
+import { pageMeta } from "@/lib/og";
+
+export const metadata = pageMeta(
+  "Run a whole team of agents from one project board, from Slack request to merged PR",
+  "Factory, a new beta, turns a project into a ticket board worked by agent roles you define. A Lead hands each ticket to the right role, and every ticket shows its sessions and pull requests with live CI.",
+  {
+    eyebrow: "Blog",
+    path: "/blog/agent-team-project-board",
+  },
+);
+
+export const meta = {
+  title:
+    "Run a whole team of agents from one project board, from Slack request to merged PR",
+  date: "2026-12-09",
+  category: "Multi-agent",
+  author: "omnigent",
+  heroArt: "",
+};
+
+<BlogPostHeader slug="agent-team-project-board" />
+
+If you run several agents on one codebase, you can now give them a shared
+project board and let them work it as a team. Factory, a new beta in Omnigent,
+turns a project into a board of tickets worked by agent roles you define, with a
+Lead that hands each ticket to the right role and keeps it moving.
+
+Without it, a teammate's request lands in chat, someone copies it into an agent
+session by hand, and nobody sees it again until a PR shows up. With Factory, you
+link the project to a Slack channel and requests posted there reach the
+project's Lead. The Lead files the ticket, assigns it to the fitting role,
+starts that role's session and links it to the ticket. Each ticket shows its
+comments, linked sessions and pull requests with live GitHub state and CI, so
+you can follow one request from the first message to the merge.
+
+You stay in charge of what the team may do. Review, sign-off, merge and deploy
+gates stay in place, and a ticket or agent message never widens an agent's
+authority. The **Needs you** filter shows what is waiting on you, and
+**Summary** tracks KPIs, merged PRs and spend by role or ticket. You can share
+the board with teammates as Viewers, Editors or Managers.
+
+{/* DEMO REQUIRED: 15–30s recording or light/dark screenshot pair, realistic data. No sanitized mockups. Suggested: a request posted in a linked Slack channel appears as a ticket on the Factory board, the Lead assigns it to a role, and the ticket panel shows the linked session and its PR turning from Open with CI running to Merged. */}
+
+Factory is in beta behind the `factory` release feature, which is off by
+default. Turn it on for your server:
+
+```bash
+OMNIGENT_FEATURES=factory omnigent server
+```
+
+Then choose **New project** and leave the **Factory** switch on, or turn
+Factory on for an existing project in Project settings. Open **Team** from the
+tool rail beside the board to set the project's mandate and roles, and link a
+channel under Project settings → **Slack channels**. See
+[Release features](/docs/deploy/overview#release-features) for how feature
+flags work.
+
+---
+
+**Enjoying Omnigent?** If this is useful to you, [give us a star on GitHub ⭐](https://github.com/omnigent-ai/omnigent). Come say hi on [Discord](https://discord.gg/omnigent), or [check the latest release](https://omnigent.ai/releases).

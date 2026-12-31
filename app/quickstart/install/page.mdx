@@ -105,6 +105,35 @@ changing anything.
 same options, so either spelling works. The alias is not listed in
 `omnigent --help` to avoid a duplicate entry.
 
+### Restart after upgrade
+
+Before it installs the new version, `omni upgrade` waits for in-flight agent
+sessions to finish and then stops the local background server and host daemon.
+Pass `--force` to stop them immediately instead of waiting. Once the installer
+has run, `omni upgrade` starts the server and host daemon it stopped again on
+the new version:
+
+- If a host daemon was running, it comes back as a background daemon, with its
+  server. A host you ran in the foreground with `omnigent host` also comes back
+  as a background daemon.
+- If only the background server was running, only the server comes back.
+- The restarted server keeps the web base path it was started with.
+
+The restart also runs when the install fails or changes nothing, so the machine
+keeps hosting on the install it has. If the restart itself fails, the upgrade
+still finishes and prints the command to bring the processes back, for example
+`omnigent start --server ""`. If you press Ctrl-C during the install, nothing is
+restarted and the same command is printed.
+
+To leave the server and host daemon stopped after the upgrade, run:
+
+```
+omni upgrade --no-restart
+```
+
+With `--no-restart`, the next `omni` command still starts a fresh server on the
+new version, but the host daemon stays down until you run `omnigent start`.
+
 For a `uv tool` install, `omni upgrade` reinstalls dependencies as copies
 (`uv tool upgrade --reinstall --link-mode copy omnigent`) rather than hard
 links into uv's cache. The install script and `update_nightly.sh` do the same.

@@ -42,6 +42,26 @@ Available extras:
 | SDK harnesses      | `antigravity`, `copilot`, `cursor`, `agents-sdk`                                                                       |
 | Storage and memory | `postgres`, `s3`, `hindsight`                                                                                          |
 
+### Install with Homebrew
+
+To install the latest release with
+[Homebrew](https://github.com/omnigent-ai/homebrew-tap), run:
+
+```
+brew install omnigent-ai/tap/omnigent
+```
+
+To build the latest `main` instead of a release, run:
+
+```
+brew install --HEAD omnigent-ai/tap/omnigent
+```
+
+A HEAD build compiles the web UI, so Homebrew installs Node.js and pnpm as build
+dependencies and downloads the web UI's npm packages during the build. It
+reuses the latest release's dependency pins, so a dependency added on `main`
+since that release is missing until the next release.
+
 ## Set up credentials
 
 The wizard detects credentials in your environment and prompts for
@@ -115,6 +135,34 @@ run:
 uv tool upgrade --reinstall --link-mode copy omnigent
 ```
 
+For a `pip` install, `omni upgrade` doesn't upgrade anything, because pip
+doesn't record which extras were requested. It prints the manual `pip install`
+command instead. On macOS and Linux, that command runs pip through the Python
+interpreter that runs `omni` (`<path-to-python> -m pip`), so it upgrades the same
+environment. On Windows, it uses plain `pip`.
+
+### Upgrade a Homebrew install
+
+Homebrew manages the files of a Homebrew install, so `omni upgrade` doesn't
+change them. It prints the Homebrew command and exits, and `omni upgrade
+--nightly` and `--dry-run` do the same. `--check` still reports whether a newer
+version is available.
+
+To upgrade a release install, run:
+
+```
+brew upgrade omnigent-ai/tap/omnigent
+```
+
+To update a `--HEAD` install to the latest `main`, run:
+
+```
+brew upgrade --fetch-HEAD omnigent-ai/tap/omnigent
+```
+
+The tap's formula is updated after each PyPI release, so it can briefly lag the
+newest version.
+
 ## Nightly builds
 
 Nightly builds are datestamped prereleases (`vX.Y.Z.devYYYYMMDD`) cut from the
@@ -155,7 +203,8 @@ curl -fsSL https://omnigent.ai/install.sh | sh -s -- --repo https://github.com/o
 Because `pip` and `uv pip` do not record which extras were requested, a
 package-index install made with either cannot preserve extras through
 `omni upgrade --nightly`. In that case Omnigent prints the manual git command
-to run instead.
+to run instead. For a Homebrew install, it prints the
+[Homebrew upgrade commands](#upgrade-a-homebrew-install) instead.
 
 To install or update the nightly on a schedule (for example, from cron), use
 the `update_nightly.sh` helper. It resolves the newest nightly tag, installs it

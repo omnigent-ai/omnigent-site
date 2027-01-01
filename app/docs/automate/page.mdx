@@ -24,6 +24,48 @@ do it. An automation can run a saved workflow, so every run follows the same
 steps. In the web UI or desktop app, open **Workflows** or **Automations** from
 the sidebar.
 
+## How a ticket moves through Software Factory
+
+For example, a team sets up an automation to start a session for each matching
+Jira ticket. A saved workflow tells the agent to plan, build and test the change.
+Open the session from the project’s ticket board to see which step is running.
+
+The agent edits and tests the code on a host or in a sandbox. The Omnigent server
+checks policies and routes calls to registered tools through its MCP gateway.
+The agent uses a separate AI Gateway to access models.
+
+<figure>
+  <picture>
+    <source
+      media="(max-width: 820px)"
+      srcSet="/images/docs/software-factory/software-factory-mobile.svg"
+      width="360"
+      height="1856"
+    />
+    <img
+      src="/images/docs/software-factory/software-factory.svg"
+      width="1386"
+      height="876"
+      style={{ width: "100%", height: "auto" }}
+      alt="A ticket starts a workflow. The agent opens a pull request, which goes through parallel checks and human review before release."
+    />
+  </picture>
+  <figcaption>
+    Open the full-size diagram in
+    [landscape](/images/docs/software-factory/software-factory.svg) or
+    [portrait](/images/docs/software-factory/software-factory-mobile.svg).
+  </figcaption>
+</figure>
+
+When the agent opens a pull request, an Omnigent review workflow compares the
+diff with the ticket requirements. At the same time, continuous integration
+(CI) builds, tests and scans the same commit.
+
+You review the code alongside the findings and CI results. If a check fails or
+you request changes, the agent updates the same pull request and both checks
+run again. After you approve and release the change, user feedback and
+monitoring alerts can lead to new tickets.
+
 ## Next steps
 
 - [Workflows](/docs/automate/workflows) covers creating, running, automating,

@@ -159,8 +159,11 @@ DEALINGS IN THE FONT SOFTWARE.
 <text x="87" y="322" fill="#102e3e" font-size="19" font-weight="700" text-anchor="start">Session runner</text>
 <text x="267" y="322" fill="#38596a" font-size="18" font-weight="400" text-anchor="start">Read logs and file issues. No production deployment.</text>
 <rect x="84" y="344" width="792" height="62" rx="12" stroke="#b39eb9" stroke-width="1.6" fill="#fcf9fd"/>
-<path d="M98 357V393" stroke="#611f69" stroke-width="4" stroke-linecap="round"/><text x="113" y="381" fill="#611f69" font-size="18" font-weight="700" text-anchor="start">Agent → Slack</text>
-<text x="266" y="381" fill="#102e3e" font-size="18" font-weight="400" text-anchor="start">Investigating the shift handover CSV timeout.</text>
+<g transform="translate(97 356)" fill="#611f69">
+<path d="M6 0H24Q30 0 30 6V15Q30 21 24 21H13L5 27V21Q0 21 0 15V6Q0 0 6 0Z"/>
+<g fill="white"><circle cx="8" cy="10.5" r="1.8"/><circle cx="15" cy="10.5" r="1.8"/><circle cx="22" cy="10.5" r="1.8"/></g></g>
+<text x="139" y="368" fill="#611f69" font-size="17" font-weight="700" text-anchor="start">Agent → Slack</text>
+<text x="139" y="393" fill="#102e3e" font-size="18" font-weight="400" text-anchor="start">Investigating the shift handover CSV timeout.</text>
 <g transform="translate(0 120)"><rect x="84" y="304" width="792" height="254" rx="12" stroke="#c2d5e3" stroke-width="1.6" fill="#fff"/>
 <text x="109" y="329" fill="#ce0068" font-size="17" font-weight="700" text-anchor="start">Saved workflow</text>
 <text x="109" y="356" fill="#102e3e" font-size="21" font-weight="700" text-anchor="start">Incident investigation</text>
@@ -171,11 +174,11 @@ DEALINGS IN THE FONT SOFTWARE.
 <circle cx="114" cy="425" r="5.5" fill="#ce0068" stroke="white" stroke-width="1.5"/><text x="133" y="432" fill="#102e3e" font-size="18" font-weight="700" text-anchor="start">Inspect the logs</text>
 <text x="370" y="432" fill="#38596a" font-size="19" font-weight="400" text-anchor="start">Trace the request through the export endpoint.</text>
 <circle cx="114" cy="461" r="5.5" fill="#ce0068" stroke="white" stroke-width="1.5"/><text x="133" y="468" fill="#102e3e" font-size="18" font-weight="700" text-anchor="start">Reproduce the issue</text>
-<text x="370" y="468" fill="#38596a" font-size="19" font-weight="400" text-anchor="start">Replay one page, then several, in a sandbox.</text>
+<text x="370" y="468" fill="#38596a" font-size="19" font-weight="400" text-anchor="start">Replay small and large exports in the sandbox.</text>
 <circle cx="114" cy="497" r="5.5" fill="#ce0068" stroke="white" stroke-width="1.5"/><text x="133" y="504" fill="#102e3e" font-size="18" font-weight="700" text-anchor="start">Compare evidence</text>
 <text x="370" y="504" fill="#38596a" font-size="19" font-weight="400" text-anchor="start">Match the test failure to the production error.</text>
 <circle cx="114" cy="533" r="5.5" fill="#ce0068" stroke="white" stroke-width="1.5"/><text x="133" y="540" fill="#102e3e" font-size="18" font-weight="700" text-anchor="start">Collect evidence</text>
-<text x="370" y="540" fill="#38596a" font-size="19" font-weight="400" text-anchor="start">Attach the filter, timings, error and incident link.</text>
+<text x="370" y="540" fill="#38596a" font-size="19" font-weight="400" text-anchor="start">Attach the replay case, timings and error.</text>
 <path d="M480 578V634" stroke="#075fa5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#blue)"/>
 <rect x="224" y="636" width="512" height="72" rx="12" stroke="#9679d9" stroke-width="1.6" fill="#faf7ff"/>
 <text x="480" y="668" fill="#6935c6" font-size="22" font-weight="700" text-anchor="middle">Can the agent reproduce the CSV timeout?</text>
@@ -194,14 +197,17 @@ DEALINGS IN THE FONT SOFTWARE.
 <text x="480" y="811" fill="#bb391f" font-size="16" font-weight="700" text-anchor="middle">Blocked</text>
 <path d="M722 864V901" stroke="#177356" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#green)"/>
 <rect x="520" y="903" width="404" height="84" rx="12" stroke="#b39eb9" stroke-width="1.6" fill="#fcf9fd"/>
-<path d="M534 916v58" stroke="#611f69" stroke-width="4" stroke-linecap="round"/><text x="550" y="927" fill="#611f69" font-size="17" font-weight="700" text-anchor="start">Agent → Slack</text>
-<text x="550" y="952" fill="#102e3e" font-size="18" font-weight="400" text-anchor="start">Large CSV export timed out. Please triage.</text>
-<text x="550" y="974" fill="#075fa5" font-size="17" font-weight="700" text-anchor="start">Jira ticket  ·  Incident details</text>
+<g transform="translate(533 915)" fill="#611f69">
+<path d="M6 0H24Q30 0 30 6V15Q30 21 24 21H13L5 27V21Q0 21 0 15V6Q0 0 6 0Z"/>
+<g fill="white"><circle cx="8" cy="10.5" r="1.8"/><circle cx="15" cy="10.5" r="1.8"/><circle cx="22" cy="10.5" r="1.8"/></g></g>
+<text x="575" y="927" fill="#611f69" font-size="17" font-weight="700" text-anchor="start">Agent → Slack</text>
+<text x="575" y="952" fill="#102e3e" font-size="18" font-weight="400" text-anchor="start">CSV export timed out. Please triage.</text>
+<text x="575" y="974" fill="#075fa5" font-size="17" font-weight="700" text-anchor="start">Jira ticket  ·  Incident details</text>
 <path d="M722 987V1013" stroke="#177356" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#green)"/>
 <rect x="520" y="1015" width="404" height="85" rx="12" stroke="#177356" stroke-width="1.6" fill="#f1faf7"/>
 <text x="722" y="1053.5" fill="#177356" font-size="22" font-weight="700" text-anchor="middle">Team triage</text>
 <text x="722" y="1079.5" fill="#38596a" font-size="19" font-weight="400" text-anchor="middle">Assign the CSV timeout fix?</text>
 <path d="M520 1058H442" stroke="#177356" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#green)"/>
 <text x="238" y="1046" fill="#177356" font-size="20" font-weight="700" text-anchor="middle">If assigned, rerun Feature delivery</text>
-<text x="238" y="1074" fill="#38596a" font-size="18" font-weight="400" text-anchor="middle">Fix the timeout and retest the full CSV export</text>
+<text x="238" y="1074" fill="#38596a" font-size="18" font-weight="400" text-anchor="middle">Fix the timeout. Keep the large-export test.</text>
 </g></svg>

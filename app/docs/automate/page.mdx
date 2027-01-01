@@ -31,6 +31,25 @@ and “Incident investigation”. You can run either manually or through an
 automation. The workflow defines the steps. The feature brief or incident
 supplies the inputs for each run.
 
+On a remote Omnigent server, the team selects a managed
+[cloud sandbox](/docs/deploy/cloud-sandbox-host) under **Run on** for each
+automation. Omnigent starts [one worker per match](/docs/automate/triggers#one-task-session-for-every-trigger-match),
+each with its own runner in a fresh, isolated sandbox. With the tools also
+running remotely, you can close your laptop.
+
+The team gives each worker only the repository, network and tool access it
+needs. The team grants no production deployment rights.
+
+The team selects a [Slack MCP server](/docs/automate/automations#mcp-servers-for-automation-runs)
+under **MCP services** for each automation. The connected account needs
+permission to post in the chosen channel. The team adds automatic updates to
+both workflows. Each worker uses the authorised Slack tool to post when
+work starts and again when it's ready for review or triage.
+
+For a separate interactive session, mention the
+[Omnigent Slack bot](/docs/interact/slack) in a new message. Reply in that
+thread to continue the session.
+
 The support lead asks you, the engineer, to add **Export CSV** to the app's
 **Tickets** page. At shift handover, the next team needs a list of every
 open escalation.
@@ -57,7 +76,7 @@ open escalation.
 2. You record the brief in an engineering ticket in Jira project `REPORTS`.
    Assigning it to the automation owner triggers the automation.
 3. “Feature delivery” tells the agent to plan, build and test the change.
-4. Omnigent starts a session and launches a runner on a host or in a sandbox.
+4. Omnigent starts the worker's runner in a fresh remote cloud sandbox.
    The agent builds the button and export endpoint and runs the tests.
 5. The agent opens a pull request (PR) with the change and test results.
 6. A review agent checks the diff against the ticket while continuous integration
@@ -81,7 +100,7 @@ ticket for the handover export to the automation owner.
     <img
       src="/images/docs/software-factory/feature.svg"
       width="960"
-      height="1020"
+      height="1252"
       style={{ width: "100%", height: "auto" }}
       alt="Feature workflow expanding steps 2–4 of the overview, from Jira assignment and CSV testing through parallel checks, revisions and release."
     />
@@ -108,15 +127,13 @@ The agent includes the test and its results in the pull request (PR).
 4. Repeat as a viewer who can access only `A`. Check that only `A` appears.
 
 A review agent checks the diff against the ticket while continuous integration
-(CI) builds, tests and scans the same commit. If either check fails or a human
-reviewer requests changes, the agent updates the same PR and both checks run
-again. Once a human reviewer approves the change, the team releases CSV export
-and monitors it.
+(CI) builds, tests and scans the same commit. Once both checks pass,
+the agent posts a link to the CSV export PR and the test results in Slack
+for a human reviewer.
 
-When support asks for a priority filter on **Tickets**, run “Feature delivery”
-again with the new brief. The same steps apply, but the test changes. Select
-**High** and check that high-priority ticket `A` appears and low-priority
-ticket `B` disappears.
+If either check fails or the reviewer requests changes, the agent updates the
+same PR and both checks run again. Once the reviewer approves the change,
+the team releases CSV export and monitors it.
 
 ## 9b Maintenance path
 
@@ -129,7 +146,7 @@ the Reports service for **Incident triggered** events.
     <img
       src="/images/docs/software-factory/maintenance.svg"
       width="960"
-      height="1020"
+      height="1252"
       style={{ width: "100%", height: "auto" }}
       alt="Maintenance workflow expanding steps 2–4 of the overview, from a PagerDuty incident through investigation to on-call escalation or Jira triage."
     />
@@ -149,9 +166,13 @@ many pages. It compares timings and checks the logs for the timeout.
 
 If the agent confirms the timeout, it files an engineering ticket in Jira
 project `REPORTS` with the incident link, filters, timings, error message
-and relevant log entries. It verifies that Jira created the ticket.
-If evidence is missing or filing fails, the agent alerts the on-call engineer. The team triages the
-ticket and decides whether to start a separate repair workflow.
+and relevant log entries. It verifies that Jira created the ticket, then
+posts a link to it in Slack for triage. If evidence is missing or filing fails,
+the agent asks the on-call engineer for help in Slack.
+
+If the team assigns the ticket to the automation owner, the Jira trigger runs
+“Feature delivery” again. The agent adds a regression test that checks a large
+export completes and includes every matching ticket ID the viewer can access.
 
 ## Next steps
 

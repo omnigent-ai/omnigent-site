@@ -26,13 +26,7 @@ the sidebar.
 
 ## How a ticket moves through Software Factory
 
-For example, a team sets up an automation to start a session for each matching
-Jira ticket. A saved workflow tells the agent to plan, build and test the change.
-Open the session from the project’s ticket board to see which step is running.
-
-The agent edits and tests the code on a host or in a sandbox. The Omnigent server
-checks policies and routes calls to registered tools through its MCP gateway.
-The agent uses a separate AI Gateway to access models.
+In this example, a team takes a request for CSV export from triage to rollout.
 
 <figure>
   <a href="/images/docs/software-factory/software-factory.svg">
@@ -50,14 +44,44 @@ The agent uses a separate AI Gateway to access models.
   </figcaption>
 </figure>
 
-When the agent opens a pull request, an Omnigent review workflow compares the
-diff with the ticket requirements. At the same time, continuous integration
-(CI) builds, tests and scans the same commit.
+1. Team leadership, product managers and engineers add and triage tickets.
+   They agree that the CSV should include only rows that match the current filter.
+2. After triage, the team assigns the ticket in Jira. The assignment matches
+   the automation's trigger.
+3. The team's saved workflow tells the agent to plan, build and test the change.
+4. Omnigent starts a session and launches a runner on a host or in a sandbox.
+   The agent edits the code and runs the tests.
+5. The agent opens a pull request (PR) with the change and test results.
+6. A review agent checks the diff against the ticket while continuous integration
+   (CI) builds, tests and scans the same commit.
+7. A human reviewer checks the code, findings and CI results. If a check fails
+   or the reviewer requests changes, the agent updates the same PR and both
+   checks run again.
+8. After approval, the team rolls out CSV export and monitors it. User requests
+   follow the [9a Feature path](#9a-feature-path) and incidents follow the
+   [9b Maintenance path](#9b-maintenance-path).
 
-You review the code alongside the findings and CI results. If a check fails or
-you request changes, the agent updates the same pull request and both checks
-run again. After you approve and release the change, user feedback and
-monitoring alerts can lead to new tickets.
+## 9a Feature path
+
+A user asks to export filtered rows as CSV. The team sets the
+[Jira trigger](/docs/automate/triggers#change-events) to **Assignee changed**
+for project `REPORTS` and assignee `me`. After triage, the team assigns the
+ticket to the automation owner.
+
+The team's [saved workflow](/docs/automate/workflows#run-a-workflow-automatically)
+asks the agent to implement the export and test it with one matching row and
+one excluded row. The PR includes the test showing only the matching row appears.
+
+## 9b Maintenance path
+
+CSV exports start timing out. The team's
+[PagerDuty trigger](/docs/automate/triggers#pagerduty) watches the Reports
+service for **Incident triggered** events.
+
+The team's [investigation workflow](/docs/automate/workflows#run-a-workflow-automatically)
+asks the agent to reproduce the timeout and add the incident link, filter and
+error message to a ticket in the queue for triage. The investigation stops
+there. The team decides whether to work on a fix.
 
 ## Next steps
 

@@ -122,7 +122,7 @@ test("generic headings like Next steps aren't listed as section names", () => {
     .find((line) => line.includes(`(${productionSiteUrl}/docs/automate.md)`));
   expect(automate).toBeDefined();
   expect(automate.split(" Sections: ")[1]).toBe(
-    "How a ticket moves through Software Factory.",
+    "How a ticket moves through Software Factory; 9a Feature path; 9b Maintenance path.",
   );
 });
 

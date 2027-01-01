@@ -68,6 +68,22 @@ A user asks to export filtered rows as CSV. The team sets the
 for project `REPORTS` and assignee `me`. After triage, the team assigns the
 ticket to the automation owner.
 
+<figure>
+  <a href="/images/docs/software-factory/feature.svg">
+    <img
+      src="/images/docs/software-factory/feature.svg"
+      width="1386"
+      height="876"
+      style={{ width: "100%", height: "auto" }}
+      alt="Open the full-size diagram of the CSV export request from Jira assignment through review and rollout."
+    />
+  </a>
+  <figcaption>
+    [Open the full-size feature
+    diagram](/images/docs/software-factory/feature.svg) to zoom in.
+  </figcaption>
+</figure>
+
 The team's [saved workflow](/docs/automate/workflows#run-a-workflow-automatically)
 asks the agent to implement the export and test it with one matching row and
 one excluded row. The PR includes the test showing only the matching row appears.
@@ -78,10 +94,30 @@ CSV exports start timing out. The team's
 [PagerDuty trigger](/docs/automate/triggers#pagerduty) watches the Reports
 service for **Incident triggered** events.
 
+<figure>
+  <a href="/images/docs/software-factory/maintenance.svg">
+    <img
+      src="/images/docs/software-factory/maintenance.svg"
+      width="1386"
+      height="876"
+      style={{ width: "100%", height: "auto" }}
+      alt="Open the full-size diagram of the CSV timeout investigation from PagerDuty alert to ticket triage."
+    />
+  </a>
+  <figcaption>
+    [Open the full-size maintenance
+    diagram](/images/docs/software-factory/maintenance.svg) to zoom in.
+  </figcaption>
+</figure>
+
 The team's [investigation workflow](/docs/automate/workflows#run-a-workflow-automatically)
 asks the agent to reproduce the timeout and add the incident link, filter and
-error message to a ticket in the queue for triage. The investigation stops
-there. The team decides whether to work on a fix.
+error message to a ticket in the queue for triage. If evidence is missing,
+the agent escalates the incident to the team.
+
+The numbers refer to locations in the overview. The investigation stops at
+triage and skips the greyed-out delivery stages. The team decides whether to
+work on a fix.
 
 ## Next steps
 

@@ -26,7 +26,14 @@ the sidebar.
 
 ## How a ticket moves through Software Factory
 
-In this example, a team takes a request for CSV export from triage to rollout.
+In this example, the team creates and saves two workflows, “Feature delivery”
+and “Incident investigation”. You can run either manually or through an
+automation. The workflow defines the steps. The feature brief or incident
+supplies the inputs for each run.
+
+The support lead asks you, the engineer, to add **Export CSV** to the app's
+**Tickets** page. At shift handover, the next team needs a list of every
+open escalation.
 
 <figure>
   <a href="/images/docs/software-factory/software-factory.svg">
@@ -44,13 +51,14 @@ In this example, a team takes a request for CSV export from triage to rollout.
   </figcaption>
 </figure>
 
-1. Team leadership, product managers and engineers add and triage tickets.
-   They agree that the CSV should include only rows that match the current filter.
-2. After triage, the team assigns the ticket in Jira. The assignment matches
-   the automation's trigger.
-3. The team's saved workflow tells the agent to plan, build and test the change.
+1. Team leadership, product managers and engineers add and triage engineering
+   tickets. You ask whether to export the visible page or all pages. The support
+   lead wants every matching ticket the viewer can access across all pages.
+2. You record the brief in an engineering ticket in Jira project `REPORTS`.
+   Assigning it to the automation owner triggers the automation.
+3. “Feature delivery” tells the agent to plan, build and test the change.
 4. Omnigent starts a session and launches a runner on a host or in a sandbox.
-   The agent edits the code and runs the tests.
+   The agent builds the button and export endpoint and runs the tests.
 5. The agent opens a pull request (PR) with the change and test results.
 6. A review agent checks the diff against the ticket while continuous integration
    (CI) builds, tests and scans the same commit.
@@ -63,61 +71,87 @@ In this example, a team takes a request for CSV export from triage to rollout.
 
 ## 9a Feature path
 
-A user asks to export filtered rows as CSV. The team sets the
+The engineering team sets the
 [Jira trigger](/docs/automate/triggers#change-events) to **Assignee changed**
-for project `REPORTS` and assignee `me`. After triage, the team assigns the
-ticket to the automation owner.
+for project `REPORTS` and assignee `me`. After triage, you assign the Jira
+ticket for the handover export to the automation owner.
 
 <figure>
   <a href="/images/docs/software-factory/feature.svg">
     <img
       src="/images/docs/software-factory/feature.svg"
-      width="1386"
-      height="876"
+      width="960"
+      height="1020"
       style={{ width: "100%", height: "auto" }}
-      alt="Open the full-size diagram of the CSV export request from Jira assignment through review and rollout."
+      alt="Feature workflow expanding steps 2–4 of the overview, from Jira assignment and CSV testing through parallel checks, revisions and release."
     />
   </a>
   <figcaption>
-    [Open the full-size feature
-    diagram](/images/docs/software-factory/feature.svg) to zoom in.
+    The [full-size feature diagram](/images/docs/software-factory/feature.svg)
+    expands steps 2–4 of the overview and follows the workflow through to
+    release.
   </figcaption>
 </figure>
 
-The team's [saved workflow](/docs/automate/workflows#run-a-workflow-automatically)
-asks the agent to implement the export and test it with one matching row and
-one excluded row. The PR includes the test showing only the matching row appears.
+The automation [runs “Feature delivery”](/docs/automate/workflows#run-a-workflow-automatically)
+with the CSV brief from Jira.
+The agent adds an **Export CSV** button to **Tickets**. The export endpoint
+reuses the page's filters and checks the viewer's permissions across all pages.
+
+The agent includes the test and its results in the pull request (PR).
+
+1. Create open escalations `A` and `B` and a closed escalation `C`.
+2. Filter **Tickets** to open escalations. Show one result per page so `A`
+   and `B` appear on different pages.
+3. Click **Export CSV** on page one. Check that the CSV lists ticket IDs
+   `A` and `B` exactly once each and omits `C`.
+4. Repeat as a viewer who can access only `A`. Check that only `A` appears.
+
+A review agent checks the diff against the ticket while continuous integration
+(CI) builds, tests and scans the same commit. If either check fails or a human
+reviewer requests changes, the agent updates the same PR and both checks run
+again. Once a human reviewer approves the change, the team releases CSV export
+and monitors it.
+
+When support asks for a priority filter on **Tickets**, run “Feature delivery”
+again with the new brief. The same steps apply, but the test changes. Select
+**High** and check that high-priority ticket `A` appears and low-priority
+ticket `B` disappears.
 
 ## 9b Maintenance path
 
-CSV exports start timing out. The team's
-[PagerDuty trigger](/docs/automate/triggers#pagerduty) watches the Reports
-service for **Incident triggered** events.
+Large CSV exports from **Tickets** start timing out at shift handover.
+The team's [PagerDuty trigger](/docs/automate/triggers#pagerduty) watches
+the Reports service for **Incident triggered** events.
 
 <figure>
   <a href="/images/docs/software-factory/maintenance.svg">
     <img
       src="/images/docs/software-factory/maintenance.svg"
-      width="1386"
-      height="876"
+      width="960"
+      height="1020"
       style={{ width: "100%", height: "auto" }}
-      alt="Open the full-size diagram of the CSV timeout investigation from PagerDuty alert to ticket triage."
+      alt="Maintenance workflow expanding steps 2–4 of the overview, from a PagerDuty incident through investigation to on-call escalation or Jira triage."
     />
   </a>
   <figcaption>
-    [Open the full-size maintenance
-    diagram](/images/docs/software-factory/maintenance.svg) to zoom in.
+    The [full-size maintenance
+    diagram](/images/docs/software-factory/maintenance.svg) expands steps 2–4 of
+    the overview and follows the workflow through to escalation or triage.
   </figcaption>
 </figure>
 
-The team's [investigation workflow](/docs/automate/workflows#run-a-workflow-automatically)
-asks the agent to reproduce the timeout and add the incident link, filter and
-error message to a ticket in the queue for triage. If evidence is missing,
-the agent escalates the incident to the team.
+The automation [runs “Incident investigation”](/docs/automate/workflows#run-a-workflow-automatically)
+with the PagerDuty incident details. The agent replays the export in a sandbox
+with synthetic tickets. It uses
+the same filters and permissions for a small export and a large export spanning
+many pages. It compares timings and checks the logs for the timeout.
 
-The numbers refer to locations in the overview. The investigation stops at
-triage and skips the greyed-out delivery stages. The team decides whether to
-work on a fix.
+If the agent confirms the timeout, it files an engineering ticket in Jira
+project `REPORTS` with the incident link, filters, timings, error message
+and relevant log entries. It verifies that Jira created the ticket.
+If evidence is missing or filing fails, the agent alerts the on-call engineer. The team triages the
+ticket and decides whether to start a separate repair workflow.
 
 ## Next steps
 

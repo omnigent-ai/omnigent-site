@@ -24,6 +24,155 @@ do it. An automation can run a saved workflow, so every run follows the same
 steps. In the web UI or desktop app, open **Workflows** or **Automations** from
 the sidebar.
 
+## How a ticket moves through Software Factory
+
+Suppose you maintain a support app. At the end of each shift, the support
+lead copies open escalations from the **Tickets** page into a spreadsheet
+for the next shift. It's easy to miss a ticket when the list spans several
+pages.
+
+The lead asks for an **Export CSV** button. You agree that the file should
+include every matching ticket the user can see, even on later pages. You
+put that requirement in a Jira ticket for your engineering team.
+
+In this example, your team has saved two workflows in Omnigent. “Feature
+delivery” builds and tests a change from a Jira ticket. “Incident
+investigation” looks into failures that PagerDuty reports after release.
+
+<figure>
+  <a href="/images/docs/software-factory/software-factory.svg">
+    <img
+      src="/images/docs/software-factory/software-factory.svg"
+      width="1386"
+      height="964"
+      style={{
+        width: "100%",
+        height: "auto",
+        maxHeight: "calc(100svh - var(--nav-h) - 5rem)",
+        objectFit: "contain",
+        scrollMarginTop: "5rem",
+        margin: 0,
+        cursor: "zoom-in",
+      }}
+      alt="Omnigent Software Factory architecture showing how a ticket moves from triage through automated work, parallel review and tests, human approval, and release."
+    />
+  </a>
+</figure>
+
+To [run each workflow automatically](/docs/automate/workflows#run-a-workflow-automatically)
+on a remote Omnigent server, choose **Create automation** on each workflow's
+page. Set up both automations as follows.
+
+1. Under **Run on**, choose a managed [cloud sandbox](/docs/deploy/cloud-sandbox-host).
+   By default, the server starts [a session for each match](/docs/automate/triggers#one-task-session-for-every-trigger-match).
+   Each session has its own runner in a fresh sandbox.
+2. Give the feature agent permission to edit the checkout and open pull
+   requests. Give the incident agent permission to read logs and file Jira tickets.
+   Neither needs permission to deploy to production.
+3. Under **MCP services**, choose a [Slack MCP server](/docs/automate/automations#mcp-servers-for-automation-runs)
+   that can post to your team's channel.
+4. Add steps to each workflow to post in Slack when work starts and when
+   the agent needs a decision.
+
+Open either workflow diagram to see the steps side by side on a wide screen.
+
+## Build a feature from a Jira ticket
+
+For “Feature delivery”, set the [Jira trigger](/docs/automate/triggers#change-events)
+to **Assignee changed** for project `REPORTS`. Set the assignee to `me`,
+which means the automation owner. That gives your team time to discuss the
+requirements before work starts. When the export ticket is ready, assign it
+to the owner. The next time the automation checks Jira, it starts the workflow.
+
+<figure>
+  <a href="/images/docs/software-factory/feature.svg">
+    <img
+      src="/images/docs/software-factory/feature.svg"
+      width="960"
+      height="1252"
+      style={{
+        width: "100%",
+        height: "auto",
+        maxHeight: "calc(100svh - var(--nav-h) - 5rem)",
+        objectFit: "contain",
+        scrollMarginTop: "5rem",
+        margin: 0,
+        cursor: "zoom-in",
+      }}
+      alt="The feature workflow turns the Jira ticket into a pull request with a sample CSV and test results for the reviewer."
+    />
+  </a>
+</figure>
+
+The agent adds **Export CSV** to **Tickets** and builds an endpoint that
+reuses the page's filters and access checks. To verify the download in the
+app, the agent follows these steps.
+
+1. Create two open escalations, `A` and `B`, and a closed escalation, `C`.
+2. Filter **Tickets** to open escalations and show one result per page.
+3. Click **Export CSV** on the first page. Check that the file contains
+   `A` and `B` exactly once each and omits `C`.
+4. Repeat as a viewer who can access only `A`. Check that only `A` appears.
+
+The agent attaches the sample CSV and test results to the pull request (PR).
+A review agent checks the diff against the ticket while continuous integration
+(CI) builds, tests, and scans the same commit. When both checks pass, the
+agent posts the PR and test results in Slack for a human reviewer.
+
+If a check fails or the reviewer requests changes, the agent updates the
+same PR and both checks run again. After approval, the team releases the
+export and monitors it.
+
+## Investigate a PagerDuty incident
+
+After release, small CSV exports work. At shift handover, the support lead
+tries to download the full list of open escalations. The request times out
+and PagerDuty opens an incident for the Reports service. The three sample
+tickets were enough to test pagination and permissions, but the real list
+is much larger.
+
+Your team set the [PagerDuty trigger](/docs/automate/triggers#pagerduty)
+to watch the Reports service and gave the agent access to a PagerDuty MCP
+server. When the automation detects the **Incident triggered** event, it
+starts “Incident investigation”.
+
+<figure>
+  <a href="/images/docs/software-factory/maintenance.svg">
+    <img
+      src="/images/docs/software-factory/maintenance.svg"
+      width="960"
+      height="1252"
+      style={{
+        width: "100%",
+        height: "auto",
+        maxHeight: "calc(100svh - var(--nav-h) - 5rem)",
+        objectFit: "contain",
+        scrollMarginTop: "5rem",
+        margin: 0,
+        cursor: "zoom-in",
+      }}
+      alt="The incident workflow compares exports and either files a Jira ticket for triage or asks the on-call engineer for help."
+    />
+  </a>
+</figure>
+
+The agent uses synthetic tickets in the sandbox to replay a small export
+and a large one with the same filters and permissions. It compares the
+timings and checks whether the error matches the incident logs.
+
+If evidence is missing or the agent can't file a Jira ticket, it asks the
+on-call engineer for help in Slack. In this case, the large export times out
+in the sandbox too. The agent files a ticket in Jira project `REPORTS` with
+the incident link, filters, timings, error message, and relevant log entries.
+It verifies that Jira created the ticket and posts the link in Slack for triage.
+
+Your team reviews the evidence in Slack and assigns the new Jira ticket to
+the automation owner. The same “Feature delivery” workflow that built the
+export now runs with the timeout report. The agent turns the large export
+into a failing test, fixes the timeout, and keeps the test in CI. It checks
+that the download finishes and lists each matching ticket the viewer can
+access exactly once.
+
 ## Next steps
 
 - [Workflows](/docs/automate/workflows) covers creating, running, automating,
